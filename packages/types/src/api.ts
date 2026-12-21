@@ -1,0 +1,116 @@
+/** Wire contract of the Worker API. Request objects are strict: unknown fields are rejected. */
+import { z } from 'zod';
+import { address, bytes32, decimal } from './primitives.ts';
+
+export const ERRORS = {
+  INVALID_REQUEST: [400, false, 'The request is not valid.'],
+  UNAUTHORIZED: [401, false, 'Not authorised.'],
+  CAPABILITY_EXPIRED: [401, true, 'Your access expired. Prove eligibility again.'],
+  FORBIDDEN: [403, false, 'This access does not allow that.'],
+  ISSUER_UNTRUSTED: [403, false, 'The gate issuer does not match the trusted issuer.'],
+  NOT_FOUND: [404, false, 'Not found.'],
+  BAD_PROOF: [422, false, 'The membership proof did not verify.'],
+  PROOF_UNSUPPORTED: [422, false, 'This proof format is not supported.'],
+  INVALID_CHALLENGE: [422, true, 'The challenge is unknown or expired. Request a new one.'],
+  CHALLENGE_USED: [409, false, 'This challenge was already used.'],
+  STALE_ROOT: [409, true, 'Membership changed. Refresh and prove again.'],
+  POLICY_CHANGED: [409, true, 'The gate policy changed. Refresh.'],
+  REVOKED: [403, false, 'This credential is not in the current group.'],
+  GATE_PAUSED: [423, true, 'The issuer paused this gate.'],
+  NULLIFIER_USED: [409, false, 'This credential already redeemed this action.'],
+  ACTION_CLOSED: [409, false, 'This action is closed.'],
+  CAPACITY_REACHED: [409, false, 'This action is full.'],
+  BUDGET_EXHAUSTED: [503, false, 'The relayer reached its testnet gas budget.'],
+  INVITE_INVALID: [403, false, 'The invitation is unknown or already used.'],
+  RATE_LIMITED: [429, true, 'Too many requests. Try again shortly.'],
+  CHAIN_UNAVAILABLE: [503, true, 'BNB testnet could not be read. Access stays closed.'],
+  NOT_CONFIGURED: [503, false, 'The service is not fully configured.'],
+  INTERNAL: [500, true, 'Something failed. Nothing was granted.']
+} as const satisfies Record<string, readonly [number, boolean, string]>;
+
+export type ErrorCode = keyof typeof ERRORS;
+
+export interface Envelope<T> {
+  ok: boolean;
+  data?: T;
+  error?: { code: ErrorCode; message: string; retryable: boolean };
+  requestId: string;
+}
+
+export const points = z.tuple([decimal, decimal, decimal, decimal, decimal, decimal, decimal, decimal]);
+
+export const proofSchema = z.strictObject({
+  merkleTreeDepth: z.literal(10),
+  merkleTreeRoot: decimal,
+  nullifier: decimal,
+  message: decimal,
+  scope: decimal,
+  points
+});
+export type MembershipProof = z.infer<typeof proofSchema>;
+
+export const challengeRequest = z.strictObject({ gateId: bytes32, audience: z.url(), purpose: z.literal('login') });
+export const verifyRequest = z.strictObject({ gateId: bytes32, challengeId: bytes32, nonce: bytes32, audience: z.url(), proof: proofSchema });
+export const redemptionRequest = z.strictObject({
+  gateId: bytes32,
+  actionId: bytes32,
+  epoch: z.number().int().positive(),
+  nullifier: decimal,
+  ticketCommitment: bytes32,
+  points
+});
+export const enrollmentRequest = z.strictObject({ invite: z.string().regex(/^[A-Za-z0-9_-]{43}$/), commitment: decimal });
+
+export const createGateRequest = z.strictObject({
+  name: z.string().regex(/^[a-z0-9-]{3,40}$/),
+  title: z.string().min(1).max(80),
+  audiences: z.array(z.url()).min(1).max(8),
+  issuerStatement: z.string().min(1).max(400),
+  resources: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]{1,64}$/), title: z.string().max(120), audiences: z.array(z.url()).min(1), body: z.string().min(1).max(32_000) })).max(16),
+  actions: z.array(z.strictObject({ name: z.string().regex(/^[a-z0-9-]{3,40}$/), title: z.string().max(120), deadline: z.number().int().positive(), capacity: z.number().int().min(1).max(10_000) })).max(8),
+  /** Commitments to seed at creation (fictional demo members). */
+  members: z.array(decimal).min(1).max(1024)
+});
+
+export interface GateView {
+  gateId: `0x${string}`;
+  issuer: `0x${string}`;
+  epoch: number;
+  root: string;
+  snapshotHash: `0x${string}`;
+  policyHash: `0x${string}`;
+  paused: boolean;
+  /** Canonical policy bytes. The holder hashes these and compares with the chain. */
+  policy: string;
+  actions: Array<{ id: `0x${string}`; deadline: number; capacity: number; redeemed: number }>;
+}
+
+export interface ChallengeView {
+  challengeId: `0x${string}`;
+  nonce: `0x${string}`;
+  expiresAt: number;
+  epoch: number;
+}
+
+export interface GrantView {
+  capability: string;
+  expiresAt: number;
+  resources: Array<{ id: string; title: string }>;
+}
+
+export interface ResourceView {
+  id: string;
+  title: string;
+  /** Plain text. Render as inert text, never as markup. */
+  body: string;
+}
+
+export type RedemptionStatus = 'queued' | 'submitted' | 'confirmed' | 'rejected' | 'reconciling';
+export interface RedemptionView {
+  operationId: string;
+  status: RedemptionStatus;
+  txHash?: `0x${string}`;
+  reason?: ErrorCode;
+}
+
+export { address };

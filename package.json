@@ -22,6 +22,9 @@
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
+    "@saesame/contracts": "workspace:*",
+    "@saesame/proofs": "workspace:*",
+    "@saesame/types": "workspace:*",
     "@types/node": "^22.20.8",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
