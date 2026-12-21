@@ -1,0 +1,290 @@
+/**
+ * Every chain write goes through the `operations` outbox.
+ *
+ * Invariants:
+ *  - One relayer transaction is in flight at a time, so nonces cannot race.
+ *  - The signed transaction is stored before it is broadcast. A retry rebroadcasts the same
+ *    bytes; a new transaction is only built once the old one is provably unable to land.
+ *  - An operation is "confirmed" only when its receipt is in a finalized block.
+ *  - Proof material is deleted as soon as the operation reaches a terminal state.
+ */
+import {
+  BaseError, ContractFunctionRevertedError, encodeFunctionData, keccak256, parseEventLogs,
+  type Address, type Hex, type PublicClient
+} from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+import { actionGateAbi, gateRegistryAbi } from '@saesame/contracts';
+import { actionGateDomain, actionGateTypes, CHAIN_ID, registryDomain, registryTypes, type ErrorCode, type RedemptionStatus } from '@saesame/types';
+import { assertDeploymentIdentity, contractsOf, rpc } from './chain.ts';
+import { ApiError, now, randomHex, type Env } from './env.ts';
+
+export type OperationKind = 'create_gate' | 'register_action' | 'advance_root' | 'set_paused' | 'redeem';
+
+export interface OperationRow {
+  id: string;
+  seq: number;
+  kind: OperationKind;
+  gate_id: string;
+  action_id: string | null;
+  nullifier: string | null;
+  ticket_commitment: string | null;
+  status: RedemptionStatus;
+  payload: string | null;
+  status_token_hash: string | null;
+  tx_hash: string | null;
+  tx_nonce: number | null;
+  raw_tx: string | null;
+  reserved_wei: string | null;
+  spent_wei: string | null;
+  reason: string | null;
+  attempts: number;
+  lease_until: number | null;
+  created_at: number;
+  updated_at: number;
+}
+
+export interface Payloads {
+  create_gate: { salt: Hex; root: string; snapshotHash: Hex; policyHash: Hex };
+  register_action: { actionId: Hex; deadline: number; capacity: number };
+  advance_root: { expectedEpoch: number; nextRoot: string; nextSnapshotHash: Hex };
+  set_paused: { paused: boolean };
+  redeem: { actionId: Hex; epoch: number; nullifier: string; ticketCommitment: Hex; points: string[] };
+}
+
+export async function createOperation<K extends OperationKind>(
+  env: Env,
+  input: { kind: K; gateId: string; payload: Payloads[K]; actionId?: string; nullifier?: string; ticketCommitment?: string; statusTokenHash?: string }
+): Promise<string> {
+  const id = randomHex(16).slice(2);
+  const at = now();
+  await env.DB.prepare(
+    `INSERT INTO operations (id, seq, kind, gate_id, action_id, nullifier, ticket_commitment, status, payload, status_token_hash, created_at, updated_at)
+     VALUES (?1, (SELECT COALESCE(MAX(seq), 0) + 1 FROM operations), ?2, ?3, ?4, ?5, ?6, 'queued', ?7, ?8, ?9, ?9)`
+  )
+    .bind(id, input.kind, input.gateId, input.actionId ?? null, input.nullifier ?? null, input.ticketCommitment ?? null, JSON.stringify(input.payload), input.statusTokenHash ?? null, at)
+    .run();
+  await enqueue(env, id);
+  return id;
+}
+
+/** A failed send is recovered by the scheduled sweep, so it must not fail the request. */
+export async function enqueue(env: Env, operationId: string, delaySeconds = 0, hop = 0): Promise<void> {
+  try {
+    await env.JOBS.send({ operationId, hop }, delaySeconds ? { delaySeconds } : undefined);
+  } catch {
+    console.warn(JSON.stringify({ event: 'enqueue_failed' }));
+  }
+}
+
+const MIN_GAS_PRICE = 100_000_000n;
+
+const REVERT_REASONS: Record<string, ErrorCode> = {
+  AlreadyRedeemed: 'NULLIFIER_USED',
+  BadProof: 'BAD_PROOF',
+  StaleEpoch: 'STALE_ROOT',
+  StaleExpectation: 'STALE_ROOT',
+  GateIsPaused: 'GATE_PAUSED',
+  ActionClosed: 'ACTION_CLOSED',
+  CapacityReached: 'CAPACITY_REACHED'
+};
+
+function revertReason(error: unknown): ErrorCode | 'REVERTED' | null {
+  if (!(error instanceof BaseError)) return null;
+  const revert = error.walk((e) => e instanceof ContractFunctionRevertedError || (e as { name?: string }).name === 'CallExecutionError');
+  if (revert instanceof ContractFunctionRevertedError) return REVERT_REASONS[revert.data?.errorName ?? ''] ?? 'REVERTED';
+  return /revert/i.test(error.message) ? 'REVERTED' : null;
+}
+
+async function buildCall(env: Env, client: PublicClient, op: OperationRow): Promise<{ to: Address; data: Hex }> {
+  if (!env.ISSUER_SIGNING_KEY) throw new ApiError('NOT_CONFIGURED');
+  const contracts = contractsOf(env);
+  const gateId = op.gate_id as Hex;
+  const issuer = privateKeyToAccount(env.ISSUER_SIGNING_KEY as Hex);
+  const nonceNow = async () =>
+    (await client.readContract({ address: contracts.registry, abi: gateRegistryAbi, functionName: 'getGate', args: [gateId] }));
+
+  switch (op.kind) {
+    case 'create_gate': {
+      const p = JSON.parse(op.payload!) as Payloads['create_gate'];
+      const signature = await issuer.signTypedData({
+        domain: registryDomain(contracts.registry, CHAIN_ID),
+        types: registryTypes,
+        primaryType: 'CreateGate',
+        message: { salt: p.salt, root: BigInt(p.root), snapshotHash: p.snapshotHash, policyHash: p.policyHash }
+      });
+      return { to: contracts.registry, data: encodeFunctionData({ abi: gateRegistryAbi, functionName: 'createGate', args: [issuer.address, p.salt, BigInt(p.root), p.snapshotHash, p.policyHash, signature] }) };
+    }
+    case 'register_action': {
+      const p = JSON.parse(op.payload!) as Payloads['register_action'];
+      const signature = await issuer.signTypedData({
+        domain: actionGateDomain(contracts.actionGate, CHAIN_ID),
+        types: actionGateTypes,
+        primaryType: 'RegisterAction',
+        message: { gateId, actionId: p.actionId, deadline: BigInt(p.deadline), capacity: p.capacity }
+      });
+      return { to: contracts.actionGate, data: encodeFunctionData({ abi: actionGateAbi, functionName: 'registerAction', args: [gateId, p.actionId, BigInt(p.deadline), p.capacity, signature] }) };
+    }
+    case 'advance_root': {
+      const p = JSON.parse(op.payload!) as Payloads['advance_root'];
+      const gate = await nonceNow();
+      const signature = await issuer.signTypedData({
+        domain: registryDomain(contracts.registry, CHAIN_ID),
+        types: registryTypes,
+        primaryType: 'AdvanceRoot',
+        message: { gateId, expectedOldRoot: gate.root, expectedEpoch: BigInt(p.expectedEpoch), nextRoot: BigInt(p.nextRoot), nextSnapshotHash: p.nextSnapshotHash, nonce: gate.nonce }
+      });
+      return { to: contracts.registry, data: encodeFunctionData({ abi: gateRegistryAbi, functionName: 'advanceRoot', args: [gateId, gate.root, BigInt(p.expectedEpoch), BigInt(p.nextRoot), p.nextSnapshotHash, signature] }) };
+    }
+    case 'set_paused': {
+      const p = JSON.parse(op.payload!) as Payloads['set_paused'];
+      const gate = await nonceNow();
+      const signature = await issuer.signTypedData({
+        domain: registryDomain(contracts.registry, CHAIN_ID),
+        types: registryTypes,
+        primaryType: 'SetPaused',
+        message: { gateId, paused: p.paused, nonce: gate.nonce }
+      });
+      return { to: contracts.registry, data: encodeFunctionData({ abi: gateRegistryAbi, functionName: 'setPaused', args: [gateId, p.paused, signature] }) };
+    }
+    case 'redeem': {
+      const p = JSON.parse(op.payload!) as Payloads['redeem'];
+      const points = p.points.map(BigInt) as [bigint, bigint, bigint, bigint, bigint, bigint, bigint, bigint];
+      return { to: contracts.actionGate, data: encodeFunctionData({ abi: actionGateAbi, functionName: 'redeem', args: [gateId, p.actionId, BigInt(p.epoch), BigInt(p.nullifier), p.ticketCommitment, points] }) };
+    }
+  }
+}
+
+async function finish(env: Env, op: OperationRow, status: 'confirmed' | 'rejected', fields: { reason?: string; spentWei?: bigint } = {}): Promise<void> {
+  await env.DB.prepare(
+    `UPDATE operations SET status = ?2, reason = ?3, spent_wei = ?4, payload = NULL, raw_tx = NULL, reserved_wei = NULL, lease_until = NULL, updated_at = ?5
+     WHERE id = ?1 AND status NOT IN ('confirmed','rejected')`
+  )
+    .bind(op.id, status, fields.reason ?? null, fields.spentWei?.toString() ?? null, now())
+    .run();
+  if (status === 'confirmed' && (op.kind === 'advance_root' || op.kind === 'create_gate')) {
+    await env.DB.prepare(
+      `UPDATE epochs SET anchored_at = ?2, tx_hash = ?3 WHERE gate_id = ?1 AND anchored_at IS NULL
+       AND epoch = (SELECT MAX(epoch) FROM epochs WHERE gate_id = ?1)`
+    )
+      .bind(op.gate_id, now(), op.tx_hash)
+      .run();
+  }
+}
+
+async function spentAndReserved(env: Env): Promise<bigint> {
+  // Summed in JS: wei amounts can exceed SQLite's 64-bit integers.
+  const rows = await env.DB.prepare('SELECT spent_wei, reserved_wei FROM operations WHERE spent_wei IS NOT NULL OR reserved_wei IS NOT NULL').all<{ spent_wei: string | null; reserved_wei: string | null }>();
+  return rows.results.reduce((total, r) => total + BigInt(r.spent_wei ?? r.reserved_wei ?? '0'), 0n);
+}
+
+async function reconcile(env: Env, client: PublicClient, op: OperationRow): Promise<void> {
+  const hash = op.tx_hash as Hex;
+  const receipt = await client.getTransactionReceipt({ hash }).catch((error: Error) => {
+    if (error.name === 'TransactionReceiptNotFoundError') return null;
+    throw new ApiError('CHAIN_UNAVAILABLE');
+  });
+  if (receipt) {
+    const finalized = await client.getBlock({ blockTag: 'finalized' });
+    if (receipt.blockNumber > finalized.number) return;
+    const spentWei = receipt.gasUsed * receipt.effectiveGasPrice;
+    if (receipt.status === 'success') {
+      if (op.kind === 'redeem' && parseEventLogs({ abi: actionGateAbi, logs: receipt.logs, eventName: 'Redeemed' }).length !== 1) {
+        return finish(env, op, 'rejected', { reason: 'INTERNAL', spentWei });
+      }
+      return finish(env, op, 'confirmed', { spentWei });
+    }
+    return finish(env, op, 'rejected', { reason: op.kind === 'redeem' && (await redeemedElsewhere(env, client, op)) ? 'NULLIFIER_USED' : 'REVERTED', spentWei });
+  }
+
+  const relayer = privateKeyToAccount(env.RELAYER_PRIVATE_KEY as Hex);
+  const used = await client.getTransactionCount({ address: relayer.address, blockTag: 'finalized' });
+  if (used > op.tx_nonce!) {
+    // Another transaction took this nonce, so ours can never be included.
+    if (op.kind === 'redeem' && (await redeemedElsewhere(env, client, op))) return finish(env, op, 'confirmed', { spentWei: 0n });
+    await env.DB.prepare(`UPDATE operations SET status = 'queued', tx_hash = NULL, tx_nonce = NULL, raw_tx = NULL, reserved_wei = NULL, updated_at = ?2 WHERE id = ?1`)
+      .bind(op.id, now())
+      .run();
+    return;
+  }
+  await env.DB.prepare(`UPDATE operations SET status = 'reconciling', updated_at = ?2 WHERE id = ?1`).bind(op.id, now()).run();
+  await client.sendRawTransaction({ serializedTransaction: op.raw_tx as Hex }).catch(() => undefined);
+}
+
+/** True when this exact ticket is already recorded, e.g. a copied proof landed first. */
+async function redeemedElsewhere(env: Env, client: PublicClient, op: OperationRow): Promise<boolean> {
+  const { actionGate } = contractsOf(env);
+  const ticket = await client.readContract({
+    address: actionGate,
+    abi: actionGateAbi,
+    functionName: 'ticketOf',
+    args: [op.gate_id as Hex, op.action_id as Hex, BigInt(op.nullifier!)],
+    blockTag: 'finalized'
+  });
+  return ticket === op.ticket_commitment;
+}
+
+async function submit(env: Env, client: PublicClient, op: OperationRow): Promise<void> {
+  if (!env.RELAYER_PRIVATE_KEY) throw new ApiError('NOT_CONFIGURED');
+  const relayer = privateKeyToAccount(env.RELAYER_PRIVATE_KEY as Hex);
+  const call = await buildCall(env, client, op);
+
+  let gas: bigint;
+  try {
+    await client.call({ account: relayer.address, ...call });
+    gas = await client.estimateGas({ account: relayer.address, ...call });
+  } catch (error) {
+    const reason = revertReason(error);
+    if (!reason) throw new ApiError('CHAIN_UNAVAILABLE');
+    if (op.kind === 'redeem' && reason === 'NULLIFIER_USED' && (await redeemedElsewhere(env, client, op))) return finish(env, op, 'confirmed', { spentWei: 0n });
+    return finish(env, op, 'rejected', { reason });
+  }
+
+  const gasLimit = (gas * 12n) / 10n;
+  // BSC testnet rejects transactions priced below 0.1 gwei, and some nodes report 0.
+  const quoted = await client.getGasPrice();
+  const gasPrice = quoted > MIN_GAS_PRICE ? quoted : MIN_GAS_PRICE;
+  const reserved = gasLimit * gasPrice;
+  if ((await spentAndReserved(env)) + reserved > BigInt(env.RELAYER_MAX_GAS_BUDGET_WEI || '0')) {
+    return finish(env, op, 'rejected', { reason: 'BUDGET_EXHAUSTED' });
+  }
+  if ((await client.getBalance({ address: relayer.address })) < reserved) return; // stays queued until funded
+
+  const nonce = await client.getTransactionCount({ address: relayer.address, blockTag: 'pending' });
+  const raw = await relayer.signTransaction({ chainId: CHAIN_ID, type: 'legacy', to: call.to, data: call.data, gas: gasLimit, gasPrice, nonce, value: 0n });
+  await env.DB.prepare(
+    `UPDATE operations SET status = 'submitted', tx_hash = ?2, tx_nonce = ?3, raw_tx = ?4, reserved_wei = ?5, attempts = attempts + 1, updated_at = ?6 WHERE id = ?1 AND status = 'queued'`
+  )
+    .bind(op.id, keccak256(raw), nonce, raw, reserved.toString(), now())
+    .run();
+  // If this throws, the sweep rebroadcasts the stored bytes.
+  await client.sendRawTransaction({ serializedTransaction: raw }).catch(() => undefined);
+}
+
+/**
+ * Advances the oldest open operation. Safe to call concurrently and repeatedly: a database lease
+ * admits one worker, and every step is idempotent. 'open' means this call did a step and work remains;
+ * 'busy' means another worker holds the lease.
+ */
+export async function pump(env: Env): Promise<'idle' | 'open' | 'busy'> {
+  const holder = randomHex(16);
+  const at = now();
+  const lock = await env.DB.prepare('UPDATE relayer_lock SET holder = ?1, expires_at = ?2 WHERE id = 1 AND expires_at < ?3').bind(holder, at + 45, at).run();
+  if (lock.meta.changes !== 1) return 'busy';
+  try {
+    const op = await env.DB.prepare(`SELECT * FROM operations WHERE status IN ('submitted','reconciling','queued') ORDER BY CASE status WHEN 'queued' THEN 1 ELSE 0 END, seq LIMIT 1`).first<OperationRow>();
+    if (!op) return 'idle';
+    const client = rpc(env);
+    await assertDeploymentIdentity(env, client);
+    if (op.status === 'queued') await submit(env, client, op);
+    else await reconcile(env, client, op);
+    const open = await env.DB.prepare(`SELECT 1 AS one FROM operations WHERE status IN ('submitted','reconciling','queued') LIMIT 1`).first();
+    return open === null ? 'idle' : 'open';
+  } finally {
+    await env.DB.prepare('UPDATE relayer_lock SET holder = NULL, expires_at = 0 WHERE id = 1 AND holder = ?1').bind(holder).run();
+  }
+}
+
+export const relayerAddress = (env: Env): Address | null =>
+  env.RELAYER_PRIVATE_KEY ? privateKeyToAccount(env.RELAYER_PRIVATE_KEY as Hex).address : null;
+export const issuerAddress = (env: Env): Address | null =>
+  env.ISSUER_SIGNING_KEY ? privateKeyToAccount(env.ISSUER_SIGNING_KEY as Hex).address : null;

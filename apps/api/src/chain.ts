@@ -1,0 +1,122 @@
+/**
+ * Read side of BNB testnet. Every security decision uses one pinned finalized block, after
+ * checking chain id and deployed bytecode. Any disagreement or RPC error closes access.
+ */
+import { createPublicClient, http, keccak256, isAddress, type Address, type Hex, type PublicClient } from 'viem';
+import { bscTestnet } from 'viem/chains';
+import { actionGateAbi, gateRegistryAbi, semaphoreVerifierAbi } from '@saesame/contracts';
+import { CHAIN_ID, TREE_DEPTH } from '@saesame/types';
+import { ApiError, type Env } from './env.ts';
+
+export interface Contracts {
+  registry: Address;
+  actionGate: Address;
+  verifier: Address;
+}
+
+export function contractsOf(env: Env): Contracts {
+  const { GATE_REGISTRY_ADDRESS: registry, ACTION_GATE_ADDRESS: actionGate, SEMAPHORE_VERIFIER_ADDRESS: verifier } = env;
+  if (!isAddress(registry ?? '') || !isAddress(actionGate ?? '') || !isAddress(verifier ?? '')) throw new ApiError('NOT_CONFIGURED');
+  return { registry: registry as Address, actionGate: actionGate as Address, verifier: verifier as Address };
+}
+
+export function rpc(env: Env): PublicClient {
+  if (!env.BSC_TESTNET_RPC_URL) throw new ApiError('NOT_CONFIGURED');
+  return createPublicClient({
+    chain: bscTestnet,
+    transport: http(env.BSC_TESTNET_RPC_URL, { timeout: 8_000, retryCount: 1 }),
+    batch: { multicall: false }
+  });
+}
+
+/** Wraps RPC failures so callers cannot confuse "unreachable" with "false". */
+export async function read<T>(work: Promise<T>): Promise<T> {
+  try {
+    return await work;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new ApiError('CHAIN_UNAVAILABLE');
+  }
+}
+
+let identityCheckedAt = 0;
+let identityKey = '';
+
+export async function assertDeploymentIdentity(env: Env, client: PublicClient): Promise<Contracts> {
+  const contracts = contractsOf(env);
+  const key = `${env.CONTRACT_CODE_HASHES}|${contracts.registry}|${contracts.actionGate}|${contracts.verifier}`;
+  if (key === identityKey && Date.now() - identityCheckedAt < 300_000) return contracts;
+  const expected = new Map(
+    (env.CONTRACT_CODE_HASHES ?? '').split(',').map((pair) => pair.split('=') as [string, string])
+  );
+  if ((await read(client.getChainId())) !== CHAIN_ID) throw new ApiError('CHAIN_UNAVAILABLE');
+  for (const name of ['registry', 'actionGate', 'verifier'] as const) {
+    const code = await read(client.getCode({ address: contracts[name] }));
+    if (!code || keccak256(code) !== expected.get(name)) throw new ApiError('NOT_CONFIGURED');
+  }
+  identityKey = key;
+  identityCheckedAt = Date.now();
+  return contracts;
+}
+
+export interface GateState {
+  blockNumber: bigint;
+  issuer: Address;
+  epoch: number;
+  paused: boolean;
+  root: bigint;
+  snapshotHash: Hex;
+  policyHash: Hex;
+  nonce: bigint;
+}
+
+export async function finalizedGate(env: Env, client: PublicClient, gateId: Hex): Promise<GateState> {
+  const { registry } = await assertDeploymentIdentity(env, client);
+  const block = await read(client.getBlock({ blockTag: 'finalized' }));
+  let gate;
+  try {
+    gate = await client.readContract({ address: registry, abi: gateRegistryAbi, functionName: 'getGate', args: [gateId], blockNumber: block.number });
+  } catch (error) {
+    if (String((error as Error).message).includes('UnknownGate')) throw new ApiError('NOT_FOUND');
+    throw new ApiError('CHAIN_UNAVAILABLE');
+  }
+  return {
+    blockNumber: block.number,
+    issuer: gate.issuer,
+    epoch: Number(gate.epoch),
+    paused: gate.paused,
+    root: gate.root,
+    snapshotHash: gate.snapshotHash,
+    policyHash: gate.policyHash,
+    nonce: gate.nonce
+  };
+}
+
+/** `signals` must be derived by the caller from its own state. */
+export async function verifyProofOnChain(
+  env: Env,
+  client: PublicClient,
+  blockNumber: bigint,
+  points: { a: readonly [bigint, bigint]; b: readonly (readonly [bigint, bigint])[]; c: readonly [bigint, bigint] },
+  signals: readonly [bigint, bigint, bigint, bigint]
+): Promise<boolean> {
+  const { verifier } = contractsOf(env);
+  const b = points.b as readonly [readonly [bigint, bigint], readonly [bigint, bigint]];
+  return read(
+    client.readContract({
+      address: verifier,
+      abi: semaphoreVerifierAbi,
+      functionName: 'verifyProof',
+      args: [points.a, b, points.c, signals, BigInt(TREE_DEPTH)],
+      blockNumber
+    })
+  );
+}
+
+export async function actionState(env: Env, client: PublicClient, gateId: Hex, actionId: Hex, blockNumber: bigint) {
+  const { actionGate } = contractsOf(env);
+  const action = await read(
+    client.readContract({ address: actionGate, abi: actionGateAbi, functionName: 'getAction', args: [gateId, actionId], blockNumber })
+  );
+  return { deadline: Number(action.deadline), capacity: action.capacity, redeemed: action.redeemed };
+}

@@ -23,6 +23,7 @@ export const ERRORS = {
   BUDGET_EXHAUSTED: [503, false, 'The relayer reached its testnet gas budget.'],
   INVITE_INVALID: [403, false, 'The invitation is unknown or already used.'],
   RATE_LIMITED: [429, true, 'Too many requests. Try again shortly.'],
+  UPDATE_IN_PROGRESS: [409, true, 'A membership update is already waiting for the chain.'],
   CHAIN_UNAVAILABLE: [503, true, 'BNB testnet could not be read. Access stays closed.'],
   NOT_CONFIGURED: [503, false, 'The service is not fully configured.'],
   INTERNAL: [500, true, 'Something failed. Nothing was granted.']
@@ -57,7 +58,9 @@ export const redemptionRequest = z.strictObject({
   epoch: z.number().int().positive(),
   nullifier: decimal,
   ticketCommitment: bytes32,
-  points
+  points,
+  /** Hex SHA-256 of a status token the client generates and keeps. */
+  statusHash: z.string().regex(/^[0-9a-f]{64}$/)
 });
 export const enrollmentRequest = z.strictObject({ invite: z.string().regex(/^[A-Za-z0-9_-]{43}$/), commitment: decimal });
 

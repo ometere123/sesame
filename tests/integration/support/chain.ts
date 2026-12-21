@@ -14,9 +14,9 @@ export const ARTIFACTS = {
   zkey: new URL('../../../apps/web/public/artifacts/semaphore-10.zkey', import.meta.url).pathname
 };
 
-export async function startChain(port: number) {
+export async function startChain(port: number, extraArgs: string[] = []) {
   const url = `http://127.0.0.1:${port}`;
-  const process_: ChildProcess = spawn(ANVIL, ['--chain-id', '97', '--port', String(port), '--silent'], { stdio: 'ignore' });
+  const process_: ChildProcess = spawn(ANVIL, ['--chain-id', '97', '--port', String(port), '--silent', ...extraArgs], { stdio: 'ignore' });
   const chain = defineChain({ id: 97, name: 'local-97', nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, rpcUrls: { default: { http: [url] } } });
   const publicClient = createPublicClient({ chain, transport: http(url), pollingInterval: 50 });
   for (let i = 0; ; i++) {
