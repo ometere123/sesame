@@ -1,0 +1,100 @@
+<project name="Saesame">
+  <mission>
+    Build a genuine, evidence-backed, privacy-first BNB Chain app and reusable SDK for the Nym hackathon. The product is Saesame: privacy-preserving recurring access with local anonymous membership proofs, onchain BNB eligibility-root provenance, and Nym-routed BNB RPC, policy, and verification traffic. Read docs/PRD.md as the definitive requirements baseline. Do not treat this request as permission to invent evidence, deploy real funds, or make unsupported anonymity claims.
+  </mission>
+  <working_style>
+    Act as a rigorous product founder, senior full-stack/protocol engineer, cryptography integration reviewer, adversarial tester, and commercial operator. Favor measurable verified results over a glossy demo. Work end to end in this repository; make incremental commits/PRs, implement the code, run all available checks, correct failures, and accurately report blockers. Do not imitate, claim endorsement from, or attribute code to Jennycruzy, Emin Karagoz, Dappest or winsznx. Use their publicly observable high standards of reusable infrastructure, honest receipts, threat models, robust UX and reproducible demo evidence as an evaluation benchmark.
+  </working_style>
+  <authoritative_sources>
+    <source purpose="hackathon">https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon</source>
+    <source purpose="nym-sdk">https://nym.com/docs/developers</source>
+    <source purpose="nym-routing">https://nym.com/docs/developers/routing-report</source>
+    <source purpose="nym-exits">https://nym.com/docs/developers/exit-security</source>
+    <source purpose="bnb-rpc">https://docs.bnbchain.org/bnb-smart-chain/developers/json_rpc/json-rpc-endpoint/</source>
+    <source purpose="w3c-baseline">https://www.w3.org/TR/vc-bitstring-status-list/</source>
+    <source purpose="claude-code-cloud">https://code.claude.com/docs/en/claude-code-on-the-web</source>
+    <source purpose="proof-scope">https://docs.semaphore.pse.dev/guides/proofs</source>
+    <source purpose="contract-verification">https://docs.semaphore.pse.dev/technical-reference/contracts</source>
+      <source purpose="cloudflare-limits">https://developers.cloudflare.com/workers/platform/limits/</source>
+    <source purpose="cloudflare-d1">https://developers.cloudflare.com/d1/sql-api/sql-statements/</source>
+    <source purpose="cloudflare-queues">https://developers.cloudflare.com/queues/platform/limits/</source>
+  </authoritative_sources>
+  <non_negotiable_constraints>
+    <rule id="privacy">Do not use native fetch/axios/ethers default provider for any flow classified as protected. Route via a deliberately initialized Nym transport and fail closed when it is unavailable. Identify and disclose unavoidable clearnet bootstrap/CDN/wallet-extension flows. TLS is mandatory for mixnet exit traffic. Do not pretend the mixnet hides payload-identifying cookies, account names or public blockchain state.</rule>
+    <rule id="cryptography">Use a well-reviewed, version-pinned anonymous group membership/zero-knowledge stack, ideally Semaphore-compatible only if BSC compatibility is confirmed. Never invent custom cryptographic primitives, verification keys, anonymous guarantees or chain deployments. Browser locally generates and retains holder secret. Verify onchain roots and bind challenges to origin, gate, chainId, epoch, audience and purpose.</rule>
+    <rule id="security">No production or real-value mainnet deploy; BSC testnet chainId 97 only. Never reveal/upload/commit seed phrases, private keys, identities or raw proof witnesses. Existing DEPLOYER_PRIVATE_KEY is owner-configured; verify presence without value disclosure, use only a reviewed environment-reference signer on chain 97 after owner confirms funding and capped transaction scope. Never copy it to Worker, Vercel or repo. No dangerous shell scripts or broad privilege escalation. Unit/race/integration tests gate merge.</rule>
+    <rule id="integrity">No fake SDK calls, invented logs, fabricated measurements, pretend traffic screenshots, dummy contract interactions presented as real, unsupported acceptance tests, silent stub fallbacks, or omitted limitations. Put explicit NOT IMPLEMENTED where necessary.</rule>
+    <rule id="scope">Mandatory: real BSC root, local anonymous membership proof, authenticated snapshot and actual protected content, one-use onchain ActionGate ticket through relayer, Nym protected flows F1–F6, reproducible routing evidence, independently hosted SDK consumer. A blocked item remains incomplete. No feature substitution without documenting scope reduction.</rule>
+    <rule id="architecture">Keep issuance identity data isolated from verifier logs. No persistent holder identifier in signed capability unless a documented customer requirement overrides anonymity. Short expiry, atomic challenge consumption, scoped nullifiers, clear revocation freshness and failure states.</rule>
+    <rule id="action-invariant">Compute a redemption scope fixed across epochs, root updates, challenges and relayers; current epoch/root belongs in bound message and exact-current-root verification, not nullifier scope. Enforce one-use per credential (not unique human); freeze replacement credentials in campaign pilot. Bind ticket commitment and action, use non-financial testnet ticket only.</rule>
+    <rule id="privacy-completion">Fetch identical whole-group snapshot via Nym, verify digest and reconstruct root locally before finding local witness. Protect actual content, submit/status and all library subrequests via mixnet. Do not use per-leaf lookup, redirect, URL token, personalized SSR or native fallback. Separate public shell/API origins.</rule>
+    <rule id="hosting-locked">Vercel is the only frontend hosting provider including the independent package consumer. Nym is the only holder transport for F1–F6; fail closed and report blockers rather than downgrade. Cloudflare Workers plus Hono primary backend; no unapproved spend, deployment or fallback. Render is only a separately approved backend migration.</rule>
+    <rule id="cloudflare-state">D1 authoritative state with primary-consistent security reads and atomic conditional claims; private R2; Queue carries operation IDs; persistent outbox and transaction reconciliation; no dual writers. Supabase PostgreSQL and private Supabase Storage only after controlled, validated migration of the affected service. Cron three UTC schedules, external cron-job.org only for unavailable slots with authenticated POST, bounded job leases and no duplicated schedules.</rule>
+    <rule id="worker-preflight">Before full build measure actual deployed Worker CPU/memory and real browser Nym to Worker, real BSC verifier eth_call for valid/invalid/stale proof, actual relayer signing and concurrency. Read finalized root and verify expected public inputs from server policy, pinned chain/contract and block. No gas transaction required for normal authorization but ActionGate transaction mandatory. RPC metadata limitations explicit. Fail closed when RPC or Nym unavailable.</rule>
+    <rule id="owner-handoff">Read OWNER_SETUP_AND_HANDOFF.md and public setup sheet if supplied. Owner reports provider authorizations are already granted and DEPLOYER_PRIVATE_KEY is configured in the secure environment; funding is pending until verified. Never print, inspect raw, paste, commit, export or ask for the deployer secret. A reviewed testnet-only signing command may consume it by environment reference without revealing it. Claude generates four new service secrets with approved CSPRNG and library-defined formats and provisions them directly in Cloudflare using authorized scoped secret management. Ask only for missing scopes, funding, gas cap or transaction approval and public metadata. Verify account access without exposing credentials.</rule>
+    <rule id="owner-ready">Platform integrations are owner-reported authorized; verify scopes and resource names, provision intended free-tier infrastructure without repeat authorization requests for working integrations. Owner-configured DEPLOYER_PRIVATE_KEY may be consumed by reference by approved chain-97 signer only, never printed. Generate RELAYER_PRIVATE_KEY, ISSUER_SIGNING_KEY, CAPABILITY_SIGNING_PRIVATE_KEY and ADMIN_AUTH_SECRET securely; use direct non-disclosing provider secret input and approved crypto formats. Preserve existing secrets absent explicit rotation. Return only public relayer address and status, ask for testnet funding and capped transaction approval. Never spend real funds or upload deployer key to any provider.</rule>
+    <rule id="object-storage">R2 primary; private Supabase Storage is fallback via independently approved controlled migration, verified object digests and access tests. Worker reads private object server-side after current-root authorization and streams through Nym. Never return direct or signed storage URL or public bucket. DB and object-driver independent.</rule>
+  </non_negotiable_constraints>
+  <phase number="0" name="inspect_and_preflight" mandatory="true">
+    <task>Read existing repository and docs/PRD.md. Create docs/PREFLIGHT.md documenting current environment, installed versions, deployment limits, assumptions, sources and exact SDK behavior, with source URLs and commands.</task>
+    <task>Verify actual Nym mix-fetch package and initialization with a tiny live network test. Test BSC testnet eth_chainId (97) and a real eth_call via mixFetch. Explicitly verify live Nym route where available; if cloud environment blocks dynamic WebSockets, record why and create a separate local/CI routing validation path rather than simulating success.</task>
+    <task>Evaluate suitable reviewed proof SDK/version, group root, onchain BSC verifier and browser WASM performance. Check license, prover/verifier public inputs, hashing, root publication and revoked-member handling. Do not pin imagined packages or versions.</task>
+    <task>Compare W3C cached status-list + direct RPC baseline with Nym routing and write an honest incremental benefit/latency hypothesis. Create a blocker log with decisions, risks, dependencies and acceptance commands.</task>
+    <exit>Typed source-verified stack proposal; real small connectivity tests; explicit green/yellow/red capabilities. If prerequisites fail, propose the narrowest honest scope and document unimplemented functions.</exit>
+    <task>Preflight browser CSP blocking protected-origin direct requests, Nym gateway and all F1–F6 network paths, canonical group snapshot, verifier deployment on BSC testnet; initiate integrator outreach.</task>
+  </phase>
+  <phase number="1" name="repo_and_contracts">
+    <task>Create pnpm TypeScript monorepo: apps/web, apps/api, packages/nym-transport, packages/proofs, packages/sdk, packages/contracts, packages/types, tests/e2e, tests/security, tests/routing, docs and GitHub CI.</task>
+    <task>Implement GateRegistry contract with issuer-only root updates, monotonic epochs, expected-old-root optimistic concurrency, pause, policy hash and access history. Add Foundry authorization/fuzz/invariant tests. Deploy only on approved testnet after explicit request, then link genuine tx/contract details.</task>
+    <task>Create stable shared schemas; no exposure of holder private witness or issuer personal-to-commitment list in verification DB.</task>
+    <exit>Contract test suite passes locally and ABI/addresses are declared; no fabricated testnet transactions.</exit>
+    <task>Implement ActionGate immutable campaign config, current-root verification, stable scoped nullifier, bound ticket commitment, capacity and expiry. Test root-rotation duplicate denial, old-root denial and altered-ticket rejection.</task>
+  </phase>
+  <phase number="2" name="proofs_and_backend">
+    <task>Implement real member enrollment using holder-generated local commitment, issuer membership root updates and browser-local proofs with pinned library. Verify against BNB-anchored root, with challenge scope to prevent replay/linking across apps.</task>
+    <task>Implement API challenge issuance, atomic single-use consumption, proof verification, rate limits, signed 5-minute capability, root freshness, revocation and verified error taxonomy. Add D1 SQLite migrations, atomic conditional challenge consumption and negative/race tests; Supabase PostgreSQL adapter only through controlled migration. Verify real proof via pinned BSC verifier eth_call against trusted finalized registry state; never trust browser verdict.</task>
+    <task>Implement issuer admin UI only for test/synthetic eligibility; restrict secrets/operations. Add loss/re-enrollment path and accurate user messaging.</task>
+    <exit>Valid proof succeeds, invalid/revoked fails, same challenge in 10 concurrent requests yields exactly one success.</exit>
+    <task>Implement immutable epoch snapshot, local witness and real content authorization with current epoch check. Add isolated capped relayer with idempotent operation and receipt/reorg reconciliation. Never persist holder secret or send member-specific lookup.</task>
+  </phase>
+  <phase number="3" name="nym_transport_and_web">
+    <task>Build a strict `privacyFetch` facade backed by real Nym mix-fetch and setupMixTunnel, protected host allowlist, safe timeouts, explicit tunnel initialization/timeout indicator and fail-closed policy. No direct fallback; assert routing in browser harness.</task>
+    <task>Implement gate policy fetch, BNB eth_call read and proof verification submission across Nym, with a minimal and accessible user experience. Display unprotected flows/limitations without misleading claims.</task>
+    <task>Package TypeScript/React SDK and install into separate Vercel-hosted app from published tarball/package, no workspace aliases or internal API imports; demonstrate distinct configured audience, actual protected content and action. Seek independent developer reproduction; do not assert external adoption unless it is real.</task>
+    <exit>Independent package-only host and reference app both work; mandatory protected content and one-use testnet claim path work; outages stop sensitive requests.</exit>
+    <task>Run F1–F6 end-to-end through Nym; fetch and render inert data in generic shell (no direct redirects/assets/navigation); show fail closed for protected resource and redemption.</task>
+  </phase>
+  <phase number="4" name="red_team_and_routing_evidence">
+    <task>Inventory all actual outbound requests including wallet, fonts, scripts, DNS/bootstrap/gateway, RPC and API. Classify mixnet/clearnet with reasons.</task>
+    <task>Compare public source IP reported by direct and mixnet echo service; where possible verify exit attribution. Run a native-fetch bypass injection and show blocked/detected outcome.</task>
+    <task>Benchmark at least three REAL BNB-related network flows, 30 measurements per route per flow where available, reporting cold start, direct vs mixnet, p50/p95, failures, retry counts and environment.</task>
+    <task>Run replay, root rollback, malicious proof, old epoch, scope confusion, issuer authorization, secret leakage, browser extension caveat, and network-down tests. Record outputs in docs/ROUTING_REPORT.md and docs/EVIDENCE.md.</task>
+    <exit>Reviewer can reconstruct every positive claim; limitations and incomplete test coverage visible.</exit>
+    <task>Implement pnpm evidence:collect and evidence:verify plus test:external-sdk. Measure F1/F4/F5 at minimum, inventory F1–F6, separate direct synthetic baseline from strict app, publish redacted traces and raw measurement values (not raw client IP, tokens, proof witness or real identity), SHA-256 manifest, scripts and repeat instructions.</task>
+  </phase>
+  <phase number="5" name="cloud_deploy_and_submission">
+    <task>Prepare Vercel-only frontend and second Vercel SDK application; Cloudflare Workers/Hono API, D1, private R2, Queues and Cron configuration without exposing secrets. Use provider bindings and pinned tooling. Render is only an owner-approved backend migration, not automatic. No frontend host or Nym transport fallback. Deploy only after owner-approved permissions. Add startup/health/backup/recovery instructions.</task>
+    <task>Create product landing page, API/SDK integration guide, architecture diagram, privacy threat model, source receipts, screenshots strictly from running app, three-minute demo script and README quickstart.</task>
+    <task>Prepare submission links: GitHub repo, live deployed website, X introduction draft, video pitch location; do not claim any was submitted without evidence.</task>
+    <task>Create docs/COMMERCIAL.md: buyer, wedge, unit economics, paid pilot hypothesis, competing cached-status-list baseline, adoption tests. Prioritize adoption by real external integrations.</task>
+    <exit>Verified testnet root and real ActionGate receipt, proof and protected content flows, F1–F6 coverage and &gt;=3 measured comparisons, independent SDK host and redacted evidence. Publish genuine four submission links when owner authorizes. Report any failed release gate as incomplete.</exit>
+  </phase>
+  <required_test_matrix>
+    <test>Valid/invalid group membership and proof tampering</test>
+    <test>Epoch revocation, stale root and reorg behavior</test>
+    <test>Concurrent replay against one-use challenge</test>
+    <test>Origin, audience, gate, action and chainId binding</test>
+    <test>Nym down, cold start, timeout, direct-path injection</test>
+    <test>Three real flows, source IP direct/mix, bypass trace and p50/p95 measurements</test>
+    <test>No personal identity, holder secret, private witness or stable pseudonym in verifier access logs</test>
+    <test>Clean external SDK integration and BNB contract preflight</test>
+    <test>Stable scope across root changes, current-root rejection, copied or modified ticket proof, relayer unknown/reorg retry, immutable campaign eligibility</test>
+    <test>Identical whole-group snapshot &amp; local witness; malicious snapshot, direct resource/redirect/subresource bypass; stale capability; clean separate host package installation</test>
+  </required_test_matrix>
+  <reporting_contract>
+    At the end of each phase, provide: files changed; commands executed; exact tests passed/failed; contract addresses/transactions only if genuine; screenshots/evidence artifact paths only if created; security/privacy caveats; open blockers; next step. If the cloud VM cannot reach Nym gateways, distinguish SOURCE CODE COMPLETE from LIVE ROUTING VERIFIED. Do not ask for credentials in chat; instruct the owner to configure the cloud provider's secret manager. When product and infrastructure decisions conflict, prioritize security and truthful evidence.
+  </reporting_contract>
+  <first_action>
+    Start with Phase 0. Read docs/PRD.md. Discover and report exact installed Nym and proof SDK versions, perform the smallest genuinely live Nym-routed BNB testnet call available, create docs/PREFLIGHT.md, and propose an incremental, executable plan. Do not begin building an elaborate frontend until that integration preflight is green.
+  </first_action>
+</project>

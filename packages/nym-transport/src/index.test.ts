@@ -1,0 +1,124 @@
+// Policy tests for the transport. The driver here is a TEST DOUBLE: these tests
+// say nothing about real mixnet routing (see tests/routing for that).
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPrivacyTransport, TransportError, type MixDriver } from './index.ts';
+
+function double(overrides: Partial<MixDriver> = {}): MixDriver & { calls: string[] } {
+  const calls: string[] = [];
+  return {
+    calls,
+    setup: async () => {},
+    state: async () => 'ready',
+    disconnect: async () => {},
+    fetch: async (url) => {
+      calls.push(url);
+      return new Response('{"ok":true}', { status: 200 });
+    },
+    ...overrides
+  };
+}
+
+const ORIGIN = 'https://api.example';
+let platformFetch: ReturnType<typeof vi.fn>;
+
+beforeEach(() => {
+  platformFetch = vi.fn(async () => new Response('direct'));
+  vi.stubGlobal('fetch', platformFetch);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const codeOf = async (work: Promise<unknown>) => {
+  try {
+    await work;
+  } catch (error) {
+    expect(error).toBeInstanceOf(TransportError);
+    return (error as TransportError).code;
+  }
+  throw new Error('expected rejection');
+};
+
+describe('privacyFetch fail-closed policy', () => {
+  it('blocks before the tunnel is ready and never touches platform fetch', async () => {
+    const driver = double();
+    const t = createPrivacyTransport({ allowedOrigins: [ORIGIN], driver });
+    expect(await codeOf(t.privacyFetch(`${ORIGIN}/v1/x`))).toBe('TUNNEL_UNAVAILABLE');
+    expect(driver.calls).toEqual([]);
+    expect(platformFetch).not.toHaveBeenCalled();
+  });
+
+  it('stays blocked when setup fails', async () => {
+    const t = createPrivacyTransport({ allowedOrigins: [ORIGIN], driver: double({ setup: async () => { throw new Error('gateway'); } }) });
+    expect(await codeOf(t.connect())).toBe('TUNNEL_UNAVAILABLE');
+    expect(t.status).toBe('failed');
+    expect(await codeOf(t.privacyFetch(`${ORIGIN}/v1/x`))).toBe('TUNNEL_UNAVAILABLE');
+    expect(platformFetch).not.toHaveBeenCalled();
+  });
+
+  it('blocks when the tunnel drops mid-session', async () => {
+    let state = 'ready';
+    const t = createPrivacyTransport({ allowedOrigins: [ORIGIN], driver: double({ state: async () => state }) });
+    await t.connect();
+    state = 'failed';
+    expect(await codeOf(t.privacyFetch(`${ORIGIN}/v1/x`))).toBe('TUNNEL_UNAVAILABLE');
+    expect(platformFetch).not.toHaveBeenCalled();
+  });
+
+  it('does not retry or fall back when the mixnet request errors', async () => {
+    let attempts = 0;
+    const t = createPrivacyTransport({
+      allowedOrigins: [ORIGIN],
+      driver: double({ fetch: async () => { attempts++; throw new Error('reset'); } })
+    });
+    await t.connect();
+    expect(await codeOf(t.privacyFetch(`${ORIGIN}/v1/x`, { method: 'POST', body: '{}' }))).toBe('TUNNEL_UNAVAILABLE');
+    expect(attempts).toBe(1);
+    expect(platformFetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['plain http', 'http://api.example/v1'],
+    ['other host', 'https://evil.example/v1'],
+    ['lookalike suffix', 'https://api.example.evil.test/v1'],
+    ['other port', 'https://api.example:8443/v1'],
+    ['url credentials', 'https://user:pw@api.example/v1'],
+    ['relative', '/v1/x']
+  ])('refuses %s', async (_name, url) => {
+    const driver = double();
+    const t = createPrivacyTransport({ allowedOrigins: [ORIGIN], driver });
+    await t.connect();
+    expect(await codeOf(t.privacyFetch(url))).toBe('DESTINATION_NOT_ALLOWED');
+    expect(driver.calls).toEqual([]);
+  });
+
+  it('refuses redirects, oversize responses and cookie headers', async () => {
+    const redirect = createPrivacyTransport({
+      allowedOrigins: [ORIGIN],
+      driver: double({ fetch: async () => new Response(null, { status: 302, headers: { location: 'https://evil.example' } }) })
+    });
+    await redirect.connect();
+    expect(await codeOf(redirect.privacyFetch(`${ORIGIN}/a`))).toBe('REDIRECT_REFUSED');
+
+    const big = createPrivacyTransport({ allowedOrigins: [ORIGIN], maxResponseBytes: 4, driver: double() });
+    await big.connect();
+    expect(await codeOf(big.privacyFetch(`${ORIGIN}/a`))).toBe('RESPONSE_TOO_LARGE');
+    expect(await codeOf(big.privacyFetch(`${ORIGIN}/a`, { headers: { Cookie: 'x=1' } }))).toBe('REQUEST_NOT_ALLOWED');
+  });
+
+  it('times out a hung request', async () => {
+    const t = createPrivacyTransport({
+      allowedOrigins: [ORIGIN],
+      requestTimeoutMs: 20,
+      driver: double({ fetch: () => new Promise<Response>(() => {}) })
+    });
+    await t.connect();
+    expect(await codeOf(t.privacyFetch(`${ORIGIN}/a`))).toBe('TUNNEL_TIMEOUT');
+  });
+
+  it('reports origins only in events', async () => {
+    const events: string[] = [];
+    const t = createPrivacyTransport({ allowedOrigins: [ORIGIN], driver: double(), onEvent: (e) => events.push(JSON.stringify(e)) });
+    await t.connect();
+    await t.privacyFetch(`${ORIGIN}/v1/secret-path?q=1`, { headers: { authorization: 'Bearer token' } });
+    expect(events.join()).not.toMatch(/secret-path|Bearer|q=1/);
+  });
+});

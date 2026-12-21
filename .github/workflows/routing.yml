@@ -1,0 +1,34 @@
+name: routing
+
+# Live Nym checks need open egress to gateway port 9001, which the development
+# sandbox does not have. No secrets are used here.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/routing.yml
+      - packages/nym-transport/**
+      - tests/routing/**
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node tests/routing/run-probe.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preflight-nym
+          path: evidence/public/preflight-nym.json

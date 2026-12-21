@@ -1,0 +1,34 @@
+{
+  "name": "saesame",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "pnpm -r --if-present run typecheck && tsc -p tsconfig.json",
+    "test": "vitest run",
+    "contracts:test": "pnpm --filter @saesame/contracts test",
+    "contracts:build": "pnpm --filter @saesame/contracts build",
+    "build": "pnpm contracts:build && pnpm -r --if-present run build",
+    "test:integration": "vitest run --config tests/integration/vitest.config.ts",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts --trace off",
+    "test:routing": "node tests/routing/run.mjs",
+    "test:external-sdk": "node scripts/test-external-sdk.mjs",
+    "evidence:collect": "node scripts/evidence-collect.mjs",
+    "evidence:verify": "node scripts/evidence-verify.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.20.8",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0",
+    "viem": "2.58.15",
+    "vitest": "^4.1.12"
+  }
+}

@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+# Build scripts are allowed only for these reviewed packages.
+onlyBuiltDependencies:
+  - esbuild
+  - workerd
+  - sharp
+  - '@foundry-rs/forge'
+  - '@foundry-rs/anvil'
