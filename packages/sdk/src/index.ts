@@ -1,0 +1,8 @@
+export { createSaesameClient, type Access, type Claim, type ClientConfig, type GateInfo, type ProofArtifactBytes, type SaesameClient } from './client.ts';
+export { createIssuerClient, type IssuerClient, type IssuerEpoch, type IssuerGate, type IssuerOperation, type NewGate } from './issuer.ts';
+export { sealCredential, openCredential, type SealedCredential } from './vault.ts';
+export { SaesameError, type ClientErrorCode } from './errors.ts';
+export type { Flow, StepEvent, StepListener } from './http.ts';
+export { createPrivacyTransport, TransportError, type PrivacyTransport, type TransportConfig, type TransportEvent, type TunnelStatus, type MixDriver } from '@saesame/nym-transport';
+export { newHolderSecret, commitmentOf, ARTIFACT_SHA256 } from '@saesame/proofs';
+export { CHAIN_ID, TREE_DEPTH, MAX_MEMBERS, ERRORS, actionIdFor, documentHash, type ErrorCode, type Policy, type RedemptionStatus, type RedemptionView, type ResourceView } from '@saesame/types';

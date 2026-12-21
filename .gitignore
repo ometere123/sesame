@@ -18,3 +18,4 @@ evidence/private/
 .vercel/
 test-results/
 playwright-report/
+packages/sdk/artifacts/

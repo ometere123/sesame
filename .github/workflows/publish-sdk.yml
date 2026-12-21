@@ -1,0 +1,38 @@
+name: publish-sdk
+
+# Publishes @saesame/sdk to npm. Manual only. The token is the NPM_TOKEN repository secret and is
+# exposed to the publish step alone. Provenance links the package to this repository and run.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and pack only, do not publish
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint && pnpm typecheck && pnpm test
+      - run: pnpm --filter @saesame/sdk build
+      - run: pnpm --filter @saesame/sdk pack --pack-destination "$RUNNER_TEMP/pack"
+      - name: Publish
+        if: ${{ !inputs.dry_run }}
+        run: npm publish "$RUNNER_TEMP"/pack/*.tgz --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

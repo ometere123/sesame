@@ -1,79 +1,36 @@
 // The real Worker bundle on Miniflare (D1, R2, Queues) against real contracts on a local chain,
 // driven with real Semaphore proofs. Nym is not involved here; routing is tested separately.
-import { createHash, randomBytes } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { build } from 'esbuild';
-import { exportJWK, generateKeyPair } from 'jose';
-import { Miniflare, convertV4MiniflareOptions, type V4MiniflareOptions } from 'miniflare';
-import { keccak256, parseEther, type Hex } from 'viem';
-import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
+import { convertV4MiniflareOptions } from 'miniflare';
+import type { Hex } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { actionGateAbi } from '../../packages/contracts/generated/index.ts';
 import { commitmentOf, newHolderSecret, proveMembership, verifySnapshot, ProofError } from '../../packages/proofs/src/index.ts';
 import {
   actionIdFor, documentHash, loginMessage, loginScope, redeemMessage, redeemScope,
-  type ChallengeView, type Envelope, type GateView, type GrantView, type MembershipProof
+  type ChallengeView, type GateView, type GrantView, type MembershipProof
 } from '../../packages/types/src/index.ts';
-import { ARTIFACTS, startChain, stopSnarkWorkers, type LocalChain } from './support/chain.ts';
+import { ARTIFACTS, type LocalChain } from './support/chain.ts';
+import { APP, CONSUMER, hex, sha256, startStack, type Stack } from './support/stack.ts';
 
-const root = fileURLToPath(new URL('../..', import.meta.url));
-const APP = 'https://app.saesame.test';
-const CONSUMER = 'https://consumer.saesame.test';
-const hex = (n: number) => randomBytes(n).toString('hex');
-const sha256 = (v: string) => createHash('sha256').update(v).digest('hex');
-
-const ADMIN_TOKEN = hex(32);
-const SCHEDULER_TOKEN = hex(32);
-const relayerKey = generatePrivateKey();
-const issuerKey = generatePrivateKey();
 const secrets = Array.from({ length: 20 }, () => newHolderSecret()); // fictional members
 
+let stack: Stack;
 let chain: LocalChain;
-let mf: Miniflare;
-let options: V4MiniflareOptions & { bindings: Record<string, string> };
+let mf: Stack['mf'];
+let options: Stack['options'];
+let call: Stack['call'];
+let drain: Stack['drain'];
+let db: Stack['db'];
+let ADMIN_TOKEN = '';
+let SCHEDULER_TOKEN = '';
+let relayerKey = '';
+let issuerKey = '';
 let gateId: Hex;
 let deadline = 0;
 const actionId = actionIdFor('demo-workshop');
 
-async function call<T = unknown>(method: string, path: string, init: { body?: unknown; token?: string; headers?: Record<string, string> } = {}) {
-  const response = await mf.dispatchFetch(`https://api.saesame.test${path}`, {
-    method,
-    headers: {
-      ...(init.body === undefined ? {} : { 'content-type': 'application/json' }),
-      ...(init.token ? { authorization: `Bearer ${init.token}` } : {}),
-      ...init.headers
-    },
-    ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) })
-  });
-  const text = await response.text();
-  let envelope: Envelope<T> | null = null;
-  try {
-    envelope = JSON.parse(text) as Envelope<T>;
-  } catch {
-    // Snapshots are served as raw canonical bytes.
-  }
-  return { status: response.status, headers: response.headers, text, envelope, data: envelope?.data as T, code: envelope?.error?.code };
-}
 const admin = <T>(method: string, path: string, body?: unknown) => call<T>(method, `/v1/issuer${path}`, { body, token: ADMIN_TOKEN });
-
-const db = async () => mf.getD1Database('DB');
-
-/** Mines blocks and runs the reconcile job until no chain operation is open. */
-async function drain(): Promise<void> {
-  for (let i = 0; i < 80; i++) {
-    await chain.publicClient.request({ method: 'anvil_mine' as never, params: ['0x3'] as never });
-    await (await db()).prepare(`UPDATE job_runs SET last_started = 0 WHERE name = 'reconcile'`).run();
-    await call('POST', '/v1/internal/jobs/reconcile', { token: SCHEDULER_TOKEN });
-    const open = await (await db()).prepare(`SELECT COUNT(*) AS n FROM operations WHERE status IN ('queued','submitted','reconciling')`).first<{ n: number }>();
-    if (open?.n === 0) {
-      await chain.publicClient.request({ method: 'anvil_mine' as never, params: ['0x3'] as never });
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  throw new Error('operations did not settle');
-}
 
 const gateView = async () => (await call<GateView>('GET', `/v1/gates/${gateId}`)).data;
 
@@ -112,58 +69,12 @@ const redeemedCount = async () =>
   (await chain.publicClient.readContract({ address: chain.actionGate, abi: actionGateAbi, functionName: 'getAction', args: [gateId, actionId] })).redeemed;
 
 beforeAll(async () => {
-  chain = await startChain(8953, ['--slots-in-an-epoch', '1']);
-  await chain.publicClient.request({ method: 'anvil_setBalance' as never, params: [privateKeyToAccount(relayerKey).address, `0x${parseEther('5').toString(16)}`] as never });
-
-  const bundle = await build({
-    entryPoints: [`${root}/apps/api/src/index.ts`],
-    bundle: true,
-    write: false,
-    format: 'esm',
-    platform: 'browser',
-    conditions: ['workerd', 'worker', 'browser'],
-    logLevel: 'error'
-  });
-  const codeHash = async (address: Hex) => keccak256((await chain.publicClient.getCode({ address }))!);
-  const { privateKey } = await generateKeyPair('EdDSA', { crv: 'Ed25519', extractable: true });
-
-  options = {
-    modules: true,
-    script: bundle.outputFiles[0]!.text,
-    compatibilityDate: '2026-12-01',
-    d1Databases: ['DB'],
-    r2Buckets: ['CONTENT'],
-    queueProducers: { JOBS: 'saesame-jobs' },
-    queueConsumers: { 'saesame-jobs': { maxBatchSize: 10, maxBatchTimeout: 1 } },
-    bindings: {
-      BSC_TESTNET_RPC_URL: chain.url,
-      GATE_REGISTRY_ADDRESS: chain.registry,
-      ACTION_GATE_ADDRESS: chain.actionGate,
-      SEMAPHORE_VERIFIER_ADDRESS: chain.verifier,
-      CONTRACT_CODE_HASHES: `registry=${await codeHash(chain.registry)},actionGate=${await codeHash(chain.actionGate)},verifier=${await codeHash(chain.verifier)}`,
-      APP_ALLOWED_ORIGINS: `${APP},${CONSUMER}`,
-      RELAYER_MAX_GAS_BUDGET_WEI: parseEther('1').toString(),
-      SCHEDULER_DRIVER: 'cron-job.org',
-      RELAYER_PRIVATE_KEY: relayerKey,
-      ISSUER_SIGNING_KEY: issuerKey,
-      CAPABILITY_SIGNING_PRIVATE_KEY: JSON.stringify({ ...(await exportJWK(privateKey)), alg: 'EdDSA' }),
-      ADMIN_AUTH_SECRET: sha256(ADMIN_TOKEN),
-      SCHEDULER_AUTH_TOKEN: SCHEDULER_TOKEN
-    }
-  };
-  mf = new Miniflare(convertV4MiniflareOptions(options));
-
-  const migrations = `${root}/apps/api/migrations`;
-  for (const file of readdirSync(migrations).sort()) {
-    const sql = readFileSync(`${migrations}/${file}`, 'utf8').replace(/^\s*--.*$/gm, '');
-    for (const statement of sql.split(';').map((s) => s.trim()).filter(Boolean)) await (await db()).prepare(statement).run();
-  }
+  stack = await startStack(8953);
+  ({ chain, mf, options, call, drain, db, adminToken: ADMIN_TOKEN, schedulerToken: SCHEDULER_TOKEN, relayerKey, issuerKey } = stack);
 });
 
 afterAll(async () => {
-  await mf?.dispose();
-  chain?.stop();
-  await stopSnarkWorkers();
+  await stack?.stop();
 });
 
 describe('Worker lifecycle', () => {
@@ -262,7 +173,7 @@ describe('Worker lifecycle', () => {
     expect(status.data.status).toBe('confirmed');
     const receipt = await chain.publicClient.getTransactionReceipt({ hash: status.data.txHash });
     expect(receipt.status).toBe('success');
-    expect(receipt.from.toLowerCase()).toBe(privateKeyToAccount(relayerKey).address.toLowerCase());
+    expect(receipt.from.toLowerCase()).toBe(privateKeyToAccount(relayerKey as Hex).address.toLowerCase());
     expect(await redeemedCount()).toBe(1);
   });
 
