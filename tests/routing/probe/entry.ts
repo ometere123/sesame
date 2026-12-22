@@ -5,10 +5,12 @@ import { createPrivacyTransport, type TransportError } from '../../../packages/n
 
 const RPC = 'https://bsc-testnet-rpc.publicnode.com';
 const ECHO = 'https://api.ipify.org';
+// Repeats the request headers it received.
+const MIRROR = 'https://httpbin.org';
 // WBNB on BSC testnet; totalSupply() is a harmless public read.
 const CALL = { to: '0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd', data: '0x18160ddd' };
 
-const transport = createPrivacyTransport({ allowedOrigins: [RPC, ECHO] });
+const transport = createPrivacyTransport({ allowedOrigins: [RPC, ECHO, MIRROR] });
 const rpc = (method: string, params: unknown[]) => JSON.stringify({ jsonrpc: '2.0', id: 1, method, params });
 const post = { method: 'POST' as const, headers: { 'content-type': 'application/json' } };
 
@@ -38,6 +40,8 @@ const probe = {
     }),
   mixIp: () => timed(async () => ((await (await transport.privacyFetch(`${ECHO}/?format=json`)).json()) as { ip: string }).ip),
   directIp: () => timed(async () => ((await (await fetch(`${ECHO}/?format=json`)).json()) as { ip: string }).ip),
+  mixHeaders: () => timed(async () => ((await (await transport.privacyFetch(`${MIRROR}/headers`)).json()) as { headers: Record<string, string> }).headers),
+  directHeaders: () => timed(async () => ((await (await fetch(`${MIRROR}/headers`)).json()) as { headers: Record<string, string> }).headers),
   disconnect: () => timed(() => transport.disconnect())
 };
 

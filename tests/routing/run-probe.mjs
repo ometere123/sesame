@@ -9,6 +9,17 @@ import http from 'node:http';
 const samples = Number(process.env.PROBE_SAMPLES ?? 5);
 const mask = (ip) => (typeof ip === 'string' ? ip.replace(/^(\d+)\.(\d+)\..*$/, '$1.x.x.x').replace(/^([0-9a-f]+):.*$/i, '$1::x') : null);
 
+// What a destination learns from the request itself. Only these values are kept; of the rest, the names.
+const IDENTIFYING = ['user-agent', 'origin', 'referer', 'accept-language', 'cookie'];
+const received = (r) => {
+  if (!r.ok) return { error: r.error };
+  const headers = Object.entries(r.value).map(([name, value]) => [name.toLowerCase(), value]);
+  return {
+    names: headers.map(([name]) => name).filter((name) => !name.startsWith('x-amzn')).sort(),
+    identifying: Object.fromEntries(headers.filter(([name]) => IDENTIFYING.includes(name)))
+  };
+};
+
 const bundle = await build({
   entryPoints: ['tests/routing/probe/entry.ts'],
   bundle: true,
@@ -72,6 +83,7 @@ try {
   }
   report.mix = mix;
   const mixIp = await call('mixIp');
+  const mixHeaders = await call('mixHeaders');
 
   phase = 'direct-baseline';
   const direct = [];
@@ -83,6 +95,8 @@ try {
   }
   report.direct = direct;
   const directIp = await call('directIp');
+  // Recorded for the report; an unreachable mirror does not fail the probe.
+  report.headersReceived = { mix: received(mixHeaders), direct: received(await call('directHeaders')) };
   report.sourceIp = {
     mix: mask(mixIp.value),
     direct: mask(directIp.value),
@@ -94,7 +108,7 @@ try {
   await call('disconnect');
   report.afterDisconnect = await call('mix', 'eth_chainId');
 
-  const protectedOrigins = ['https://bsc-testnet-rpc.publicnode.com', 'https://api.ipify.org'];
+  const protectedOrigins = ['https://bsc-testnet-rpc.publicnode.com', 'https://api.ipify.org', 'https://httpbin.org'];
   report.wire = {
     // Any browser request to a protected origin outside the baseline is a leak.
     directRequestsToProtectedOriginsOutsideBaseline: wire.filter((w) => w.phase !== 'direct-baseline' && protectedOrigins.includes(w.origin)).length,
