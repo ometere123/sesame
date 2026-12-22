@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-22T20:35:37.083Z",
+ "generatedAt": "2026-12-22T21:13:32.282Z",
  "manifest": [
   {
    "name": "bnb-live.json",
@@ -24,12 +24,12 @@
   {
    "name": "chain.json",
    "bytes": 6003,
-   "sha256": "1feac1637449501f27edc0e665ebc559299a5185887e01a679a92f5be4b5a26c",
+   "sha256": "2206cf7788e5b1660a188bc4e3f57febf30d52edf4bc2c2b7308657266e664af",
    "kind": "saesame.chain",
    "status": null,
    "commit": null,
    "runUrl": null,
-   "recordedAt": "2026-12-22T20:35:37.082Z"
+   "recordedAt": "2026-12-22T21:13:32.281Z"
   },
   {
    "name": "comparison.json",
@@ -94,22 +94,22 @@
   {
    "name": "external-sdk-registry.json",
    "bytes": 901,
-   "sha256": "e029eb892e3e3c891760eb7155cb63a007a2b92219650fa322f9a428d8562449",
+   "sha256": "989d5dc1253a7383792b14b5f2d85c0af589d46a7721f28fe39dd77860c0caf0",
    "kind": "saesame.external-sdk",
    "status": "passed",
-   "commit": "3b269b344f7318f0c31879557e25adda346c8693",
+   "commit": "2e094ae1fea16a8d0922de22679049cb1d6abdbb",
    "runUrl": null,
-   "recordedAt": "2026-12-22T20:25:09.104Z"
+   "recordedAt": "2026-12-22T21:12:37.365Z"
   },
   {
    "name": "external-sdk.json",
-   "bytes": 1318,
-   "sha256": "b5cb1fd1b9ab5636661ad5f1e226e00b81abcd972a5e714503aef326d91ecffe",
+   "bytes": 1317,
+   "sha256": "3027fb00bf88e563ae70af6a65ef6a951744b8c1fe05b0ee81880bb4f00ad22b",
    "kind": "saesame.external-sdk",
    "status": "passed",
-   "commit": "3b269b344f7318f0c31879557e25adda346c8693",
+   "commit": "2e094ae1fea16a8d0922de22679049cb1d6abdbb",
    "runUrl": null,
-   "recordedAt": "2026-12-22T20:24:50.341Z"
+   "recordedAt": "2026-12-22T21:12:13.293Z"
   },
   {
    "name": "load.json",
@@ -164,12 +164,12 @@
   {
    "name": "published-sdk.json",
    "bytes": 1707,
-   "sha256": "da1fbc09383361fb0364bfe42c34692a3dde43760f574f762ab3838cd3c88599",
+   "sha256": "6470cbd07761e256eb79d6674e50d6bc4bd9bb4e3ad0477f8c82c97736fdc93e",
    "kind": "saesame.published-sdk",
    "status": "passed",
-   "commit": "3b269b344f7318f0c31879557e25adda346c8693",
+   "commit": "2e094ae1fea16a8d0922de22679049cb1d6abdbb",
    "runUrl": null,
-   "recordedAt": "2026-12-22T20:26:03.397Z"
+   "recordedAt": "2026-12-22T21:13:24.601Z"
   },
   {
    "name": "routing-benchmark-aborted.json",
@@ -194,12 +194,12 @@
   {
    "name": "tests.json",
    "bytes": 27093,
-   "sha256": "92ed0ff9fae36c807858e728dc880ccc215721391cf868517b40a56f067575fc",
+   "sha256": "a34fed2b19424a9ee6fdbab9e6565b712cd7fc811bed7722769bdbe31dd1d7c4",
    "kind": "saesame.tests",
    "status": "passed",
-   "commit": "5c1f0a83e0d81c9f20d8707e6f2d6518de8baa6e",
+   "commit": "2e094ae1fea16a8d0922de22679049cb1d6abdbb",
    "runUrl": null,
-   "recordedAt": "2026-12-22T20:32:34.332Z"
+   "recordedAt": "2026-12-22T21:07:55.916Z"
   },
   {
    "name": "worker-cpu.json",
@@ -1197,8 +1197,8 @@
  ],
  "tests": {
   "status": "passed",
-  "commit": "5c1f0a83e0d81c9f20d8707e6f2d6518de8baa6e",
-  "recordedAt": "2026-12-22T20:32:34.332Z",
+  "commit": "2e094ae1fea16a8d0922de22679049cb1d6abdbb",
+  "recordedAt": "2026-12-22T21:07:55.916Z",
   "suites": [
    {
     "name": "unit",
@@ -1225,7 +1225,7 @@
  },
  "sdk": {
   "status": "passed",
-  "recordedAt": "2026-12-22T20:25:09.104Z"
+  "recordedAt": "2026-12-22T21:12:37.365Z"
  },
  "nymPreflight": {
   "status": "passed",
