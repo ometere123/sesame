@@ -25,7 +25,7 @@ The hedge gets loud. A wren is a very small bird with a very large voice, and it
 
 ## High summer
 
-Everything is the same green and nothing is obvious. This is the month for patience: a leaf rolled into a tube, a patch of froth on a stem, a line of pale tunnel wandering inside a bramble leaf. Each is somebody's house.
+Everything is the same green and nothing is obvious. This is the month for patience: a leaf rolled into a tube, a patch of froth on a stem, a line of pale tunnel wandering inside a bramble leaf. Each is somebody’s house.
 
 ## Autumn
 
@@ -42,7 +42,7 @@ No single visit shows much. The record does. Write the date, the weather in thre
 
 ## Where to stand
 
-Walk the highest wrack line first, the dry crust of old weed furthest up the beach. It holds what the biggest tides brought, weeks of it. The wet line below holds this morning's.
+Walk the highest wrack line first, the dry crust of old weed furthest up the beach. It holds what the biggest tides brought, weeks of it. The wet line below holds this morning’s.
 
 ## Lightest things
 

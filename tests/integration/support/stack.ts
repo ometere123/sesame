@@ -81,7 +81,7 @@ export async function startStack(port: number) {
     logLevel: 'error'
   });
   const codeHash = async (address: Hex) => keccak256((await chain.publicClient.getCode({ address }))!);
-  const { privateKey } = await generateKeyPair('EdDSA', { crv: 'Ed25519', extractable: true });
+  const { privateKey, publicKey } = await generateKeyPair('EdDSA', { crv: 'Ed25519', extractable: true });
 
   const options: V4MiniflareOptions & { bindings: Record<string, string> } = {
     modules: true,
@@ -161,7 +161,10 @@ export async function startStack(port: number) {
     await stopSnarkWorkers();
   }
 
-  return { chain, rpcProxy, mf, options, db, call, drain, stop, adminToken, schedulerToken, relayerKey, issuerKey };
+  /** The public half of the key that signs access grants, for servers that verify them. */
+  const grantKey = await exportJWK(publicKey);
+
+  return { grantKey, chain, rpcProxy, mf, options, db, call, drain, stop, adminToken, schedulerToken, relayerKey, issuerKey };
 }
 
 export type Stack = Awaited<ReturnType<typeof startStack>>;

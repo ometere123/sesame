@@ -1,12 +1,14 @@
 /**
  * This application's own server. It admits the bearer of a Saesame access grant after checking the
- * signature, the audience, the expiry, the issuer and that the gate's membership has not changed
- * since the grant was issued. It keeps nothing, sets no cookie and learns no identity.
+ * signature, the audience, the expiry, that the grant covers this library's reading, and against the
+ * finalized chain that the issuer is trusted and neither the membership nor the policy has changed
+ * since. It keeps nothing, sets no cookie and learns no identity.
  *
  * If the chain cannot be read, nobody is admitted.
  */
 import { importJWK, jwtVerify } from 'jose';
 import { createPublicClient, http, parseAbi, type Hex } from 'viem';
+import { PUBLICATIONS } from '../src/catalogue.js';
 import { GRANT_KEY, REGISTRY, RPC, SITE, TRUSTED_ISSUER } from '../src/config.js';
 
 const registry = parseAbi([
@@ -26,7 +28,7 @@ export async function POST(request: Request): Promise<Response> {
   const gateId = /^\{"gateId":"(0x[0-9a-f]{1,64})"\}$/.exec(text)?.[1] as Hex | undefined;
   if (!gateId) return refuse(400, 'BAD_REQUEST');
 
-  let grant: { gate?: unknown; epoch?: unknown; exp?: number };
+  let grant: { gate?: unknown; epoch?: unknown; pv?: unknown; rights?: unknown; exp?: number };
   try {
     const { payload } = await jwtVerify(token, await importJWK(GRANT_KEY, 'EdDSA'), {
       issuer: 'saesame-api',
@@ -41,6 +43,8 @@ export async function POST(request: Request): Promise<Response> {
   }
   // A real application also pins the gate it sells access to. This one accepts the visitor's own.
   if (grant.gate !== gateId) return refuse(403, 'OTHER_GATE');
+  const rights = Array.isArray(grant.rights) ? grant.rights : [];
+  if (!PUBLICATIONS.some((p) => rights.includes(p.id))) return refuse(403, 'OUT_OF_SCOPE');
 
   try {
     const chain = createPublicClient({ transport: http(RPC, { timeout: 8_000, retryCount: 1 }) });
@@ -48,11 +52,19 @@ export async function POST(request: Request): Promise<Response> {
     if (gate.issuer.toLowerCase() !== TRUSTED_ISSUER.toLowerCase()) return refuse(403, 'ISSUER_UNTRUSTED');
     if (gate.paused) return refuse(403, 'PAUSED');
     if (Number(gate.epoch) !== grant.epoch) return refuse(403, 'MEMBERSHIP_CHANGED');
+    if (gate.policyHash !== grant.pv) return refuse(403, 'POLICY_CHANGED');
     return reply(200, {
       admitted: true,
       epoch: grant.epoch,
       validUntil: grant.exp,
-      checked: ['signature', 'audience', 'expiry', 'gate', 'issuer on chain', 'membership epoch on chain'],
+      checked: [
+        'The gate service signed the slip',
+        'It was issued for this library',
+        'It has not run out',
+        'It is for your card’s gate and covers this library’s reading',
+        'On BNB testnet, the gate’s issuer is one this library trusts and is not paused',
+        'On BNB testnet, the membership list and policy are still the ones it was issued under'
+      ],
       learned: 'That the caller holds a credential in this group. No name, wallet, account or identifier was sent.'
     });
   } catch {

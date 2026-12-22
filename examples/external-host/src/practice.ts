@@ -2,6 +2,9 @@
  * Practice memberships. A real member gets in by invitation; so that anyone can try this
  * application, the service can also create a throwaway gate containing the visitor and nineteen
  * fictional members. These three calls are that facility, sent through the same strict transport.
+ *
+ * Creating a gate costs the service gas, so it is admitted either by a little proof of work in the
+ * public lane, or by a reviewer's single-use pass into capacity the public lane cannot use up.
  */
 import { withAdmission, type PrivacyTransport } from '@saesame/sdk';
 import { API } from './config.js';
@@ -14,6 +17,11 @@ export interface PracticeSession {
 }
 
 export type PracticeStage = 'creating' | 'ready' | 'revoking' | 'revoked' | 'failed';
+
+export interface PracticeView {
+  stage: PracticeStage;
+  operations: Array<{ kind: string; status: string; txHash?: string; reason?: string }>;
+}
 
 /** Repeats a request with proof of work when the service is busy or asks for it. */
 async function call<T>(transport: PrivacyTransport, path: string, init: { token?: string; body?: unknown } = {}): Promise<T> {
@@ -36,9 +44,8 @@ async function once<T>(transport: PrivacyTransport, path: string, init: { token?
   return reply.data;
 }
 
-export const startPractice = (t: PrivacyTransport, commitment: string, tokenHash: string) =>
-  call<PracticeSession>(t, '/v1/demo/sessions', { body: { commitment, tokenHash } });
-export const practiceStatus = (t: PrivacyTransport, sessionId: string, token: string) =>
-  call<{ stage: PracticeStage }>(t, `/v1/demo/sessions/${sessionId}`, { token });
-export const revokePractice = (t: PrivacyTransport, sessionId: string, token: string) =>
-  call<{ epoch: number }>(t, `/v1/demo/sessions/${sessionId}/revoke`, { token, body: {} });
+/** Repeating this with the same commitment and token returns the same session and spends nothing. */
+export const startPractice = (t: PrivacyTransport, commitment: string, tokenHash: string, pass?: string | null) =>
+  call<PracticeSession>(t, '/v1/demo/sessions', { body: { commitment, tokenHash, ...(pass ? { pass } : {}) } });
+export const practiceStatus = (t: PrivacyTransport, sessionId: string, token: string) => call<PracticeView>(t, `/v1/demo/sessions/${sessionId}`, { token });
+export const revokePractice = (t: PrivacyTransport, sessionId: string, token: string) => call<{ epoch: number }>(t, `/v1/demo/sessions/${sessionId}/revoke`, { token, body: {} });
