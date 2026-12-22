@@ -203,7 +203,7 @@ export default function Evidence() {
               <details key={j.kind}>
                 <summary>
                   <span className={`status status--${j.status === 'passed' ? 'ok' : 'bad'}`}>{j.status}</span>
-                  <strong>{j.kind === 'saesame.e2e.demo' ? 'Guided demo, every step' : j.kind === 'saesame.e2e.consumer' ? 'Separately hosted SDK application' : 'Holder application'}</strong>
+                  <strong>{j.kind === 'saesame.e2e.mobile' ? 'Guided demo in an emulated phone browser (Pixel 7)' : j.kind === 'saesame.e2e.demo' ? 'Guided demo, every step' : j.kind === 'saesame.e2e.consumer' ? 'Separately hosted SDK application' : 'Holder application'}</strong>
                   <span className="muted small">{j.steps.filter((s) => s.ok).length} of {j.steps.length} steps · {j.directResponses} direct responses · {day(j.recordedAt)}</span>
                 </summary>
                 <ol>

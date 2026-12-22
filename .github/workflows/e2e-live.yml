@@ -19,7 +19,7 @@ permissions:
 jobs:
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -41,6 +41,11 @@ jobs:
         run: pnpm exec tsx tests/e2e/demo.ts
         env:
           RECORD: '1'
+      - name: Guided demo again, in an emulated phone browser
+        if: success() || failure()
+        run: pnpm exec tsx tests/e2e/demo.ts
+        env:
+          DEVICE: 'Pixel 7'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -49,4 +54,5 @@ jobs:
             evidence/public/e2e-live.json
             evidence/public/e2e-consumer.json
             evidence/public/e2e-demo.json
+            evidence/public/e2e-mobile.json
             evidence/private/e2e

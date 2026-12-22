@@ -153,6 +153,14 @@ try {
     await see(/Through Nym: answered/, 180_000);
   });
 
+  await step('issuer console refuses a wrong token', async () => {
+    await nav('Overview');
+    const wrong = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
+    await page.getByLabel('Issuer token').fill(wrong);
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await see('The token was not accepted.', 180_000);
+  });
+
   await page.getByRole('button', { name: /^Requests \(/ }).click();
   report.trace = (await page.locator('.trace li').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ')).reverse();
   report.status = report.wire.responsesFromProtectedOrigins === 0 && report.wire.pageErrors.length === 0 ? 'passed' : 'failed';

@@ -3,6 +3,7 @@
  * order, ending with the disconnect. Each step must report that the expected thing happened.
  *
  *   E2E_BASE=https://saesame.vercel.app tsx tests/e2e/demo.ts
+ *   DEVICE='Pixel 7' tsx tests/e2e/demo.ts     the same journey in an emulated phone browser
  */
 import { chromium, devices } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -15,8 +16,13 @@ const STEPS = ['connect', 'session', 'prove', 'read', 'redeem', 'replay', 'outsi
 mkdirSync(SHOTS, { recursive: true });
 mkdirSync('evidence/public', { recursive: true });
 
+const DEVICE = process.env.DEVICE;
+const name = DEVICE ? 'mobile' : 'demo';
+
 const report = {
-  kind: 'saesame.e2e.demo',
+  kind: `saesame.e2e.${name}`,
+  /** An emulated phone profile in desktop Chromium, not a physical device. */
+  device: DEVICE ?? null,
   base,
   runner: process.env.GITHUB_ACTIONS ? 'github-actions' : 'local',
   commit: process.env.GITHUB_SHA ?? null,
@@ -36,7 +42,7 @@ const browser = await chromium.launch();
 const RECORD = process.env.RECORD === '1';
 const size = { width: 1280, height: 800 };
 const context = await browser.newContext(
-  process.env.DEVICE ? devices[process.env.DEVICE]! : { viewport: RECORD ? size : { width: 1366, height: 900 }, ...(RECORD ? { recordVideo: { dir: `${SHOTS}/video`, size } } : {}) }
+  DEVICE ? devices[DEVICE]! : { viewport: RECORD ? size : { width: 1366, height: 900 }, ...(RECORD ? { recordVideo: { dir: `${SHOTS}/video`, size } } : {}) }
 );
 const page = await context.newPage();
 context.on('response', (r) => {
@@ -66,22 +72,22 @@ try {
     const state = await row.getAttribute('data-state');
     const text = (await row.locator('.demo__result').innerText()).replace(/\s+/g, ' ');
     console.log(`${state === 'ok' ? 'ok  ' : 'FAIL'} ${id}: ${text}`);
-    await page.screenshot({ path: `${SHOTS}/demo-${String(STEPS.indexOf(id) + 1).padStart(2, '0')}-${id}.png` }).catch(() => {});
+    await page.screenshot({ path: `${SHOTS}/${name}-${String(STEPS.indexOf(id) + 1).padStart(2, '0')}-${id}.png` }).catch(() => {});
     if (state !== 'ok') throw new Error(`${id}: ${text}`);
     if (RECORD) await page.waitForTimeout(3_500);
   }
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download report' }).click();
   report.session = JSON.parse(readFileSync(await (await download).path(), 'utf8'));
-  await page.screenshot({ path: `${SHOTS}/demo-final.png`, fullPage: true });
+  await page.screenshot({ path: `${SHOTS}/${name}-final.png`, fullPage: true });
   report.status = report.wire.responsesFromProtectedOrigins === 0 && report.wire.pageErrors.length === 0 ? 'passed' : 'failed';
 } catch (error) {
   report.error = String((error as Error).message).slice(0, 600);
-  await page.screenshot({ path: `${SHOTS}/demo-failed.png`, fullPage: true }).catch(() => {});
+  await page.screenshot({ path: `${SHOTS}/${name}-failed.png`, fullPage: true }).catch(() => {});
 } finally {
   report.finishedAt = new Date().toISOString();
-  writeFileSync('evidence/public/e2e-demo.json', `${JSON.stringify(report, null, 2)}\n`);
-  if (process.env.GITHUB_ACTIONS) console.log(`::notice title=e2e-demo::${JSON.stringify(report).replaceAll('%', '%25')}`);
+  writeFileSync(`evidence/public/e2e-${name}.json`, `${JSON.stringify(report, null, 2)}\n`);
+  if (process.env.GITHUB_ACTIONS) console.log(`::notice title=e2e-${name}::${JSON.stringify(report).replaceAll('%', '%25')}`);
   else console.log(JSON.stringify(report, null, 2));
   await context.close();
   await browser.close();

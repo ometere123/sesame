@@ -55,6 +55,7 @@ const bypass = read('bypass.json');
 const tests = read('tests.json');
 const sdk = read('external-sdk-registry.json') ?? read('external-sdk.json');
 const consumer = read('e2e-consumer.json');
+const mobile = read('e2e-mobile.json');
 const nym = read('preflight-nym.json');
 const summary = {
   generatedAt: manifest.generatedAt,
@@ -63,7 +64,7 @@ const summary = {
   transactions,
   benchmark: bench && { status: bench.status, recordedAt: bench.finishedAt, runUrl: bench.runUrl, commit: bench.commit, trials: bench.trials, method: bench.method, browser: bench.browser, coldTunnelSetupMs: bench.coldTunnelSetupMs ?? null, sourceIp: bench.sourceIp ?? null, localProofMs: bench.localProofMs ?? null, failures: bench.failures?.length ?? null, rows: bench.summary ?? [] },
   bypass: bypass && { status: bypass.status, recordedAt: bypass.finishedAt, commit: bypass.commit, apps: bypass.apps, transportTests: { passed: bypass.transportTests.passed, failed: bypass.transportTests.failed }, sourceScan: { files: bypass.sourceScan.files, unexplained: bypass.sourceScan.unexplained.length }, residual: bypass.residual },
-  journeys: [live, demo?.session && demo, consumer].filter(Boolean).map((r) => ({ kind: r.kind, status: r.status, recordedAt: r.finishedAt, runUrl: r.runUrl, base: r.base, commit: r.commit, directResponses: r.wire.responsesFromProtectedOrigins, steps: r.session?.steps ? r.session.steps.map((s) => ({ name: s.title, ok: s.ok, ms: s.ms, code: s.code ?? null })) : r.steps.map((s) => ({ name: s.name, ok: s.ok, ms: s.ms, code: null })) })),
+  journeys: [live, demo?.session && demo, mobile?.session && mobile, consumer].filter(Boolean).map((r) => ({ kind: r.kind, status: r.status, recordedAt: r.finishedAt, runUrl: r.runUrl, base: r.base, commit: r.commit, directResponses: r.wire.responsesFromProtectedOrigins, steps: r.session?.steps ? r.session.steps.map((s) => ({ name: s.title, ok: s.ok, ms: s.ms, code: s.code ?? null })) : r.steps.map((s) => ({ name: s.name, ok: s.ok, ms: s.ms, code: null })) })),
   tests: tests && { status: tests.status, commit: tests.commit, recordedAt: tests.generatedAt, suites: tests.suites.map(({ name, command, passed, failed, skipped }) => ({ name, command, passed, failed, skipped })) },
   sdk: sdk && { status: sdk.status ?? null, recordedAt: sdk.finishedAt ?? sdk.startedAt ?? null },
   nymPreflight: nym && { status: nym.status, runner: nym.runner },
