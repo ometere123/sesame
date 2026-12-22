@@ -98,6 +98,7 @@ export function Demo() {
   const [operations, setOperations] = useState<DemoOperation[]>([]);
   const [note, setNote] = useState<{ title: string; body: string } | null>(null);
   const [reviewer, setReviewer] = useState(false);
+  const [all, setAll] = useState(false);
   const savedRef = useRef<Saved | null>(null);
   const access = useRef<Access | null>(null);
 
@@ -298,17 +299,34 @@ export function Demo() {
     }
   };
 
-  async function run(id: StepId) {
+  /** True if the step passed. */
+  async function run(id: StepId): Promise<boolean> {
     const started = Date.now();
     setRunning({ id, since: started, note: '' });
     try {
       const outcome = await actions[id]();
       record(id, { ...outcome, ms: Date.now() - started });
+      return outcome.ok;
     } catch (error) {
       const explained = explain(error);
       record(id, { ok: false, code: explained.code, summary: `${explained.title}. ${explained.detail}`, ms: Date.now() - started });
+      return false;
     } finally {
       setRunning(null);
+    }
+  }
+
+  /** The same steps as the buttons, one after another. It stops at the first that does not pass. */
+  async function runAll() {
+    setAll(true);
+    try {
+      for (const step of STEPS) {
+        if (step.id === 'connect' ? tunnelUp : savedRef.current?.results[step.id]?.ok) continue;
+        document.getElementById(`step-${step.id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        if (!(await run(step.id))) return;
+      }
+    } finally {
+      setAll(false);
     }
   }
 
@@ -346,7 +364,7 @@ export function Demo() {
   const isDone = (id: StepId) => (id === 'connect' ? tunnelUp : Boolean(results[id]?.ok));
   const next = STEPS.find((s) => !results[s.id]?.ok);
   const enabled = (step: (typeof STEPS)[number]) => {
-    if (running || status === 'closed') return false;
+    if (running || all || status === 'closed') return false;
     if (step.id === 'connect') return !tunnelUp;
     return tunnelUp && step.needs.every(isDone);
   };
@@ -385,6 +403,12 @@ export function Demo() {
             {STEPS.map((s) => <i key={s.id} data-state={results[s.id] ? (results[s.id]!.ok ? 'ok' : 'bad') : running?.id === s.id ? 'busy' : 'idle'} />)}
           </div>
           <p className="small muted">{passed} of {STEPS.length} checks passed</p>
+          <div className="row">
+            <Button variant="primary" busy={all} disabled={Boolean(running) || all || finished || status === 'closed'} onClick={() => void runAll()}>
+              {all ? 'Running every step' : 'Run every step for me'}
+            </Button>
+            <span className="small muted">Or take them one at a time below.</span>
+          </div>
         </div>
 
         <div className="demo__cols">
@@ -444,7 +468,7 @@ export function Demo() {
               )}
               <div className="row">
                 <Button small variant="line" disabled={Object.keys(results).length === 0} onClick={download}>Download report</Button>
-                {saved && <Button small onClick={restart} disabled={Boolean(running)}>Start over</Button>}
+                {saved && <Button small onClick={restart} disabled={Boolean(running) || all}>Start over</Button>}
               </div>
             </section>
             {status === 'closed' && (

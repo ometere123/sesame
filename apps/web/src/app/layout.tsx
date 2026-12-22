@@ -13,8 +13,8 @@ import { THEME_SCRIPT } from '@/lib/theme-script';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: { default: 'Saesame — Prove access. Conceal the trail.', template: '%s · Saesame' },
-  description: 'Verify eligibility without exposing identity: local zero-knowledge membership proofs, a BNB testnet root registry, and protected requests that go through the Nym mixnet or not at all.',
+  title: { default: 'Saesame — Get in without saying who you are', template: '%s · Saesame' },
+  description: 'Members prove they qualify without saying who they are: proofs made in the browser, rules enforced on BNB testnet, and protected requests sent through the Nym mixnet or not at all.',
   referrer: 'no-referrer'
 };
 

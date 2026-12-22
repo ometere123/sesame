@@ -1,9 +1,17 @@
 import Link from 'next/link';
-import { AnonymitySet } from '@/components/anonymity';
 import { Mixnet } from '@/components/mixnet';
 import { Footer, SiteNav } from '@/components/site';
 import evidence from '../../content/evidence.json';
 import { DEPLOYMENT } from '@/lib/deployment';
+
+const JOURNEY = [
+  ['Prove you are a member', 'without naming yourself', false],
+  ['Open the protected note', 'only members can', false],
+  ['Claim a ticket', 'recorded on BNB testnet', false],
+  ['Claim it again', 'refused', true],
+  ['Lose your membership', 'and you are refused', true],
+  ['Cut the private connection', 'nothing is sent', true]
+] as const;
 
 const FLOWS = [
   ['F1', 'Read the gate’s current root', 'BNB testnet RPC', 'That someone asked about a gate, from a mixnet exit'],
@@ -36,92 +44,89 @@ export default function Landing() {
           <div className="hero__grid">
             <div>
               <h1>
-                Prove access.
-                <span>Conceal the trail.</span>
+                Get in.
+                <span>Without saying who you are.</span>
               </h1>
             </div>
             <div>
               <p className="lead">
-                Open a community’s member-only resources and claim its benefits without saying which member you are. Your browser builds the proof, and every protected request goes through the Nym mixnet or does not go at all.
+                Members open what they are entitled to and claim each benefit once. The service learns that you qualify, and receives no name, wallet or internet address with your requests. If the private connection drops, nothing is sent.
               </p>
               <div className="row">
-                <Link href="/demo" prefetch={false} className="btn btn--primary">Try the guided demo <span className="arrow">→</span></Link>
-                <Link href="/developers/quickstart" className="btn">Integrate the SDK</Link>
+                <Link href="/demo" prefetch={false} className="btn btn--primary">Try it, no wallet needed <span className="arrow">→</span></Link>
+                <Link href="/developers/quickstart" className="btn">Add it to your app</Link>
               </div>
             </div>
           </div>
+          <div className="seen">
+            <div>
+              <h2>The service learns</h2>
+              <ul>
+                <li>You are on the member list</li>
+                <li>Whether your card has already claimed this benefit</li>
+                <li>What was opened, on a pass that lasts five minutes</li>
+              </ul>
+            </div>
+            <div>
+              <h2>It does not receive</h2>
+              <ul>
+                <li>Which member you are</li>
+                <li>Your name or a wallet address</li>
+                <li>Your internet address with any of it: requests arrive through the Nym mixnet</li>
+              </ul>
+            </div>
+          </div>
         </section>
-        <Mixnet />
 
-        <section className="section" aria-labelledby="leaks">
+        <section className="section" aria-labelledby="try">
           <div className="section__head">
             <div>
-              <span className="eyebrow">The problem</span>
-              <h2 id="leaks">A token gate leaks three things at once.</h2>
+              <span className="eyebrow">About three minutes, live on BNB testnet</span>
+              <h2 id="try">See it keep each promise.</h2>
             </div>
-            <p className="lead">Connect a wallet to prove membership and the service learns who you are, where you are, and every time you come back.</p>
+            <div>
+              <p className="lead">You get a fictional membership and do everything for real, including the things that must be refused.</p>
+              <Link href="/demo" prefetch={false} className="textlink">Run the demo <span className="arrow">→</span></Link>
+            </div>
           </div>
-          <ul className="leaks">
-            <li>
-              <span className="n">01</span>
-              <h3>Who you are</h3>
-              <p>A zero-knowledge membership proof (Semaphore) shows you hold a secret behind one commitment in the group, without showing which.</p>
-              <p className="limit">The issuer still knows who it added, and a small group hides less.</p>
-            </li>
-            <li>
-              <span className="n">02</span>
-              <h3>Where you are</h3>
-              <p>Chain reads, challenges, downloads, proofs, content and redemption all travel through the Nym mixnet. If the tunnel is not there, the request is refused, and the page’s security policy blocks the direct route.</p>
-              <p className="limit">Loading this website is an ordinary connection to its host.</p>
-            </li>
-            <li>
-              <span className="n">03</span>
-              <h3>When you return</h3>
-              <p>Each login is bound to a fresh challenge and leaves no stable identifier. One-use actions record a scoped nullifier on BNB testnet, so reuse is caught without naming anyone.</p>
-              <p className="limit">Ticket redemptions are public, including their time.</p>
-            </li>
-          </ul>
+          <ol className="journey">
+            {JOURNEY.map(([step, outcome, refused]) => (
+              <li key={step} data-refused={refused || undefined}>
+                <strong>{step}</strong>
+                <span>{outcome}</span>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        <section className="section">
-          <div className="night">
-            <div className="section__head">
-              <div>
-                <span className="eyebrow">Anonymity set</span>
-                <h2>The verifier learns that one of the group is here.</h2>
-              </div>
-              <p className="lead">Not which one. Revoke a member and the root changes: proofs against the old group stop working immediately.</p>
-            </div>
-            <AnonymitySet />
-          </div>
-        </section>
-
-        <section className="section" id="how">
+        <section className="section" aria-labelledby="path">
           <div className="section__head">
             <div>
-              <span className="eyebrow">Every protected request</span>
-              <h2>Six flows, all of them accounted for.</h2>
+              <span className="eyebrow">The private connection</span>
+              <h2 id="path">Your requests take the long way round.</h2>
             </div>
-            <p className="lead">This is the complete list of what a holder’s browser asks for, who receives it and what that recipient can learn.</p>
+            <p className="lead">No single relay on the path knows both who is asking and what for. The service sees an exit of the mixnet, not you.</p>
           </div>
-          <div className="tablewrap" tabIndex={0}>
-            <table>
-              <thead><tr><th scope="col">Flow</th><th scope="col">What happens</th><th scope="col">Sent through Nym to</th><th scope="col">The recipient learns</th></tr></thead>
-              <tbody>
-                {FLOWS.map(([id, what, to, learns]) => (
-                  <tr key={id}>
-                    <td><span className="flow">{id}</span></td>
-                    <td style={{ fontWeight: 550 }}>{what}</td>
-                    <td className="muted">{to}</td>
-                    <td className="muted">{learns}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <Mixnet />
+        </section>
+
+        <section className="section" aria-labelledby="library">
+          <div className="section__head">
+            <div>
+              <span className="eyebrow">Built with it</span>
+              <h2 id="library">Field Library, a members’ library that never asks your name.</h2>
+            </div>
+            <div>
+              <p className="lead">A separate site with its own address and server, using only the published SDK: a reading room, a front desk that checks passes itself, and an event with one place per card. Written by the Saesame authors.</p>
+              <p className="row">
+                <a href={DEPLOYMENT.consumerOrigin} className="btn btn--primary" rel="noreferrer">Visit the library <span className="arrow">↗</span></a>
+                <Link href="/developers/example-apps" className="textlink">How it is put together <span className="arrow">→</span></Link>
+              </p>
+            </div>
           </div>
-          <p style={{ marginTop: 18 }}>
-            <Link href="/evidence" prefetch={false} className="textlink">See the measured routing evidence <span className="arrow">→</span></Link>
-          </p>
+          <a href={DEPLOYMENT.consumerOrigin} rel="noreferrer" className="shot">
+            <img src="/field-library.png" width={1160} height={940} loading="lazy" alt="The Field Library home page: a headline reading ‘It knows you belong. It never asks who you are.’ above four illustrated publications." />
+          </a>
         </section>
 
         <section className="section" aria-labelledby="why">
@@ -179,12 +184,33 @@ export default function Landing() {
         <section className="section">
           <div className="section__head">
             <div>
-              <span className="eyebrow">For developers</span>
-              <h2>Gate your own app.</h2>
+              <span className="eyebrow">Stated plainly</span>
+              <h2>What Saesame does not do.</h2>
+            </div>
+            <p className="lead">Privacy claims are only useful with their edges drawn.</p>
+          </div>
+          <ul className="limits">
+            <li><strong>It does not hide that you visited, or that you use Nym.</strong><span className="muted">The site’s host sees your address when a page loads, and your network provider sees the Nym connection. Member requests go separately, through the mixnet.</span></li>
+            <li><strong>It does not anonymise wallets or past transactions.</strong><span className="muted">No wallet is needed, and none is made private.</span></li>
+            <li><strong>It does not protect a compromised browser.</strong><span className="muted">Extensions or injected scripts can read what you can read.</span></li>
+            <li><strong>It does not make the service trustless.</strong><span className="muted">A verifier can refuse you. The issuer decides who is in the group.</span></li>
+            <li><strong>It is not audited.</strong><span className="muted">This is a BNB testnet release for evaluation, not for anything of value.</span></li>
+            <li><strong>It does not promise speed.</strong><span className="muted">Mixnet requests take seconds, and the first one takes longer.</span></li>
+          </ul>
+        </section>
+
+        <section className="section" aria-labelledby="developers">
+          <div className="section__head">
+            <div>
+              <span className="eyebrow">For developers and reviewers</span>
+              <h2 id="developers">Gate your own app, and check ours.</h2>
             </div>
             <div>
-              <p className="lead">Saesame is authorization infrastructure with a reference application on top. The SDK is the same code this console runs: strict transport, chain checks, local proving.</p>
-              <Link href="/developers/quickstart" className="textlink">Read the integration guide <span className="arrow">→</span></Link>
+              <p className="lead">The SDK is the code this site runs. Every claim above has a measurement or a transaction behind it.</p>
+              <p className="row">
+                <Link href="/developers/quickstart" className="btn btn--line">Quickstart <span className="arrow">→</span></Link>
+                <Link href="/evidence" prefetch={false} className="btn btn--line">Evidence <span className="arrow">→</span></Link>
+              </p>
             </div>
           </div>
           <pre tabIndex={0} className="code">
@@ -196,79 +222,27 @@ export default function Landing() {
               <span className="k">const</span>{` page = `}<span className="k">await</span>{` client.fetchResource(access, 'member-handbook');`}
             </code>
           </pre>
+          <details className="disclose">
+            <summary>Every request a member’s browser makes, and what each recipient learns</summary>
+            <div className="tablewrap" tabIndex={0}>
+              <table>
+                <thead><tr><th scope="col">Flow</th><th scope="col">What happens</th><th scope="col">Sent through Nym to</th><th scope="col">The recipient learns</th></tr></thead>
+                <tbody>
+                  {FLOWS.map(([id, what, to, learns]) => (
+                    <tr key={id}>
+                      <td><span className="flow">{id}</span></td>
+                      <td style={{ fontWeight: 550 }}>{what}</td>
+                      <td className="muted">{to}</td>
+                      <td className="muted">{learns}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="small muted">Loading the site, the circuit files and the Nym topology are ordinary connections. Contracts on BNB testnet: <a className="textlink" href={`${DEPLOYMENT.explorer}/address/${DEPLOYMENT.contracts.registry}`} target="_blank" rel="noreferrer noopener">GateRegistry ↗</a> and <a className="textlink" href={`${DEPLOYMENT.explorer}/address/${DEPLOYMENT.contracts.actionGate}`} target="_blank" rel="noreferrer noopener">ActionGate ↗</a>.</p>
+          </details>
         </section>
 
-        <section className="section" aria-labelledby="library">
-          <div className="section__head">
-            <div>
-              <span className="eyebrow">Built with it</span>
-              <h2 id="library">Field Library, a members’ library that never asks your name.</h2>
-            </div>
-            <div>
-              <p className="lead">A separate site with its own address and its own server, using only the published SDK: a reading room, a front desk that checks passes itself, and an event where BNB testnet allows one place per card. A first-party reference, not third-party adoption.</p>
-              <p className="row">
-                <a href={DEPLOYMENT.consumerOrigin} className="btn btn--primary" rel="noreferrer">Visit the library <span className="arrow">↗</span></a>
-                <Link href="/developers/example-apps" className="textlink">How it is put together <span className="arrow">→</span></Link>
-              </p>
-            </div>
-          </div>
-          <a href={DEPLOYMENT.consumerOrigin} rel="noreferrer" className="shot">
-            <img src="/field-library.png" width={1160} height={940} loading="lazy" alt="The Field Library home page: a headline reading ‘It knows you belong. It never asks who you are.’ above four illustrated publications." />
-          </a>
-        </section>
-
-        <section className="section">
-          <div className="section__head">
-            <div>
-              <span className="eyebrow">Stated plainly</span>
-              <h2>What Saesame does not do.</h2>
-            </div>
-            <p className="lead">Privacy claims are only useful with their edges drawn.</p>
-          </div>
-          <ul className="limits">
-            <li><strong>It does not hide that you use Nym.</strong><span className="muted">Your network provider and the entry gateway see a mixnet connection from your address.</span></li>
-            <li><strong>It does not anonymise wallets or past transactions.</strong><span className="muted">No wallet is needed, and none is made private.</span></li>
-            <li><strong>It does not protect a compromised browser.</strong><span className="muted">Extensions or injected scripts can read what you can read.</span></li>
-            <li><strong>It does not make the service trustless.</strong><span className="muted">A verifier can refuse you. The issuer decides who is in the group.</span></li>
-            <li><strong>It is not audited.</strong><span className="muted">This is a BNB testnet release for evaluation, not for anything of value.</span></li>
-            <li><strong>It does not promise speed.</strong><span className="muted">Mixnet requests take seconds, and the first one takes longer.</span></li>
-          </ul>
-        </section>
-
-        <section className="section" aria-labelledby="start">
-          <div className="section__head">
-            <div>
-              <span className="eyebrow">Start here</span>
-              <h2 id="start">Pick what you came to do.</h2>
-            </div>
-            <p className="lead">Nothing to install for the demo, and no wallet for any of it.</p>
-          </div>
-          <ul className="paths">
-            <li>
-              <h3>Try it</h3>
-              <p>A private practice gate with a fictional member: prove, read, redeem, get refused, get revoked. A few minutes.</p>
-              <Link href="/demo" prefetch={false} className="btn btn--primary">Open the guided demo <span className="arrow">→</span></Link>
-            </li>
-            <li>
-              <h3>Use a membership</h3>
-              <p>Have an invitation? Create a credential on your device, join the group and open what it protects.</p>
-              <Link href="/onboarding" prefetch={false} className="btn btn--line">Get started <span className="arrow">→</span></Link>
-            </li>
-            <li>
-              <h3>Build with it</h3>
-              <p>Install the SDK, gate a page in your own application, and verify grants on your own server.</p>
-              <Link href="/developers/quickstart" className="btn btn--line">Read the quickstart <span className="arrow">→</span></Link>
-            </li>
-            <li>
-              <h3>Check the claims</h3>
-              <p>Routing measurements, live journeys, test results, contract addresses and transactions, with the commands to repeat them.</p>
-              <Link href="/evidence" prefetch={false} className="btn btn--line">See the evidence <span className="arrow">→</span></Link>
-            </li>
-          </ul>
-          <p className="small muted" style={{ marginTop: 18 }}>
-            Contracts on BNB testnet: <a className="textlink" href={`${DEPLOYMENT.explorer}/address/${DEPLOYMENT.contracts.registry}`} target="_blank" rel="noreferrer noopener">GateRegistry ↗</a> and <a className="textlink" href={`${DEPLOYMENT.explorer}/address/${DEPLOYMENT.contracts.actionGate}`} target="_blank" rel="noreferrer noopener">ActionGate ↗</a>.
-          </p>
-        </section>
       </main>
       <Footer />
     </>

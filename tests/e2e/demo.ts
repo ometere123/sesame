@@ -4,6 +4,7 @@
  *
  *   E2E_BASE=https://saesame.vercel.app tsx tests/e2e/demo.ts
  *   DEVICE='Pixel 7' tsx tests/e2e/demo.ts     the same journey in an emulated phone browser
+ *   AUTO=1 tsx tests/e2e/demo.ts               one press of "Run every step for me"
  */
 import { chromium, devices } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -17,12 +18,14 @@ mkdirSync(SHOTS, { recursive: true });
 mkdirSync('evidence/public', { recursive: true });
 
 const DEVICE = process.env.DEVICE;
+const AUTO = process.env.AUTO === '1';
 const name = DEVICE ? 'mobile' : 'demo';
 
 const report = {
   kind: `saesame.e2e.${name}`,
   /** An emulated phone profile in desktop Chromium, not a physical device. */
   device: DEVICE ?? null,
+  oneClick: AUTO,
   base,
   runner: process.env.GITHUB_ACTIONS ? 'github-actions' : 'local',
   commit: process.env.GITHUB_SHA ?? null,
@@ -56,17 +59,20 @@ page.on('pageerror', (e) => report.wire.pageErrors.push(e.message.slice(0, 300))
 
 try {
   await page.goto(`${base}/demo`, { waitUntil: 'networkidle' });
+  const runAll = () => page.getByRole('button', { name: 'Run every step for me' }).click({ timeout: 60_000 });
+  if (AUTO) await runAll();
   for (const id of STEPS) {
     const row = page.locator(`#step-${id}`);
     if (RECORD) await row.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'smooth' }));
-    await row.getByRole('button').click({ timeout: 60_000 });
+    if (!AUTO) await row.getByRole('button').click({ timeout: 60_000 });
     const settled = row.and(page.locator('[data-state="ok"], [data-state="bad"]'));
     await settled.waitFor({ timeout: 600_000 });
     while (id === 'connect' && (await row.getAttribute('data-state')) === 'bad' && report.tunnelAttempts < 3) {
       report.tunnelAttempts += 1;
       console.log(`     no working tunnel; reloading for attempt ${report.tunnelAttempts}`);
       await page.reload({ waitUntil: 'networkidle' });
-      await row.getByRole('button').click();
+      if (AUTO) await runAll();
+      else await row.getByRole('button').click();
       await settled.waitFor({ timeout: 600_000 });
     }
     const state = await row.getAttribute('data-state');
