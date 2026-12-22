@@ -45,6 +45,14 @@ export interface GateInfo {
   blockNumber: bigint;
 }
 
+export interface ServiceHealth {
+  chain: string;
+  chainId: number;
+  relayer: { address: Address; balanceWei: string } | null;
+  issuer: Address | null;
+  jobs: Array<{ name: string; last_success: number | null; runs: number }>;
+}
+
 export interface Access {
   gateId: Hex;
   capability: string;
@@ -299,7 +307,11 @@ export function createSaesameClient(config: ClientConfig) {
       api.call<{ gateId: Hex; status: 'awaiting-issuer-publication' }>('/v1/enrollments', { body: { invite: input.invite, commitment: commitmentOf(input.secret).toString() } })
     );
 
+  /** Public service status, fetched through the same tunnel. Informational only, never an authority. */
+  const getServiceHealth = () => step(onStep, 'F2', 'Read service health', () => api.call<ServiceHealth>('/v1/health'));
+
   return {
+    getServiceHealth,
     connect: () => transport.connect(),
     disconnect: () => transport.disconnect(),
     get status() {

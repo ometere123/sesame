@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "..",
+    "paths": {
+      "@saesame/types": ["types/src/index.ts"],
+      "@saesame/proofs": ["proofs/src/index.ts"],
+      "@saesame/nym-transport": ["nym-transport/src/index.ts"],
+      "@saesame/contracts": ["contracts/generated/index.ts"]
+    }
+  }
+}

@@ -1,0 +1,106 @@
+'use client';
+import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { DEPLOYMENT } from '@/lib/deployment';
+import type { Explained } from '@/lib/errors';
+
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'line' | 'danger' | 'quiet' | 'signal'; small?: boolean; busy?: boolean };
+
+export function Button({ variant = 'quiet', small, busy, children, disabled, className = '', ...rest }: ButtonProps) {
+  return (
+    <button type="button" {...rest} disabled={disabled || busy} aria-busy={busy || undefined} className={`btn ${variant === 'quiet' ? '' : `btn--${variant}`} ${small ? 'btn--small' : ''} ${className}`}>
+      {busy && <span className="spinner" aria-hidden="true" />}
+      {children}
+    </button>
+  );
+}
+
+export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <label className="field">
+      <span>{label}</span>
+      {children}
+      {hint && <small>{hint}</small>}
+    </label>
+  );
+}
+
+export function Notice({ tone = 'info', title, children }: { tone?: 'info' | 'ok' | 'warn' | 'error'; title?: string; children?: ReactNode }) {
+  return (
+    <div className={`notice ${tone === 'info' ? '' : `notice--${tone}`}`} role={tone === 'error' ? 'alert' : 'status'}>
+      <span className="notice__mark" aria-hidden="true" />
+      <div>
+        {title && <strong>{title}</strong>}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function Failure({ error }: { error: Explained | null }) {
+  if (!error) return null;
+  return (
+    <Notice tone="error" title={error.title}>
+      {error.detail} <span className="mono small">{error.code}</span>
+    </Notice>
+  );
+}
+
+export function PageHead({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
+  return (
+    <header className="pagehead">
+      <span className="eyebrow">{eyebrow}</span>
+      <h1>{title}</h1>
+      {children && <p>{children}</p>}
+    </header>
+  );
+}
+
+export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="empty">
+      <h3>{title}</h3>
+      <p>{children}</p>
+      {action}
+    </div>
+  );
+}
+
+export function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigator.clipboard.writeText(value).then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1400);
+        });
+      }}
+    >
+      {copied ? 'Copied' : label}
+    </button>
+  );
+}
+
+/** A long identifier, shortened for reading, copyable in full. */
+export function Hash({ value, head = 8, tail = 6 }: { value: string; head?: number; tail?: number }) {
+  const short = value.length > head + tail + 3 ? `${value.slice(0, head)}…${value.slice(-tail)}` : value;
+  return (
+    <span className="hash">
+      <span title={value}>{short}</span>
+      <CopyButton value={value} />
+    </span>
+  );
+}
+
+export function ExplorerLink({ kind, value, children }: { kind: 'tx' | 'address'; value: string; children?: ReactNode }) {
+  return (
+    <a className="textlink mono small" href={`${DEPLOYMENT.explorer}/${kind}/${value}`} target="_blank" rel="noreferrer noopener">
+      {children ?? `${value.slice(0, 10)}…${value.slice(-6)}`} <span className="arrow">↗</span>
+    </a>
+  );
+}
+
+export function Status({ tone, children }: { tone: 'ok' | 'busy' | 'bad' | 'idle'; children: ReactNode }) {
+  return <span className={`status status--${tone}`}>{children}</span>;
+}

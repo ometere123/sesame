@@ -7,6 +7,7 @@ export default defineConfig({
   format: ['esm'],
   target: 'es2022',
   platform: 'browser',
+  tsconfig: 'tsconfig.build.json',
   dts: { resolve: [/^@saesame\//] },
   noExternal: [/^@saesame\//],
   external: [/^@nymproject\//, /^@semaphore-protocol\//, 'viem', /^viem\//, 'zod'],

@@ -1,0 +1,57 @@
+import Link from 'next/link';
+import { DEPLOYMENT } from '@/lib/deployment';
+import { Brand } from './brand';
+
+export function SiteNav() {
+  return (
+    <div className="sitenav">
+      <nav className="sitenav__bar" aria-label="Main">
+        <Brand />
+        <div className="sitenav__links">
+          <Link href="/#how">How it works</Link>
+          <Link href="/routing" prefetch={false}>Evidence</Link>
+          <Link href="/docs/sdk">SDK</Link>
+          <Link href="/docs">Docs</Link>
+        </div>
+        <Link href="/verify" prefetch={false} className="btn btn--primary btn--small">
+          Open console <span className="arrow">→</span>
+        </Link>
+      </nav>
+    </div>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="container footer">
+      <div>
+        <Brand />
+        <p className="muted small" style={{ marginTop: 10, maxWidth: '34ch' }}>Privacy-preserving recurring access. A testnet release: not audited, and not for anything of value.</p>
+      </div>
+      <div>
+        <h4>Holders</h4>
+        <ul>
+          <li><Link href="/onboarding" prefetch={false}>Get started</Link></li>
+          <li><Link href="/verify" prefetch={false}>Verify</Link></li>
+          <li><Link href="/redeem" prefetch={false}>Redeem</Link></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Builders</h4>
+        <ul>
+          <li><Link href="/issuer" prefetch={false}>Issuer console</Link></li>
+          <li><Link href="/docs/sdk">SDK</Link></li>
+          <li><a href={DEPLOYMENT.consumerOrigin} rel="noreferrer">Example app ↗</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Verify us</h4>
+        <ul>
+          <li><Link href="/routing" prefetch={false}>Routing evidence</Link></li>
+          <li><Link href="/docs/threat-model">Threat model</Link></li>
+          <li><a href={DEPLOYMENT.repository} rel="noreferrer">Source ↗</a></li>
+        </ul>
+      </div>
+    </footer>
+  );
+}

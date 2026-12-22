@@ -1,4 +1,4 @@
-export { createSaesameClient, type Access, type Claim, type ClientConfig, type GateInfo, type ProofArtifactBytes, type SaesameClient } from './client.ts';
+export { createSaesameClient, type Access, type Claim, type ClientConfig, type GateInfo, type ProofArtifactBytes, type SaesameClient, type ServiceHealth } from './client.ts';
 export { createIssuerClient, type IssuerClient, type IssuerEpoch, type IssuerGate, type IssuerOperation, type NewGate } from './issuer.ts';
 export { sealCredential, openCredential, type SealedCredential } from './vault.ts';
 export { SaesameError, type ClientErrorCode } from './errors.ts';
