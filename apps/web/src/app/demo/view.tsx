@@ -73,7 +73,7 @@ function load(): Saved | null {
 }
 
 export function Demo() {
-  const { status, connect, connectError, connectMs, disconnect, withClient, protectedCall, trace } = useRuntime();
+  const { status, tunnelUp, connect, connectError, connectMs, disconnect, withClient, protectedCall, trace } = useRuntime();
   const [saved, setSaved] = useState<Saved | null>(null);
   const [results, setResults] = useState<Partial<Record<StepId, Result>>>({});
   const [running, setRunning] = useState<{ id: StepId; since: number; note: string } | null>(null);
@@ -283,7 +283,7 @@ export function Demo() {
     access.current = null;
     setNote(null);
     setOperations([]);
-    setResults((current) => (current.connect && status === 'ready' ? { connect: current.connect } : {}));
+    setResults((current) => (current.connect && tunnelUp ? { connect: current.connect } : {}));
   }
 
   function download() {
@@ -308,12 +308,12 @@ export function Demo() {
 
   const passed = STEPS.filter((s) => results[s.id]?.ok).length;
   const finished = STEPS.every((s) => results[s.id]);
-  const isDone = (id: StepId) => (id === 'connect' ? status === 'ready' : Boolean(results[id]?.ok));
+  const isDone = (id: StepId) => (id === 'connect' ? tunnelUp : Boolean(results[id]?.ok));
   const next = STEPS.find((s) => !results[s.id]?.ok);
   const enabled = (step: (typeof STEPS)[number]) => {
     if (running || status === 'closed') return false;
-    if (step.id === 'connect') return status !== 'ready';
-    return status === 'ready' && step.needs.every(isDone);
+    if (step.id === 'connect') return !tunnelUp;
+    return tunnelUp && step.needs.every(isDone);
   };
 
   const extra: Partial<Record<StepId, ReactNode>> = {

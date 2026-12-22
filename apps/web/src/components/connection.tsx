@@ -10,39 +10,58 @@ function Elapsed({ since }: { since: number }) {
 }
 
 export function ReloadButton() {
+  const { reconnect } = useRuntime();
   return (
-    <Button small variant="line" onClick={() => window.location.reload()}>
+    <Button small variant="line" onClick={reconnect}>
       Reload to reconnect
     </Button>
   );
 }
 
+/** The one place the tunnel state is put into words. */
+export function TunnelStatusLabel() {
+  const { status, reconnecting, checking, connectingSince, connectMs } = useRuntime();
+  if (status === 'connecting') return <Status tone="busy">{reconnecting ? 'Reconnecting' : 'Connecting'} {connectingSince ? <Elapsed since={connectingSince} /> : null}</Status>;
+  if (status === 'ready') return <Status tone="ok">Connected and verified{connectMs ? ` · ${(connectMs / 1000).toFixed(1)}s` : ''}</Status>;
+  if (status === 'degraded') return <Status tone={checking ? 'busy' : 'warn'}>{checking ? 'Checking the tunnel' : 'Connection degraded'}</Status>;
+  if (status === 'idle') return <Status tone="idle">Not connected</Status>;
+  return <Status tone="bad">Connection unavailable</Status>;
+}
+
 export function ConnectionControl() {
-  const { status, connect, connectError, connectingSince, connectMs } = useRuntime();
-  if (status === 'ready') return <Status tone="ok">Nym tunnel ready{connectMs ? ` · ${(connectMs / 1000).toFixed(1)}s` : ''}</Status>;
-  if (status === 'connecting') return <Status tone="busy">Building mixnet tunnel {connectingSince ? <Elapsed since={connectingSince} /> : null}</Status>;
-  if (status === 'closed') {
-    return (
-      <>
-        <span className="topbar__state"><Status tone={connectError ? 'bad' : 'idle'}>{connectError ? 'Tunnel failed' : 'Tunnel closed'}</Status></span>
-        <ReloadButton />
-      </>
-    );
-  }
+  const { status, checking, connect } = useRuntime();
   return (
     <>
-      <span className="topbar__state"><Status tone={status === 'failed' ? 'bad' : 'idle'}>{status === 'failed' ? 'Tunnel failed' : 'Not connected'}</Status></span>
-      <Button small variant="primary" onClick={() => void connect()}>
-        {status === 'failed' ? 'Retry' : 'Connect to Nym'}
-      </Button>
+      <span className={status === 'idle' || status === 'failed' || status === 'closed' ? 'topbar__state' : undefined}>
+        <TunnelStatusLabel />
+      </span>
+      {status === 'idle' && <Button small variant="primary" onClick={() => void connect()}>Connect to Nym</Button>}
+      {status === 'failed' && <Button small variant="primary" onClick={() => void connect()}>Retry</Button>}
+      {status === 'degraded' && <Button small variant="line" busy={checking} onClick={() => void connect()}>Check again</Button>}
+      {status === 'closed' && <ReloadButton />}
     </>
   );
 }
 
 /** Protected pages show their actions only once a tunnel exists. */
 export function RequireTunnel({ children }: { children: ReactNode }) {
-  const { status, connect, connectError, connectingSince } = useRuntime();
-  if (status === 'ready') return <>{children}</>;
+  const { status, tunnelUp, checking, reconnecting, connect, connectError, connectingSince } = useRuntime();
+  if (tunnelUp) {
+    return (
+      <>
+        {status === 'degraded' && (
+          <Notice tone="warn" title="Connection degraded">
+            The last request got no answer through this gateway. Anything you send still goes through Nym or not at all.
+            <div className="row" style={{ marginTop: 10 }}>
+              <Button small variant="line" busy={checking} onClick={() => void connect()}>Check again</Button>
+              <ReloadButton />
+            </div>
+          </Notice>
+        )}
+        {children}
+      </>
+    );
+  }
   return (
     <div className="panel stack">
       <h2 className="h3">Connect to the Nym mixnet first</h2>
@@ -51,7 +70,7 @@ export function RequireTunnel({ children }: { children: ReactNode }) {
       </p>
       {status === 'connecting' ? (
         <div className="row">
-          <Button variant="primary" busy>Building tunnel</Button>
+          <Button variant="primary" busy>{reconnecting ? 'Reconnecting' : 'Building tunnel'}</Button>
           {connectingSince && <span className="muted small">Elapsed <Elapsed since={connectingSince} /></span>}
         </div>
       ) : status === 'closed' ? (

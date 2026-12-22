@@ -18,7 +18,7 @@ Saesame has not been independently audited. This table is the design claim and w
 | Compromised issuer key | Only the issuer address can change its gates; holders pin trusted issuers | It can admit or revoke anyone in its own gates | Foundry: issuer-only |
 | Administration token theft | Only its hash is stored; kept in memory in the console; rotate by replacing the hash | Full control of the service's issuer operations until rotated | Integration: refusals |
 | Abuse of anonymous routes | Limits per gate and per service, never per address; demo has a daily cap and cannot spend the reserved budget | Someone can exhaust a minute's or a day's allowance | |
-| Device lost or compromised | Secret encrypted at rest with a passphrase | Receipts are stored unencrypted; a compromised browser defeats everything | |
+| Device lost or compromised | Secret encrypted at rest with a passphrase | Receipts are sealed under the credential secret; a compromised browser defeats everything once it is unlocked | |
 
 ## Claims made and not made
 

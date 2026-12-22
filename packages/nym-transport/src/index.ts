@@ -8,7 +8,12 @@
  *  - Redirects are refused, so an allowed host cannot bounce a request elsewhere.
  */
 
-export type TunnelStatus = 'idle' | 'connecting' | 'ready' | 'failed' | 'closed';
+/**
+ * idle: no tunnel yet. connecting: being built. ready: built and, with a probe URL, shown to carry
+ * traffic. degraded: the last request through it got no answer; requests still go through Nym only.
+ * failed: it could not be built or it dropped. closed: unusable for the rest of this page.
+ */
+export type TunnelStatus = 'idle' | 'connecting' | 'ready' | 'degraded' | 'failed' | 'closed';
 
 export type TransportErrorCode =
   | 'TUNNEL_UNAVAILABLE'
@@ -46,8 +51,8 @@ export interface MixDriverOptions {
 
 /** Traffic as observed by the transport: origin and status only, never paths or bodies. */
 export interface TransportEvent {
-  /** connecting, ready, failed, request, response, error or closed. */
-  type: 'connecting' | 'ready' | 'failed' | 'request' | 'response' | 'error' | 'closed';
+  /** connecting, ready, degraded, failed, request, response, error or closed. */
+  type: 'connecting' | 'ready' | 'degraded' | 'failed' | 'request' | 'response' | 'error' | 'closed';
   /** Origin only. Paths, queries, headers and bodies are never reported. */
   origin?: string;
   /** Duration. */
@@ -95,7 +100,7 @@ export interface PrivacyRequestInit {
 export interface PrivacyTransport {
   /** Current tunnel state. */
   readonly status: TunnelStatus;
-  /** Builds the tunnel. */
+  /** Builds the tunnel. On a degraded tunnel, sends the probe again to see whether it recovered. */
   connect(): Promise<void>;
   /** HTTPS GET or POST through Nym to an allowlisted origin. Throws instead of falling back. */
   privacyFetch(url: string, init?: PrivacyRequestInit): Promise<Response>;
@@ -171,8 +176,34 @@ export function createPrivacyTransport(config: TransportConfig): PrivacyTranspor
     return new TransportError(code, message, cause === undefined ? undefined : { cause });
   }
 
+  // Only a working tunnel moves between these two: a closed or dropped one stays as it is.
+  function degrade(): void {
+    if (status !== 'ready') return;
+    status = 'degraded';
+    emit({ type: 'degraded' });
+  }
+  function recover(): void {
+    if (status !== 'degraded') return;
+    status = 'ready';
+    emit({ type: 'ready' });
+  }
+
+  const sendProbe = (target: URL) => withTimeout(driver.fetch(target.href, { method: 'GET', redirect: 'manual' }), probeTimeoutMs, 'No answer through the tunnel');
+
+  async function recheck(): Promise<void> {
+    if (probe) {
+      try {
+        await sendProbe(probe);
+      } catch (error) {
+        throw fail('TUNNEL_UNAVAILABLE', 'The tunnel is still not answering. Nothing was sent by any other route. Reload the page to get another gateway.', error);
+      }
+    }
+    recover();
+  }
+
   async function connect(): Promise<void> {
     if (status === 'ready') return;
+    if (status === 'degraded') return recheck();
     if (status === 'closed') throw fail('TUNNEL_UNAVAILABLE', 'Tunnel was closed. Reload to start a new one.');
     connecting ??= (async () => {
       status = 'connecting';
@@ -192,7 +223,7 @@ export function createPrivacyTransport(config: TransportConfig): PrivacyTranspor
         if (probe) {
           try {
             // Any HTTP answer shows the tunnel carries traffic.
-            await withTimeout(driver.fetch(probe.href, { method: 'GET', redirect: 'manual' }), probeTimeoutMs, 'No answer through the new tunnel');
+            await sendProbe(probe);
           } catch (error) {
             // The Nym tunnel cannot be rebuilt in the same page, so a dead one is closed for good.
             status = 'closed';
@@ -229,7 +260,7 @@ export function createPrivacyTransport(config: TransportConfig): PrivacyTranspor
       headers[lower] = value;
     }
 
-    if (status !== 'ready') throw fail('TUNNEL_UNAVAILABLE', 'Nym tunnel is not ready. Protected requests are blocked.');
+    if (status !== 'ready' && status !== 'degraded') throw fail('TUNNEL_UNAVAILABLE', 'Nym tunnel is not ready. Protected requests are blocked.');
     if ((await driver.state()) !== 'ready') {
       status = 'failed';
       throw fail('TUNNEL_UNAVAILABLE', 'Nym tunnel dropped. Protected requests are blocked.');
@@ -244,12 +275,14 @@ export function createPrivacyTransport(config: TransportConfig): PrivacyTranspor
     try {
       response = await withTimeout(driver.fetch(target.href, requestInit), init.timeoutMs ?? requestTimeoutMs, 'Request through Nym timed out');
     } catch (error) {
+      degrade();
       if (error instanceof TransportError) throw fail(error.code, error.message);
       throw fail('TUNNEL_UNAVAILABLE', 'Request through Nym failed. It was not retried or sent directly.', error);
     }
     if (response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400) || response.redirected) {
       throw fail('REDIRECT_REFUSED', 'The protected origin attempted a redirect');
     }
+    recover();
     const limit = init.maxResponseBytes ?? config.maxResponseBytes ?? 512 * 1024;
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (bytes.byteLength > limit) throw fail('RESPONSE_TOO_LARGE', 'Protected response exceeded the size limit');

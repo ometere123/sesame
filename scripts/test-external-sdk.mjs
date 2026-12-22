@@ -44,7 +44,8 @@ function run(name, command, args, cwd = app) {
 try {
   cpSync(join(root, 'examples/external-host'), app, { recursive: true, filter: (src) => !/(node_modules|dist|public\/artifacts)$/.test(src) });
 
-  let spec = '@saesame/sdk@0.1.0';
+  const { version } = JSON.parse(readFileSync(join(root, 'packages/sdk/package.json'), 'utf8'));
+  let spec = `@saesame/sdk@${version}`;
   if (!fromRegistry) {
     run('build the SDK', 'pnpm', ['--filter', '@saesame/sdk', 'build'], root);
     run('pack the SDK', 'pnpm', ['--filter', '@saesame/sdk', 'pack', '--pack-destination', work], root);
@@ -65,7 +66,7 @@ try {
 
   writeFileSync(join(app, 'smoke.mjs'), `
 import assert from 'node:assert/strict';
-import { createPrivacyTransport, createSaesameClient, sealCredential, openCredential, newHolderSecret, commitmentOf } from '@saesame/sdk';
+import { createPrivacyTransport, createSaesameClient, sealCredential, openCredential, sealRecord, openRecord, newHolderSecret, commitmentOf } from '@saesame/sdk';
 const transport = createPrivacyTransport({ allowedOrigins: ['https://api.example', 'https://rpc.example'] });
 const client = createSaesameClient({ transport, apiUrl: 'https://api.example', rpcUrl: 'https://rpc.example',
   contracts: { registry: '0x' + '1'.repeat(40), actionGate: '0x' + '2'.repeat(40) }, audience: 'https://host.example', trustedIssuers: [],
@@ -78,9 +79,12 @@ const secret = newHolderSecret();
 const sealed = await sealCredential(secret, 'a long passphrase');
 assert.equal(commitmentOf(await openCredential(sealed, 'a long passphrase')), commitmentOf(secret));
 await assert.rejects(openCredential(sealed, 'another passphrase'), (e) => e.code === 'BAD_PASSPHRASE');
-console.log('fail-closed and backup checks passed');
+const record = await sealRecord(secret, { ticketSecret: 'keep me private' });
+assert.ok(!JSON.stringify(record).includes('keep me private'));
+assert.equal((await openRecord(secret, record)).ticketSecret, 'keep me private');
+console.log('fail-closed, backup and receipt checks passed');
 `);
-  run('fail closed without a tunnel, seal and open a backup', 'node', ['smoke.mjs']);
+  run('fail closed without a tunnel, seal and open a backup and a receipt', 'node', ['smoke.mjs']);
   report.status = 'passed';
 } finally {
   report.finishedAt = new Date().toISOString();

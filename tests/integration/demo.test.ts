@@ -113,7 +113,7 @@ describe('guided demo sessions', () => {
   it('stops creating sessions before the relayer budget runs out, and limits the rate', async () => {
     const body = () => ({ commitment: commitmentOf(newHolderSecret()).toString(), tokenHash: sha256(hex(32)) });
     const results: number[] = [];
-    for (let i = 0; i < 8; i++) results.push((await stack.call('POST', '/v1/demo/sessions', { body: body() })).status);
+    for (let i = 0; i < 12; i++) results.push((await stack.call('POST', '/v1/demo/sessions', { body: body() })).status);
     expect(results).toContain(429);
     await stack.drain();
 
@@ -121,6 +121,33 @@ describe('guided demo sessions', () => {
     await database.prepare(`DELETE FROM rate_counters`).run();
     await database.prepare(`UPDATE operations SET spent_wei = '999900000000000000' WHERE id = (SELECT id FROM operations LIMIT 1)`).run();
     expect((await stack.call('POST', '/v1/demo/sessions', { body: body() })).code).toBe('BUDGET_EXHAUSTED');
+  });
+
+  it('runs several visitors’ transactions at once, in order within each gate', async () => {
+    const database = await stack.db();
+    await database.prepare('DELETE FROM rate_counters').run();
+    await database.prepare(`UPDATE operations SET spent_wei = '0'`).run();
+    const evm = (method: string, params: unknown[]) => stack.chain.publicClient.request({ method: method as never, params: params as never });
+    await evm('evm_setAutomine', [false]);
+    try {
+      const visitors = [await start(), await start(), await start()];
+      let inFlight: Array<{ gate_id: string; tx_nonce: number; kind: string }> = [];
+      for (let i = 0; i < 100 && inFlight.length < 3; i++) {
+        await status(visitors[0]!);
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        inFlight = (await database.prepare(`SELECT gate_id, tx_nonce, kind FROM operations WHERE status IN ('submitted','reconciling')`).all<{ gate_id: string; tx_nonce: number; kind: string }>()).results;
+      }
+      // One transaction per new gate is pending together; each gate's action waits for its gate.
+      expect(inFlight).toHaveLength(3);
+      expect(new Set(inFlight.map((o) => o.gate_id)).size).toBe(3);
+      expect(new Set(inFlight.map((o) => o.tx_nonce)).size).toBe(3);
+      expect(inFlight.every((o) => o.kind === 'create_gate')).toBe(true);
+      await evm('evm_setAutomine', [true]);
+      await stack.drain();
+      for (const visitor of visitors) expect((await status(visitor)).stage).toBe('ready');
+    } finally {
+      await evm('evm_setAutomine', [true]);
+    }
   });
 
   it('removes expired sessions from the database after a week', async () => {

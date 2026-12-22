@@ -5,7 +5,7 @@ import type { Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  createIssuerClient, createPrivacyTransport, createSaesameClient, newHolderSecret, openCredential, sealCredential, commitmentOf,
+  createIssuerClient, createPrivacyTransport, createSaesameClient, newHolderSecret, openCredential, sealCredential, sealRecord, openRecord, commitmentOf,
   type Claim, type MixDriver, type SaesameClient, type StepEvent
 } from '../../packages/sdk/src/index.ts';
 import { actionIdFor } from '../../packages/types/src/index.ts';
@@ -178,5 +178,14 @@ describe('SDK over a single transport', () => {
     expect(await openCredential(JSON.stringify(sealed), 'correct horse battery')).toEqual(members[0]!);
     await expect(openCredential(sealed, 'wrong passphrase')).rejects.toMatchObject({ code: 'BAD_PASSPHRASE' });
     await expect(openCredential({ ...sealed, commitment: '1' }, 'correct horse battery')).rejects.toMatchObject({ code: 'BAD_PASSPHRASE' });
+  });
+
+  it('seals a receipt that only the credential that made it opens', async () => {
+    const receipt = { ticketSecret: `0x${'ab'.repeat(32)}`, status: 'queued' };
+    const sealed = await sealRecord(members[0]!, receipt);
+    expect(JSON.stringify(sealed)).not.toContain(receipt.ticketSecret);
+    expect(await openRecord(members[0]!, sealed)).toEqual(receipt);
+    await expect(openRecord(members[1]!, sealed)).rejects.toMatchObject({ code: 'BAD_PASSPHRASE' });
+    await expect(openRecord(members[0]!, { ...sealed, owner: '1' })).rejects.toMatchObject({ code: 'BAD_PASSPHRASE' });
   });
 });

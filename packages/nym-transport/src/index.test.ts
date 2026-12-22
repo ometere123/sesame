@@ -58,6 +58,33 @@ describe('privacyFetch fail-closed policy', () => {
     expect(platformFetch).not.toHaveBeenCalled();
   });
 
+  it('reports a degraded tunnel after an unanswered request and recovers on the next answer', async () => {
+    let answering = true;
+    const events: string[] = [];
+    const driver = double({ fetch: async () => (answering ? new Response('{}') : Promise.reject(new Error('lost'))) });
+    const t = createPrivacyTransport({ allowedOrigins: [ORIGIN], probeUrl: `${ORIGIN}/v1/health`, driver, onEvent: (e) => events.push(e.type) });
+    await t.connect();
+
+    answering = false;
+    expect(await codeOf(t.privacyFetch(`${ORIGIN}/v1/x`))).toBe('TUNNEL_UNAVAILABLE');
+    expect(t.status).toBe('degraded');
+    // Checking again while it is still silent keeps it degraded rather than claiming it works.
+    expect(await codeOf(t.connect())).toBe('TUNNEL_UNAVAILABLE');
+    expect(t.status).toBe('degraded');
+
+    answering = true;
+    await t.connect();
+    expect(t.status).toBe('ready');
+
+    answering = false;
+    await codeOf(t.privacyFetch(`${ORIGIN}/v1/x`));
+    answering = true;
+    expect((await t.privacyFetch(`${ORIGIN}/v1/x`)).status).toBe(200);
+    expect(t.status).toBe('ready');
+    expect(events.filter((e) => e === 'degraded')).toHaveLength(2);
+    expect(platformFetch).not.toHaveBeenCalled();
+  });
+
   it('refuses a probe outside the allowlist', () => {
     expect(() => createPrivacyTransport({ allowedOrigins: [ORIGIN], probeUrl: 'https://other.example/x', driver: double() })).toThrow(TransportError);
   });

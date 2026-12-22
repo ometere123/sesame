@@ -11,7 +11,7 @@ export function useGate() {
   const [gateId, setGateId] = useFragmentGate();
   const [gate, setGate] = useState<GateInfo | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
-  const { withClient, status } = useRuntime();
+  const { withClient, tunnelUp } = useRuntime();
   useEffect(() => setRecent(readRecentGates()), []);
 
   const load = useTask(async (id: string) => {
@@ -24,7 +24,7 @@ export function useGate() {
     window.history.replaceState(null, '', `#gate=${id}`);
   });
 
-  return { gateId, setGateId, gate, load, recent, ready: status === 'ready' };
+  return { gateId, setGateId, gate, load, recent, ready: tunnelUp };
 }
 
 export function GatePicker({ state }: { state: ReturnType<typeof useGate> }) {

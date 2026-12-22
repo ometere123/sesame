@@ -79,3 +79,54 @@ export async function openCredential(sealed: SealedCredential | string, passphra
     throw new SaesameError('BAD_PASSPHRASE', 'Wrong passphrase, or the file was altered.', { cause });
   }
 }
+
+/** A small value encrypted under a key derived from the holder secret, e.g. a redemption receipt. */
+export interface SealedRecord {
+  /** Always saesame.record. */
+  format: 'saesame.record';
+  /** Format version. */
+  v: 1;
+  /** Commitment of the credential that can open it. */
+  owner: string;
+  /** AES-GCM nonce. */
+  iv: string;
+  /** The encrypted JSON. */
+  ciphertext: string;
+}
+
+async function recordKey(secret: Uint8Array): Promise<CryptoKey> {
+  const material = await crypto.subtle.importKey('raw', secret as BufferSource, 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: utf8('saesame.record.v1') },
+    material,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+/**
+ * Encrypts a JSON value so that only the holder of `secret` can read it. Use it for anything kept
+ * between visits that must not sit in plain text, such as a claim and its ticket secret.
+ */
+export async function sealRecord(secret: Uint8Array, value: unknown): Promise<SealedRecord> {
+  const owner = commitmentOf(secret).toString();
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: utf8(owner) }, await recordKey(secret), utf8(JSON.stringify(value)));
+  return { format: 'saesame.record', v: 1, owner, iv: toBase64(iv), ciphertext: toBase64(new Uint8Array(ciphertext)) };
+}
+
+/** Decrypts a sealed record. Throws BAD_PASSPHRASE for another credential or an altered record. */
+export async function openRecord<T>(secret: Uint8Array, record: SealedRecord): Promise<T> {
+  try {
+    if (record.format !== 'saesame.record' || record.v !== 1) throw new Error('unsupported');
+    const plain = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: fromBase64(record.iv) as BufferSource, additionalData: utf8(record.owner) },
+      await recordKey(secret),
+      fromBase64(record.ciphertext) as BufferSource
+    );
+    return JSON.parse(new TextDecoder().decode(plain)) as T;
+  } catch (cause) {
+    throw new SaesameError('BAD_PASSPHRASE', 'This record belongs to another credential, or was altered.', { cause });
+  }
+}

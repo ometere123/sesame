@@ -7,7 +7,7 @@
 - Loading the site, the circuit files, the Nym topology lookup and the gateway connection are ordinary connections that reveal the visitor's address to those hosts.
 - The page policy does not cover navigation, DNS or WebSockets (Nym gateways have no fixed names). Browser extensions are outside the page's control.
 - "Once per credential" is not "once per person".
-- Redemption receipts, including ticket secrets, are stored unencrypted in the browser.
+- Redemption receipts are sealed under the credential secret (HKDF, AES-256-GCM). They are readable to page code while the credential is unlocked, and the guided demo keeps its throwaway secrets in `sessionStorage` for the life of the tab.
 
 ## Reliability and performance
 

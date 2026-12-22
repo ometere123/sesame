@@ -6,8 +6,8 @@ export interface Explained {
 }
 
 const COPY: Record<string, [string, string]> = {
-  TUNNEL_UNAVAILABLE: ['Blocked: no Nym tunnel', 'Nothing was sent. Saesame never falls back to a direct connection. Reload the page and connect again.'],
-  TUNNEL_TIMEOUT: ['The mixnet did not answer in time', 'Mixnet paths are sometimes slow. Try again; if it keeps failing, reload to get a new exit.'],
+  TUNNEL_UNAVAILABLE: ['Operation failed safely: no Nym tunnel', 'Nothing was sent. Saesame never falls back to a direct connection. Reload the page and connect again.'],
+  TUNNEL_TIMEOUT: ['Operation failed safely: the mixnet did not answer', 'Mixnet paths are sometimes slow. Try again; if it keeps failing, reload to get a new exit.'],
   DESTINATION_NOT_ALLOWED: ['Blocked destination', 'The request was for a host outside the protected allowlist.'],
   REVOKED: ['This credential is not in the group', 'The issuer has not added it yet, or has revoked it. If you just enrolled, the issuer still needs to publish.'],
   STALE_ROOT: ['Membership changed while you were proving', 'Prove again against the new group.'],

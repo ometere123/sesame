@@ -1,8 +1,9 @@
 /**
  * What this browser keeps between visits: the passphrase-encrypted credential, and receipts for
- * redemptions (needed to check their status). Nothing here is ever sent to a server.
+ * redemptions, which hold ticket secrets and are encrypted under the credential that made them.
+ * Nothing here is ever sent to a server.
  */
-import type { Claim, RedemptionStatus, SealedCredential } from '@saesame/sdk';
+import type { Claim, RedemptionStatus, SealedCredential, SealedRecord } from '@saesame/sdk';
 
 export interface StoredClaim {
   claim: Claim;
@@ -16,7 +17,9 @@ export interface StoredClaim {
 }
 
 const CREDENTIAL = 'saesame.credential.v1';
-const CLAIMS = 'saesame.claims.v1';
+/** Receipts written in plain text by earlier releases. Sealed and removed at the next unlock. */
+const LEGACY_CLAIMS = 'saesame.claims.v1';
+const RECEIPTS = 'saesame.receipts.v2';
 const GATES = 'saesame.gates.v1';
 
 function read<T>(key: string, fallback: T): T {
@@ -34,8 +37,10 @@ function write(key: string, value: unknown): void {
 
 export const readSealed = () => read<SealedCredential | null>(CREDENTIAL, null);
 export const writeSealed = (value: SealedCredential | null) => write(CREDENTIAL, value);
-export const readClaims = () => read<StoredClaim[]>(CLAIMS, []);
-export const writeClaims = (value: StoredClaim[]) => write(CLAIMS, value.length ? value.slice(0, 50) : null);
+export const readSealedReceipts = () => read<SealedRecord[]>(RECEIPTS, []);
+export const writeSealedReceipts = (value: SealedRecord[]) => write(RECEIPTS, value.length ? value.slice(0, 100) : null);
+export const readLegacyClaims = () => read<StoredClaim[]>(LEGACY_CLAIMS, []);
+export const dropLegacyClaims = () => write(LEGACY_CLAIMS, null);
 export const readRecentGates = () => read<string[]>(GATES, []);
 export const rememberGate = (gateId: string) => write(GATES, [gateId, ...readRecentGates().filter((g) => g !== gateId)].slice(0, 6));
-export const eraseAll = () => [CREDENTIAL, CLAIMS, GATES].forEach((key) => window.localStorage.removeItem(key));
+export const eraseAll = () => [CREDENTIAL, LEGACY_CLAIMS, RECEIPTS, GATES].forEach((key) => window.localStorage.removeItem(key));

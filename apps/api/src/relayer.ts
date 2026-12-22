@@ -13,6 +13,7 @@ import {
   type Address, type Hex, type PublicClient
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
+import { secp256k1 } from '@noble/curves/secp256k1';
 import { actionGateAbi, gateRegistryAbi } from '@saesame/contracts';
 import { actionGateDomain, actionGateTypes, CHAIN_ID, registryDomain, registryTypes, type ErrorCode, type RedemptionStatus } from '@saesame/types';
 import { assertDeploymentIdentity, contractsOf, rpc } from './chain.ts';
@@ -77,6 +78,15 @@ export async function enqueue(env: Env, operationId: string, delaySeconds = 0, h
 }
 
 const MIN_GAS_PRICE = 100_000_000n;
+
+// The default table for signing costs about 20 ms of CPU the first time a key is used in an
+// isolate. A smaller one costs about 6 ms and makes each later signature only slightly slower.
+secp256k1.ProjectivePoint.BASE._setWindowSize(4);
+
+/** Transactions awaiting finality at once, never two for the same gate. */
+const MAX_IN_FLIGHT = 6;
+/** Receipts looked up per call, so one invocation stays small. */
+const RECONCILES_PER_PUMP = 3;
 
 const REVERT_REASONS: Record<string, ErrorCode> = {
   AlreadyRedeemed: 'NULLIFIER_USED',
@@ -190,7 +200,11 @@ async function reconcile(env: Env, client: PublicClient, op: OperationRow): Prom
   });
   if (receipt) {
     const finalized = await client.getBlock({ blockTag: 'finalized' });
-    if (receipt.blockNumber > finalized.number) return;
+    if (receipt.blockNumber > finalized.number) {
+      // To the back of the line, so the others get looked at.
+      await env.DB.prepare('UPDATE operations SET updated_at = ?2 WHERE id = ?1').bind(op.id, now()).run();
+      return;
+    }
     const spentWei = receipt.gasUsed * receipt.effectiveGasPrice;
     if (receipt.status === 'success') {
       if (op.kind === 'redeem' && parseEventLogs({ abi: actionGateAbi, logs: receipt.logs, eventName: 'Redeemed' }).length !== 1) {
@@ -254,7 +268,10 @@ async function submit(env: Env, client: PublicClient, op: OperationRow): Promise
   }
   if ((await client.getBalance({ address: relayer.address })) < reserved) return; // stays queued until funded
 
-  const nonce = await client.getTransactionCount({ address: relayer.address, blockTag: 'pending' });
+  // A load-balanced RPC can lag on "pending", so the nonces already handed out are counted too.
+  const pending = await client.getTransactionCount({ address: relayer.address, blockTag: 'pending' });
+  const handedOut = await env.DB.prepare(`SELECT MAX(tx_nonce) AS n FROM operations WHERE status IN ('submitted','reconciling')`).first<{ n: number | null }>();
+  const nonce = Math.max(pending, (handedOut?.n ?? -1) + 1);
   const raw = await relayer.signTransaction({ chainId: CHAIN_ID, type: 'legacy', to: call.to, data: call.data, gas: gasLimit, gasPrice, nonce, value: 0n });
   await env.DB.prepare(
     `UPDATE operations SET status = 'submitted', tx_hash = ?2, tx_nonce = ?3, raw_tx = ?4, reserved_wei = ?5, attempts = attempts + 1, updated_at = ?6 WHERE id = ?1 AND status = 'queued'`
@@ -266,9 +283,11 @@ async function submit(env: Env, client: PublicClient, op: OperationRow): Promise
 }
 
 /**
- * Advances the oldest open operation. Safe to call concurrently and repeatedly: a database lease
- * admits one worker, and every step is idempotent. 'open' means this call did a step and work remains;
- * 'busy' means another worker holds the lease.
+ * Advances open operations: looks up a few in flight and sends the next one that is free to go.
+ * Operations of one gate run strictly in order, because each depends on the one before; different
+ * gates do not wait for each other. Safe to call concurrently and repeatedly: a database lease
+ * admits one worker, and every step is idempotent. 'open' means work remains; 'busy' means another
+ * worker holds the lease.
  */
 export async function pump(env: Env): Promise<'idle' | 'open' | 'busy'> {
   const holder = randomHex(16);
@@ -276,12 +295,22 @@ export async function pump(env: Env): Promise<'idle' | 'open' | 'busy'> {
   const lock = await env.DB.prepare('UPDATE relayer_lock SET holder = ?1, expires_at = ?2 WHERE id = 1 AND expires_at < ?3').bind(holder, at + 45, at).run();
   if (lock.meta.changes !== 1) return 'busy';
   try {
-    const op = await env.DB.prepare(`SELECT * FROM operations WHERE status IN ('submitted','reconciling','queued') ORDER BY CASE status WHEN 'queued' THEN 1 ELSE 0 END, seq LIMIT 1`).first<OperationRow>();
-    if (!op) return 'idle';
+    const inFlight = (await env.DB.prepare(`SELECT * FROM operations WHERE status IN ('submitted','reconciling') ORDER BY updated_at, seq`).all<OperationRow>()).results;
+    // The oldest queued operation whose gate has nothing earlier still open.
+    const next =
+      inFlight.length < MAX_IN_FLIGHT
+        ? await env.DB.prepare(
+            `SELECT * FROM operations o WHERE o.status = 'queued' AND NOT EXISTS (
+               SELECT 1 FROM operations e WHERE e.gate_id = o.gate_id AND e.seq < o.seq AND e.status IN ('queued','submitted','reconciling'))
+             AND NOT EXISTS (SELECT 1 FROM operations f WHERE f.gate_id = o.gate_id AND f.status IN ('submitted','reconciling'))
+             ORDER BY o.seq LIMIT 1`
+          ).first<OperationRow>()
+        : null;
+    if (!next && inFlight.length === 0) return 'idle';
     const client = rpc(env);
     await assertDeploymentIdentity(env, client);
-    if (op.status === 'queued') await submit(env, client, op);
-    else await reconcile(env, client, op);
+    if (next) await submit(env, client, next);
+    for (const op of inFlight.slice(0, RECONCILES_PER_PUMP)) await reconcile(env, client, op);
     const open = await env.DB.prepare(`SELECT 1 AS one FROM operations WHERE status IN ('submitted','reconciling','queued') LIMIT 1`).first();
     return open === null ? 'idle' : 'open';
   } finally {

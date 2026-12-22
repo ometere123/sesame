@@ -28,7 +28,7 @@ Whatever you do after you gain access, such as typing your name into a document,
 
 ## Your device and browser
 
-A compromised browser or extension sees everything you do. Redemption receipts, including ticket secrets, are stored unencrypted in the browser.
+A compromised browser or extension sees everything you do. Redemption receipts, including ticket secrets, are stored encrypted under the credential that made them, so they are only as strong as your passphrase. While the credential is unlocked, code running in the page can read them. The guided demo keeps its throwaway secrets for the life of the tab.
 
 ## The network
 

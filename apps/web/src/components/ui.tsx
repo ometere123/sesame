@@ -101,7 +101,7 @@ export function ExplorerLink({ kind, value, children }: { kind: 'tx' | 'address'
   );
 }
 
-export function Status({ tone, children }: { tone: 'ok' | 'busy' | 'bad' | 'idle'; children: ReactNode }) {
+export function Status({ tone, children }: { tone: 'ok' | 'warn' | 'busy' | 'bad' | 'idle'; children: ReactNode }) {
   return <span className={`status status--${tone}`}>{children}</span>;
 }
 

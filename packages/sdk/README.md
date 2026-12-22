@@ -13,7 +13,8 @@ group with a zero-knowledge proof made in the browser, and every protected reque
 npm install @saesame/sdk
 ```
 
-It runs in a browser: the transport uses WebAssembly and a worker.
+It is an ES module with TypeScript declarations. Proving and the transport run in a browser: the Nym
+client uses WebAssembly and a worker. Errors, types and the encryption helpers also load in Node 22.
 
 ## Host the circuit files
 
@@ -29,7 +30,8 @@ const API = 'https://saesame-api.delealufejoel.workers.dev';
 const RPC = 'https://bsc-testnet-rpc.publicnode.com';
 
 const client = createSaesameClient({
-  transport: createPrivacyTransport({ allowedOrigins: [API, RPC] }),
+  // probeUrl: a new tunnel is used only after one request has been answered through it
+  transport: createPrivacyTransport({ allowedOrigins: [API, RPC], probeUrl: `${API}/v1/health` }),
   apiUrl: API,
   rpcUrl: RPC,
   contracts: {
@@ -60,8 +62,14 @@ async function file(path: string) {
 | `proveAccess({ gateId, secret })` | Local membership proof, exchanged for a five-minute grant |
 | `fetchResource(access, id)` | Reads protected content |
 | `claimTicket({ gateId, actionId, secret, onPrepared })` | One-use redemption through the relayer |
+| `prepareClaim(...)` / `submitClaim(claim)` | The same in two steps, so the claim can be saved first |
 | `getRedemptionStatus(claim)` / `isTicketOnChain(claim)` | Status, and independent confirmation |
 | `enroll({ invite, secret })` | Joins a group with an invitation |
+| `sealCredential(secret, passphrase)` / `openCredential` | Encrypted credential backup |
+| `sealRecord(secret, value)` / `openRecord` | Encrypts claims and ticket secrets kept between visits |
+| `client.status` | `idle`, `connecting`, `ready`, `degraded`, `failed` or `closed` |
+
+A `closed` tunnel cannot be rebuilt in the same page: reload to get another gateway.
 
 Errors are `SaesameError` or `TransportError`, each with a stable `code`. Every failure means nothing
 was granted. There is no fallback to a direct request.

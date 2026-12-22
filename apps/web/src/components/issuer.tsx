@@ -36,13 +36,13 @@ export function IssuerOnly({ children }: { children: ReactNode }) {
 
 /** Loads issuer data when the page opens and on demand. */
 export function useIssuerData<T>(read: (issuer: IssuerClient) => Promise<T>) {
-  const { withIssuer, adminToken, status } = useRuntime();
+  const { withIssuer, adminToken, tunnelUp } = useRuntime();
   const [data, setData] = useState<T | null>(null);
   const load = useTask(useCallback(async () => setData(await withIssuer(read)), [withIssuer, read]));
   const { run } = load;
   useEffect(() => {
-    if (adminToken && status === 'ready') void run();
+    if (adminToken && tunnelUp) void run();
     else setData(null);
-  }, [adminToken, status, run]);
+  }, [adminToken, tunnelUp, run]);
   return { data, reload: run, busy: load.busy, error: load.error, view: <Failure error={load.error} /> };
 }

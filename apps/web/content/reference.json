@@ -1914,7 +1914,7 @@
         {
           "name": "connect",
           "signature": "(): Promise<void>",
-          "doc": "Builds the tunnel."
+          "doc": "Builds the tunnel. On a degraded tunnel, sends the probe again to see whether it recovered."
         },
         {
           "name": "privacyFetch",
@@ -2458,6 +2458,12 @@
       "doc": "Decrypts a backup. Throws BAD_PASSPHRASE on a wrong passphrase or altered file."
     },
     {
+      "name": "openRecord",
+      "kind": "function",
+      "signature": "openRecord<T>(secret: Uint8Array, record: SealedRecord): Promise<T>",
+      "doc": "Decrypts a sealed record. Throws BAD_PASSPHRASE for another credential or an altered record."
+    },
+    {
       "name": "Policy",
       "kind": "type",
       "signature": "Policy",
@@ -2514,7 +2520,7 @@
         {
           "name": "connect",
           "signature": "(): Promise<void>",
-          "doc": "Builds the tunnel."
+          "doc": "Builds the tunnel. On a degraded tunnel, sends the probe again to see whether it recovered."
         },
         {
           "name": "privacyFetch",
@@ -2742,6 +2748,45 @@
       ]
     },
     {
+      "name": "SealedRecord",
+      "kind": "type",
+      "signature": "SealedRecord",
+      "doc": "A small value encrypted under a key derived from the holder secret, e.g. a redemption receipt.",
+      "members": [
+        {
+          "name": "format",
+          "signature": "\"saesame.record\"",
+          "doc": "Always saesame.record."
+        },
+        {
+          "name": "v",
+          "signature": "1",
+          "doc": "Format version."
+        },
+        {
+          "name": "owner",
+          "signature": "string",
+          "doc": "Commitment of the credential that can open it."
+        },
+        {
+          "name": "iv",
+          "signature": "string",
+          "doc": "AES-GCM nonce."
+        },
+        {
+          "name": "ciphertext",
+          "signature": "string",
+          "doc": "The encrypted JSON."
+        }
+      ]
+    },
+    {
+      "name": "sealRecord",
+      "kind": "function",
+      "signature": "sealRecord(secret: Uint8Array, value: unknown): Promise<SealedRecord>",
+      "doc": "Encrypts a JSON value so that only the holder of `secret` can read it. Use it for anything kept between visits that must not sit in plain text, such as a claim and its ticket secret."
+    },
+    {
       "name": "ServiceHealth",
       "kind": "type",
       "signature": "ServiceHealth",
@@ -2880,8 +2925,8 @@
       "members": [
         {
           "name": "type",
-          "signature": "\"error\" | \"connecting\" | \"ready\" | \"failed\" | \"closed\" | \"request\" | \"response\"",
-          "doc": "connecting, ready, failed, request, response, error or closed."
+          "signature": "\"error\" | \"connecting\" | \"ready\" | \"degraded\" | \"failed\" | \"closed\" | \"request\" | \"response\"",
+          "doc": "connecting, ready, degraded, failed, request, response, error or closed."
         },
         {
           "name": "origin",
@@ -2914,8 +2959,8 @@
     {
       "name": "TunnelStatus",
       "kind": "type",
-      "signature": "\"idle\" | \"connecting\" | \"ready\" | \"failed\" | \"closed\"",
-      "doc": "The only network path for protected holder flows (F1-F6). Invariants: - HTTPS only, to an explicit origin allowlist. - No request leaves unless the Nym tunnel reported ready. - There is no fallback: this module never references the platform fetch. - Redirects are refused, so an allowed host cannot bounce a request elsewhere."
+      "signature": "\"idle\" | \"connecting\" | \"ready\" | \"degraded\" | \"failed\" | \"closed\"",
+      "doc": "idle: no tunnel yet. connecting: being built. ready: built and, with a probe URL, shown to carry traffic. degraded: the last request through it got no answer; requests still go through Nym only. failed: it could not be built or it dropped. closed: unusable for the rest of this page."
     },
     {
       "name": "verifySnapshot",

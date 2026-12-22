@@ -7,7 +7,7 @@
 import type { Access, Claim, IssuerClient, SaesameClient, SealedCredential, StepEvent, TunnelStatus } from '@saesame/sdk';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEPLOYMENT } from './deployment';
-import { readClaims, readSealed, writeClaims, writeSealed, type StoredClaim } from './storage';
+import { dropLegacyClaims, readLegacyClaims, readSealed, readSealedReceipts, writeSealed, writeSealedReceipts, type StoredClaim } from './storage';
 
 export interface TraceEntry extends StepEvent {
   id: number;
@@ -28,6 +28,8 @@ async function artifactBytes(name: string): Promise<Uint8Array> {
   return new Uint8Array(await response.arrayBuffer());
 }
 
+const RECONNECT = 'saesame.reconnect';
+
 function useRuntimeValue() {
   const [status, setStatus] = useState<TunnelStatus>('idle');
   const [connectingSince, setConnectingSince] = useState<number | null>(null);
@@ -38,6 +40,9 @@ function useRuntimeValue() {
   const [sealed, setSealed] = useState<SealedCredential | null>(null);
   const [access, setAccess] = useState<Access | null>(null);
   const [claims, setClaims] = useState<StoredClaim[]>([]);
+  const [lockedReceipts, setLockedReceipts] = useState(0);
+  const [reconnecting, setReconnecting] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const loaded = useRef<Promise<Loaded> | null>(null);
@@ -45,9 +50,60 @@ function useRuntimeValue() {
 
   useEffect(() => {
     setSealed(readSealed());
-    setClaims(readClaims());
     setHydrated(true);
   }, []);
+
+  // Receipts are readable only while their credential is unlocked. `mine` holds those in clear, in
+  // memory; `others` stays sealed. Every change runs in turn, so two writes cannot lose a ticket.
+  const secretRef = useRef<Uint8Array | null>(null);
+  const mine = useRef<StoredClaim[]>([]);
+  const others = useRef<ReturnType<typeof readSealedReceipts>>([]);
+  const turn = useRef<Promise<unknown>>(Promise.resolve());
+  const inTurn = useCallback(<T,>(work: () => Promise<T>): Promise<T> => {
+    const next = turn.current.then(work, work);
+    turn.current = next.catch(() => {});
+    return next;
+  }, []);
+
+  const writeReceipts = useCallback(async (owner: Uint8Array) => {
+    const { sealRecord } = await import('@saesame/sdk');
+    const own = await Promise.all(mine.current.map((entry) => sealRecord(owner, entry)));
+    writeSealedReceipts([...own, ...others.current]);
+    setClaims([...mine.current]);
+  }, []);
+
+  useEffect(() => {
+    secretRef.current = secret;
+    if (!hydrated) return;
+    void inTurn(async () => {
+      mine.current = [];
+      others.current = [];
+      const records = readSealedReceipts();
+      let legacy = readLegacyClaims();
+      if (secret) {
+        const sdk = await import('@saesame/sdk');
+        for (const record of records) {
+          try {
+            mine.current.push(await sdk.openRecord<StoredClaim>(secret, record));
+          } catch {
+            others.current.push(record);
+          }
+        }
+        // Plain-text receipts are only moved under the holder's own credential, never a shared demo one.
+        if (legacy.length && readSealed()?.commitment === sdk.commitmentOf(secret).toString()) {
+          mine.current.push(...legacy);
+          await writeReceipts(secret);
+          dropLegacyClaims();
+          legacy = [];
+        }
+      } else {
+        others.current = records;
+      }
+      mine.current.sort((a, b) => b.createdAt - a.createdAt);
+      setClaims([...mine.current]);
+      setLockedReceipts(others.current.length + legacy.length);
+    });
+  }, [secret, hydrated, inTurn, writeReceipts]);
 
   const record = useCallback((event: StepEvent) => {
     setTrace((entries) => {
@@ -86,22 +142,41 @@ function useRuntimeValue() {
 
   const connect = useCallback(async () => {
     setConnectError(null);
-    setStatus('connecting');
+    const recheck = (await loaded.current)?.transport.status === 'degraded';
+    // Rechecking a degraded tunnel keeps the page as it is; building one does not.
+    if (recheck) setChecking(true);
+    else setStatus('connecting');
     const started = Date.now();
     setConnectingSince(started);
     try {
       const { client } = await load();
       await client.connect();
-      setConnectMs(Date.now() - started);
+      if (!recheck) setConnectMs(Date.now() - started);
       setStatus('ready');
     } catch (error) {
       setConnectError((error as Error).message);
       // A tunnel that carried nothing is closed: only a reload gets another gateway.
-      setStatus((await loaded.current)?.transport.status === 'closed' ? 'closed' : 'failed');
+      const now = (await loaded.current)?.transport.status;
+      setStatus(now === 'closed' || now === 'degraded' ? now : 'failed');
     } finally {
+      setChecking(false);
+      setReconnecting(false);
       setConnectingSince(null);
     }
   }, [load]);
+
+  // "Reload to reconnect" asks the fresh page to build the next tunnel by itself.
+  useEffect(() => {
+    if (window.sessionStorage.getItem(RECONNECT) === null) return;
+    window.sessionStorage.removeItem(RECONNECT);
+    setReconnecting(true);
+    void connect();
+  }, [connect]);
+
+  const reconnect = useCallback(() => {
+    window.sessionStorage.setItem(RECONNECT, '1');
+    window.location.reload();
+  }, []);
 
   const disconnect = useCallback(async () => {
     if (!loaded.current) return;
@@ -202,38 +277,30 @@ function useRuntimeValue() {
     []
   );
 
-  const receipts = useMemo(
-    () => ({
-      save(entry: StoredClaim) {
-        const next = [entry, ...readClaims().filter((c) => c.claim.statusToken !== entry.claim.statusToken)];
-        writeClaims(next);
-        setClaims(next);
-      },
-      update(statusToken: string, patch: Partial<StoredClaim> & { claim?: Claim }) {
-        const next = readClaims().map((c) => (c.claim.statusToken === statusToken ? { ...c, ...patch } : c));
-        writeClaims(next);
-        setClaims(next);
-      },
-      remove(statusToken: string) {
-        const next = readClaims().filter((c) => c.claim.statusToken !== statusToken);
-        writeClaims(next);
-        setClaims(next);
-      },
-      clear() {
-        writeClaims([]);
-        setClaims([]);
-      }
-    }),
-    []
-  );
+  const receipts = useMemo(() => {
+    const change = (edit: (entries: StoredClaim[]) => StoredClaim[]) =>
+      inTurn(async () => {
+        const owner = secretRef.current;
+        if (!owner) return;
+        mine.current = edit(mine.current).slice(0, 50);
+        await writeReceipts(owner);
+      });
+    return {
+      /** Resolves once the receipt is on disk, sealed. */
+      save: (entry: StoredClaim) => change((all) => [entry, ...all.filter((c) => c.claim.statusToken !== entry.claim.statusToken)]),
+      update: (statusToken: string, patch: Partial<StoredClaim> & { claim?: Claim }) =>
+        change((all) => all.map((c) => (c.claim.statusToken === statusToken ? { ...c, ...patch } : c))),
+      remove: (statusToken: string) => change((all) => all.filter((c) => c.claim.statusToken !== statusToken))
+    };
+  }, [inTurn, writeReceipts]);
 
   return {
-    status, connectingSince, connectMs, connectError, connect, disconnect,
+    status, tunnelUp: status === 'ready' || status === 'degraded', connectingSince, connectMs, connectError, connect, disconnect, reconnect, reconnecting, checking,
     withClient, withIssuer, protectedCall,
     trace, clearTrace: () => setTrace([]),
     hydrated, secret, sealed, credential,
     access, setAccess,
-    claims, receipts,
+    claims, lockedReceipts, receipts,
     adminToken, setAdminToken
   };
 }

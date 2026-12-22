@@ -5,7 +5,7 @@ import { RequireTunnel } from '@/components/connection';
 import { CredentialPanel } from '@/components/credential';
 import { GatePicker, GateSummary, useGate } from '@/components/gate';
 import { Sequence, type Stage } from '@/components/sequence';
-import { Button, Empty, ExplorerLink, Failure, Hash, PageHead, Status } from '@/components/ui';
+import { Button, Empty, ExplorerLink, Failure, Hash, Notice, PageHead, Status } from '@/components/ui';
 import { explain } from '@/lib/errors';
 import { useTask } from '@/lib/hooks';
 import { useRuntime } from '@/lib/runtime';
@@ -30,7 +30,7 @@ const FINAL = new Set(['confirmed', 'rejected']);
 const REFUSED = new Set(['NULLIFIER_USED', 'STALE_ROOT', 'GATE_PAUSED', 'ACTION_CLOSED', 'CAPACITY_REACHED', 'BAD_PROOF', 'INVALID_REQUEST', 'NOT_FOUND', 'RATE_LIMITED', 'CHAIN_UNAVAILABLE']);
 
 function Receipt({ entry }: { entry: StoredClaim }) {
-  const { withClient, receipts, status } = useRuntime();
+  const { withClient, receipts, tunnelUp } = useRuntime();
   const current = useRef(entry);
   current.current = entry;
 
@@ -53,10 +53,10 @@ function Receipt({ entry }: { entry: StoredClaim }) {
   const pending = !FINAL.has(entry.status ?? '');
   const { run } = check;
   useEffect(() => {
-    if (!pending || status !== 'ready' || !entry.claim.operationId) return;
+    if (!pending || !tunnelUp || !entry.claim.operationId) return;
     const timer = setInterval(() => void run(), 9000);
     return () => clearInterval(timer);
-  }, [pending, status, entry.claim.operationId, run]);
+  }, [pending, tunnelUp, entry.claim.operationId, run]);
 
   const tone = entry.status === 'confirmed' ? 'ok' : entry.status === 'rejected' ? 'bad' : 'busy';
   return (
@@ -77,7 +77,7 @@ function Receipt({ entry }: { entry: StoredClaim }) {
       <Failure error={check.error} />
       {pending && (
         <div className="row">
-          <Button small variant="line" busy={check.busy} disabled={status !== 'ready'} onClick={() => void run()}>{entry.claim.operationId ? 'Check now' : 'Submit again'}</Button>
+          <Button small variant="line" busy={check.busy} disabled={!tunnelUp} onClick={() => void run()}>{entry.claim.operationId ? 'Check now' : 'Submit again'}</Button>
           <span className="small muted">Checks itself every few seconds while this page is open.</span>
         </div>
       )}
@@ -86,7 +86,7 @@ function Receipt({ entry }: { entry: StoredClaim }) {
 }
 
 export function Redeem() {
-  const { secret, claims, receipts, withClient } = useRuntime();
+  const { secret, claims, lockedReceipts, receipts, withClient } = useRuntime();
   const state = useGate();
   const [actions, setActions] = useState<ActionRow[] | null>(null);
   const [since, setSince] = useState(0);
@@ -125,7 +125,7 @@ export function Redeem() {
         const claim = await withClient((client) => client.prepareClaim({ gateId: gate.gateId, actionId: action.id, secret, onProving: () => setProving(true) }));
         const entry: StoredClaim = { claim, gateName: gate.policy.name, actionTitle: action.title, createdAt: Date.now() };
         // Saved before submitting, so a lost connection never loses the ticket.
-        receipts.save(entry);
+        await receipts.save(entry);
         try {
           const submitted = await withClient((client) => client.submitClaim(claim));
           receipts.update(claim.statusToken, { claim: submitted, status: submitted.status });
@@ -182,8 +182,13 @@ export function Redeem() {
       </RequireTunnel>
       <section className="stack" style={{ marginTop: 40 }}>
         <h2 style={{ fontSize: '1.5rem' }}>Your receipts</h2>
+        {lockedReceipts > 0 && (
+          <Notice tone="info" title={`${lockedReceipts} sealed receipt${lockedReceipts === 1 ? '' : 's'}`}>
+            Receipts hold ticket secrets, so they are stored encrypted. Unlock the credential that made them to read them.
+          </Notice>
+        )}
         {claims.length === 0 ? (
-          <Empty title="No tickets yet">Redemptions made in this browser are listed here, so you can check them later.</Empty>
+          lockedReceipts === 0 && <Empty title="No tickets yet">Redemptions made in this browser are listed here, encrypted, so you can check them later.</Empty>
         ) : (
           claims.map((entry) => <Receipt key={entry.claim.statusToken} entry={entry} />)
         )}

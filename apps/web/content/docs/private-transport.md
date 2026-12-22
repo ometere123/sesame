@@ -37,3 +37,16 @@ A global observer able to watch both ends of the mixnet is out of scope.
 ## Checking a new tunnel
 
 After the tunnel is built, the application sends one health request through it, with no holder data. If nothing answers, the tunnel is closed and the page asks for a reload. Nothing is retried outside the mixnet.
+
+## Connection states
+
+| Shown as | Meaning | What you can do |
+| --- | --- | --- |
+| Not connected | No tunnel yet | Connect |
+| Connecting | A tunnel is being built | Wait |
+| Connected and verified | A request has been answered through this tunnel | Use the protected actions |
+| Connection degraded | The last request got no answer | Check again, or reload for another gateway |
+| Reconnecting | The page was reloaded to get another gateway | Wait |
+| Connection unavailable | No tunnel, or a dead one | Retry or reload |
+
+A request that gets no answer fails with **Operation failed safely**. It is not retried by itself and never sent directly.

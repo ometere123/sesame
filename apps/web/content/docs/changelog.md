@@ -4,6 +4,13 @@ group: Help
 order: 43
 summary: What changed in each release.
 ---
+## 0.2.0 — testnet
+
+- The SDK is published to npm as `@saesame/sdk`.
+- Redemption receipts are stored encrypted under the credential that made them.
+- The connection shows when it is verified, degraded or unavailable, and reconnects after a reload.
+- Demo sessions no longer wait in one queue: the relayer handles different gates at the same time.
+
 ## 0.1.0 — testnet
 
 First public testnet release.

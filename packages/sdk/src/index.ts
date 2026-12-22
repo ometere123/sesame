@@ -1,6 +1,6 @@
 export { createSaesameClient, type Access, type Claim, type ClientConfig, type GateInfo, type ProofArtifactBytes, type SaesameClient, type ServiceHealth } from './client.ts';
 export { createIssuerClient, type IssuerClient, type IssuerEpoch, type IssuerGate, type IssuerGateDetail, type IssuerOperation, type NewGate } from './issuer.ts';
-export { sealCredential, openCredential, type SealedCredential } from './vault.ts';
+export { sealCredential, openCredential, sealRecord, openRecord, type SealedCredential, type SealedRecord } from './vault.ts';
 export { SaesameError, type ClientErrorCode } from './errors.ts';
 export type { Flow, StepEvent, StepListener } from './http.ts';
 export { createPrivacyTransport, TransportError, type PrivacyTransport, type TransportConfig, type TransportEvent, type TunnelStatus, type MixDriver } from '@saesame/nym-transport';

@@ -1,13 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Button, ExplorerLink, Notice, PageHead, Status } from '@/components/ui';
+import { TunnelStatusLabel } from '@/components/connection';
+import { Button, ExplorerLink, Notice, PageHead } from '@/components/ui';
 import { DEPLOYMENT } from '@/lib/deployment';
 import { useRuntime } from '@/lib/runtime';
 import { eraseAll } from '@/lib/storage';
 
 export function Settings() {
-  const { status, disconnect, claims, sealed, access, setAccess, adminToken, setAdminToken } = useRuntime();
+  const { tunnelUp, disconnect, claims, lockedReceipts, sealed, access, setAccess, adminToken, setAdminToken } = useRuntime();
   const [confirming, setConfirming] = useState(false);
 
   return (
@@ -20,7 +21,7 @@ export function Settings() {
           <h2 className="h3">Network</h2>
           <dl className="kv">
             <dt>Mixnet tunnel</dt>
-            <dd><Status tone={status === 'ready' ? 'ok' : status === 'failed' ? 'bad' : 'idle'}>{status}</Status></dd>
+            <dd><TunnelStatusLabel /></dd>
             <dt>Gate service</dt>
             <dd className="mono small">{DEPLOYMENT.apiUrl}</dd>
             <dt>BNB testnet RPC</dt>
@@ -33,7 +34,7 @@ export function Settings() {
             <dd><ExplorerLink kind="address" value={DEPLOYMENT.trustedIssuers[0]} /></dd>
           </dl>
           <div className="row">
-            <Button variant="line" disabled={status !== 'ready'} onClick={() => void disconnect()}>Close the tunnel</Button>
+            <Button variant="line" disabled={!tunnelUp} onClick={() => void disconnect()}>Close the tunnel</Button>
           </div>
         </div>
 
@@ -43,7 +44,7 @@ export function Settings() {
             <dt>Encrypted credential</dt>
             <dd>{sealed ? 'Yes' : 'None'}</dd>
             <dt>Redemption receipts</dt>
-            <dd>{claims.length}. These hold ticket secrets and are not encrypted: erase them on a shared computer.</dd>
+            <dd>{claims.length + lockedReceipts}, encrypted under the credential that made them.{lockedReceipts > 0 ? ` ${lockedReceipts} sealed until you unlock it.` : ''}</dd>
             <dt>Access capability</dt>
             <dd>{access ? <Button small onClick={() => setAccess(null)}>Discard</Button> : 'None (memory only)'}</dd>
             <dt>Issuer token</dt>

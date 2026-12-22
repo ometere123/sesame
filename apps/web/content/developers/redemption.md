@@ -24,6 +24,19 @@ The only safe retry is the same stored claim. A new claim has a new ticket but t
 
 If the claim is lost after submission, the ticket secret is gone and so is your ability to show the ticket is yours. The redemption still counts.
 
+Save the claim before submitting it, and do not store it in plain text. `sealRecord` encrypts it under the holder secret:
+
+```ts
+import { openRecord, sealRecord, type Claim } from '@saesame/sdk';
+
+const claim = await client.prepareClaim({ gateId, actionId, secret });
+localStorage.setItem('receipt', JSON.stringify(await sealRecord(secret, claim)));
+await client.submitClaim(claim);
+
+// Later, after the holder unlocks the credential again:
+const saved = await openRecord<Claim>(secret, JSON.parse(localStorage.getItem('receipt')!));
+```
+
 ## What is public
 
 The action, nullifier, ticket commitment, root and time are on chain for anyone. They name no one, but a redemption at a memorable moment, from a small group, narrows who it could be. Hold the ticket secret private.

@@ -47,8 +47,8 @@ const describe = (error: unknown) => {
 };
 
 function refresh() {
-  $<HTMLButtonElement>('open').disabled = client.status !== 'ready' || !secret;
-  $<HTMLButtonElement>('disconnect').disabled = !access || client.status !== 'ready';
+  $<HTMLButtonElement>('open').disabled = (client.status !== 'ready' && client.status !== 'degraded') || !secret;
+  $<HTMLButtonElement>('disconnect').disabled = !access || (client.status !== 'ready' && client.status !== 'degraded');
 }
 
 async function run(button: string, output: string, work: () => Promise<void>) {

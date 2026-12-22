@@ -21,7 +21,10 @@ export const demo = new Hono<App>();
 /** Fictional members around the visitor, so the group is not a group of one. */
 const FICTIONAL_MEMBERS = 19;
 export const SESSION_SECONDS = 2 * 3600;
-const PER_DAY = 100;
+// Never by IP address. The hourly limit means a burst can only hold newcomers up until the hour ends.
+const PER_MINUTE = 10;
+const PER_HOUR = 60;
+const PER_DAY = 400;
 /** Generous upper bound for one session's transactions at testnet gas prices. */
 const SESSION_GAS_WEI = 200_000_000_000_000n;
 /** Budget that anonymous demo sessions can never use, so members' gates keep working. */
@@ -60,22 +63,23 @@ function shuffle<T>(values: T[]): T[] {
   return values;
 }
 
-async function dailyLimit(env: Env): Promise<void> {
-  const day = Math.floor(now() / 86_400);
+async function windowLimit(env: Env, key: string, seconds: number, limit: number): Promise<void> {
+  const window = Math.floor(now() / seconds);
   const row = await env.DB.prepare(
     `INSERT INTO rate_counters (bucket, count, expires_at) VALUES (?1, 1, ?2)
      ON CONFLICT (bucket) DO UPDATE SET count = count + 1 RETURNING count`
   )
-    .bind(`demo-day:${day}`, (day + 1) * 86_400)
+    .bind(`${key}:${window}`, (window + 1) * seconds)
     .first<{ count: number }>();
-  if ((row?.count ?? 0) > PER_DAY) throw new ApiError('RATE_LIMITED');
+  if ((row?.count ?? 0) > limit) throw new ApiError('RATE_LIMITED');
 }
 
 demo.post('/sessions', async (c) => {
   const input = await body(c, sessionRequest);
   const commitment = BigInt(input.commitment);
-  await rateLimit(c.env, 'demo', 6);
-  await dailyLimit(c.env);
+  await rateLimit(c.env, 'demo', PER_MINUTE);
+  await windowLimit(c.env, 'demo-hour', 3_600, PER_HOUR);
+  await windowLimit(c.env, 'demo-day', 86_400, PER_DAY);
   if ((await remainingBudget(c.env)) < DEMO_RESERVE_WEI + SESSION_GAS_WEI) throw new ApiError('BUDGET_EXHAUSTED');
 
   const sessionId = randomHex(16).slice(2);

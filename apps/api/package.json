@@ -9,6 +9,7 @@
     "dev": "wrangler dev"
   },
   "dependencies": {
+    "@noble/curves": "1.9.1",
     "@saesame/contracts": "workspace:*",
     "@saesame/types": "workspace:*",
     "@semaphore-protocol/group": "4.14.5",
