@@ -65,7 +65,7 @@ invitation enrolment and membership publication. Findings, tests and what is not
 
 ## Spending
 
-0.1006 tBNB of the 0.45 ceiling: deployment gas and 0.10 to fund the relayer, which holds about 0.0967.
+0.1006 tBNB of the 0.45 ceiling: deployment gas and 0.10 to fund the relayer, which holds about 0.0951.
 Deployer balance 0.399 tBNB. No mainnet transaction and no paid resource.
 
 ## For the owner

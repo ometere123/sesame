@@ -19,7 +19,7 @@ Where to resume. Updated 2026-12-22.
 | Contracts | `deployments/bsc-testnet.json` |
 | D1 migrations applied | up to `0003_security.sql` |
 | Worker version | `f8ac580e-fa95-444e-bf36-e0b401f380fb` |
-| Vercel production | app `dpl_24YfAdsRk5GurGGtNL8jxxe4rTLw`, Field Library `dpl_DMKQH1a6Y9xnCniHFsqXTaLHY9TN` (both `1efb5dd`) |
+| Vercel production | app `dpl_ETnZgeUcCSeHvzcubbomXG1uBaQC` (`d6ef06c`), Field Library `dpl_DMKQH1a6Y9xnCniHFsqXTaLHY9TN` (`1efb5dd`) |
 | Live journeys | `e2e-live` run 51024802515 on `1efb5dd`; reviewer pass `e2e-library` run 51026479726 on `0f588c3`; routing run 51026104424 on `f3a3818` |
 
 ## Check the state
