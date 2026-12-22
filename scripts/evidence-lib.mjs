@@ -20,6 +20,6 @@ export const codeHash = async (address) => keccak256((await rpc.getCode({ addres
 
 /** Unmasked addresses must never be published. Version strings are the only dotted quads allowed. */
 export function rawIpAddresses(text) {
-  const cleaned = text.replace(/"(browser|node)": ?"[^"]*"/g, '').replace(/chromium [\d.]+/g, '').replace(/127\.0\.0\.1/g, '');
+  const cleaned = text.replace(/"(browser|node)": ?"[^"]*"/g, '').replace(/chromium [\d.]+/g, '').replace(/Chrome\/\d+(?:\.\d+)+/g, '').replace(/127\.0\.0\.1/g, '');
   return cleaned.match(/\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g) ?? [];
 }
