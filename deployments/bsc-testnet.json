@@ -26,6 +26,18 @@
         "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
         "0x00e1e9621b390e9c72262f83546c021af9eb525d"
       ]
+    },
+    "ReadersChoice": {
+      "address": "0x73adb9fc4e14cd0bc928be0f7e27e65c3ea00310",
+      "txHash": "0xf1f4a45169f252491f25c67f1fd1f639ca496af0490ee49bbeeccc0a7e3a39d1",
+      "block": "149989939",
+      "codeHash": "0xf6a6ee6d20262c675da98c462725d132950177d9e7f6b0cce296c53c4d642b29",
+      "constructorArgs": [
+        "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
+        "0x00e1e9621b390e9c72262f83546c021af9eb525d",
+        "0xC27F0982e0F170412BCE0884D08012bf6b5a05F0",
+        "1814313600"
+      ]
     }
   },
   "transactions": [
@@ -78,6 +90,16 @@
       "gasUsed": "21000",
       "effectiveGasPrice": "100000000",
       "cost": "2100000000000"
+    },
+    {
+      "purpose": "deploy ReadersChoice",
+      "hash": "0xf1f4a45169f252491f25c67f1fd1f639ca496af0490ee49bbeeccc0a7e3a39d1",
+      "value": "0",
+      "status": "success",
+      "block": "149989939",
+      "gasUsed": "737850",
+      "effectiveGasPrice": "100000000",
+      "cost": "73785000000000"
     }
   ]
 }

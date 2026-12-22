@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {GateRegistry} from "../src/GateRegistry.sol";
+import {ISaesameRegistry} from "../src/ISaesameRegistry.sol";
 import {SaesameGated} from "../src/SaesameGated.sol";
 import {ReadersChoice} from "../src/examples/ReadersChoice.sol";
 import {Base} from "./Base.sol";
@@ -13,7 +13,7 @@ contract ReadersChoiceTest is Base {
     function setUp() public {
         _deploy();
         id = _gate();
-        ballot = new ReadersChoice(registry, verifier, issuer, uint64(block.timestamp + 1 days));
+        ballot = new ReadersChoice(ISaesameRegistry(address(registry)), verifier, issuer, uint64(block.timestamp + 1 days));
     }
 
     function _proof(uint64 epoch, uint256 nullifier) internal view returns (SaesameGated.MemberProof memory) {

@@ -111,9 +111,22 @@ describe('tunnel supervision', () => {
   it('replaces a failed or silent tunnel and tries once more', async () => {
     for (const first of ['error', 'silent'] as const) {
       const { made, spawn } = fakeThreads([first]);
-      expect(await createTunnel(spawn, 20)('a')).toBe('ok:a');
+      expect(await createTunnel(spawn, { attemptMs: 20 })('a')).toBe('ok:a');
       expect(made.map((t) => t.terminated)).toEqual([true, false]);
     }
+  });
+
+  it('replaces a tunnel that sat idle instead of waiting for it to time out', async () => {
+    const { made, spawn } = fakeThreads([]);
+    const events: Array<Record<string, unknown>> = [];
+    const send = createTunnel(spawn, { idleMs: 30, log: (event) => events.push(event) });
+    await send('a');
+    await send('b');
+    expect(made).toHaveLength(1);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(await send('c')).toBe('ok:c');
+    expect(made.map((t) => t.terminated)).toEqual([true, false]);
+    expect(events).toMatchObject([{ event: 'tunnel_replaced', reason: 'idle' }]);
   });
 
   it('gives up after the second failure', async () => {

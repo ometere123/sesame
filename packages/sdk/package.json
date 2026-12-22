@@ -24,11 +24,15 @@
     "./verify": {
       "types": "./dist/verify.d.ts",
       "default": "./dist/verify.js"
-    }
+    },
+    "./artifacts/*": "./artifacts/*",
+    "./solidity/*": "./solidity/*",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "artifacts",
+    "solidity",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"

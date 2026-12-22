@@ -15,12 +15,15 @@ import {
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { bscTestnet } from 'viem/chains';
-import { actionGateAbi, gateRegistryAbi, semaphoreVerifierAbi } from '../packages/contracts/generated/index.ts';
-import { actionGateBytecode, gateRegistryBytecode, semaphoreVerifierBytecode } from '../packages/contracts/generated/bytecode.ts';
+import { actionGateAbi, gateRegistryAbi, readersChoiceAbi, semaphoreVerifierAbi } from '../packages/contracts/generated/index.ts';
+import { actionGateBytecode, gateRegistryBytecode, readersChoiceBytecode, semaphoreVerifierBytecode } from '../packages/contracts/generated/bytecode.ts';
 
 const CEILING = parseEther('0.45');
 const RESERVE = parseEther('0.05');
 const MIN_GAS_PRICE = 100_000_000n;
+/** The example ballot takes the word of the deployed service's issuer, until mid-2027. */
+const LIBRARY_ISSUER: Address = '0xC27F0982e0F170412BCE0884D08012bf6b5a05F0';
+const BALLOT_CLOSES = BigInt(Date.UTC(2027, 5, 30) / 1000);
 const LEDGER = new URL('../deployments/bsc-testnet.json', import.meta.url);
 const RPC = process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet-rpc.publicnode.com';
 
@@ -119,6 +122,7 @@ if (command === 'deploy') {
   const verifier = await deploy('SemaphoreVerifier', semaphoreVerifierAbi as Abi, semaphoreVerifierBytecode);
   const registry = await deploy('GateRegistry', gateRegistryAbi as Abi, gateRegistryBytecode);
   await deploy('ActionGate', actionGateAbi as Abi, actionGateBytecode, [registry, verifier]);
+  await deploy('ReadersChoice', readersChoiceAbi as Abi, readersChoiceBytecode, [registry, verifier, LIBRARY_ISSUER, BALLOT_CLOSES]);
 } else if (command === 'fund') {
   const [to, amount] = rest;
   if (!to || !isAddress(to) || !amount) throw new Error('usage: fund <address> <tBNB>');

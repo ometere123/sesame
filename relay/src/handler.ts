@@ -10,6 +10,8 @@ const PROBE_MS = 10 * 60_000;
 export interface HandlerOptions {
   send: (body: string) => Promise<string>;
   tokenSha256?: string;
+  /** Method, duration and outcome of each call. Never parameters or results. */
+  log?: (event: Record<string, unknown>) => void;
 }
 
 function reply(res: ServerResponse, status: number, body: unknown): void {
@@ -34,7 +36,7 @@ async function readBody(req: IncomingMessage): Promise<string | null> {
   return Buffer.concat(parts).toString('utf8');
 }
 
-export function createHandler({ send, tokenSha256 = TOKEN_SHA256 }: HandlerOptions) {
+export function createHandler({ send, tokenSha256 = TOKEN_SHA256, log = () => {} }: HandlerOptions) {
   let probe: { at: number; result: Promise<Record<string, unknown>> } | undefined;
 
   /** Asks the chain for its id through the tunnel. Cached, so anyone may look without cost. */
@@ -71,10 +73,14 @@ export function createHandler({ send, tokenSha256 = TOKEN_SHA256 }: HandlerOptio
     if (!parsed?.success) return reply(res, 400, { error: 'invalid request' });
     const request = parsed.data;
     if (!(await allowed(request))) return reply(res, 403, { error: 'request not allowed' });
+    const started = Date.now();
     try {
       // The node's answer, errors and revert data included, passes through unchanged.
-      reply(res, 200, await send(JSON.stringify(request)));
+      const text = await send(JSON.stringify(request));
+      log({ event: 'rpc', method: request.method, ms: Date.now() - started, ok: true });
+      reply(res, 200, text);
     } catch {
+      log({ event: 'rpc', method: request.method, ms: Date.now() - started, ok: false });
       reply(res, 502, { jsonrpc: '2.0', id: request.id, error: { code: -32000, message: 'The Nym tunnel did not answer. Nothing was sent by any other route.' } });
     }
   };

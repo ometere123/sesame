@@ -6,9 +6,20 @@ export interface TunnelThread {
   terminate(): unknown;
 }
 
-export function createTunnel(spawn: () => TunnelThread, attemptMs = 50_000) {
+export interface TunnelOptions {
+  attemptMs?: number;
+  /**
+   * A tunnel left alone this long is replaced before use. The platform suspends an idle function,
+   * and the connection does not survive it: waiting for it to time out costs far more than a new one.
+   */
+  idleMs?: number;
+  log?: (event: Record<string, unknown>) => void;
+}
+
+export function createTunnel(spawn: () => TunnelThread, { attemptMs = 50_000, idleMs = 20_000, log = () => {} }: TunnelOptions = {}) {
   interface Live {
     thread: TunnelThread;
+    usedAt: number;
     waiting: Map<number, (reply: { text?: string; error?: string }) => void>;
   }
   let live: Live | undefined;
@@ -22,7 +33,7 @@ export function createTunnel(spawn: () => TunnelThread, attemptMs = 50_000) {
   }
 
   function start(): Live {
-    const next: Live = { thread: spawn(), waiting: new Map() };
+    const next: Live = { thread: spawn(), usedAt: Date.now(), waiting: new Map() };
     next.thread.on('message', (reply) => next.waiting.get(reply.n)?.(reply));
     next.thread.on('error', () => retire(next));
     next.thread.on('exit', () => retire(next));
@@ -30,14 +41,20 @@ export function createTunnel(spawn: () => TunnelThread, attemptMs = 50_000) {
   }
 
   function attempt(body: string): Promise<string> {
+    if (live && live.waiting.size === 0 && Date.now() - live.usedAt > idleMs) {
+      log({ event: 'tunnel_replaced', reason: 'idle', idleMs: Date.now() - live.usedAt });
+      retire(live);
+    }
     const current = (live ??= start());
     const n = ++counter;
     return new Promise<string>((resolve, reject) => {
       const done = (reply: { text?: string; error?: string }) => {
         clearTimeout(timer);
         current.waiting.delete(n);
+        current.usedAt = Date.now();
         if (reply.text !== undefined) resolve(reply.text);
         else {
+          if (live === current) log({ event: 'tunnel_replaced', reason: reply.error ?? 'FAILED' });
           retire(current);
           reject(new Error(reply.error ?? 'FAILED'));
         }

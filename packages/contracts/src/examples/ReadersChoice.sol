@@ -3,7 +3,7 @@ pragma solidity 0.8.28;
 
 import {ISemaphoreVerifier} from "@semaphore-protocol/contracts/interfaces/ISemaphoreVerifier.sol";
 
-import {GateRegistry} from "../GateRegistry.sol";
+import {ISaesameRegistry} from "../ISaesameRegistry.sol";
 import {SaesameGated} from "../SaesameGated.sol";
 
 /// @title ReadersChoice
@@ -24,7 +24,7 @@ contract ReadersChoice is SaesameGated {
     error InvalidChoice();
     error BallotClosed();
 
-    constructor(GateRegistry registry_, ISemaphoreVerifier verifier_, address libraryIssuer_, uint64 closesAt_)
+    constructor(ISaesameRegistry registry_, ISemaphoreVerifier verifier_, address libraryIssuer_, uint64 closesAt_)
         SaesameGated(registry_, verifier_)
     {
         libraryIssuer = libraryIssuer_;
@@ -43,7 +43,7 @@ contract ReadersChoice is SaesameGated {
         return _tally;
     }
 
-    function _acceptsGate(bytes32, GateRegistry.Gate memory gate) internal view override returns (bool) {
+    function _acceptsGate(bytes32, ISaesameRegistry.Gate memory gate) internal view override returns (bool) {
         return gate.issuer == libraryIssuer;
     }
 }

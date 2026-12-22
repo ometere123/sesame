@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-pragma solidity 0.8.28;
+pragma solidity ^0.8.23;
 
 import {ISemaphoreVerifier} from "@semaphore-protocol/contracts/interfaces/ISemaphoreVerifier.sol";
 
-import {GateRegistry} from "./GateRegistry.sol";
+import {ISaesameRegistry} from "./ISaesameRegistry.sol";
 
 /// @title SaesameGated
 /// @notice Inherit this to let members of a Saesame gate act on your contract, once each per action,
@@ -30,7 +30,7 @@ abstract contract SaesameGated {
     bytes32 private constant PURPOSE_SCOPE = keccak256("CONTRACT_SCOPE");
     bytes32 private constant PURPOSE_MESSAGE = keccak256("CONTRACT_MESSAGE");
 
-    GateRegistry public immutable saesameRegistry;
+    ISaesameRegistry public immutable saesameRegistry;
     ISemaphoreVerifier public immutable saesameVerifier;
 
     mapping(bytes32 gateId => mapping(bytes32 context => mapping(uint256 nullifier => bool))) private _used;
@@ -45,14 +45,14 @@ abstract contract SaesameGated {
     error AlreadyUsed();
     error BadProof();
 
-    constructor(GateRegistry registry_, ISemaphoreVerifier verifier_) {
+    constructor(ISaesameRegistry registry_, ISemaphoreVerifier verifier_) {
         saesameRegistry = registry_;
         saesameVerifier = verifier_;
     }
 
     /// @dev Say whose word you take: compare `gate.issuer` with an address you trust, or `gateId`
     ///      with the exact gates you serve. Anyone can create a gate, so returning true accepts anyone.
-    function _acceptsGate(bytes32 gateId, GateRegistry.Gate memory gate) internal view virtual returns (bool);
+    function _acceptsGate(bytes32 gateId, ISaesameRegistry.Gate memory gate) internal view virtual returns (bool);
 
     function saesameScope(bytes32 gateId, bytes32 context) public view returns (uint256) {
         return uint256(keccak256(abi.encode(PROTOCOL, PURPOSE_SCOPE, block.chainid, address(this), gateId, context)));
@@ -78,7 +78,7 @@ abstract contract SaesameGated {
     /// @dev Checks a current member's proof, spends it for this context and reverts otherwise.
     ///      Call it before the effect it guards.
     function _useMembership(MemberProof calldata proof, bytes32 context, bytes32 payload) internal {
-        GateRegistry.Gate memory gate = saesameRegistry.getGate(proof.gateId);
+        ISaesameRegistry.Gate memory gate = saesameRegistry.getGate(proof.gateId);
         if (!_acceptsGate(proof.gateId, gate)) revert GateNotAccepted();
         if (gate.paused) revert GateIsPaused();
         if (proof.epoch != gate.epoch) revert StaleEpoch();
