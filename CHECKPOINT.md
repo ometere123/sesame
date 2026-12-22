@@ -18,6 +18,9 @@ Where to resume. Updated 2026-12-22.
 | Gate service | https://saesame-api.delealufejoel.workers.dev |
 | Contracts | `deployments/bsc-testnet.json` |
 | D1 migrations applied | up to `0003_security.sql` |
+| Worker version | `40e467c4-fd2f-4b6f-abc3-c93ba178ad3c` (service code of `52cf747`) |
+| Vercel production | app `dpl_CKRoPRKJzkzzLjQRDLK5rFtmg8fj` (`eee4a9a`), consumer `dpl_CDSrUQ8Z7k9kz95dV848c9t9CRP4` (`52cf747`) |
+| Live journeys | run 50997480052 on `52cf747`; routing run 50997600065 on `761dd5e` |
 
 ## Check the state
 
