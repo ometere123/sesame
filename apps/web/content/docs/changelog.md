@@ -4,6 +4,10 @@ group: Help
 order: 43
 summary: What changed in each release.
 ---
+## 0.4.1 — testnet
+
+- Documentation in the npm package only: it names the second package a contract integrator installs. No code change.
+
 ## 0.4.0 — testnet
 
 - The circuit files are fetched when a page opens (`client.prepare()`), not while proving. Before, the request to the site's host marked the moment a member was about to prove.

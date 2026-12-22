@@ -63,7 +63,7 @@ Semaphore proves membership without naming the member. BNB testnet holds the one
 
 ## Integration
 
-`npm install @saesame/sdk` (0.4.0), copy two circuit files, call `proveAccess`, verify the grant on your server. Field Library does exactly this on its own origin. Or skip the service: check `presentMembership` proofs with `@saesame/sdk/verify`, or inherit `SaesameGated` in a contract.
+`npm install @saesame/sdk` (0.4.1), copy two circuit files, call `proveAccess`, verify the grant on your server. Field Library does exactly this on its own origin. Or skip the service: check `presentMembership` proofs with `@saesame/sdk/verify`, or inherit `SaesameGated` in a contract.
 
 ## Against what gates use today
 

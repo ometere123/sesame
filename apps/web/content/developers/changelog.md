@@ -4,6 +4,10 @@ group: Changelog
 order: 90
 summary: Changes to the HTTP API, SDK and contracts.
 ---
+## v1 · SDK 0.4.1
+
+- Documentation in the package only. No code or API change.
+
 ## v1 · SDK 0.4.0
 
 - `@saesame/sdk/verify` checks an authorization from the chain alone, and `@saesame/sdk/solidity` ships `SaesameGated` and its interfaces for contracts.

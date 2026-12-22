@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- Documentation only: a contract that inherits `SaesameGated` also needs `@semaphore-protocol/contracts@4.14.5`
+  installed, and the README now says so. No code change.
+
 ## 0.4.0
 
 - `client.prepare()` fetches and checks the circuit files ahead of time, and `connect()` starts it. Before,
