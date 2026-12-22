@@ -1,0 +1,42 @@
+name: e2e-live
+
+# Drives the deployed application over the real Nym mixnet. Uses only public, fictional test
+# credentials committed in the repository; no secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      spare:
+        description: Which reserved test credential redeems (0-9)
+        default: '0'
+      expect_revoked:
+        description: The revocation test member has been revoked
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec tsx tests/e2e/live.ts
+        env:
+          SPARE: ${{ inputs.spare }}
+          EXPECT_REVOKED: ${{ inputs.expect_revoked }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-live
+          path: |
+            evidence/public/e2e-live.json
+            evidence/private/e2e

@@ -1,5 +1,68 @@
 {
-  "gateId": null,
-  "actionId": null,
-  "credentials": []
+  "gateId": "0x42fa56057ff37324220663b989a683ac67d5a6ecaf2e507a2047285b436ae634",
+  "actionId": "0x78c8a7c515d878a534ced3ec8b32b75ca8833e04dd5df7a2f8337a5db522d5cf",
+  "credentials": [
+    {
+      "label": "Demo member A",
+      "secret": "0abc1a6ab181a3f9ae4cc41978e13ba8ec974c7dc1efa45b0ed1742c39a08d3e"
+    },
+    {
+      "label": "Demo member B",
+      "secret": "da131f315b3bf71afebcbe6b23e6bfd35235dbc49ed2471f4ddb41c6393da3c6"
+    },
+    {
+      "label": "Demo member C",
+      "secret": "2569f1cd31b651bad5888b14d96e7e26e373f707ff48ba6bc3da37aaa83be016"
+    },
+    {
+      "label": "Demo member D",
+      "secret": "2634af739d5a8cc1d098ac254079885b5ab68bcdf81b187187bf7ca10770dc60"
+    }
+  ],
+  "spares": [
+    {
+      "label": "Test member 1",
+      "secret": "a52852a3c716a7cd11f7ab73562ad7205e0694a04d6e497e8f540f9f7863358d"
+    },
+    {
+      "label": "Test member 2",
+      "secret": "f3ca3b07ec050d24fcf05451535afa9806d98d27579a4238bb839f05cb079921"
+    },
+    {
+      "label": "Test member 3",
+      "secret": "b7139cb6efde398aada6f52c26da198a92c7f25aec246007776e6ce312e89a7d"
+    },
+    {
+      "label": "Test member 4",
+      "secret": "cc11cf8aedb2a54656d06d7449814fccc4185c57d7dcfadb93bc212051e35445"
+    },
+    {
+      "label": "Test member 5",
+      "secret": "5aae2d6797922728c887e21878c284afa77a8571d592cf770eb30538c1c8060d"
+    },
+    {
+      "label": "Test member 6",
+      "secret": "40bcccd9703a60dad8569a9f9a086a99cf78f4d86c39705c61a6a82a1269d61c"
+    },
+    {
+      "label": "Test member 7",
+      "secret": "6ba2874d98fbfe4e1d4be65f529ff1b34444d2d1ed3364d2e2a188a3e680bb09"
+    },
+    {
+      "label": "Test member 8",
+      "secret": "f15cb2cf8e54b055ae528d4399e3842ebb805617f4a2132a5566ad0564202b1c"
+    },
+    {
+      "label": "Test member 9",
+      "secret": "b9487e6e15d6d520f5e6aa982c2e69a65f1f5cc0d38ba764604fd242497b3ecc"
+    },
+    {
+      "label": "Test member 10",
+      "secret": "d1125fe8737baac64bff62ee17c4c1e4340f6d4b64f6c0df29db8b58e7d46d63"
+    }
+  ],
+  "revocable": {
+    "label": "Revocation test member",
+    "secret": "c2ec721b81eb45c44b6c5af5cf4f60a9739aadb6cae6c5b83003eb2682a1dd6e"
+  }
 }
