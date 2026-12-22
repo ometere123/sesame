@@ -1,0 +1,54 @@
+{
+  "kind": "saesame.e2e.consumer",
+  "base": "https://saesame-consumer.vercel.app",
+  "runner": "github-actions",
+  "commit": "3809dcca604b8fc3dac8a1cba640b859e1dc922b",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/50936304843",
+  "startedAt": "2026-12-22T00:36:40.235Z",
+  "finishedAt": "2026-12-22T00:37:17.123Z",
+  "status": "passed",
+  "error": null,
+  "steps": [
+    {
+      "name": "open the host application",
+      "ok": true,
+      "ms": 926
+    },
+    {
+      "name": "a direct request is refused",
+      "ok": true,
+      "ms": 39
+    },
+    {
+      "name": "build nym tunnel",
+      "ok": true,
+      "ms": 6840
+    },
+    {
+      "name": "prove membership and read protected content",
+      "ok": true,
+      "ms": 28456
+    },
+    {
+      "name": "without a tunnel the content is refused",
+      "ok": true,
+      "ms": 56
+    }
+  ],
+  "trace": [
+    "F1 Read gate root from BNB testnet · 12.44s",
+    "F2 Fetch gate policy · 8.69s",
+    "F2 Request a one-time challenge · 1.22s",
+    "F3 Download the whole group snapshot · 1.16s",
+    "F4 Verify the proof · 2.49s",
+    "F5 Fetch protected content · 1.10s",
+    "F5 Fetch protected content · TUNNEL_UNAVAILABLE"
+  ],
+  "wire": {
+    "responsesFromProtectedOrigins": 0,
+    "websockets": [
+      "wss://nym-exit.ro-5.lunardao.net:9001"
+    ],
+    "pageErrors": []
+  }
+}

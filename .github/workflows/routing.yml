@@ -16,7 +16,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -27,8 +27,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: node tests/routing/run-probe.mjs
+      - name: Direct versus Nym benchmark, 30 trials
+        if: success() || failure()
+        run: node tests/routing/bench.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: preflight-nym
-          path: evidence/public/preflight-nym.json
+          name: routing
+          path: |
+            evidence/public/preflight-nym.json
+            evidence/public/routing-benchmark.json
