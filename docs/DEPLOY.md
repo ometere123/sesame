@@ -45,7 +45,13 @@ Two projects from this repository:
 | saesame | `apps/web` | Next.js; public values are in `apps/web/src/lib/deployment.ts` |
 | saesame-consumer | `examples/external-host` | Vite; its policy is in `vercel.json` |
 
-Both deploy from `main`.
+**Pushing does not deploy.** Both projects set `git.deploymentEnabled: false`, because the account's daily deployment limit is shared with other projects. Check the change locally first, then deploy only what needs to go live.
+
+```bash
+pnpm build && pnpm --filter @saesame/web exec next start -p 3000
+```
+
+To deploy, use **Create Deployment** in the Vercel dashboard with the `main` commit you want, or `vercel deploy --prod` from a checkout linked to the project. The live journeys and `pnpm test:routing` run against the deployed sites, so deploy before running them.
 
 ## After deploying
 
