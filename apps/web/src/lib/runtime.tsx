@@ -61,7 +61,10 @@ function useRuntimeValue() {
 
   const load = useCallback((): Promise<Loaded> => {
     loaded.current ??= import('@saesame/sdk').then((sdk) => {
-      const transport = sdk.createPrivacyTransport({ allowedOrigins: [new URL(DEPLOYMENT.apiUrl).origin, new URL(DEPLOYMENT.rpcUrl).origin] });
+      const transport = sdk.createPrivacyTransport({
+        allowedOrigins: [new URL(DEPLOYMENT.apiUrl).origin, new URL(DEPLOYMENT.rpcUrl).origin],
+        probeUrl: `${DEPLOYMENT.apiUrl}/v1/health`
+      });
       const client = sdk.createSaesameClient({
         transport,
         apiUrl: DEPLOYMENT.apiUrl,
@@ -93,7 +96,8 @@ function useRuntimeValue() {
       setStatus('ready');
     } catch (error) {
       setConnectError((error as Error).message);
-      setStatus('failed');
+      // A tunnel that carried nothing is closed: only a reload gets another gateway.
+      setStatus((await loaded.current)?.transport.status === 'closed' ? 'closed' : 'failed');
     } finally {
       setConnectingSince(null);
     }

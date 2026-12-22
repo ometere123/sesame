@@ -1,18 +1,33 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-22T01:28:28.516Z",
- "commit": "4202e02483670577ae61231420e4ecaa6a013315",
- "workingTreeClean": true,
+ "generatedAt": "2026-12-22T02:01:31.274Z",
+ "commit": "cbe70fc330f4bb2da677ea9aa8bf373a6e35d78b",
+ "workingTreeClean": false,
  "runner": "local",
  "node": "v22.24.0",
  "suites": [
   {
    "name": "unit",
    "command": "pnpm test",
-   "passed": 13,
+   "passed": 16,
    "failed": 0,
    "skipped": 0,
    "tests": [
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy checks a new tunnel with one request before reporting it ready",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy closes a tunnel that carries nothing and stays blocked",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy refuses a probe outside the allowlist",
+     "status": "passed"
+    },
     {
      "file": "packages/nym-transport/src/index.test.ts",
      "name": "privacyFetch fail-closed policy blocks before the tunnel is ready and never touches platform fetch",

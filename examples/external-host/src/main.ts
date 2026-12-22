@@ -22,7 +22,7 @@ async function ownFile(name: string): Promise<Uint8Array> {
 }
 
 const client = createSaesameClient({
-  transport: createPrivacyTransport({ allowedOrigins: [API, RPC] }),
+  transport: createPrivacyTransport({ allowedOrigins: [API, RPC], probeUrl: `${API}/v1/health` }),
   apiUrl: API,
   rpcUrl: RPC,
   contracts: { registry: '0x74055543c6feb299eec7a2c9e730eddf72d7eba8', actionGate: '0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1' },
@@ -42,7 +42,7 @@ let access: Access | null = null;
 
 const describe = (error: unknown) => {
   if (!(error instanceof SaesameError || error instanceof TransportError)) return 'Something failed. Nothing was granted.';
-  const next = error.code === 'TUNNEL_UNAVAILABLE' ? ' Reload the page to connect through another gateway.' : '';
+  const next = error.code === 'TUNNEL_UNAVAILABLE' && !error.message.includes('Reload') ? ' Reload the page to connect through another gateway.' : '';
   return `${error.code}: ${error.message}${next}`;
 };
 

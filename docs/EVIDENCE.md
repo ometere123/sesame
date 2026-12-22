@@ -7,6 +7,7 @@ Every file is produced by a script or a CI run; `evidence/public/manifest.json` 
 | File | Produced by | Shows |
 | --- | --- | --- |
 | `tests.json` | `pnpm test:report` | Unit, integration and contract results |
+| `comparison.json` | `pnpm compare` | Wallet gate, status list and Saesame: what links two logins, requests and compute |
 | `external-sdk.json` | `pnpm test:external-sdk` | The packed SDK works outside the monorepo |
 | `bypass.json` | `pnpm test:routing` | Direct routes attempted on the deployed applications and what the browser did |
 | `routing-benchmark.json` | `routing` workflow | Direct versus Nym, 30 trials per flow, source addresses masked |

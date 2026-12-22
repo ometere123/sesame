@@ -2,52 +2,52 @@
   "kind": "saesame.e2e.consumer",
   "base": "https://saesame-consumer.vercel.app",
   "runner": "github-actions",
-  "commit": "d4f0a498dde450247cb2c204a7d614cb8c3534ad",
-  "runUrl": "https://github.com/ometere123/sesame/actions/runs/50938813966",
-  "startedAt": "2026-12-22T00:52:53.517Z",
-  "finishedAt": "2026-12-22T00:53:31.486Z",
+  "commit": "cbe70fc330f4bb2da677ea9aa8bf373a6e35d78b",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/50948999419",
+  "startedAt": "2026-12-22T01:57:21.317Z",
+  "finishedAt": "2026-12-22T01:57:55.247Z",
   "status": "passed",
   "error": null,
   "steps": [
     {
       "name": "open the host application",
       "ok": true,
-      "ms": 1086
+      "ms": 815
     },
     {
       "name": "a direct request is refused",
       "ok": true,
-      "ms": 42
+      "ms": 45
     },
     {
       "name": "build nym tunnel",
       "ok": true,
-      "ms": 10366
+      "ms": 6840
     },
     {
       "name": "prove membership and read protected content",
       "ok": true,
-      "ms": 25943
+      "ms": 25461
     },
     {
       "name": "without a tunnel the content is refused",
       "ok": true,
-      "ms": 59
+      "ms": 65
     }
   ],
   "trace": [
-    "F1 Read gate root from BNB testnet · 12.02s",
-    "F2 Fetch gate policy · 7.43s",
-    "F2 Request a one-time challenge · 1.20s",
-    "F3 Download the whole group snapshot · 1.21s",
-    "F4 Verify the proof · 1.75s",
-    "F5 Fetch protected content · 1.22s",
+    "F1 Read gate root from BNB testnet · 13.23s",
+    "F2 Fetch gate policy · 6.27s",
+    "F2 Request a one-time challenge · 0.88s",
+    "F3 Download the whole group snapshot · 0.87s",
+    "F4 Verify the proof · 2.08s",
+    "F5 Fetch protected content · 1.14s",
     "F5 Fetch protected content · TUNNEL_UNAVAILABLE"
   ],
   "wire": {
     "responsesFromProtectedOrigins": 0,
     "websockets": [
-      "wss://pulse9.nymgateway.com:9001"
+      "wss://nomad-3.nym.works:9001"
     ],
     "pageErrors": []
   }

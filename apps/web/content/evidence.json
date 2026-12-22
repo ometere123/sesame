@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-22T01:53:48.299Z",
+ "generatedAt": "2026-12-22T02:02:05.196Z",
  "manifest": [
   {
    "name": "bypass.json",
@@ -14,22 +14,32 @@
   {
    "name": "chain.json",
    "bytes": 4780,
-   "sha256": "9201999dbaddaf32d9f3fac35c7ba0e39ac6fdc62732dfe99364ad3cc82abf57",
+   "sha256": "c7705335857dc8203a6b3efeb275ab2aee547f3f6137f941721da39ead716223",
    "kind": "saesame.chain",
    "status": null,
    "commit": null,
    "runUrl": null,
-   "recordedAt": "2026-12-22T01:53:48.298Z"
+   "recordedAt": "2026-12-22T02:02:05.195Z"
+  },
+  {
+   "name": "comparison.json",
+   "bytes": 1782,
+   "sha256": "af7f63d1157f1f174f1493f451cb5294e578ce9a2b6f0a66e7d8cfdbd7dad9c8",
+   "kind": "saesame.comparison",
+   "status": null,
+   "commit": null,
+   "runUrl": null,
+   "recordedAt": null
   },
   {
    "name": "e2e-consumer.json",
-   "bytes": 1358,
-   "sha256": "496ac86ac99a0c81e243ed5ff899f9c7ae0cece936e8873d86627819ca9fd185",
+   "bytes": 1352,
+   "sha256": "85b672c9dfe1acfe4e877f9773d2c35482fc2985d891e4360344908d1e1376c7",
    "kind": "saesame.e2e.consumer",
    "status": "passed",
-   "commit": "d4f0a498dde450247cb2c204a7d614cb8c3534ad",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50938813966",
-   "recordedAt": "2026-12-22T00:53:31.486Z"
+   "commit": "cbe70fc330f4bb2da677ea9aa8bf373a6e35d78b",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50948999419",
+   "recordedAt": "2026-12-22T01:57:55.247Z"
   },
   {
    "name": "e2e-demo.json",
@@ -43,28 +53,28 @@
   },
   {
    "name": "e2e-live.json",
-   "bytes": 3463,
-   "sha256": "34e10a57940400a55e968f66f41a14055c4aa623c66d82be06f5e8515eaf9ed2",
+   "bytes": 3507,
+   "sha256": "e734e7005be5b05a249455576af4b1e8fa1221ecc209678f297aa3b2ea17efb1",
    "kind": "saesame.e2e.live",
    "status": "passed",
-   "commit": "7900f4588f7dbfe1902e57dda1bbbb0ec651d967",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50946681125",
-   "recordedAt": "2026-12-22T01:42:08.497Z"
+   "commit": "cbe70fc330f4bb2da677ea9aa8bf373a6e35d78b",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50948999419",
+   "recordedAt": "2026-12-22T01:57:20.188Z"
   },
   {
    "name": "external-sdk.json",
    "bytes": 1301,
-   "sha256": "89c22e9d936a3d45ac3d9ce78db5d2e37c86a8c329ab5658aba4b409915afdd1",
+   "sha256": "442706cd7d13d791ee1098c5c7d0a5bf1655859d35048c2065946af343b2d97a",
    "kind": "saesame.external-sdk",
    "status": "passed",
-   "commit": "7900f4588f7dbfe1902e57dda1bbbb0ec651d967",
+   "commit": "cbe70fc330f4bb2da677ea9aa8bf373a6e35d78b",
    "runUrl": null,
-   "recordedAt": "2026-12-22T01:53:23.404Z"
+   "recordedAt": "2026-12-22T02:01:30.672Z"
   },
   {
    "name": "nym-failure-observed.json",
-   "bytes": 3940,
-   "sha256": "78b0255c272ceb0e413dc64c01615a9242768fa6bba26cd770facba3cfede662",
+   "bytes": 4111,
+   "sha256": "ac01cc96be84597fd71ac7ef173794519c9082bcd366601f72848f51741eece3",
    "kind": "saesame.routing.observed-failure",
    "status": "failed",
    "commit": "c2436a7361bae884d143c09c2bde12efc16c3100",
@@ -113,13 +123,13 @@
   },
   {
    "name": "tests.json",
-   "bytes": 14656,
-   "sha256": "40c8953171d3701f81bde808f9f3c024bd32d5612cac58124f023200ac9673d2",
+   "bytes": 15239,
+   "sha256": "d6625c28df84442c8cccaa3dce76107382e6a1d14678e92bbe2cd42d7dbf27d2",
    "kind": "saesame.tests",
    "status": "passed",
-   "commit": "4202e02483670577ae61231420e4ecaa6a013315",
+   "commit": "cbe70fc330f4bb2da677ea9aa8bf373a6e35d78b",
    "runUrl": null,
-   "recordedAt": "2026-12-22T01:28:28.516Z"
+   "recordedAt": "2026-12-22T02:01:31.274Z"
   },
   {
    "name": "worker-cpu.json",
@@ -259,15 +269,15 @@
    }
   },
   {
-   "hash": "0x02a04643e0e2096ffcbc7ec8c43dfcca5e49eaa15326d1fef0f1110e2cc2d389",
+   "hash": "0x009ce8fe9131224a8c76c44b55d33af671c2eea19bfa7153cde50dbe225dc557",
    "purpose": "redeem a one-use ticket",
    "source": "e2e-live.json",
    "receipt": {
     "status": "success",
-    "block": 149874071,
+    "block": 149876093,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
-    "gasUsed": 297251
+    "gasUsed": 297275
    }
   }
  ],
@@ -747,64 +757,64 @@
   {
    "kind": "saesame.e2e.live",
    "status": "passed",
-   "recordedAt": "2026-12-22T01:42:08.497Z",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50946681125",
+   "recordedAt": "2026-12-22T01:57:20.188Z",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50948999419",
    "base": "https://saesame.vercel.app",
-   "commit": "7900f4588f7dbfe1902e57dda1bbbb0ec651d967",
+   "commit": "cbe70fc330f4bb2da677ea9aa8bf373a6e35d78b",
    "directResponses": 0,
    "steps": [
     {
      "name": "open verify page",
      "ok": true,
-     "ms": 1301,
+     "ms": 1320,
      "code": null
     },
     {
      "name": "build nym tunnel",
      "ok": true,
-     "ms": 6619,
+     "ms": 6956,
      "code": null
     },
     {
      "name": "read gate from chain and service",
      "ok": true,
-     "ms": 24394,
+     "ms": 18383,
      "code": null
     },
     {
      "name": "prove membership with demo member",
      "ok": true,
-     "ms": 11892,
+     "ms": 7889,
      "code": null
     },
     {
      "name": "fetch protected content",
      "ok": true,
-     "ms": 3134,
+     "ms": 2142,
      "code": null
     },
     {
      "name": "redeem a one-use ticket",
      "ok": true,
-     "ms": 26557,
+     "ms": 32081,
      "code": null
     },
     {
      "name": "second redemption is refused",
      "ok": true,
-     "ms": 10352,
+     "ms": 9855,
      "code": null
     },
     {
      "name": "revocable member still has access",
      "ok": true,
-     "ms": 15141,
+     "ms": 11549,
      "code": null
     },
     {
      "name": "live routing check",
      "ok": true,
-     "ms": 1614,
+     "ms": 1030,
      "code": null
     }
    ]
@@ -889,40 +899,40 @@
   {
    "kind": "saesame.e2e.consumer",
    "status": "passed",
-   "recordedAt": "2026-12-22T00:53:31.486Z",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50938813966",
+   "recordedAt": "2026-12-22T01:57:55.247Z",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50948999419",
    "base": "https://saesame-consumer.vercel.app",
-   "commit": "d4f0a498dde450247cb2c204a7d614cb8c3534ad",
+   "commit": "cbe70fc330f4bb2da677ea9aa8bf373a6e35d78b",
    "directResponses": 0,
    "steps": [
     {
      "name": "open the host application",
      "ok": true,
-     "ms": 1086,
+     "ms": 815,
      "code": null
     },
     {
      "name": "a direct request is refused",
      "ok": true,
-     "ms": 42,
+     "ms": 45,
      "code": null
     },
     {
      "name": "build nym tunnel",
      "ok": true,
-     "ms": 10366,
+     "ms": 6840,
      "code": null
     },
     {
      "name": "prove membership and read protected content",
      "ok": true,
-     "ms": 25943,
+     "ms": 25461,
      "code": null
     },
     {
      "name": "without a tunnel the content is refused",
      "ok": true,
-     "ms": 59,
+     "ms": 65,
      "code": null
     }
    ]
@@ -930,13 +940,13 @@
  ],
  "tests": {
   "status": "passed",
-  "commit": "4202e02483670577ae61231420e4ecaa6a013315",
-  "recordedAt": "2026-12-22T01:28:28.516Z",
+  "commit": "cbe70fc330f4bb2da677ea9aa8bf373a6e35d78b",
+  "recordedAt": "2026-12-22T02:01:31.274Z",
   "suites": [
    {
     "name": "unit",
     "command": "pnpm test",
-    "passed": 13,
+    "passed": 16,
     "failed": 0,
     "skipped": 0
    },
@@ -958,11 +968,77 @@
  },
  "sdk": {
   "status": "passed",
-  "recordedAt": "2026-12-22T01:53:23.404Z"
+  "recordedAt": "2026-12-22T02:01:30.672Z"
  },
  "nymPreflight": {
   "status": "passed",
   "runner": "github-actions"
+ },
+ "comparison": {
+  "kind": "saesame.comparison",
+  "runner": "local",
+  "commit": null,
+  "at": "2026-12-22T01:57:30.275Z",
+  "note": "In-process baselines on one machine: times are compute only, with no network. A value links a member if it is sent in both of their logins and in none of another member’s.",
+  "approaches": [
+   {
+    "name": "Wallet gate",
+    "setupMs": 22,
+    "hostsContactedByHolder": [
+     "wallet-gate.example"
+    ],
+    "requestsPerLogin": 3,
+    "valuesLinkingTwoLogins": [
+     "address"
+    ],
+    "loginComputeMsMedian": 2,
+    "sourceAddressSeenByVerifier": "the holder’s own (direct)",
+    "holderSteps": [
+     "have a wallet",
+     "connect it",
+     "sign the message"
+    ],
+    "revocation": "remove the address from the allowlist"
+   },
+   {
+    "name": "Signed credential and cached status list",
+    "setupMs": 10,
+    "hostsContactedByHolder": [
+     "status-list-gate.example"
+    ],
+    "requestsPerLogin": 2,
+    "valuesLinkingTwoLogins": [
+     "credential",
+     "statusListIndex",
+     "sub"
+    ],
+    "loginComputeMsMedian": 0,
+    "sourceAddressSeenByVerifier": "the holder’s own (direct)",
+    "holderSteps": [
+     "obtain a credential",
+     "present it"
+    ],
+    "revocation": "set a bit; takes effect when verifiers refresh their copy"
+   },
+   {
+    "name": "Saesame",
+    "setupMs": 568,
+    "hostsContactedByHolder": [
+     "rpc.saesame.test",
+     "api.saesame.test"
+    ],
+    "requestsPerLogin": 8,
+    "valuesLinkingTwoLogins": [],
+    "loginComputeMsMedian": 390,
+    "sourceAddressSeenByVerifier": "a Nym exit (measured by the routing benchmark)",
+    "holderSteps": [
+     "accept an invitation and protect the secret with a passphrase",
+     "connect to Nym",
+     "prove membership"
+    ],
+    "revocation": "publish a new root; takes effect when the transaction is final"
+   }
+  ]
  },
  "cpu": {
   "kind": "saesame.worker.cpu",
@@ -1077,7 +1153,7 @@
  },
  "observedFailure": {
   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50937162010",
-  "observation": "The tunnel came up through one gateway and then carried no traffic. Four requests timed out, the transport declared the tunnel dropped and refused the rest. No protected request left the browser by any other route. The benchmark in the same job, on a new tunnel, completed every request. A later run's benchmark stopped on one failed request during setup, before any trial, and was not retried or sent directly (routing-benchmark-aborted.json). A later journey of the consumer application (run 50946681125) lost its first chain read the same way, after a tunnel that took 42 seconds to build; the application and demo journeys in that job passed."
+  "observation": "The tunnel came up through one gateway and then carried no traffic. Four requests timed out, the transport declared the tunnel dropped and refused the rest. No protected request left the browser by any other route. The benchmark in the same job, on a new tunnel, completed every request. A later run's benchmark stopped on one failed request during setup, before any trial, and was not retried or sent directly (routing-benchmark-aborted.json). A later journey of the consumer application (run 50946681125) lost its first chain read the same way, after a tunnel that took 42 seconds to build; the application and demo journeys in that job passed. The guided demo of a further run (50948999419) lost its first request in the same way. Since then the application checks each new tunnel with one request before using it."
  },
  "acceptance": [
   {

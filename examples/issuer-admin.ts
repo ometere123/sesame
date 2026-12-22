@@ -7,7 +7,7 @@ import { createIssuerClient, createPrivacyTransport } from '@saesame/sdk';
 const API = 'https://saesame-api.delealufejoel.workers.dev';
 
 export async function inviteAndPublish(adminToken: string, gateId: `0x${string}`, seats: number) {
-  const transport = createPrivacyTransport({ allowedOrigins: [API] });
+  const transport = createPrivacyTransport({ allowedOrigins: [API], probeUrl: `${API}/v1/health` });
   await transport.connect();
   const issuer = createIssuerClient({ transport, apiUrl: API, adminToken });
 

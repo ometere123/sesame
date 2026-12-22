@@ -9,11 +9,26 @@ function Elapsed({ since }: { since: number }) {
   return <span className="mono">{Math.max(0, (now - since) / 1000).toFixed(0)}s</span>;
 }
 
+export function ReloadButton() {
+  return (
+    <Button small variant="line" onClick={() => window.location.reload()}>
+      Reload to reconnect
+    </Button>
+  );
+}
+
 export function ConnectionControl() {
-  const { status, connect, connectingSince, connectMs } = useRuntime();
+  const { status, connect, connectError, connectingSince, connectMs } = useRuntime();
   if (status === 'ready') return <Status tone="ok">Nym tunnel ready{connectMs ? ` · ${(connectMs / 1000).toFixed(1)}s` : ''}</Status>;
   if (status === 'connecting') return <Status tone="busy">Building mixnet tunnel {connectingSince ? <Elapsed since={connectingSince} /> : null}</Status>;
-  if (status === 'closed') return <Status tone="idle">Tunnel closed · reload to reconnect</Status>;
+  if (status === 'closed') {
+    return (
+      <>
+        <span className="topbar__state"><Status tone={connectError ? 'bad' : 'idle'}>{connectError ? 'Tunnel failed' : 'Tunnel closed'}</Status></span>
+        <ReloadButton />
+      </>
+    );
+  }
   return (
     <>
       <span className="topbar__state"><Status tone={status === 'failed' ? 'bad' : 'idle'}>{status === 'failed' ? 'Tunnel failed' : 'Not connected'}</Status></span>
@@ -40,7 +55,12 @@ export function RequireTunnel({ children }: { children: ReactNode }) {
           {connectingSince && <span className="muted small">Elapsed <Elapsed since={connectingSince} /></span>}
         </div>
       ) : status === 'closed' ? (
-        <Notice tone="warn">The tunnel was closed. Reload the page to start a new one.</Notice>
+        <>
+          <Notice tone={connectError ? 'error' : 'warn'} title={connectError ? 'No working tunnel, so nothing else was sent' : undefined}>
+            {connectError ?? 'The tunnel was closed. Reload the page to start a new one.'}
+          </Notice>
+          <div className="row"><ReloadButton /></div>
+        </>
       ) : (
         <div className="row">
           <Button variant="primary" onClick={() => void connect()}>{status === 'failed' ? 'Try again' : 'Connect to Nym'}</Button>

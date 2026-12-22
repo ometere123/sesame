@@ -38,6 +38,30 @@ const codeOf = async (work: Promise<unknown>) => {
 };
 
 describe('privacyFetch fail-closed policy', () => {
+  it('checks a new tunnel with one request before reporting it ready', async () => {
+    const driver = double();
+    const t = createPrivacyTransport({ allowedOrigins: [ORIGIN], probeUrl: `${ORIGIN}/v1/health`, driver });
+    await t.connect();
+    expect(t.status).toBe('ready');
+    expect(driver.calls).toEqual([`${ORIGIN}/v1/health`]);
+  });
+
+  it('closes a tunnel that carries nothing and stays blocked', async () => {
+    let closed = 0;
+    const driver = double({ fetch: () => new Promise<Response>(() => {}), disconnect: async () => void (closed += 1) });
+    const t = createPrivacyTransport({ allowedOrigins: [ORIGIN], probeUrl: `${ORIGIN}/v1/health`, probeTimeoutMs: 20, driver });
+    expect(await codeOf(t.connect())).toBe('TUNNEL_UNAVAILABLE');
+    expect(t.status).toBe('closed');
+    expect(closed).toBe(1);
+    expect(await codeOf(t.privacyFetch(`${ORIGIN}/v1/x`))).toBe('TUNNEL_UNAVAILABLE');
+    expect(await codeOf(t.connect())).toBe('TUNNEL_UNAVAILABLE');
+    expect(platformFetch).not.toHaveBeenCalled();
+  });
+
+  it('refuses a probe outside the allowlist', () => {
+    expect(() => createPrivacyTransport({ allowedOrigins: [ORIGIN], probeUrl: 'https://other.example/x', driver: double() })).toThrow(TransportError);
+  });
+
   it('blocks before the tunnel is ready and never touches platform fetch', async () => {
     const driver = double();
     const t = createPrivacyTransport({ allowedOrigins: [ORIGIN], driver });

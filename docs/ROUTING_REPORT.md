@@ -15,6 +15,8 @@ Every one uses the single strict transport (`@nymproject/mix-fetch` 3.1.2 over H
 | F5 | Protected content | Gate service | Five-minute grant | Exit address |
 | F6 | Redemption and status | Gate service | Proof, nullifier, ticket commitment; status token | Exit address |
 
+Before F1, the application and the consumer send one `GET /v1/health` through the new tunnel to check that it carries traffic. It holds no holder data. If nothing answers in 20 seconds, the tunnel is closed and the page asks for a reload.
+
 Issuer console calls use the same transport. After F6 the relayer's own connection to BNB testnet is an ordinary server connection: it reveals the service, not the holder.
 
 ## Outside the mixnet
@@ -66,7 +68,7 @@ Source: `evidence/public/routing-benchmark.json`, commit `5bf34e4`, [run](https:
 | --- | --- |
 | Request before connecting | Refused |
 | Request after disconnecting | Refused |
-| Gateway carrying nothing (observed for real) | Requests timed out; transport marked the tunnel dropped; nothing sent directly |
+| Gateway carrying nothing (observed for real) | Requests timed out and nothing was sent directly. The application now detects this at connect and asks for a reload. |
 | Redirect from a protected origin | Refused |
 | Destination not on the allowlist | Refused |
 | Direct requests to protected hosts seen on the wire during a mixnet run | 0 |

@@ -24,6 +24,8 @@ const report = {
   status: 'failed',
   error: null as string | null,
   steps: [] as Array<{ name: string; ok: boolean; ms: number }>,
+  /** Tunnels built before one carried traffic. A visitor reloads; so does this. */
+  tunnelAttempts: 1,
   trace: [] as string[],
   wire: { responsesFromProtectedOrigins: 0, websockets: [] as string[], pageErrors: [] as string[] }
 };
@@ -64,8 +66,15 @@ try {
     await see('Direct request refused by the browser');
   });
   await step('build nym tunnel', async () => {
-    await page.click('#connect');
-    await see('Nym tunnel ready', 180_000);
+    const dead = page.locator('#tunnel[data-tone="bad"]');
+    for (;;) {
+      await page.click('#connect');
+      await page.getByText('Nym tunnel ready').or(dead).first().waitFor({ state: 'visible', timeout: 180_000 });
+      if (!(await dead.isVisible())) return;
+      if (report.tunnelAttempts >= 3) throw new Error(await dead.innerText());
+      report.tunnelAttempts += 1;
+      await page.reload({ waitUntil: 'networkidle' });
+    }
   });
   await step('prove membership and read protected content', async () => {
     await page.click('#demo');

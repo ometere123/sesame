@@ -2845,6 +2845,16 @@
           "doc": "Pin a specific Nym exit."
         },
         {
+          "name": "probeUrl",
+          "signature": "string | undefined",
+          "doc": "A small public resource on an allowed origin, fetched once through a new tunnel. A gateway can come up and then carry nothing; with this set, `connect` succeeds only if the fetch is answered."
+        },
+        {
+          "name": "probeTimeoutMs",
+          "signature": "number | undefined",
+          "doc": "Limit for that fetch. Default 20 seconds."
+        },
+        {
           "name": "driver",
           "signature": "MixDriver | undefined",
           "doc": "Replace the Nym driver, for tests only."

@@ -25,6 +25,8 @@ summary: Every setting of the client, the transport and a self-hosted service.
 | --- | --- | --- |
 | `allowedOrigins` | None, required | Exact HTTPS origins. Anything else throws before it is sent. |
 | `connectTimeoutMs` | 90000 | Limit for building the tunnel. |
+| `probeUrl` | None | Fetched once through a new tunnel; `connect` succeeds only if it answers. Set it: a gateway can come up and carry nothing. |
+| `probeTimeoutMs` | 20000 | Limit for that fetch. |
 | `requestTimeoutMs` | 60000 | Limit for one request. |
 | `maxResponseBytes` | 524288 | Larger responses are refused. |
 | `preferredIpr` | Chosen by Nym | Pin a particular exit. |

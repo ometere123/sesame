@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Brand } from '@/components/brand';
 import { ThemeToggle } from '@/components/theme';
-import { ConnectionControl, TraceDrawer } from '@/components/connection';
+import { ConnectionControl, ReloadButton, TraceDrawer } from '@/components/connection';
 import { Button, ExplorerLink, Hash, Notice } from '@/components/ui';
 import { createDemo, demoStatus, revokeDemo, type DemoOperation, type DemoSession } from '@/lib/demo-session';
 import { DEPLOYMENT } from '@/lib/deployment';
@@ -73,7 +73,7 @@ function load(): Saved | null {
 }
 
 export function Demo() {
-  const { status, connect, connectMs, disconnect, withClient, protectedCall, trace } = useRuntime();
+  const { status, connect, connectError, connectMs, disconnect, withClient, protectedCall, trace } = useRuntime();
   const [saved, setSaved] = useState<Saved | null>(null);
   const [results, setResults] = useState<Partial<Record<StepId, Result>>>({});
   const [running, setRunning] = useState<{ id: StepId; since: number; note: string } | null>(null);
@@ -158,7 +158,7 @@ export function Demo() {
     async connect() {
       await connect();
       const ready = await withClient(async (client) => client.status);
-      if (ready !== 'ready') throw Object.assign(new Error('The tunnel did not come up.'), { code: 'TUNNEL_UNAVAILABLE' });
+      if (ready !== 'ready') throw Object.assign(new Error('No working tunnel. Nothing else was sent.'), { code: 'TUNNEL_UNAVAILABLE' });
       return { ok: true, summary: 'Tunnel ready.' };
     },
     async session() {
@@ -413,8 +413,9 @@ export function Demo() {
               </div>
             </section>
             {status === 'closed' && (
-              <Notice tone="info" title="The tunnel is closed">
-                Reload the page to connect again. Your session and results are kept in this tab.
+              <Notice tone={connectError ? 'warn' : 'info'} title={connectError ? 'This gateway did not work' : 'The tunnel is closed'}>
+                {connectError ?? 'Reload the page to connect again.'} Your session and results are kept in this tab.
+                <div className="row"><ReloadButton /></div>
               </Notice>
             )}
             {finished && (

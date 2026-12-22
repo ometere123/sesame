@@ -33,3 +33,7 @@ Holder requests that could reveal who is interested in a gate go through the [Ny
 | Block explorer links you open | Your IP address and what you looked up |
 
 A global observer able to watch both ends of the mixnet is out of scope.
+
+## Checking a new tunnel
+
+After the tunnel is built, the application sends one health request through it, with no holder data. If nothing answers, the tunnel is closed and the page asks for a reload. Nothing is retried outside the mixnet.

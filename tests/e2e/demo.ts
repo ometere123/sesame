@@ -26,6 +26,8 @@ const report = {
   status: 'failed',
   error: null as string | null,
   session: null as unknown,
+  /** Tunnels built before one carried traffic. A visitor reloads; so does this. */
+  tunnelAttempts: 1,
   wire: { responsesFromProtectedOrigins: 0, websockets: [] as string[], pageErrors: [] as string[] }
 };
 
@@ -46,7 +48,15 @@ try {
   for (const id of STEPS) {
     const row = page.locator(`#step-${id}`);
     await row.getByRole('button').click({ timeout: 60_000 });
-    await row.and(page.locator('[data-state="ok"], [data-state="bad"]')).waitFor({ timeout: 600_000 });
+    const settled = row.and(page.locator('[data-state="ok"], [data-state="bad"]'));
+    await settled.waitFor({ timeout: 600_000 });
+    while (id === 'connect' && (await row.getAttribute('data-state')) === 'bad' && report.tunnelAttempts < 3) {
+      report.tunnelAttempts += 1;
+      console.log(`     no working tunnel; reloading for attempt ${report.tunnelAttempts}`);
+      await page.reload({ waitUntil: 'networkidle' });
+      await row.getByRole('button').click();
+      await settled.waitFor({ timeout: 600_000 });
+    }
     const state = await row.getAttribute('data-state');
     const text = (await row.locator('.demo__result').innerText()).replace(/\s+/g, ' ');
     console.log(`${state === 'ok' ? 'ok  ' : 'FAIL'} ${id}: ${text}`);

@@ -71,6 +71,7 @@ evidence/public     Machine-readable results with a SHA-256 manifest
 - [Threat model](docs/THREAT_MODEL.md)
 - [Integration](docs/INTEGRATION.md)
 - [Routing report](docs/ROUTING_REPORT.md)
+- [Comparison with a wallet gate and a status list](docs/COMPARISON.md)
 - [Evidence](docs/EVIDENCE.md)
 - [Deployment](docs/DEPLOY.md)
 - [Limitations](docs/LIMITATIONS.md)

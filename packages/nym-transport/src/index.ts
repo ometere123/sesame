@@ -70,6 +70,13 @@ export interface TransportConfig {
   maxResponseBytes?: number;
   /** Pin a specific Nym exit. */
   preferredIpr?: string;
+  /**
+   * A small public resource on an allowed origin, fetched once through a new tunnel. A gateway can
+   * come up and then carry nothing; with this set, `connect` succeeds only if the fetch is answered.
+   */
+  probeUrl?: string;
+  /** Limit for that fetch. Default 20 seconds. */
+  probeTimeoutMs?: number;
   /** Replace the Nym driver, for tests only. */
   driver?: MixDriver;
   /** Observes traffic by origin only. */
@@ -149,7 +156,12 @@ export function createPrivacyTransport(config: TransportConfig): PrivacyTranspor
   const driver = config.driver ?? nymMixDriver();
   const connectTimeoutMs = config.connectTimeoutMs ?? 90_000;
   const requestTimeoutMs = config.requestTimeoutMs ?? 60_000;
+  const probeTimeoutMs = config.probeTimeoutMs ?? 20_000;
   const emit = config.onEvent ?? (() => {});
+  const probe = config.probeUrl === undefined ? null : new URL(config.probeUrl);
+  if (probe && (probe.protocol !== 'https:' || !allowed.has(probe.origin))) {
+    throw new TransportError('DESTINATION_NOT_ALLOWED', 'The probe URL is not on the protected allowlist');
+  }
 
   let status: TunnelStatus = 'idle';
   let connecting: Promise<void> | undefined;
@@ -169,14 +181,28 @@ export function createPrivacyTransport(config: TransportConfig): PrivacyTranspor
       try {
         const options: MixDriverOptions = { connectTimeoutMs };
         if (config.preferredIpr) options.preferredIpr = config.preferredIpr;
-        await withTimeout(driver.setup(options), connectTimeoutMs, 'Nym tunnel setup timed out');
-        if ((await driver.state()) !== 'ready') throw new Error('tunnel not ready after setup');
+        try {
+          await withTimeout(driver.setup(options), connectTimeoutMs, 'Nym tunnel setup timed out');
+          if ((await driver.state()) !== 'ready') throw new Error('tunnel not ready after setup');
+        } catch (error) {
+          status = 'failed';
+          emit({ type: 'failed', ms: Date.now() - started });
+          throw fail('TUNNEL_UNAVAILABLE', 'Nym tunnel unavailable. Protected requests are blocked.', error);
+        }
+        if (probe) {
+          try {
+            // Any HTTP answer shows the tunnel carries traffic.
+            await withTimeout(driver.fetch(probe.href, { method: 'GET', redirect: 'manual' }), probeTimeoutMs, 'No answer through the new tunnel');
+          } catch (error) {
+            // The Nym tunnel cannot be rebuilt in the same page, so a dead one is closed for good.
+            status = 'closed';
+            emit({ type: 'failed', ms: Date.now() - started });
+            void driver.disconnect().catch(() => {});
+            throw fail('TUNNEL_UNAVAILABLE', 'The tunnel came up but carried nothing. Nothing was sent by any other route. Reload the page to try another gateway.', error);
+          }
+        }
         status = 'ready';
         emit({ type: 'ready', ms: Date.now() - started });
-      } catch (error) {
-        status = 'failed';
-        emit({ type: 'failed', ms: Date.now() - started });
-        throw fail('TUNNEL_UNAVAILABLE', 'Nym tunnel unavailable. Protected requests are blocked.', error);
       } finally {
         connecting = undefined;
       }

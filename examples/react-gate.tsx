@@ -21,7 +21,7 @@ async function createClient(): Promise<SaesameClient> {
   // A same-origin download of a public file. It carries nothing about the visitor.
   const ownFile = async (path: string) => new Uint8Array(await (await fetch(path)).arrayBuffer());
   return sdk.createSaesameClient({
-    transport: sdk.createPrivacyTransport({ allowedOrigins: [API, RPC] }),
+    transport: sdk.createPrivacyTransport({ allowedOrigins: [API, RPC], probeUrl: `${API}/v1/health` }),
     apiUrl: API,
     rpcUrl: RPC,
     contracts: {

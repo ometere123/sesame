@@ -8,7 +8,7 @@ const API = 'https://saesame-api.delealufejoel.workers.dev';
 const RPC = 'https://bsc-testnet-rpc.publicnode.com';
 
 export async function signIn(gateId: `0x${string}`, backupFile: string, passphrase: string) {
-  const transport = createPrivacyTransport({ allowedOrigins: [API, RPC] });
+  const transport = createPrivacyTransport({ allowedOrigins: [API, RPC], probeUrl: `${API}/v1/health` });
   const client = createSaesameClient({
     transport,
     apiUrl: API,

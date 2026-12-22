@@ -26,7 +26,7 @@ Send the grant to your backend and verify it there, as shown in [verify grants o
 2. Do not set a cookie or create an account from it. That would link every later visit to this proof.
 
 ```ts
-const transport = createPrivacyTransport({ allowedOrigins: [API, RPC, MY_API] });
+const transport = createPrivacyTransport({ allowedOrigins: [API, RPC, MY_API], probeUrl: `${API}/v1/health` });
 await transport.connect();
 const response = await transport.privacyFetch(`${MY_API}/members/report`, {
   headers: { authorization: `Bearer ${access.capability}` }

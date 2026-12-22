@@ -40,7 +40,7 @@ The browser's Content Security Policy blocks direct requests to the gate service
 
 ## Reliability
 
-A Nym tunnel can come up through a gateway that then carries no traffic. Requests time out and are refused; reload to try another gateway. This has been observed in testing: three times in automated runs: a whole tunnel carrying nothing, a single request lost during benchmark setup, and the first request of a consumer application journey.
+A Nym tunnel can come up through a gateway that then carries no traffic. The application checks each new tunnel and, if it carries nothing, asks you to reload for another gateway; a gateway can also fail later. This has been observed in testing: three times in automated runs: a whole tunnel carrying nothing, a single request lost during benchmark setup, and the first request of a consumer application journey.
 
 ## One person, again
 

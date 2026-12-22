@@ -98,8 +98,16 @@ try {
     await see('Connect to the Nym mixnet first');
   });
   await step('build nym tunnel', async () => {
-    await page.getByRole('button', { name: 'Connect to Nym' }).first().click();
-    await see(/Nym tunnel ready/, 180_000);
+    // A gateway that carries nothing is answered the way a visitor answers it: reload and connect again.
+    const ready = page.getByText(/Nym tunnel ready/).first();
+    const reload = page.getByRole('button', { name: 'Reload to reconnect' }).first();
+    for (let attempt = 1; ; attempt++) {
+      await page.getByRole('button', { name: 'Connect to Nym' }).first().click();
+      await ready.or(reload).first().waitFor({ state: 'visible', timeout: 180_000 });
+      if (await ready.isVisible()) return attempt > 1 ? `tunnel ${attempt} carried traffic` : undefined;
+      if (attempt >= 3) throw new Error('three tunnels carried nothing');
+      await page.reload({ waitUntil: 'networkidle' });
+    }
   });
   await step('read gate from chain and service', readDemoGate);
   await step('prove membership with demo member', async () => {

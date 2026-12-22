@@ -1,0 +1,66 @@
+{
+ "kind": "saesame.comparison",
+ "runner": "local",
+ "commit": null,
+ "at": "2026-12-22T01:57:30.275Z",
+ "note": "In-process baselines on one machine: times are compute only, with no network. A value links a member if it is sent in both of their logins and in none of another member’s.",
+ "approaches": [
+  {
+   "name": "Wallet gate",
+   "setupMs": 22,
+   "hostsContactedByHolder": [
+    "wallet-gate.example"
+   ],
+   "requestsPerLogin": 3,
+   "valuesLinkingTwoLogins": [
+    "address"
+   ],
+   "loginComputeMsMedian": 2,
+   "sourceAddressSeenByVerifier": "the holder’s own (direct)",
+   "holderSteps": [
+    "have a wallet",
+    "connect it",
+    "sign the message"
+   ],
+   "revocation": "remove the address from the allowlist"
+  },
+  {
+   "name": "Signed credential and cached status list",
+   "setupMs": 10,
+   "hostsContactedByHolder": [
+    "status-list-gate.example"
+   ],
+   "requestsPerLogin": 2,
+   "valuesLinkingTwoLogins": [
+    "credential",
+    "statusListIndex",
+    "sub"
+   ],
+   "loginComputeMsMedian": 0,
+   "sourceAddressSeenByVerifier": "the holder’s own (direct)",
+   "holderSteps": [
+    "obtain a credential",
+    "present it"
+   ],
+   "revocation": "set a bit; takes effect when verifiers refresh their copy"
+  },
+  {
+   "name": "Saesame",
+   "setupMs": 568,
+   "hostsContactedByHolder": [
+    "rpc.saesame.test",
+    "api.saesame.test"
+   ],
+   "requestsPerLogin": 8,
+   "valuesLinkingTwoLogins": [],
+   "loginComputeMsMedian": 390,
+   "sourceAddressSeenByVerifier": "a Nym exit (measured by the routing benchmark)",
+   "holderSteps": [
+    "accept an invitation and protect the secret with a passphrase",
+    "connect to Nym",
+    "prove membership"
+   ],
+   "revocation": "publish a new root; takes effect when the transaction is final"
+  }
+ ]
+}

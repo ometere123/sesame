@@ -71,6 +71,7 @@ export default function Evidence() {
           <nav className="ev__nav" aria-label="On this page">
             <a href="#coverage">Traffic coverage</a>
             <a href="#routing">Routing report</a>
+            <a href="#compare">Comparison</a>
             <a href="#flow">End-to-end flow</a>
             <a href="#bnb">BNB integration</a>
             <a href="#acceptance">Acceptance matrix</a>
@@ -165,6 +166,34 @@ export default function Evidence() {
               </p>
             </>
           ) : <p className="muted">No bypass run has been recorded.</p>}
+        </Anchor>
+
+        <Anchor id="compare" title="Against a wallet gate and a status list">
+          {data.comparison ? (
+            <>
+              <p>One member logs in twice and reads a protected page, each of three ways. A value counts as linking if it is sent in both logins and in none of another member’s.</p>
+              <div className="tablewrap" tabIndex={0}>
+                <table style={{ minWidth: 860 }}>
+                  <thead><tr><th>Approach</th><th>Links two logins</th><th>Address the verifier sees</th><th>Requests per login</th><th>Compute per login</th><th>Holder steps</th></tr></thead>
+                  <tbody>
+                    {data.comparison.approaches.map((a) => (
+                      <tr key={a.name}>
+                        <td><strong>{a.name}</strong></td>
+                        <td className="mono">{a.valuesLinkingTwoLogins.join(', ') || 'nothing'}</td>
+                        <td>{a.sourceAddressSeenByVerifier}</td>
+                        <td className="mono">{a.requestsPerLogin}</td>
+                        <td className="mono">{a.loginComputeMsMedian} ms</td>
+                        <td>{a.holderSteps.join(', then ')}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="small muted">
+                The two baselines are minimal implementations written for this comparison and run in one process, so times are compute only. Saesame pays for its result: more requests, each about a second or two through Nym, and a few tens of seconds for a first access in the recorded live journey. A credential format with selective disclosure could remove the status-list identifiers; that was not built or measured. <a className="textlink" href="/evidence-files/comparison.json">comparison.json</a>
+              </p>
+            </>
+          ) : <p className="muted">No comparison has been recorded.</p>}
         </Anchor>
 
         <Anchor id="flow" weight="End-to-end BNB flow · 25%" title="Live journeys on the deployed applications">

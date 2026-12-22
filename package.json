@@ -22,6 +22,7 @@
     "docs:gen": "tsx scripts/docs-reference.ts",
     "docs:check": "tsx scripts/docs-reference.ts --check",
     "test:report": "node scripts/test-report.mjs",
+    "compare": "tsx tests/comparison/compare.ts",
     "vendor:sdk": "node scripts/vendor-sdk.mjs"
   },
   "devDependencies": {

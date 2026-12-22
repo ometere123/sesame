@@ -67,6 +67,7 @@ const summary = {
   tests: tests && { status: tests.status, commit: tests.commit, recordedAt: tests.generatedAt, suites: tests.suites.map(({ name, command, passed, failed, skipped }) => ({ name, command, passed, failed, skipped })) },
   sdk: sdk && { status: sdk.status ?? null, recordedAt: sdk.finishedAt ?? sdk.startedAt ?? null },
   nymPreflight: nym && { status: nym.status, runner: nym.runner },
+  comparison: read('comparison.json'),
   cpu: read('worker-cpu.json'),
   observedFailure: read('nym-failure-observed.json') && { runUrl: read('nym-failure-observed.json').runUrl, observation: read('nym-failure-observed.json').observation }
 };
