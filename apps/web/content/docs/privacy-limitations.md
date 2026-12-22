@@ -46,6 +46,10 @@ A Nym tunnel can come up through a gateway that then carries no traffic. Request
 
 The issuer can revoke and re-admit a person with a new credential. The new one has not redeemed anything.
 
+## Shared limits
+
+Rate limits are counted per gate or for the whole service, never per person or address, because the service has nothing to count a person by. Someone can therefore use up a gate's allowance for a minute, or the guided demo's allowance for a day. Demo sessions cannot spend the last 0.005 tBNB of the relayer budget, so they cannot stop members' redemptions.
+
 ## Server limits
 
 Some service requests use more CPU time than the Cloudflare Workers Free plan allows for a single invocation. None has failed, but that plan is not claimed to be sufficient.

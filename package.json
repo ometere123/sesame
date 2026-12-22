@@ -21,7 +21,8 @@
     "evidence:verify": "node scripts/evidence-verify.mjs",
     "docs:gen": "tsx scripts/docs-reference.ts",
     "docs:check": "tsx scripts/docs-reference.ts --check",
-    "test:report": "node scripts/test-report.mjs"
+    "test:report": "node scripts/test-report.mjs",
+    "vendor:sdk": "node scripts/vendor-sdk.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

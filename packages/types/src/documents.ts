@@ -2,7 +2,7 @@
 import { keccak256, toBytes, type Address, type Hex } from 'viem';
 import { z } from 'zod';
 import { CHAIN_ID, MAX_MEMBERS, MAX_SNAPSHOT_BYTES, TREE_DEPTH } from './protocol.ts';
-import { address, bytes32, decimal } from './primitives.ts';
+import { address, bytes32, fieldElement } from './primitives.ts';
 
 export const snapshotSchema = z.strictObject({
   v: z.literal(1),
@@ -13,7 +13,7 @@ export const snapshotSchema = z.strictObject({
   treeDepth: z.literal(TREE_DEPTH),
   tree: z.literal('semaphore-v4-leanimt'),
   /** Insertion order. A revoked member stays as "0" so other positions do not move. */
-  members: z.array(decimal).min(1).max(MAX_MEMBERS)
+  members: z.array(fieldElement).min(1).max(MAX_MEMBERS)
 });
 export type Snapshot = z.infer<typeof snapshotSchema>;
 

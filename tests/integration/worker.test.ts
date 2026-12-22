@@ -9,7 +9,8 @@ import { actionGateAbi } from '../../packages/contracts/generated/index.ts';
 import { commitmentOf, newHolderSecret, proveMembership, verifySnapshot, ProofError } from '../../packages/proofs/src/index.ts';
 import {
   actionIdFor, documentHash, loginMessage, loginScope, redeemMessage, redeemScope,
-  type ChallengeView, type GateView, type GrantView, type MembershipProof
+  type ChallengeView, type GateView, type GrantView, type MembershipProof,
+  SNARK_SCALAR_FIELD
 } from '../../packages/types/src/index.ts';
 import { ARTIFACTS, type LocalChain } from './support/chain.ts';
 import { APP, CONSUMER, hex, sha256, startStack, type Stack } from './support/stack.ts';
@@ -185,6 +186,9 @@ describe('Worker lifecycle', () => {
     expect(copied.code).toBe('NULLIFIER_USED');
     const altered = await call('POST', '/v1/redemptions', { body: { ...first, ticketCommitment: `0x${hex(32)}` } });
     expect(altered.code).toBe('NULLIFIER_USED');
+    // The same nullifier written another way (plus the field order) is not a second credential.
+    const aliased = { ...first, nullifier: (BigInt(first.nullifier) + SNARK_SCALAR_FIELD).toString(), statusHash: sha256(hex(32)) };
+    expect((await call('POST', '/v1/redemptions', { body: aliased })).code).toBe('INVALID_REQUEST');
     expect(await redeemedCount()).toBe(1);
   });
 
@@ -273,6 +277,10 @@ describe('Worker lifecycle', () => {
     const invite = (await admin<{ invites: string[] }>('POST', '/invites', { gateId, count: 1 })).data.invites[0]!;
     const secret = newHolderSecret();
     const commitment = commitmentOf(secret).toString();
+    // An alias of a commitment hashes to the same leaf and would survive revoking the original.
+    for (const bad of [(commitmentOf(secret) + SNARK_SCALAR_FIELD).toString(), SNARK_SCALAR_FIELD.toString(), '0']) {
+      expect((await call('POST', '/v1/enrollments', { body: { invite, commitment: bad } })).code).toBe('INVALID_REQUEST');
+    }
     expect((await call('POST', '/v1/enrollments', { body: { invite, commitment } })).status).toBe(201);
     expect((await call('POST', '/v1/enrollments', { body: { invite, commitment } })).code).toBe('INVITE_INVALID');
     await expect(loginProof(secret, (await challenge()).data)).rejects.toBeInstanceOf(ProofError);

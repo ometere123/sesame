@@ -255,7 +255,6 @@ holder.post('/enrollments', async (c) => {
   const input = await body(c, enrollmentRequest);
   await rateLimit(c.env, 'enroll', 60);
   const commitment = BigInt(input.commitment);
-  if (commitment === 0n) throw new ApiError('INVALID_REQUEST');
   const inviteHash = await sha256Hex(input.invite);
   const invite = await c.env.DB.prepare('SELECT gate_id FROM issuer_invites WHERE invite_hash = ?1 AND used_at IS NULL AND expires_at > ?2')
     .bind(inviteHash, now())

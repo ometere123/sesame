@@ -1,6 +1,6 @@
 /** Wire contract of the Worker API. Request objects are strict: unknown fields are rejected. */
 import { z } from 'zod';
-import { address, bytes32, decimal } from './primitives.ts';
+import { address, bytes32, decimal, commitment, fieldElement } from './primitives.ts';
 
 /** Service error codes with HTTP status, whether a retry can help, and a message. */
 export const ERRORS = {
@@ -58,13 +58,13 @@ export const redemptionRequest = z.strictObject({
   gateId: bytes32,
   actionId: bytes32,
   epoch: z.number().int().positive(),
-  nullifier: decimal,
+  nullifier: fieldElement,
   ticketCommitment: bytes32,
   points,
   /** Hex SHA-256 of a status token the client generates and keeps. */
   statusHash: z.string().regex(/^[0-9a-f]{64}$/)
 });
-export const enrollmentRequest = z.strictObject({ invite: z.string().regex(/^[A-Za-z0-9_-]{43}$/), commitment: decimal });
+export const enrollmentRequest = z.strictObject({ invite: z.string().regex(/^[A-Za-z0-9_-]{43}$/), commitment });
 
 export const createGateRequest = z.strictObject({
   name: z.string().regex(/^[a-z0-9-]{3,40}$/),
@@ -74,7 +74,7 @@ export const createGateRequest = z.strictObject({
   resources: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]{1,64}$/), title: z.string().max(120), audiences: z.array(z.url()).min(1), body: z.string().min(1).max(32_000) })).max(16),
   actions: z.array(z.strictObject({ name: z.string().regex(/^[a-z0-9-]{3,40}$/), title: z.string().max(120), deadline: z.number().int().positive(), capacity: z.number().int().min(1).max(10_000) })).max(8),
   /** Commitments to seed at creation (fictional demo members). */
-  members: z.array(decimal).min(1).max(1024)
+  members: z.array(commitment).min(1).max(1024)
 });
 
 /** New text for a protected document. Its id, title and audiences are fixed by the policy hash. */

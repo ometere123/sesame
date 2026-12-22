@@ -9,7 +9,7 @@
  */
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { decimal, MAX_MEMBERS } from '@saesame/types';
+import { commitment as memberCommitment, MAX_MEMBERS } from '@saesame/types';
 import type { Hex } from 'viem';
 import { ApiError, now, randomHex, sameDigest, sha256Hex, type Env } from './env.ts';
 import { allowedOrigins, assertNoPendingUpdate, createGate, publishNextEpoch } from './gates.ts';
@@ -24,6 +24,8 @@ export const SESSION_SECONDS = 2 * 3600;
 const PER_DAY = 100;
 /** Generous upper bound for one session's transactions at testnet gas prices. */
 const SESSION_GAS_WEI = 200_000_000_000_000n;
+/** Budget that anonymous demo sessions can never use, so members' gates keep working. */
+const DEMO_RESERVE_WEI = 5_000_000_000_000_000n;
 
 const NOTES = `Field notes for members
 
@@ -35,7 +37,7 @@ It reached the service through the Nym mixnet, so the address it came from is a 
 
 This gate exists for your demo session only. Its members are fictional, and nothing here has any value.`;
 
-const sessionRequest = z.strictObject({ commitment: decimal, tokenHash: z.string().regex(/^[0-9a-f]{64}$/) });
+const sessionRequest = z.strictObject({ commitment: memberCommitment, tokenHash: z.string().regex(/^[0-9a-f]{64}$/) });
 
 interface Session {
   session_id: string;
@@ -72,10 +74,9 @@ async function dailyLimit(env: Env): Promise<void> {
 demo.post('/sessions', async (c) => {
   const input = await body(c, sessionRequest);
   const commitment = BigInt(input.commitment);
-  if (commitment === 0n) throw new ApiError('INVALID_REQUEST');
   await rateLimit(c.env, 'demo', 6);
   await dailyLimit(c.env);
-  if ((await remainingBudget(c.env)) < SESSION_GAS_WEI) throw new ApiError('BUDGET_EXHAUSTED');
+  if ((await remainingBudget(c.env)) < DEMO_RESERVE_WEI + SESSION_GAS_WEI) throw new ApiError('BUDGET_EXHAUSTED');
 
   const sessionId = randomHex(16).slice(2);
   const audiences = allowedOrigins(c.env);
