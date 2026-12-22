@@ -1,9 +1,9 @@
 {
   "kind": "saesame.published-sdk",
-  "package": "@saesame/sdk@0.4.0",
-  "startedAt": "2026-12-22T20:25:22.685Z",
-  "commit": "3b269b344f7318f0c31879557e25adda346c8693",
-  "integrity": "sha512-DH9GT+RS8M2dDns55hQiOBXCkIDMKMLm616o5TMDFfuEGP2SYKqMW1pFaMDu1/r0XLVyEXxB5d7KRMjsaKEAyQ==",
+  "package": "@saesame/sdk@0.4.1",
+  "startedAt": "2026-12-22T21:12:38.698Z",
+  "commit": "2e094ae1fea16a8d0922de22679049cb1d6abdbb",
+  "integrity": "sha512-t9/Rcu8RA6I3CUxfzzyM/s5DnfesML4vnrJte9MrrjorbDgUtzI37nDK+FTLPYPFKA70htRPqUNaR6fsRpUbdg==",
   "tests": [
     {
       "name": "blocks everything until the tunnel is ready",
@@ -55,5 +55,5 @@
     }
   ],
   "status": "passed",
-  "finishedAt": "2026-12-22T20:26:03.397Z"
+  "finishedAt": "2026-12-22T21:13:24.601Z"
 }
