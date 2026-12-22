@@ -31,7 +31,7 @@ async function reconcile(env: Env): Promise<string> {
   } else {
     for (let step = 0; step < 3; step++) {
       state = await pump(env);
-      if (state !== 'open') break;
+      if (state !== 'open' && state !== 'moved') break;
     }
   }
   const open = await env.DB.prepare(`SELECT COUNT(*) AS n FROM operations WHERE status IN ('queued','submitted','reconciling')`).first<{ n: number }>();

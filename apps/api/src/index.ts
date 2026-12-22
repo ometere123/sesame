@@ -14,6 +14,7 @@ import { bearer, failure, ok, type App } from './http.ts';
 import { issuer } from './issuer.ts';
 import { isJobName, jobStatus, runJob } from './jobs.ts';
 import { enqueue, issuerAddress, pump, relayerAddress } from './relayer.ts';
+import { nextWake } from './wake.ts';
 
 const app = new Hono<App>();
 
@@ -78,8 +79,6 @@ app.onError((error, c) => {
   return failure(c, 'INTERNAL');
 });
 
-const MAX_HOPS = 12;
-
 export default {
   fetch: app.fetch,
 
@@ -87,10 +86,7 @@ export default {
     // Messages only wake the relayer; the database is authoritative about what to do next.
     const state = await pump(env);
     batch.ackAll();
-    // Back off, then leave long waits to the scheduled reconcile job.
-    const hop = Math.min(...batch.messages.map((m) => m.body.hop ?? 0));
-    if (state !== 'idle' && hop < MAX_HOPS) {
-      await enqueue(env, batch.messages[0]!.body.operationId, Math.min(60, 3 + 2 ** hop), hop + 1);
-    }
+    const wake = nextWake(state, Math.min(...batch.messages.map((m) => m.body.hop ?? 0)));
+    if (wake) await enqueue(env, batch.messages[0]!.body.operationId, wake.delaySeconds, wake.hop);
   }
 } satisfies ExportedHandler<Env, JobMessage>;

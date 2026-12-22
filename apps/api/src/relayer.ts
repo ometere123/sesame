@@ -18,6 +18,7 @@ import { actionGateAbi, gateRegistryAbi } from '@saesame/contracts';
 import { actionGateDomain, actionGateTypes, CHAIN_ID, registryDomain, registryTypes, type ErrorCode, type RedemptionStatus } from '@saesame/types';
 import { assertDeploymentIdentity, contractsOf, relayerRoute, relayerRpc } from './chain.ts';
 import { ApiError, now, randomHex, type Env } from './env.ts';
+import type { PumpState } from './wake.ts';
 
 export type OperationKind = 'create_gate' | 'register_action' | 'advance_root' | 'set_paused' | 'redeem';
 
@@ -238,7 +239,8 @@ export async function remainingBudget(env: Env): Promise<bigint> {
   return BigInt(env.RELAYER_MAX_GAS_BUDGET_WEI || '0') - (await spentAndReserved(env));
 }
 
-async function reconcile(env: Env, client: PublicClient, op: OperationRow): Promise<void> {
+/** True when the operation reached an end, or went back to be sent again. */
+async function reconcile(env: Env, client: PublicClient, op: OperationRow): Promise<boolean> {
   const hash = op.tx_hash as Hex;
   const receipt = await client.getTransactionReceipt({ hash }).catch((error: Error) => {
     if (error.name === 'TransactionReceiptNotFoundError') return null;
@@ -249,30 +251,37 @@ async function reconcile(env: Env, client: PublicClient, op: OperationRow): Prom
     if (receipt.blockNumber > finalized.number) {
       // To the back of the line, so the others get looked at.
       await env.DB.prepare('UPDATE operations SET updated_at = ?2 WHERE id = ?1').bind(op.id, now()).run();
-      return;
+      return false;
     }
     const spentWei = receipt.gasUsed * receipt.effectiveGasPrice;
     if (receipt.status === 'success') {
       if (op.kind === 'redeem' && parseEventLogs({ abi: actionGateAbi, logs: receipt.logs, eventName: 'Redeemed' }).length !== 1) {
-        return finish(env, op, 'rejected', { reason: 'INTERNAL', spentWei });
+        await finish(env, op, 'rejected', { reason: 'INTERNAL', spentWei });
+      } else {
+        await finish(env, op, 'confirmed', { spentWei });
       }
-      return finish(env, op, 'confirmed', { spentWei });
+      return true;
     }
-    return finish(env, op, 'rejected', { reason: op.kind === 'redeem' && (await redeemedElsewhere(env, client, op)) ? 'NULLIFIER_USED' : 'REVERTED', spentWei });
+    await finish(env, op, 'rejected', { reason: op.kind === 'redeem' && (await redeemedElsewhere(env, client, op)) ? 'NULLIFIER_USED' : 'REVERTED', spentWei });
+    return true;
   }
 
   const relayer = accountOf(env.RELAYER_PRIVATE_KEY!);
   const used = await client.getTransactionCount({ address: relayer.address, blockTag: 'finalized' });
   if (used > op.tx_nonce!) {
     // Another transaction took this nonce, so ours can never be included.
-    if (op.kind === 'redeem' && (await redeemedElsewhere(env, client, op))) return finish(env, op, 'confirmed', { spentWei: 0n });
+    if (op.kind === 'redeem' && (await redeemedElsewhere(env, client, op))) {
+      await finish(env, op, 'confirmed', { spentWei: 0n });
+      return true;
+    }
     await env.DB.prepare(`UPDATE operations SET status = 'queued', tx_hash = NULL, tx_nonce = NULL, raw_tx = NULL, reserved_wei = NULL, updated_at = ?2 WHERE id = ?1`)
       .bind(op.id, now())
       .run();
-    return;
+    return true;
   }
   await env.DB.prepare(`UPDATE operations SET status = 'reconciling', updated_at = ?2 WHERE id = ?1`).bind(op.id, now()).run();
   await client.sendRawTransaction({ serializedTransaction: op.raw_tx as Hex }).catch(() => undefined);
+  return false;
 }
 
 /** True when this exact ticket is already recorded, e.g. a copied proof landed first. */
@@ -288,7 +297,8 @@ async function redeemedElsewhere(env: Env, client: PublicClient, op: OperationRo
   return ticket === op.ticket_commitment;
 }
 
-async function submit(env: Env, client: PublicClient, op: OperationRow): Promise<void> {
+/** True when the operation was sent or settled; false when it has to wait. */
+async function submit(env: Env, client: PublicClient, op: OperationRow): Promise<boolean> {
   if (!env.RELAYER_PRIVATE_KEY) throw new ApiError('NOT_CONFIGURED');
   const relayer = accountOf(env.RELAYER_PRIVATE_KEY!);
   const call = await buildCall(env, client, op);
@@ -300,8 +310,9 @@ async function submit(env: Env, client: PublicClient, op: OperationRow): Promise
   } catch (error) {
     const reason = revertReason(error);
     if (!reason) throw new ApiError('CHAIN_UNAVAILABLE');
-    if (op.kind === 'redeem' && reason === 'NULLIFIER_USED' && (await redeemedElsewhere(env, client, op))) return finish(env, op, 'confirmed', { spentWei: 0n });
-    return finish(env, op, 'rejected', { reason });
+    if (op.kind === 'redeem' && reason === 'NULLIFIER_USED' && (await redeemedElsewhere(env, client, op))) await finish(env, op, 'confirmed', { spentWei: 0n });
+    else await finish(env, op, 'rejected', { reason });
+    return true;
   }
 
   const gasLimit = (gas * 12n) / 10n;
@@ -310,9 +321,10 @@ async function submit(env: Env, client: PublicClient, op: OperationRow): Promise
   const gasPrice = quoted > MIN_GAS_PRICE ? quoted : MIN_GAS_PRICE;
   const reserved = gasLimit * gasPrice;
   if ((await spentAndReserved(env)) + reserved > BigInt(env.RELAYER_MAX_GAS_BUDGET_WEI || '0')) {
-    return finish(env, op, 'rejected', { reason: 'BUDGET_EXHAUSTED' });
+    await finish(env, op, 'rejected', { reason: 'BUDGET_EXHAUSTED' });
+    return true;
   }
-  if ((await client.getBalance({ address: relayer.address })) < reserved) return; // stays queued until funded
+  if ((await client.getBalance({ address: relayer.address })) < reserved) return false; // stays queued until funded
 
   // A load-balanced RPC can lag on "pending", so the nonces already handed out are counted too.
   const pending = await client.getTransactionCount({ address: relayer.address, blockTag: 'pending' });
@@ -325,9 +337,10 @@ async function submit(env: Env, client: PublicClient, op: OperationRow): Promise
     .bind(op.id, keccak256(raw), nonce, raw, reserved.toString(), now(), relayerRoute(env))
     .run();
   // Another worker took this operation after our lease ran out. Its transaction is the one on record.
-  if (stored.meta.changes !== 1) return;
+  if (stored.meta.changes !== 1) return false;
   // If this throws, the sweep rebroadcasts the stored bytes.
   await client.sendRawTransaction({ serializedTransaction: raw }).catch(() => undefined);
+  return true;
 }
 
 /** How long a pass keeps the others out without renewing. */
@@ -346,10 +359,10 @@ export function nudge(env: Env, context: { waitUntil(work: Promise<unknown>): vo
  * Advances open operations: looks up a few in flight and sends the next one that is free to go.
  * Operations of one gate run strictly in order, because each depends on the one before; different
  * gates do not wait for each other. Safe to call concurrently and repeatedly: a database lease
- * admits one worker, and every step is idempotent. 'open' means work remains; 'busy' means another
- * worker holds the lease.
+ * admits one worker, and every step is idempotent. 'moved' and 'open' mean work remains, after a
+ * pass that did or did not send or finish something; 'busy' means another worker holds the lease.
  */
-export async function pump(env: Env): Promise<'idle' | 'open' | 'busy'> {
+export async function pump(env: Env): Promise<PumpState> {
   const holder = randomHex(16);
   const at = now();
   const lock = await env.DB.prepare('UPDATE relayer_lock SET holder = ?1, expires_at = ?2 WHERE id = 1 AND expires_at < ?3').bind(holder, at + LEASE_SECONDS, at).run();
@@ -374,10 +387,10 @@ export async function pump(env: Env): Promise<'idle' | 'open' | 'busy'> {
     if (!next && inFlight.length === 0) return 'idle';
     const client = relayerRpc(env);
     await assertDeploymentIdentity(env, client);
-    if (next) await submit(env, client, next);
-    for (const op of inFlight.slice(0, RECONCILES_PER_PUMP)) await reconcile(env, client, op);
+    let moved = next ? await submit(env, client, next) : false;
+    for (const op of inFlight.slice(0, RECONCILES_PER_PUMP)) moved = (await reconcile(env, client, op)) || moved;
     const open = await env.DB.prepare(`SELECT 1 AS one FROM operations WHERE status IN ('submitted','reconciling','queued') LIMIT 1`).first();
-    return open === null ? 'idle' : 'open';
+    return open === null ? 'idle' : moved ? 'moved' : 'open';
   } finally {
     clearInterval(renew);
     await env.DB.prepare('UPDATE relayer_lock SET holder = NULL, expires_at = 0 WHERE id = 1 AND holder = ?1').bind(holder).run();
