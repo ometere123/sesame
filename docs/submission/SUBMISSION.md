@@ -62,6 +62,9 @@ A wallet gate and a signed credential with a status list are simpler and faster,
 - Reference consumer: https://saesame-consumer.vercel.app
 - SDK: https://www.npmjs.com/package/@saesame/sdk
 - Repository: https://github.com/ometere123/sesame
+- Security review: https://github.com/ometere123/sesame/blob/main/docs/SECURITY_REVIEW.md
+- Known limitations: https://github.com/ometere123/sesame/blob/main/docs/LIMITATIONS.md
+- Reproduction steps: https://github.com/ometere123/sesame/blob/main/docs/EVIDENCE.md
 
 ## Roadmap
 
