@@ -1,7 +1,7 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-22T20:18:55.712Z",
- "commit": "3b269b344f7318f0c31879557e25adda346c8693",
+ "generatedAt": "2026-12-22T20:32:34.332Z",
+ "commit": "5c1f0a83e0d81c9f20d8707e6f2d6518de8baa6e",
  "workingTreeClean": true,
  "runner": "local",
  "node": "v22.24.0",
@@ -158,7 +158,7 @@
   {
    "name": "integration",
    "command": "pnpm test:integration",
-   "passed": 91,
+   "passed": 93,
    "failed": 0,
    "skipped": 0,
    "tests": [
@@ -230,6 +230,16 @@
     {
      "file": "tests/integration/demo.test.ts",
      "name": "guided demo sessions removes expired sessions from the database after a week",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/evidence.test.ts",
+     "name": "the evidence publisher’s address check refuses an unmasked address wherever it appears",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/evidence.test.ts",
+     "name": "the evidence publisher’s address check does not take a browser version for an address",
      "status": "passed"
     },
     {
