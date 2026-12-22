@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@saesame/sdk": "0.1.0"
+    "@saesame/sdk": "file:vendor/saesame-sdk-0.1.0.tgz"
   },
   "devDependencies": {
     "typescript": "5.9.3",

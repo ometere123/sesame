@@ -1,7 +1,10 @@
 # Field Library: an independent host application
 
-A small application, on its own origin, that uses the published `@saesame/sdk` and nothing else from
+A small application, on its own origin, that uses the `@saesame/sdk` package and nothing else from
 the Saesame repository: no workspace aliases, no shared database, no private imports.
+
+The package is not on npm yet, so `vendor/` holds the tarball produced by `pnpm pack`.
+`pnpm test:external-sdk` at the repository root rebuilds it and installs it in a clean directory.
 
 ```bash
 npm install

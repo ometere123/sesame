@@ -9,6 +9,7 @@ artifacts/private/
 evidence/private/
 *.tsbuildinfo
 *.tgz
+!examples/external-host/vendor/*.tgz
 .env
 .env.*
 !.env.example

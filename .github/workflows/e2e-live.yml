@@ -33,10 +33,14 @@ jobs:
         env:
           SPARE: ${{ inputs.spare }}
           EXPECT_REVOKED: ${{ inputs.expect_revoked }}
+      - name: Consumer application on its own origin
+        if: success() || failure()
+        run: pnpm exec tsx tests/e2e/consumer.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: e2e-live
           path: |
             evidence/public/e2e-live.json
+            evidence/public/e2e-consumer.json
             evidence/private/e2e
