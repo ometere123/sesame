@@ -24,7 +24,8 @@ export const SESSION_SECONDS = 2 * 3600;
 // Never by IP address. The hourly limit means a burst can only hold newcomers up until the hour ends.
 const PER_MINUTE = 10;
 const PER_HOUR = 60;
-const PER_DAY = 400;
+// Kept within the free daily allowance for queue operations as well as the relayer budget.
+const PER_DAY = 250;
 /** Generous upper bound for one session's transactions at testnet gas prices. */
 const SESSION_GAS_WEI = 200_000_000_000_000n;
 /** Budget that anonymous demo sessions can never use, so members' gates keep working. */
