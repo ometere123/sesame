@@ -5,11 +5,12 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { encodeFunctionData, type Hex } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CONTRACTS, RELAYER } from '../src/config.ts';
 import { createHandler } from '../src/handler.ts';
 import { allowed, isRelayerTransaction } from '../src/policy.ts';
 import { createTunnel, type TunnelThread } from '../src/tunnel.ts';
+import { createKeepWarm } from '../src/warm.ts';
 
 const TOKEN = 'a'.repeat(64);
 const sent: string[] = [];
@@ -136,6 +137,28 @@ describe('tunnel supervision', () => {
     expect(await send('c')).toBe('ok:c');
     expect(made.map((t) => t.terminated)).toEqual([true, false]);
     expect(events).toMatchObject([{ event: 'tunnel_replaced', reason: 'idle' }]);
+  });
+
+  it('holds the tunnel open for a while after real work, then lets it go', async () => {
+    vi.useFakeTimers();
+    try {
+      let pings = 0;
+      const events: Array<Record<string, unknown>> = [];
+      const hold = createKeepWarm(async () => void (pings += 1), { everyMs: 10, forMs: 35, log: (event) => events.push(event) });
+      const first = hold();
+      await vi.advanceTimersByTimeAsync(20);
+      expect(pings).toBe(2);
+      // More work restarts the window without starting a second loop.
+      expect(hold()).toBe(first);
+      await vi.advanceTimersByTimeAsync(100);
+      await first;
+      expect(pings).toBe(5);
+      expect(events).toEqual([{ event: 'tunnel_held', pings: 5 }]);
+      await vi.advanceTimersByTimeAsync(100);
+      expect(pings).toBe(5);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('gives up after the second failure', async () => {

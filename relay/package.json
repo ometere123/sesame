@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@saesame/nym-transport": "workspace:*",
+    "@vercel/functions": "4.0.7",
     "viem": "2.58.15",
     "zod": "4.6.7"
   },

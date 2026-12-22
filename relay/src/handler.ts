@@ -12,6 +12,8 @@ export interface HandlerOptions {
   tokenSha256?: string;
   /** Method, duration and outcome of each call. Never parameters or results. */
   log?: (event: Record<string, unknown>) => void;
+  /** Called after an authorised call has been answered. */
+  used?: () => void;
 }
 
 function reply(res: ServerResponse, status: number, body: unknown): void {
@@ -36,7 +38,7 @@ async function readBody(req: IncomingMessage): Promise<string | null> {
   return Buffer.concat(parts).toString('utf8');
 }
 
-export function createHandler({ send, tokenSha256 = TOKEN_SHA256, log = () => {} }: HandlerOptions) {
+export function createHandler({ send, tokenSha256 = TOKEN_SHA256, log = () => {}, used = () => {} }: HandlerOptions) {
   let probe: { at: number; result: Promise<Record<string, unknown>> } | undefined;
 
   /** Asks the chain for its id through the tunnel. Cached, so anyone may look without cost. */
@@ -79,6 +81,7 @@ export function createHandler({ send, tokenSha256 = TOKEN_SHA256, log = () => {}
       // The node's answer, errors and revert data included, passes through unchanged.
       const text = await send(JSON.stringify(parsed.data));
       log({ event: 'rpc', method, ms: Date.now() - started, ok: true });
+      used();
       reply(res, 200, text);
     } catch {
       log({ event: 'rpc', method, ms: Date.now() - started, ok: false });
