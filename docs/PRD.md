@@ -4,7 +4,7 @@
 **Status:** specification, NOT an implemented or audited application
 **Tagline:** Prove access. Conceal the trail.
 
-> Saesame is the official product name. It is **not** trademark, company-name or domain cleared; check existing uses before publication. This document is an independent synthesis of publicly observable builder methods; Jennycruzy, Emin Karagoz (Sub Rosa), Dappest and winsznx have not collaborated on, approved or endorsed it.
+> Saesame is the official product name. It is **not** trademark, company-name or domain cleared; check existing uses before publication.
 
 ## 1. Executive decision
 **Product:** A reusable, privacy-native BNB authorization SDK and reference dApp. A legitimate member proves membership without sending an identifying credential to the app, while sensitive policy, chain-RPC, status and verification requests are intentionally sent over Nym's mixnet with routing evidence. Administrators configure gates; eligible members access a gated app or redeem one action using an issuer-authorized membership root anchored to BNB testnet.
@@ -40,7 +40,7 @@ Today an app commonly asks members to connect a wallet or upload credentials, re
 - **W3C Bitstring Status List v1.0:** already has group privacy, caching/CDN and privacy recommendations; its existence strongly limits claims that private revocation lookup is novel. Saesame must protect app-specific BNB RPC and verifier/API traffic in addition to status queries, and produce routing evidence.
 - **Semaphore / anonymous-group proofs:** membership proofs and nullifiers are existing primitives, not our invention. We integrate them, record exact version and audit status, and never describe existing math as new.
 - **Nym mix-fetch / anon-rpc:** established transport SDK/worker. Our contribution is *an end-to-end product policy and authorization adapter*, not a new mixnet.
-- **VeilPass and related private token gates:** prove there is existing wallet-private eligibility competition; our narrower distinction is network-flow coverage, BNB chain anchoring and an evidence-grade policy/verification SDK.
+- **Related private token gates:** prove there is existing wallet-private eligibility competition; our narrower distinction is network-flow coverage, BNB chain anchoring and an evidence-grade policy/verification SDK.
 - **WalletConnect / token gates / SIWE:** easy integration and good adoption but often stable-wallet identifiers.
 
 **Competitive acceptance:** run side-by-side: conventional wallet gate, locally verified cached status list, and Saesame. Record payload identifiers, contacted hosts, visible client IPs, linkability at verifier, setup time, steady-state latency and user steps. An improvement must be demonstrated, not assumed.
@@ -458,13 +458,9 @@ P0: deployed Worker verifies real valid/invalid/stale proofs through BSC eth_cal
 11. W3C VC Data Model v2.0: https://www.w3.org/TR/vc-data-model-2.0/
 12. Claude Code cloud: https://code.claude.com/docs/en/claude-code-on-the-web
 13. Claude Code settings: https://code.claude.com/docs/en/settings
-14. Sub Rosa (benchmark for proof, documentation and auditable lifecycles): https://github.com/karagozemin/Sub-Rosa
-15. Existing private credential alternative (VeilPass): https://dev.to/irham3/private-wallet-login-on-stellar-with-noir-verify-a-rule-without-seeing-the-address-1ee1
-16. winsznx public repository / approach: https://github.com/winsznx/custos
-17. Semaphore v4 proofs (scope, message and group): https://docs.semaphore.pse.dev/guides/proofs
-18. Semaphore contracts (historical roots and nullifier checks): https://docs.semaphore.pse.dev/technical-reference/contracts
-19. Semaphore groups (local tree and membership proof): https://docs.semaphore.pse.dev/guides/groups
-20. Nym-bsc competition entry, self-reported 28 successful flows: https://www.hackquest.io/projects/nym-bsc-BSC-RPC-over-the-Nym-mixnet
+14. Semaphore v4 proofs (scope, message and group): https://docs.semaphore.pse.dev/guides/proofs
+15. Semaphore contracts (historical roots and nullifier checks): https://docs.semaphore.pse.dev/technical-reference/contracts
+16. Semaphore groups (local tree and membership proof): https://docs.semaphore.pse.dev/guides/groups
 
 
 ## 22. Final operating principle
