@@ -22,7 +22,8 @@
     "docs:gen": "tsx scripts/docs-reference.ts",
     "docs:check": "tsx scripts/docs-reference.ts --check",
     "test:report": "node scripts/test-report.mjs",
-    "compare": "tsx tests/comparison/compare.ts"
+    "compare": "tsx tests/comparison/compare.ts",
+    "test:load": "tsx tests/load/run.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

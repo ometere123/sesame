@@ -78,7 +78,8 @@ export async function createGate(env: Env, input: NewGate) {
   const first = await storeEpoch(env, gateId, 1, members);
   await env.DB.batch([
     env.DB.prepare('INSERT INTO gates (gate_id, name, policy, policy_hash, issuer, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(gateId, input.name, policy, policyHash, address, now()),
-    ...members.map((m, position) => env.DB.prepare('INSERT INTO issuer_members (gate_id, position, commitment) VALUES (?1, ?2, ?3)').bind(gateId, position, m.toString()))
+    // One statement for the whole group: a statement per member costs Worker CPU for each.
+    env.DB.prepare('INSERT INTO issuer_members (gate_id, position, commitment) SELECT ?1, key, value FROM json_each(?2)').bind(gateId, JSON.stringify(members.map(String)))
   ]);
 
   const operations = [

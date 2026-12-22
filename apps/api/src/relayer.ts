@@ -190,9 +190,10 @@ async function finish(env: Env, op: OperationRow, status: 'confirmed' | 'rejecte
 }
 
 async function spentAndReserved(env: Env): Promise<bigint> {
-  // Summed in JS: wei amounts can exceed SQLite's 64-bit integers.
-  const rows = await env.DB.prepare('SELECT spent_wei, reserved_wei FROM operations WHERE spent_wei IS NOT NULL OR reserved_wei IS NOT NULL').all<{ spent_wei: string | null; reserved_wei: string | null }>();
-  return rows.results.reduce((total, r) => total + BigInt(r.spent_wei ?? r.reserved_wei ?? '0'), 0n);
+  // Summed by the database, so the cost to the Worker does not grow with history. In floating point,
+  // because wei can exceed SQLite's integers; the error is a few wei in a budget of 10^17.
+  const row = await env.DB.prepare('SELECT TOTAL(CAST(COALESCE(spent_wei, reserved_wei) AS REAL)) AS wei FROM operations').first<{ wei: number }>();
+  return BigInt(Math.ceil(row?.wei ?? 0));
 }
 
 /** Gas budget left for new work, after everything spent and everything in flight. */
