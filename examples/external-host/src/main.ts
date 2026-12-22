@@ -40,8 +40,11 @@ const client = createSaesameClient({
 let secret: Uint8Array | null = null;
 let access: Access | null = null;
 
-const describe = (error: unknown) =>
-  error instanceof SaesameError || error instanceof TransportError ? `${error.code}: ${error.message}` : 'Something failed. Nothing was granted.';
+const describe = (error: unknown) => {
+  if (!(error instanceof SaesameError || error instanceof TransportError)) return 'Something failed. Nothing was granted.';
+  const next = error.code === 'TUNNEL_UNAVAILABLE' ? ' Reload the page to connect through another gateway.' : '';
+  return `${error.code}: ${error.message}${next}`;
+};
 
 function refresh() {
   $<HTMLButtonElement>('open').disabled = client.status !== 'ready' || !secret;

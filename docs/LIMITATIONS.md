@@ -11,7 +11,7 @@
 
 ## Reliability and performance
 
-- A Nym tunnel can be built through a gateway that then carries nothing. Requests are refused; reload to get another. Observed twice in automated runs.
+- A Nym tunnel can be built through a gateway that then carries nothing. Requests are refused; reload to get another. Observed three times in automated runs.
 - A round trip through the mixnet takes about one to two seconds at the median, several at the tail; a cold tunnel takes about eight to ten.
 - Some Worker requests use more than the 10 ms of CPU that the Cloudflare Workers Free plan allows per invocation (verification: median 8 ms, maximum 57 ms; see `evidence/public/worker-cpu.json`). No request failed, but the account's plan was not verified and Free is not claimed to be sufficient.
 - The relayer has a fixed testnet gas budget. When it is spent, new gates, updates and redemptions are refused.

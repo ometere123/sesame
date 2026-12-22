@@ -1,8 +1,8 @@
 {
  "kind": "saesame.routing.bypass",
- "startedAt": "2026-12-22T00:54:05.822Z",
- "finishedAt": "2026-12-22T00:55:57.511Z",
- "commit": "d4f0a498dde450247cb2c204a7d614cb8c3534ad",
+ "startedAt": "2026-12-22T01:39:56.918Z",
+ "finishedAt": "2026-12-22T01:41:50.203Z",
+ "commit": "7900f4588f7dbfe1902e57dda1bbbb0ec651d967",
  "status": "passed",
  "transportTests": {
   "passed": 13,
@@ -24,7 +24,7 @@
   ]
  },
  "sourceScan": {
-  "files": 83,
+  "files": 88,
   "unexplained": [],
   "allowed": [
    {
@@ -304,7 +304,7 @@
  ],
  "navigationWithoutCapability": {
   "status": 401,
-  "body": "{\"ok\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Not authorised.\",\"retryable\":false},\"requestId\":\"aea205e38b4e08441cec776e\"}"
+  "body": "{\"ok\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Not authorised.\",\"retryable\":false},\"requestId\":\"cccf4fd39adb648689217803\"}"
  },
  "residual": [
   "WebSocket: connect-src allows any wss: URL because Nym gateways have no fixed host names. No application or SDK code opens a socket to the service (source scan), and the service does not accept one.",

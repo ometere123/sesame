@@ -70,7 +70,10 @@ try {
   await step('prove membership and read protected content', async () => {
     await page.click('#demo');
     await page.click('#open');
-    await see('Access granted for five minutes', 420_000);
+    // Stop on the application's own error too, so a refused request is reported at once.
+    const refused = page.locator('#status[data-tone="bad"]');
+    await page.getByText('Access granted for five minutes').or(refused).first().waitFor({ state: 'visible', timeout: 420_000 });
+    if (await refused.isVisible()) throw new Error(await refused.innerText());
     await see('zero-knowledge membership proof', 1_000);
   });
   await step('without a tunnel the content is refused', async () => {

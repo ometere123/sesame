@@ -1,7 +1,7 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-22T00:57:28.697Z",
- "commit": "101e4e7102c3dd1dbc56bfb826aec547054d66d7",
+ "generatedAt": "2026-12-22T01:28:28.516Z",
+ "commit": "4202e02483670577ae61231420e4ecaa6a013315",
  "workingTreeClean": true,
  "runner": "local",
  "node": "v22.24.0",
@@ -83,7 +83,7 @@
   {
    "name": "integration",
    "command": "pnpm test:integration",
-   "passed": 45,
+   "passed": 47,
    "failed": 0,
    "skipped": 0,
    "tests": [
@@ -305,6 +305,16 @@
     {
      "file": "tests/integration/worker.test.ts",
      "name": "Worker lifecycle stops relaying when the gas budget is spent",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle shows the issuer a revocation the chain never received, and publishes it again",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle lets only the issuer replace protected text, without touching the chain",
      "status": "passed"
     },
     {

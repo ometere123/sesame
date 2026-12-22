@@ -41,6 +41,7 @@ const report = {
   startedAt: new Date().toISOString(),
   runner: process.env.GITHUB_ACTIONS ? 'github-actions' : 'local',
   commit: process.env.GITHUB_SHA ?? null,
+  runUrl: process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : null,
   browser: `chromium ${browser.version()}`,
   sdk: '@nymproject/mix-fetch@3.1.2',
   status: 'failed'
