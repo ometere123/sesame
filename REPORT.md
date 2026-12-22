@@ -12,6 +12,7 @@ under `evidence/public/`; the criterion-by-criterion result is in [docs/ACCEPTAN
 | Application: holder flows, issuer console, guided demo, evidence, documentation, developer portal | https://saesame.vercel.app |
 | SDK | [`@saesame/sdk@0.3.0`](https://www.npmjs.com/package/@saesame/sdk) on npm (login protocol 2; 0.2.1 and earlier are affected, see below) |
 | Field Library, an application on the SDK with its own origin and server (a first-party reference) | https://saesame-consumer.vercel.app |
+| Field Library's own repository, generated from `examples/external-host` | https://github.com/ometere123/saesame-field-library |
 | Routing report, comparison, preflight, submission drafts | In `docs/` |
 
 ## Verified
@@ -43,9 +44,6 @@ invitation enrolment and membership publication. Findings, tests and what is not
 
 - **Not submitted.** No narrated video and no introduction post. Unnarrated recordings from the live
   sites are kept with the `e2e-library` (run 51030432974) and `e2e-live` workflow runs.
-- **Field Library not yet in its own repository.** It lives in `examples/external-host`, installs only
-  the published package, and `scripts/export-consumer.mjs` writes it out as a standalone repository,
-  which builds from a clean install. Creating the repository needs the owner.
 - **No outside user.** No third-party integration, pilot or interview. Commercial demand is unvalidated.
 - **No security audit.**
 - **Workers Free plan.** Some routes use more than its 10 ms of CPU. None of 300 measured requests
@@ -73,7 +71,6 @@ Deployer balance 0.399 tBNB. No mainnet transaction and no paid resource.
 1. Set your own operator token: open the issuer console, "Set up or replace the operator token", and
    store the digest as the Worker secret `ADMIN_AUTH_SECRET`.
 2. Decide on Workers Paid before judging.
-3. Create the Field Library repository from the form offered, or say to leave it in this one.
-4. Just before judging, make reviewer passes (issuer console Overview, or `OWNER_PUBLIC_SETUP.md`, action 5) and give the links privately.
-5. Record the narrated video, post and submit (`docs/submission/`). Recheck the deadline and time zone.
-6. Clear the name "Saesame" before spending on a brand.
+3. Just before judging, make reviewer passes (issuer console Overview, or `OWNER_PUBLIC_SETUP.md`, action 5) and give the links privately.
+4. Record the narrated video, post and submit (`docs/submission/`). Recheck the deadline and time zone.
+5. Clear the name "Saesame" before spending on a brand.

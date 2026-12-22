@@ -3,6 +3,7 @@
 Public, non-secret values only. Never put tokens, private keys, seed phrases, passwords, personal IDs or real member data here.
 
 - GitHub repo: https://github.com/ometere123/sesame (default branch `main`)
+- Field Library repo (generated, default branch `main`): https://github.com/ometere123/saesame-field-library
 - Primary frontend: https://saesame.vercel.app (Vercel project `saesame`)
 - Field Library (independent SDK consumer): https://saesame-consumer.vercel.app (Vercel project `saesame-consumer`)
 - Cloudflare account ID: ee6e81060aab737063fa178982e86d4f

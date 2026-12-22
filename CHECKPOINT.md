@@ -13,7 +13,7 @@ Where to resume. Updated 2026-12-22.
 | Part | Where |
 | --- | --- |
 | Application | https://saesame.vercel.app |
-| Field Library | https://saesame-consumer.vercel.app (source `examples/external-host`; `scripts/export-consumer.mjs` writes it as its own repository) |
+| Field Library | https://saesame-consumer.vercel.app (maintained in `examples/external-host`; published to https://github.com/ometere123/saesame-field-library with `node scripts/export-consumer.mjs <clone>`) |
 | SDK | `@saesame/sdk@0.3.0` on npm (`scripts/release-sdk.mjs`); login protocol 2 |
 | Gate service | https://saesame-api.delealufejoel.workers.dev |
 | Contracts | `deployments/bsc-testnet.json` |

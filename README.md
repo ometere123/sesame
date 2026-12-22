@@ -24,7 +24,7 @@ The lead use case is a community: members read protected resources and claim a b
 - **Issuer console**: create gates, invite, publish, revoke, pause, edit protected content, watch transactions.
 - **SDK** (`packages/sdk`): the same client the app uses. [`npm install @saesame/sdk`](https://www.npmjs.com/package/@saesame/sdk).
 - **Protocol**: `GateRegistry` and `ActionGate` contracts, the Semaphore verifier, and a gate service that cannot name a holder.
-- **Field Library** (`examples/external-host`): a members' library on its own origin that installs the SDK from npm. A first-party reference, not third-party adoption.
+- **Field Library** ([repository](https://github.com/ometere123/saesame-field-library), generated from `examples/external-host`): a members' library on its own origin that installs the SDK from npm. A first-party reference, not third-party adoption.
 
 ## BNB testnet deployment (chain 97)
 

@@ -85,7 +85,7 @@ A wallet gate and a signed credential with a status list are simpler and faster,
 - Evidence: https://saesame.vercel.app/evidence
 - Developers: https://saesame.vercel.app/developers
 - Field Library: https://saesame-consumer.vercel.app
-- Field Library source: https://github.com/ometere123/sesame/tree/main/examples/external-host
+- Field Library repository: https://github.com/ometere123/saesame-field-library
 - BNB Chain integration: https://saesame.vercel.app/developers/bnb-chain
 - SDK: https://www.npmjs.com/package/@saesame/sdk
 - Repository: https://github.com/ometere123/sesame

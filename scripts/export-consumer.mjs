@@ -13,8 +13,11 @@ for (const name of ['index.html', 'vite.config.ts', 'tsconfig.json', 'vercel.jso
   cpSync(`${source}/${name}`, `${target}/${name}`, { recursive: true });
 }
 cpSync('LICENSE', `${target}/LICENSE`);
+mkdirSync(`${target}/docs`, { recursive: true });
+cpSync('apps/web/public/field-library.png', `${target}/docs/field-library.png`);
 
 const pkg = JSON.parse(readFileSync(`${source}/package.json`, 'utf8'));
+Object.assign(pkg, { name: 'saesame-field-library', license: 'MIT' });
 pkg.scripts['test:e2e'] = 'tsx test/journey.ts';
 Object.assign(pkg.devDependencies, { '@playwright/test': '1.63.0', tsx: '4.23.16' });
 writeFileSync(`${target}/package.json`, `${JSON.stringify(pkg, null, 2)}\n`);
@@ -38,7 +41,14 @@ const readme = readFileSync(`${source}/README.md`, 'utf8')
     '```bash\nnpm install\nnpm run build\n```',
     '```bash\nnpm install\nnpm run build\n```'
   );
-writeFileSync(`${target}/README.md`, readme);
+const picture = 'The Field Library home page, headed “It knows you belong. It never asks who you are.”';
+const standalone = readme
+  .replace('BNB Smart Chain testnet only.\n', `BNB Smart Chain testnet only.\n\n![${picture}](docs/field-library.png)\n`)
+  .concat(
+    '\n## More\n\n- [Developer documentation](https://saesame.vercel.app/developers) and [BNB Chain integration](https://saesame.vercel.app/developers/bnb-chain)\n- [Evidence from the live deployment](https://saesame.vercel.app/evidence)\n- [`@saesame/sdk` on npm](https://www.npmjs.com/package/@saesame/sdk)\n\nMIT licence.\n'
+  );
+if (!standalone.includes('docs/field-library.png')) throw new Error('the README no longer has the line the picture follows');
+writeFileSync(`${target}/README.md`, standalone);
 
 const setup = `      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

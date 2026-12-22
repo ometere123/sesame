@@ -82,7 +82,7 @@ export function technologyPage(): HTMLElement {
         external('https://saesame.vercel.app/developers', 'Developer documentation', 'button button--quiet'),
         external('https://www.npmjs.com/package/@saesame/sdk', '@saesame/sdk on npm', 'button button--quiet'),
         external('https://saesame.vercel.app/evidence', 'Evidence', 'button button--quiet'),
-        external('https://github.com/ometere123/sesame/tree/main/examples/external-host', 'Source of this library', 'button button--quiet')
+        external('https://github.com/ometere123/saesame-field-library', 'Source of this library', 'button button--quiet')
       )
     )
   );
