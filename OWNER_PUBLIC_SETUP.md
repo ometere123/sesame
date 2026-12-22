@@ -1,44 +1,37 @@
-# Saesame | Public setup sheet (fill in yourself)
-This file is safe to attach only if it contains PUBLIC/nonsecret information. Leave unknown fields as PENDING. Never put tokens, private keys, seed phrases, DB URLs containing passwords, cookies, personal IDs, or real member data here.
+# Saesame | Public setup sheet
 
-- GitHub repo URL: PENDING
-- Default branch: main
-- Claude Code GitHub integration connected: owner reports authorized; verify
-- Claude Code network restrictions: PENDING
-- Vercel team/project: PENDING
-- Primary frontend Vercel URL: PENDING
-- Separate SDK consumer Vercel project/URL: PENDING
-- Cloudflare account ID (nonsecret): PENDING
-- Cloudflare access: owner reports authorized; verify
-- Other provider integrations: owner reports authorized; verify actual access
-- Cloudflare account plan: PENDING
-- Available Cron Trigger slots (account-wide): PENDING
-- Worker name: saesame-api
-- Worker HTTPS URL: PENDING
-- D1 name / database ID: saesame-db / PENDING
-- Private R2 bucket name: saesame-content
-- Queue name: saesame-jobs
-- Dead-letter queue name: saesame-jobs-dlq
-- Database driver: d1
-- Object driver: r2 (private Supabase Storage fallback)
-- Scheduler driver: cloudflare (or external only if slots unavailable)
+Public, non-secret values only. Never put tokens, private keys, seed phrases, passwords, personal IDs or real member data here.
+
+- GitHub repo: https://github.com/ometere123/sesame (default branch `main`)
+- Primary frontend: https://saesame.vercel.app (Vercel project `saesame`)
+- Independent SDK consumer: https://saesame-consumer.vercel.app (Vercel project `saesame-consumer`)
+- Cloudflare account ID: ee6e81060aab737063fa178982e86d4f
+- Cloudflare account plan: not verified (the API token could not read it)
+- Worker: saesame-api, https://saesame-api.delealufejoel.workers.dev
+- D1: saesame-db, f3707a0e-1593-4e7d-b43a-3e6ac565b144
+- R2 bucket (private): saesame-content
+- Queues: saesame-jobs, saesame-jobs-dlq
+- Database driver: d1; object driver: r2
+- Scheduler: cron-job.org (jobs 9134593 reconcile, 9134594 sync, 9134595 cleanup); the account's five cron triggers belong to other projects
 - Chain: BNB Smart Chain testnet, 97
-- Public browser RPC URL (no API secret): PENDING
-- Deployer secret configured: YES (owner reported; never enter value here)
-- Deployer funding: PENDING verification
-- Deployer public wallet address: PENDING
-- Relayer public wallet address: Claude generates and reports
-- Four Worker Secrets: Claude generates and provisions securely
-- Testnet gas budget cap (owner approval): PENDING
-- GateRegistry address: PENDING
-- Semaphore verifier address: PENDING
-- ActionGate address: PENDING
-- Public deployment receipts / explorer links: PENDING
-- Permitted Vercel origins: PENDING
-- External cron-job.org selected (only if needed): NO
-- Supabase DB or private Storage migration approved (only if needed): NO
-- Render backend migration approved (only if needed): NO
-- Owner approval for paid resources: NO
-- Owner approval for remote deployments or testnet transactions: PENDING
+- Public RPC: https://bsc-testnet-rpc.publicnode.com
+- Deployer public address: 0xe7DDfC3244c1FE0a619a7a8B763d872B9154313b
+- Relayer public address: 0x88e51B869c8cC219408cdC0E92C92178C0d94223
+- Issuer address: 0xC27F0982e0F170412BCE0884D08012bf6b5a05F0
+- Testnet spending ceiling: 0.45 tBNB
+- GateRegistry: 0x74055543c6feb299eec7a2c9e730eddf72d7eba8
+- SemaphoreVerifier: 0x00e1e9621b390e9c72262f83546c021af9eb525d
+- ActionGate: 0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1
+- Deployment receipts: deployments/bsc-testnet.json
+- Allowed application origins: https://saesame.vercel.app, https://saesame-consumer.vercel.app
+- npm publication: not published (no `NPM_TOKEN` repository secret)
+- Paid resources: none enabled
 
 Privacy mode: strict. No frontend fallback. No Nym fallback. No mainnet deployment.
+
+## Owner actions
+
+1. Set your own administration token (command in `docs/DEPLOY.md`). The one used during the build is deleted.
+2. To publish the SDK, add an `NPM_TOKEN` repository secret for a scope you control and run the `publish-sdk` workflow.
+3. Check the Workers plan: some requests exceed the Free plan's CPU figure.
+4. Record the video, post the introduction and submit, following `docs/submission/`.
