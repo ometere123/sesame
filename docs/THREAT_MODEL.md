@@ -15,6 +15,7 @@ Saesame has not been independently audited. This table is the design claim and w
 | Relayer alters or duplicates a redemption | Proof binds ticket and action; stored signed transaction is resent, never replaced | The relayer can delay or refuse | Integration: lost broadcast |
 | Service lies about a redemption | The holder reads the ticket from the contract | Login is enforced by the service and is not recorded on chain | SDK `isTicketOnChain` |
 | Frontend host serves altered code | Public source; circuit files pinned by hash in the SDK | You trust the host for the page you load. The largest remaining assumption. | |
+| A relying party accepts a grant for a gate it does not sell | The relying party pins issuer, grant key, audience and gate, and reads the current epoch on chain | The reference consumer accepts the visitor's own practice gate, so it guards nothing of value | Live consumer journey |
 | Compromised issuer key | Only the issuer address can change its gates; holders pin trusted issuers | It can admit or revoke anyone in its own gates | Foundry: issuer-only |
 | Administration token theft | Only its hash is stored; kept in memory in the console; rotate by replacing the hash | Full control of the service's issuer operations until rotated | Integration: refusals |
 | Abuse of anonymous routes | Limits per gate and per service, never per address; demo has a daily cap and cannot spend the reserved budget | Someone can exhaust a minute's or a day's allowance | |

@@ -2,53 +2,53 @@
   "kind": "saesame.e2e.consumer",
   "base": "https://saesame-consumer.vercel.app",
   "runner": "github-actions",
-  "commit": "a500c2bcd492a11c4fee2a48e85d853405bda0db",
-  "runUrl": "https://github.com/ometere123/sesame/actions/runs/50951770975",
-  "startedAt": "2026-12-22T02:14:47.392Z",
-  "finishedAt": "2026-12-22T02:15:28.257Z",
+  "commit": "8cba46430780e2076eb55cb8aa32897b251ad06f",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/50960597354",
+  "startedAt": "2026-12-22T03:12:44.771Z",
+  "finishedAt": "2026-12-22T03:13:17.155Z",
   "status": "passed",
   "error": null,
   "steps": [
     {
       "name": "open the host application",
       "ok": true,
-      "ms": 1017
+      "ms": 1030
     },
     {
       "name": "a direct request is refused",
       "ok": true,
-      "ms": 44
+      "ms": 40
     },
     {
       "name": "build nym tunnel",
       "ok": true,
-      "ms": 15372
+      "ms": 13374
     },
     {
       "name": "prove membership and read protected content",
       "ok": true,
-      "ms": 23932
+      "ms": 17436
     },
     {
       "name": "without a tunnel the content is refused",
       "ok": true,
-      "ms": 47
+      "ms": 46
     }
   ],
   "tunnelAttempts": 1,
   "trace": [
-    "F1 Read gate root from BNB testnet · 15.69s",
-    "F2 Fetch gate policy · 1.11s",
-    "F2 Request a one-time challenge · 1.42s",
-    "F3 Download the whole group snapshot · 1.18s",
-    "F4 Verify the proof · 2.64s",
-    "F5 Fetch protected content · 1.04s",
+    "F1 Read gate root from BNB testnet · 10.75s",
+    "F2 Fetch gate policy · 0.67s",
+    "F2 Request a one-time challenge · 1.16s",
+    "F3 Download the whole group snapshot · 0.89s",
+    "F4 Verify the proof · 1.64s",
+    "F5 Fetch protected content · 1.07s",
     "F5 Fetch protected content · TUNNEL_UNAVAILABLE"
   ],
   "wire": {
     "responsesFromProtectedOrigins": 0,
     "websockets": [
-      "wss://nym-exit.ua14.bhsysmx.st:9001"
+      "wss://se1.oceanus-nym-vpn-exit.ch:9001"
     ],
     "pageErrors": []
   }
