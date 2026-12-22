@@ -1,0 +1,82 @@
+# Saesame
+
+**Prove access. Conceal the trail.**
+
+Saesame lets a service check that someone is an eligible member without learning which member. The holder's browser builds a zero-knowledge membership proof, the eligible group is anchored on BNB Smart Chain testnet, and every protected request goes through the Nym mixnet or is not sent.
+
+| | |
+| --- | --- |
+| Application | https://saesame.vercel.app |
+| Guided demo (no wallet, about three minutes) | https://saesame.vercel.app/demo |
+| Developer portal | https://saesame.vercel.app/developers |
+| Evidence | https://saesame.vercel.app/evidence |
+| Independent SDK consumer | https://saesame-consumer.vercel.app |
+| Gate service | https://saesame-api.delealufejoel.workers.dev/v1/health |
+
+Testnet only. Not independently audited. Read [limitations](docs/LIMITATIONS.md) before relying on any of it.
+
+## What it is
+
+- **App**: holder onboarding, credential backup and recovery, proofs, protected content, one-use redemption.
+- **Issuer console**: create gates, invite, publish, revoke, pause, edit protected content, watch transactions.
+- **SDK** (`packages/sdk`): the same client the app uses. Installable from a tarball; not yet on npm.
+- **Protocol**: `GateRegistry` and `ActionGate` contracts, the Semaphore verifier, and a gate service that cannot name a holder.
+
+## BNB testnet deployment (chain 97)
+
+| Contract | Address |
+| --- | --- |
+| GateRegistry | [`0x74055543c6feb299eec7a2c9e730eddf72d7eba8`](https://testnet.bscscan.com/address/0x74055543c6feb299eec7a2c9e730eddf72d7eba8) |
+| ActionGate | [`0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1`](https://testnet.bscscan.com/address/0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1) |
+| SemaphoreVerifier | [`0x00e1e9621b390e9c72262f83546c021af9eb525d`](https://testnet.bscscan.com/address/0x00e1e9621b390e9c72262f83546c021af9eb525d) |
+
+Source is verified on Sourcify. Deployment transactions are in [deployments/bsc-testnet.json](deployments/bsc-testnet.json).
+
+## Run it
+
+Node 22, pnpm 10.
+
+```bash
+pnpm install
+pnpm build              # contracts, generated reference, SDK and applications
+pnpm lint && pnpm typecheck
+pnpm test               # unit
+pnpm test:integration   # real proofs, real contracts on a local chain, the real Worker in Miniflare
+pnpm contracts:test     # Foundry
+pnpm test:external-sdk  # the packed SDK installed outside the monorepo
+pnpm test:routing       # tries to get around the mixnet on the deployed applications
+pnpm evidence:verify    # re-derives the published evidence
+```
+
+`pnpm test:routing` and `pnpm evidence:verify` need network access. Tests that need a live Nym tunnel run in GitHub Actions (`.github/workflows/routing.yml`, `e2e-live.yml`).
+
+## Layout
+
+```
+apps/api            Cloudflare Worker (Hono): issuer, verifier, relayer, scheduled jobs
+apps/web            Next.js application, issuer console, developer portal, evidence
+packages/contracts  Solidity and Foundry tests
+packages/sdk        Holder and issuer clients
+packages/nym-transport  The only network path for protected flows
+packages/proofs     Semaphore adapter
+packages/types      Wire schemas and canonical encodings
+examples            Type-checked samples and the separately deployed consumer
+tests               Integration, routing and live browser journeys
+evidence/public     Machine-readable results with a SHA-256 manifest
+```
+
+## Documents
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Threat model](docs/THREAT_MODEL.md)
+- [Integration](docs/INTEGRATION.md)
+- [Routing report](docs/ROUTING_REPORT.md)
+- [Evidence](docs/EVIDENCE.md)
+- [Deployment](docs/DEPLOY.md)
+- [Limitations](docs/LIMITATIONS.md)
+- [What was built](docs/CREATED_EVIDENCE.md)
+- [Commercial model](docs/COMMERCIAL.md)
+
+## License
+
+MIT. Semaphore, the Nym SDK, snarkjs, viem, Hono, Next.js and the other dependencies keep their own licenses.

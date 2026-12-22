@@ -1,0 +1,86 @@
+# Architecture
+
+```
+Holder browser ──(Nym mixnet)──► Gate service (Cloudflare Worker) ──► BNB testnet
+  secret, proof                    D1 · R2 · Queues                   GateRegistry
+  chain reads ──(Nym mixnet)────────────────────────────────────────►  ActionGate
+                                                                      SemaphoreVerifier
+Static application ◄── Vercel (not a protected path)
+```
+
+## Components
+
+| Part | Technology | Role |
+| --- | --- | --- |
+| Web application | Next.js App Router, React, on Vercel | Holder, issuer and developer surfaces. All protected work runs in the browser. |
+| SDK | TypeScript | The client the application and the consumer use |
+| Transport | `@nymproject/mix-fetch` 3.1.2 | The only protected network path: HTTPS, allowlisted origins, no redirects, no fallback |
+| Proofs | Semaphore 4.14.5, depth 10 | Membership and scoped nullifiers. No custom cryptography. |
+| Gate service | Cloudflare Worker with Hono | Challenges, verification, content, relaying, issuer operations |
+| Database | Cloudflare D1 | Challenges, outbox, issuer records. Authoritative. |
+| Objects | Cloudflare R2, private | Snapshots and protected content, streamed through the service |
+| Queue | Cloudflare Queues | Wakes the relayer |
+| Scheduler | cron-job.org calling authenticated POST endpoints | Reconcile (1 min), sync (5 min), cleanup (hourly) |
+| Contracts | Solidity 0.8.28, Foundry | Root registry, one-use redemption, Groth16 verifier |
+
+## Trust
+
+| Party | Trusted for | Not trusted for |
+| --- | --- | --- |
+| Issuer | Who is eligible | Knowing who acted: a proof does not say |
+| Gate service | Serving content and enforcing login | The root, policy and snapshot, which the holder checks against the chain |
+| RPC node | Returning finalized state | Holder identity: it sees a Nym exit |
+| Frontend host | Serving the code you run | Nothing protected is rendered or fetched server side |
+
+## Login
+
+1. The holder reads root, epoch, policy hash and snapshot hash from the registry at a finalized block (F1).
+2. It fetches the policy, checks its hash, and asks for a one-time challenge (F2).
+3. It downloads the whole group, checks hash and root, and finds its own commitment locally (F3).
+4. It builds a proof scoped to this challenge.
+5. The service rebuilds the public values from its own state and the chain, calls the verifier with `eth_call`, then consumes the challenge atomically (F4).
+6. The holder reads content with a five-minute grant; the service re-reads epoch and pause state first (F5).
+
+## Redemption
+
+1. The holder reads the action from chain and builds a proof scoped to the gate and action, bound to a ticket commitment, epoch, root and deadline.
+2. The service verifies it before spending gas, records one operation and queues it (F6).
+3. The relayer signs, stores the signed transaction, then broadcasts `ActionGate.redeem`.
+4. The contract recomputes scope and message itself, checks the current root and epoch and that the nullifier is unused.
+5. The operation is confirmed when the receipt is final; the stored proof is deleted.
+6. The holder reads `ticketOf` itself.
+
+A unique index in D1 and the contract's nullifier record each prevent a second redemption independently.
+
+## Data kept
+
+| Data | Where | Retention |
+| --- | --- | --- |
+| Holder secret | The holder's browser only, encrypted with a passphrase | Until the holder removes it |
+| Commitments and their positions | D1, issuer table | Life of the gate |
+| Challenge: nonce hash, audience, epoch | D1 | Deleted about an hour after expiry |
+| Pending redemption proof | D1 outbox | Deleted when the operation is final |
+| Snapshots, content | R2 | Life of the gate; demo gates purged a week after expiry |
+| Request logs | None | Worker observability is off |
+
+The verification tables hold no member, address or account column.
+
+## Events
+
+| Contract | Event |
+| --- | --- |
+| GateRegistry | `GateCreated`, `RootAdvanced`, `PolicyChanged`, `GatePaused` |
+| ActionGate | `ActionRegistered`, `Redeemed(gateId, actionId, nullifier, ticketCommitment, epoch)` |
+
+The exact signatures are generated into the [contract reference](https://saesame.vercel.app/developers/contracts).
+
+## Failure and recovery
+
+| Failure | Behaviour |
+| --- | --- |
+| Tunnel cannot be built or drops | Protected calls throw; nothing is retried or sent directly |
+| RPC unreadable | Access closes with `CHAIN_UNAVAILABLE` |
+| Broadcast lost | The same signed transaction is resent; the nonce cannot produce a second one |
+| Root update rejected | The console says the chain still has the old group and offers to publish again |
+| Queue message lost | The reconcile job drains the outbox |
+| Relayer budget spent | Redemptions and updates are refused with `BUDGET_EXHAUSTED` |

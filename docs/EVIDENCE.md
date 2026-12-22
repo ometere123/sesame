@@ -1,0 +1,32 @@
+# Evidence
+
+The same results, organised by judging criterion, are at https://saesame.vercel.app/evidence.
+
+Every file is produced by a script or a CI run; `evidence/public/manifest.json` records its SHA-256.
+
+| File | Produced by | Shows |
+| --- | --- | --- |
+| `tests.json` | `pnpm test:report` | Unit, integration and contract results |
+| `external-sdk.json` | `pnpm test:external-sdk` | The packed SDK works outside the monorepo |
+| `bypass.json` | `pnpm test:routing` | Direct routes attempted on the deployed applications and what the browser did |
+| `routing-benchmark.json` | `routing` workflow | Direct versus Nym, 30 trials per flow, source addresses masked |
+| `preflight-nym.json` | `routing` workflow | Cold tunnel, refusal before connect and after disconnect, wire capture |
+| `nym-failure-observed.json`, `routing-benchmark-aborted.json` | `routing` workflow | Real gateway failures: refused, nothing sent directly |
+| `preflight-bsc-verifier.json` | `scripts/preflight-bsc-verifier.ts` | Valid, invalid and stale proofs against the deployed verifier |
+| `e2e-live.json`, `e2e-consumer.json`, `e2e-demo.json` | `e2e-live` workflow | Full journeys on the deployed applications through the real mixnet |
+| `worker-cpu.json` | `wrangler tail` during a live run | Deployed CPU time per route |
+| `chain.json` | `pnpm evidence:collect` | Each recorded transaction read back from BNB testnet |
+
+## Reproduce
+
+```bash
+pnpm install && pnpm build
+pnpm evidence:verify           # hashes, benchmark summary, contract code and transactions re-derived
+pnpm test:routing              # against the live sites
+```
+
+To rerun the mixnet measurements, fork the repository and run the `routing` and `e2e-live` workflows.
+
+## Rules
+
+A skipped, mocked or blocked check is not reported as a pass. The routing benchmark's direct baseline is a separate test page with web security off; the application itself has no direct mode.

@@ -1,0 +1,56 @@
+# Deployment
+
+Testnet only. Nothing here deploys to mainnet.
+
+## Contracts
+
+```bash
+pnpm contracts:test
+# With DEPLOYER_PRIVATE_KEY already in the environment:
+npx tsx scripts/testnet.ts deploy
+npx tsx scripts/testnet.ts fund <relayer address> <tBNB>
+```
+
+The script refuses any chain but 97, keeps a spending ceiling and records addresses, code hashes and receipts in `deployments/bsc-testnet.json`. Existing verified deployments are reused.
+
+## Gate service (Cloudflare)
+
+1. Create a D1 database `saesame-db`, a private R2 bucket `saesame-content`, queues `saesame-jobs` and `saesame-jobs-dlq`. Put the database id in `apps/api/wrangler.jsonc`.
+2. Apply migrations: `cd apps/api && pnpm exec wrangler d1 migrations apply saesame-db --remote`.
+3. Set the variables in `wrangler.jsonc` to your contract addresses, code hashes and origins.
+4. Create the secrets. `scripts/provision-secrets.ts` generates and uploads them without printing them; it does not replace existing ones.
+5. `pnpm exec wrangler deploy`.
+6. Fund the relayer address shown by `/v1/health` with testnet BNB.
+
+### Scheduled jobs
+
+Cloudflare's five cron triggers on this account belong to other projects, so an external scheduler calls the same job runner: HTTPS `POST /v1/internal/jobs/reconcile` (every minute), `sync` (every five) and `cleanup` (hourly), with `Authorization: Bearer <SCHEDULER_AUTH_TOKEN>` as a header. Never put the token in the URL. Runs are leased and idempotent.
+
+### Choosing your own administration token
+
+The service stores only the SHA-256 of the token. To set one that only you know:
+
+```bash
+read -rs TOKEN && printf %s "$TOKEN" | sha256sum | cut -d' ' -f1 | (cd apps/api && pnpm exec wrangler secret put ADMIN_AUTH_SECRET)
+```
+
+Use a long random token (at least 32 bytes). `read -rs` keeps it out of shell history.
+
+## Applications (Vercel)
+
+Two projects from this repository:
+
+| Project | Root directory | Notes |
+| --- | --- | --- |
+| saesame | `apps/web` | Next.js; public values are in `apps/web/src/lib/deployment.ts` |
+| saesame-consumer | `examples/external-host` | Vite; its policy is in `vercel.json` |
+
+Both deploy from `main`.
+
+## After deploying
+
+```bash
+curl https://<worker>/v1/health          # chain "ok", jobs recorded
+pnpm test:routing                        # bypass attempts against the deployed applications
+gh workflow run e2e-live                 # full journeys through the real mixnet
+```
