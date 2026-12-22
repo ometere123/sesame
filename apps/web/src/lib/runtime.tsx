@@ -137,7 +137,10 @@ function useRuntimeValue() {
   }, [record]);
 
   const syncStatus = useCallback(async () => {
-    if (loaded.current) setStatus((await loaded.current).transport.status);
+    if (!loaded.current) return;
+    const { status: now } = (await loaded.current).transport;
+    // A failed or dropped tunnel cannot be rebuilt in this page, so it is offered as a reload.
+    setStatus(now === 'failed' ? 'closed' : now);
   }, []);
 
   const connect = useCallback(async () => {
@@ -155,9 +158,8 @@ function useRuntimeValue() {
       setStatus('ready');
     } catch (error) {
       setConnectError((error as Error).message);
-      // A tunnel that carried nothing is closed: only a reload gets another gateway.
-      const now = (await loaded.current)?.transport.status;
-      setStatus(now === 'closed' || now === 'degraded' ? now : 'failed');
+      // One page builds one tunnel: after a failure only a reload gets another gateway.
+      setStatus((await loaded.current)?.transport.status === 'degraded' ? 'degraded' : 'closed');
     } finally {
       setChecking(false);
       setReconnecting(false);

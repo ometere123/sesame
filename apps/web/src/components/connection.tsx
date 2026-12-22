@@ -32,11 +32,10 @@ export function ConnectionControl() {
   const { status, checking, connect } = useRuntime();
   return (
     <>
-      <span className={status === 'idle' || status === 'failed' || status === 'closed' ? 'topbar__state' : undefined}>
+      <span className={status === 'idle' || status === 'closed' ? 'topbar__state' : undefined}>
         <TunnelStatusLabel />
       </span>
       {status === 'idle' && <Button small variant="primary" onClick={() => void connect()}>Connect to Nym</Button>}
-      {status === 'failed' && <Button small variant="primary" onClick={() => void connect()}>Retry</Button>}
       {status === 'degraded' && <Button small variant="line" busy={checking} onClick={() => void connect()}>Check again</Button>}
       {status === 'closed' && <ReloadButton />}
     </>
@@ -76,19 +75,16 @@ export function RequireTunnel({ children }: { children: ReactNode }) {
       ) : status === 'closed' ? (
         <>
           <Notice tone={connectError ? 'error' : 'warn'} title={connectError ? 'No working tunnel, so nothing else was sent' : undefined}>
-            {connectError ?? 'The tunnel was closed. Reload the page to start a new one.'}
+            {connectError
+              ? `${connectError} Reloading tries another gateway. If it keeps failing, check that your network allows WebSocket connections on port 9001.`
+              : 'The tunnel was closed. Reload the page to start a new one.'}
           </Notice>
           <div className="row"><ReloadButton /></div>
         </>
       ) : (
         <div className="row">
-          <Button variant="primary" onClick={() => void connect()}>{status === 'failed' ? 'Try again' : 'Connect to Nym'}</Button>
+          <Button variant="primary" onClick={() => void connect()}>Connect to Nym</Button>
         </div>
-      )}
-      {status === 'failed' && (
-        <Notice tone="error" title="No tunnel, so nothing was sent">
-          {connectError} Check that your network allows WebSocket connections on port 9001.
-        </Notice>
       )}
     </div>
   );
