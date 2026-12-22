@@ -1,0 +1,31 @@
+name: footage
+
+# Records the deployed Field Library in 4K over the real Nym mixnet. No repository secrets: the
+# practice card is made in the browser and withdrawn on camera.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec tsx tests/e2e/footage.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: footage
+          path: evidence/private/footage
+          compression-level: 0
+          retention-days: 7
