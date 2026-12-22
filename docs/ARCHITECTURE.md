@@ -20,8 +20,9 @@ Static application ◄── Vercel (not a protected path)
 | Database | Cloudflare D1 | Challenges, outbox, issuer records. Authoritative. |
 | Objects | Cloudflare R2, private | Snapshots and protected content, streamed through the service |
 | Queue | Cloudflare Queues | Wakes the relayer |
+| Mixnet relay | Node on Vercel (`relay/`) | Carries the relayer's chain calls through Nym; accepts only this relayer's calls to these contracts |
 | Scheduler | cron-job.org calling authenticated POST endpoints | Reconcile (1 min), sync (5 min), cleanup (hourly) |
-| Contracts | Solidity 0.8.28, Foundry | Root registry, one-use redemption, Groth16 verifier |
+| Contracts | Solidity 0.8.28, Foundry | Root registry, one-use redemption, Groth16 verifier; `SaesameGated` and an example ballot for other contracts |
 
 ## Trust
 
@@ -45,7 +46,7 @@ Static application ◄── Vercel (not a protected path)
 
 1. The holder reads the action from chain and builds a proof scoped to the gate and action, bound to a ticket commitment, epoch, root and deadline.
 2. The service verifies it before spending gas, records one operation and queues it (F6).
-3. The relayer signs, stores the signed transaction, then broadcasts `ActionGate.redeem`.
+3. The relayer signs, stores the signed transaction, then broadcasts `ActionGate.redeem` through the relay and the Nym mixnet. A database lease of 45 seconds, renewed while a pass runs, admits one pass at a time.
 4. The contract recomputes scope and message itself, checks the current root and epoch and that the nullifier is unused.
 5. The operation is confirmed when the receipt is final; the stored proof is deleted.
 6. The holder reads `ticketOf` itself.

@@ -12,6 +12,7 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 
 - Anonymity is only as large as the group. Demo gates have 20 members, 19 of them fictional.
 - The issuer knows which commitment belongs to whom. Redemption times are public on chain.
+- One tunnel serves a visit, so its login, reads and claims share a mixnet exit and arrive close together. The service can tell they were one visit, though not whose.
 - Loading the site, the circuit files, the Nym topology lookup and the gateway connection are ordinary connections that reveal the visitor's address to those hosts.
 - The page policy does not cover navigation, DNS or WebSockets (Nym gateways have no fixed names). Browser extensions are outside the page's control.
 - "Once per credential" is not "once per person".
@@ -25,6 +26,7 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 - Public demo sessions need a few seconds of proof of work on a phone and are limited to 10 a minute, 60 an hour and 200 a day, across all visitors. A burst beyond that is refused until the window ends. Reviewers with a pass use a separate reserve of 100 a day.
 - Holders are anonymous and share mixnet exits, so capacity cannot be divided per person. Proof of work makes a flood cost something; it does not stop an attacker with enough computing power from filling one gate's minute (600 challenges, 150 redemptions).
 - Enrolment is limited to 120 valid invitations a minute per gate.
+- The relayer's chain calls go through one relay on Vercel that holds a Nym tunnel. If it or the tunnel is down, new gates, redemptions and removals wait; logins and reads do not depend on it. After 20 idle seconds its next call builds a new tunnel, which has taken 5 to 17 seconds.
 - The relayer has a fixed testnet gas budget. When it is spent, new gates, updates and redemptions are refused.
 
 ## Scope
