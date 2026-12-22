@@ -1,0 +1,55 @@
+{
+  "kind": "saesame.published-sdk",
+  "package": "@saesame/sdk@0.3.0",
+  "startedAt": "2026-12-22T07:01:23.822Z",
+  "commit": "690662cbe573d8c057582b802c5200e36f4b9f3c",
+  "integrity": "sha512-kc1qXBywXp2Q2L2o2NoSZkB9iOY1Nw5QE3E1zKqKrPUEf8O8lrbhMXkjNpldOpbYvyLeDflsDUyFgqh2MZcB7g==",
+  "tests": [
+    {
+      "name": "blocks everything until the tunnel is ready",
+      "status": "passed"
+    },
+    {
+      "name": "creates a gate through the issuer client",
+      "status": "passed"
+    },
+    {
+      "name": "proves access and reads content without touching the platform network",
+      "status": "passed"
+    },
+    {
+      "name": "makes unlinkable logins even when the server repeats everything it controls",
+      "status": "passed"
+    },
+    {
+      "name": "refuses an issuer it was not told to trust, and a tampered circuit",
+      "status": "passed"
+    },
+    {
+      "name": "enrols a new holder by invitation",
+      "status": "passed"
+    },
+    {
+      "name": "redeems one ticket per member and confirms it from chain state",
+      "status": "passed"
+    },
+    {
+      "name": "cuts off a revoked member, including an already issued capability",
+      "status": "passed"
+    },
+    {
+      "name": "fails closed when the tunnel drops",
+      "status": "passed"
+    },
+    {
+      "name": "seals a credential that only the passphrase opens",
+      "status": "passed"
+    },
+    {
+      "name": "seals a receipt that only the credential that made it opens",
+      "status": "passed"
+    }
+  ],
+  "status": "passed",
+  "finishedAt": "2026-12-22T07:01:50.583Z"
+}

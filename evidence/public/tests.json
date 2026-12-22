@@ -1,7 +1,7 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-22T04:28:23.745Z",
- "commit": "5923bdb9abb0fc2e273f2998bf94d2b4d21bdbf1",
+ "generatedAt": "2026-12-22T06:59:07.837Z",
+ "commit": "690662cbe573d8c057582b802c5200e36f4b9f3c",
  "workingTreeClean": true,
  "runner": "local",
  "node": "v22.24.0",
@@ -108,10 +108,40 @@
   {
    "name": "integration",
    "command": "pnpm test:integration",
-   "passed": 49,
+   "passed": 78,
    "failed": 0,
    "skipped": 0,
    "tests": [
+    {
+     "file": "tests/integration/concurrency.test.ts",
+     "name": "membership updates under concurrency two publications cannot both be queued, and the stored snapshot stays the anchored one",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/concurrency.test.ts",
+     "name": "membership updates under concurrency a revocation that loses to a publication changes nothing, and succeeds when retried",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/concurrency.test.ts",
+     "name": "membership updates under concurrency two concurrent revocations: one goes through, the other is retryable, both end up enforced",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/concurrency.test.ts",
+     "name": "membership updates under concurrency two creations of one gate name leave one intact gate",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/concurrency.test.ts",
+     "name": "membership updates under concurrency a failed transaction leaves the anchored snapshot in force, and publishing again recovers",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/concurrency.test.ts",
+     "name": "membership updates under concurrency duplicate queue messages and overlapping reconciliation send one transaction",
+     "status": "passed"
+    },
     {
      "file": "tests/integration/demo.test.ts",
      "name": "guided demo sessions gives each visitor a separate gate that becomes ready on chain",
@@ -150,6 +180,11 @@
     {
      "file": "tests/integration/proofs-onchain.test.ts",
      "name": "login proofs verified by eth_call accepts a member and gives unlinkable nullifiers across challenges",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/proofs-onchain.test.ts",
+     "name": "login proofs verified by eth_call keeps logins unlinkable even when the server repeats every value it chooses",
      "status": "passed"
     },
     {
@@ -214,6 +249,11 @@
     },
     {
      "file": "tests/integration/sdk.test.ts",
+     "name": "SDK over a single transport makes unlinkable logins even when the server repeats everything it controls",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sdk.test.ts",
      "name": "SDK over a single transport refuses an issuer it was not told to trust, and a tampered circuit",
      "status": "passed"
     },
@@ -245,6 +285,111 @@
     {
      "file": "tests/integration/sdk.test.ts",
      "name": "SDK over a single transport seals a receipt that only the credential that made it opens",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "login protocol tells an obsolete client to upgrade before it can build a linkable proof",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "login protocol rejects missing, malformed and noncanonical holder randomness",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "login protocol grants once per proof, and stores nothing of the holder randomness",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "login protocol refuses an expired challenge",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "abuse of shared capacity lets no malformed or unknown request take anyone’s place",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "abuse of shared capacity bounds what one challenge can cost, so junk proofs cannot crowd out other holders",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "abuse of shared capacity keeps serving holders while a flood without work fills the free lane",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "abuse of shared capacity accepts each solved puzzle once, and only for its purpose and time",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "abuse of shared capacity still bounds the paid lane",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "invitations refuses unknown and expired invitations",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "invitations keeps an invitation whose member could not be written, and a retry then succeeds once",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "invitations does not spend an invitation on a credential already in the group",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "invitations admits one of many concurrent requests with one invitation",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "invitations refuses to fill a group past its limit, keeping the invitation",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "demo capacity issues passes only to the operator and stores only their hashes",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "demo capacity returns the same session when a request is repeated after a lost answer",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "demo capacity keeps reserved places open when the public quota is used up",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "demo capacity refuses a replayed, expired, unknown or malformed pass",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "demo capacity gives one session to one pass, however many requests carry it",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "demo capacity keeps part of the relayer budget that the public lane cannot spend",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "name": "demo capacity limits how many redemptions one practice gate can send",
      "status": "passed"
     },
     {

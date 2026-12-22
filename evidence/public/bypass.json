@@ -1,8 +1,8 @@
 {
  "kind": "saesame.routing.bypass",
- "startedAt": "2026-12-22T04:29:12.402Z",
- "finishedAt": "2026-12-22T04:31:05.459Z",
- "commit": "5923bdb9abb0fc2e273f2998bf94d2b4d21bdbf1",
+ "startedAt": "2026-12-22T07:01:52.059Z",
+ "finishedAt": "2026-12-22T07:03:46.450Z",
+ "commit": "690662cbe573d8c057582b802c5200e36f4b9f3c",
  "status": "passed",
  "transportTests": {
   "passed": 18,
@@ -29,7 +29,7 @@
   ]
  },
  "sourceScan": {
-  "files": 90,
+  "files": 92,
   "unexplained": [],
   "allowed": [
    {
@@ -309,7 +309,7 @@
  ],
  "navigationWithoutCapability": {
   "status": 401,
-  "body": "{\"ok\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Not authorised.\",\"retryable\":false},\"requestId\":\"d0da5e1474501d6d25a9de8c\"}"
+  "body": "{\"ok\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Not authorised.\",\"retryable\":false},\"requestId\":\"bf7294b969bcd7a477609dfa\"}"
  },
  "residual": [
   "WebSocket: connect-src allows any wss: URL because Nym gateways have no fixed host names. No application or SDK code opens a socket to the service (source scan), and the service does not accept one.",
