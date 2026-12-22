@@ -12,6 +12,8 @@ export interface Env {
   /** "registry=0x…,actionGate=0x…,verifier=0x…": keccak256 of each deployed runtime bytecode. */
   CONTRACT_CODE_HASHES: string;
   APP_ALLOWED_ORIGINS: string;
+  /** The reference library application. Practice publications are granted to it alone. */
+  LIBRARY_ORIGIN?: string;
   RELAYER_MAX_GAS_BUDGET_WEI: string;
   SCHEDULER_DRIVER: string;
 

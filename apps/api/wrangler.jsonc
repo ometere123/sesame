@@ -21,6 +21,8 @@
     "ACTION_GATE_ADDRESS": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
     "SEMAPHORE_VERIFIER_ADDRESS": "0x00e1e9621b390e9c72262f83546c021af9eb525d",
     "CONTRACT_CODE_HASHES": "registry=0xb2f7c66bce8c05a8c4c317f5ab1109bb57eb88e6fe13788dc5010821b50f7e6c,actionGate=0x2047df7754a2e5fdaa5140cc90b18f1fab5425562235ebb74169872a5b4552d5,verifier=0x0858fc4a399b97035659f43bb5f6bbed29add70cb501a0e7a30b64b970508dc0",
-    "APP_ALLOWED_ORIGINS": "https://saesame.vercel.app,https://saesame-consumer.vercel.app"
+    "APP_ALLOWED_ORIGINS": "https://saesame.vercel.app,https://saesame-consumer.vercel.app",
+    // The reference library application. Practice publications are granted to this origin only.
+    "LIBRARY_ORIGIN": "https://saesame-consumer.vercel.app"
   }
 }

@@ -19,6 +19,7 @@ import type { Hex } from 'viem';
 import { ApiError, now, randomHex, sameDigest, sha256Hex, type Env } from './env.ts';
 import { admit, countIn } from './admission.ts';
 import { allowedOrigins, createGate, publishNextEpoch } from './gates.ts';
+import { PUBLICATIONS } from './library.ts';
 import { bearer, body, ok, rateLimit, type App } from './http.ts';
 import { pump, remainingBudget } from './relayer.ts';
 
@@ -116,6 +117,8 @@ demo.post('/sessions', async (c) => {
 
   const sessionId = randomHex(16).slice(2);
   const audiences = allowedOrigins(c.env);
+  // The library's publications are granted to the library alone, where it is configured.
+  const library = c.env.LIBRARY_ORIGIN && audiences.includes(c.env.LIBRARY_ORIGIN) ? [c.env.LIBRARY_ORIGIN] : audiences;
   const createdAt = now();
   const expiresAt = createdAt + SESSION_SECONDS;
   try {
@@ -127,7 +130,8 @@ demo.post('/sessions', async (c) => {
         issuerStatement: 'A practice gate for one demo session. Every member is fictional.',
         audiences,
         members: shuffle([commitment, ...Array.from({ length: Math.min(FICTIONAL_MEMBERS, MAX_MEMBERS - 1) }, fictionalMember)]),
-        resources: [{ id: 'field-notes', title: 'Field notes for members', body: NOTES, audiences }],
+        // Field notes first: it is the one document the guided demo reads.
+        resources: [{ id: 'field-notes', title: 'Field notes for members', body: NOTES, audiences }, ...PUBLICATIONS.map((p) => ({ ...p, audiences: library }))],
         actions: [{ name: `practice-ticket-${sessionId}`, title: 'Practice ticket', deadline: createdAt + 7 * 86_400, capacity: 3 }]
       },
       // With the gate, so a session never exists without its gate or the reverse.

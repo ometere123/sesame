@@ -98,6 +98,7 @@ export async function startStack(port: number) {
       SEMAPHORE_VERIFIER_ADDRESS: chain.verifier,
       CONTRACT_CODE_HASHES: `registry=${await codeHash(chain.registry)},actionGate=${await codeHash(chain.actionGate)},verifier=${await codeHash(chain.verifier)}`,
       APP_ALLOWED_ORIGINS: `${APP},${CONSUMER}`,
+      LIBRARY_ORIGIN: CONSUMER,
       RELAYER_MAX_GAS_BUDGET_WEI: parseEther('1').toString(),
       SCHEDULER_DRIVER: 'cron-job.org',
       RELAYER_PRIVATE_KEY: relayerKey,

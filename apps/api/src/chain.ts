@@ -24,7 +24,8 @@ export function rpc(env: Env): PublicClient {
   if (!env.BSC_TESTNET_RPC_URL) throw new ApiError('NOT_CONFIGURED');
   return createPublicClient({
     chain: bscTestnet,
-    transport: http(env.BSC_TESTNET_RPC_URL, { timeout: 8_000, retryCount: 1 }),
+    // The public testnet endpoint sometimes refuses bursts. A few spaced retries, then closed.
+    transport: http(env.BSC_TESTNET_RPC_URL, { timeout: 8_000, retryCount: 3, retryDelay: 300 }),
     batch: { multicall: false }
   });
 }

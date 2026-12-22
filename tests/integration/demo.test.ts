@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { commitmentOf, newHolderSecret, proveMembership, verifySnapshot } from '../../packages/proofs/src/index.ts';
 import { loginMessage, loginScope, redeemMessage, redeemScope, solveAdmission, type ChallengeView, type GateView, type GrantView } from '../../packages/types/src/index.ts';
 import { ARTIFACTS } from './support/chain.ts';
-import { APP, hex, sha256, startStack, type Stack } from './support/stack.ts';
+import { APP, CONSUMER, hex, sha256, startStack, type Stack } from './support/stack.ts';
 
 interface Created { sessionId: string; gateId: Hex; actionId: Hex; expiresAt: number }
 interface Status { stage: string; operations: Array<{ kind: string; status: string; txHash?: string }> }
@@ -44,14 +44,14 @@ async function group(v: Visitor, gate: GateView) {
   return verifySnapshot(response.text, { registry: stack.chain.registry, gateId: v.gateId, epoch: gate.epoch, root: BigInt(gate.root), snapshotHash: gate.snapshotHash });
 }
 
-async function login(v: Visitor) {
+async function login(v: Visitor, audience: string = APP) {
   const gate = await gateView(v);
-  const issued = (await stack.call<ChallengeView>('POST', '/v1/challenges', { body: { gateId: v.gateId, audience: APP, purpose: 'login', protocol: 2 } })).data;
+  const issued = (await stack.call<ChallengeView>('POST', '/v1/challenges', { body: { gateId: v.gateId, audience, purpose: 'login', protocol: 2 } })).data;
   const tree = (await group(v, gate)).group;
   const holderNonce: Hex = `0x${hex(32)}`;
-  const context = { chainId: 97, registry: stack.chain.registry, gateId: v.gateId, epoch: gate.epoch, root: tree.root, challengeId: issued.challengeId, nonce: issued.nonce, holderNonce, audience: APP, expiresAt: issued.expiresAt };
+  const context = { chainId: 97, registry: stack.chain.registry, gateId: v.gateId, epoch: gate.epoch, root: tree.root, challengeId: issued.challengeId, nonce: issued.nonce, holderNonce, audience, expiresAt: issued.expiresAt };
   const proof = await proveMembership({ secret: v.secret, group: tree, scope: loginScope(context), message: loginMessage(context), artifacts: ARTIFACTS });
-  return stack.call<GrantView>('POST', '/v1/verify', { body: { gateId: v.gateId, challengeId: issued.challengeId, nonce: issued.nonce, holderNonce, audience: APP, proof } });
+  return stack.call<GrantView>('POST', '/v1/verify', { body: { gateId: v.gateId, challengeId: issued.challengeId, nonce: issued.nonce, holderNonce, audience, proof } });
 }
 
 async function redeem(v: Visitor) {
@@ -104,6 +104,20 @@ describe('guided demo sessions', () => {
     await stack.drain();
     expect((await redeem(first)).code).toBe('NULLIFIER_USED');
     secondGrant = (await login(second)).data;
+  });
+
+  it('grants the library publications to the library application only', async () => {
+    const forApp = (await login(second)).data;
+    expect(forApp.resources.map((r) => r.id)).toEqual(['field-notes']);
+    expect((await stack.call('GET', '/v1/resources/tide-line', { token: forApp.capability })).code).toBe('FORBIDDEN');
+    const forLibrary = (await login(second, CONSUMER)).data;
+    expect(forLibrary.resources.map((r) => r.id)).toEqual(['field-notes', 'hedgerow-year', 'tide-line', 'night-walking']);
+    const page = await stack.call<{ body: string }>('GET', '/v1/resources/tide-line', { token: forLibrary.capability });
+    expect(page.data.body).toContain('## Where to stand');
+    // The public policy names the publications; it never carries their text.
+    const policy = (await stack.call('GET', `/v1/gates/${second.gateId}`)).text;
+    expect(policy).toContain('Reading the tide line');
+    expect(policy).not.toContain('Where to stand');
   });
 
   it('revokes only the caller, leaving the other visitor untouched', async () => {

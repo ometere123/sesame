@@ -54,6 +54,7 @@ There is no option that enables a direct connection. Only GET and POST are sent,
 | `GATE_REGISTRY_ADDRESS`, `ACTION_GATE_ADDRESS`, `SEMAPHORE_VERIFIER_ADDRESS` | Deployed contracts. |
 | `CONTRACT_CODE_HASHES` | Expected runtime code hashes. A mismatch closes access. |
 | `APP_ALLOWED_ORIGINS` | Comma-separated application origins that may appear as an audience. |
+| `LIBRARY_ORIGIN` | Optional. Practice publications of the reference library application are granted to this origin only. |
 | `RELAYER_MAX_GAS_BUDGET_WEI` | Total the relayer may ever spend. |
 | `SCHEDULER_DRIVER` | Who calls the scheduled jobs. |
 
