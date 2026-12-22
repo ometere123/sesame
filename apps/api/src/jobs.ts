@@ -16,6 +16,8 @@ export const isJobName = (name: string): name is JobName => Object.hasOwn(PERIOD
 
 const LEASE_SECONDS = 55;
 const GATES_PER_SYNC = 5;
+/** Practice gates are re-checked while new; after that they would crowd out members' gates. */
+const PRACTICE_SYNC_SECONDS = 2 * 3600;
 
 async function reconcile(env: Env): Promise<string> {
   let state = 'idle';
@@ -42,10 +44,10 @@ async function sync(env: Env): Promise<string> {
   await assertDeploymentIdentity(env, client);
   const gates = await env.DB.prepare(
     `SELECT g.gate_id FROM gates g LEFT JOIN gate_health h ON h.gate_id = g.gate_id
-     WHERE g.gate_id NOT IN (SELECT gate_id FROM demo_sessions WHERE expires_at < ?2)
+     WHERE g.gate_id NOT IN (SELECT gate_id FROM demo_sessions WHERE created_at < ?2)
      ORDER BY COALESCE(h.checked_at, 0) LIMIT ?1`
   )
-    .bind(GATES_PER_SYNC, now())
+    .bind(GATES_PER_SYNC, now() - PRACTICE_SYNC_SECONDS)
     .all<{ gate_id: Hex }>();
   const counts: Record<string, number> = {};
   for (const { gate_id: gateId } of gates.results) {

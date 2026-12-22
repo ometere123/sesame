@@ -66,3 +66,30 @@ export function drop(name: string): void {
   memory.delete(name);
   window.sessionStorage.removeItem(PREFIX + name);
 }
+
+/**
+ * The copy a member chooses to keep on this device, so that it survives closing the browser. It is
+ * the same passphrase-encrypted file the download gives: without the passphrase it opens nothing.
+ */
+const DEVICE = 'field-library.card.v1';
+
+export function deviceCard(): string | null {
+  try {
+    return window.localStorage.getItem(DEVICE);
+  } catch {
+    return null;
+  }
+}
+
+/** Throws where the browser refuses storage, so the member is not told it was kept. */
+export function keepOnDevice(file: string): void {
+  window.localStorage.setItem(DEVICE, file);
+}
+
+export function removeFromDevice(): void {
+  try {
+    window.localStorage.removeItem(DEVICE);
+  } catch {
+    // Nothing was kept.
+  }
+}

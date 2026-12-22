@@ -66,6 +66,7 @@ export function notice(task: string): HTMLElement {
 }
 
 export const clock = (unixSeconds: number) => new Date(unixSeconds * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+export const day = (unixSeconds: number) => new Date(unixSeconds * 1000).toLocaleDateString([], { day: 'numeric', month: 'long' });
 export function remaining(unixSeconds: number): string {
   const left = Math.max(0, Math.round(unixSeconds - Date.now() / 1000));
   return left >= 3600 ? `${Math.floor(left / 3600)} h ${Math.floor((left % 3600) / 60)} min` : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;

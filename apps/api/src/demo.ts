@@ -27,7 +27,8 @@ export const demo = new Hono<App>();
 
 /** Fictional members around the visitor, so the group is not a group of one. */
 const FICTIONAL_MEMBERS = 19;
-export const SESSION_SECONDS = 2 * 3600;
+/** How long a practice membership can be managed: its ticket register runs as long. */
+export const SESSION_SECONDS = 7 * 86_400;
 // The public lane. The hourly limit means a burst holds newcomers up only until the hour ends.
 export const PUBLIC_PER_MINUTE = 10;
 export const PUBLIC_PER_HOUR = 60;

@@ -1,8 +1,9 @@
-import { backup, forget, withdraw } from '../actions.js';
+import { backup, forget, keepCard, removeKept, withdraw } from '../actions.js';
 import { PUBLICATIONS } from '../catalogue.js';
 import { ACTION_GATE, REGISTRY } from '../config.js';
 import { store } from '../store.js';
-import { button, clock, explorer, h, link, live, notice, remaining, shownWhen } from '../ui.js';
+import { button, day, explorer, h, link, live, notice, remaining, shownWhen } from '../ui.js';
+import { deviceCard } from '../vault.js';
 import { heading, needCard, page } from './shared.js';
 
 /** A question that must be answered before something that cannot be undone. */
@@ -46,7 +47,8 @@ function status() {
     'dl',
     { class: 'facts' },
     row('Membership', h('strong', { id: 'member-state' }, state)),
-    row('Kind', member.practice ? `Practice card, until ${clock(member.practice.expiresAt)}` : 'Card restored from a file'),
+    row('Kind', member.practice ? `Practice card, until ${day(member.practice.expiresAt)}` : 'Card restored from a saved copy'),
+    row('This device', deviceCard() ? 'Keeps a copy, locked with your passphrase' : 'Keeps it only until this tab closes'),
     row('Connection', store.tunnel === 'ready' ? 'Through Nym' : store.tunnel === 'degraded' ? 'Degraded' : 'Not connected'),
     row('Visit slip', access ? `${remaining(access.expiresAt)} left` : store.lapsed ? 'Ran out' : 'None. Unlock the shelf to get one.'),
     row('Can open now', readable.length ? readable.map((p) => p.title).join(', ') : 'Nothing until membership is proved'),
@@ -97,22 +99,29 @@ export function cardPage(): HTMLElement {
           'section',
           { class: 'panel', 'aria-labelledby': 'keep' },
           h('h2', { id: 'keep' }, 'Save my card'),
-          h('p', { class: 'small' }, 'The file is encrypted with your passphrase before it leaves this page. It holds your secret and any reservation, so keep both private.'),
+          h('p', { class: 'small' }, 'Keep it in this browser, or download it as a file to carry to another device. Either way it is encrypted with your passphrase first. It holds your secret and any reservation, so choose a passphrase nobody else knows, and do not keep it on a shared computer.'),
           h(
             'form',
             {
               class: 'form',
-              onsubmit: (event: Event) => {
+              onsubmit: (event: SubmitEvent) => {
                 event.preventDefault();
-                if (store.member) void backup(passphrase.value);
+                const here = (event.submitter as HTMLButtonElement | null)?.value === 'device';
+                if (store.member) void (here ? keepCard(passphrase.value) : backup(passphrase.value));
                 passphrase.value = '';
               }
             },
             h('label', { for: 'backup-passphrase' }, 'New passphrase, at least 8 characters'),
             passphrase,
-            h('button', { type: 'submit', class: 'button button--quiet' }, 'Download encrypted card')
+            h(
+              'p',
+              { class: 'actions' },
+              h('button', { type: 'submit', class: 'button', value: 'device' }, 'Keep on this device'),
+              h('button', { type: 'submit', class: 'button button--quiet', value: 'file' }, 'Download encrypted card')
+            )
           ),
-          notice('backup')
+          notice('backup'),
+          shownWhen(() => deviceCard() !== null, h('p', { class: 'actions' }, h('button', { type: 'button', class: 'button button--quiet', onclick: removeKept }, 'Remove the copy from this device')))
         )
       )
     ),
@@ -124,7 +133,7 @@ export function cardPage(): HTMLElement {
         h('h2', { id: 'leaving' }, 'Leaving'),
         live(withdrawal),
         notice('withdraw'),
-        h('p', { class: 'actions' }, button('forget', 'Forget the card in this tab', () => ask('Forget this card?', 'The card is removed from this tab. Without a saved card file there is no way back.', 'Forget it', forget), { quiet: true }))
+        h('p', { class: 'actions' }, button('forget', 'Forget the card in this tab', () => ask('Forget this card?', deviceCard() ? 'The card is removed from this tab. A copy stays on this device until you remove it.' : 'The card is removed from this tab. Without a saved card file there is no way back.', 'Forget it', forget), { quiet: true }))
       )
     ),
     h('p', { class: 'small' }, link('#/technology', 'See what was sent, and what gets refused'))

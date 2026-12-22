@@ -1,6 +1,7 @@
-import { forget, holdPass, join, restore } from '../actions.js';
+import { forget, holdPass, join, openKept, removeKept, restore } from '../actions.js';
 import { store } from '../store.js';
-import { button, clock, h, link, live, notice } from '../ui.js';
+import { button, day, h, link, live, notice, shownWhen } from '../ui.js';
+import { deviceCard } from '../vault.js';
 import { heading, page } from './shared.js';
 
 /** A pass as pasted: the code itself, or the whole link that carries it. */
@@ -27,7 +28,7 @@ function card() {
       'div',
       null,
       h('p', { class: 'stamp', id: 'card-ready' }, 'Card ready'),
-      member.practice ? h('p', { class: 'small' }, `This practice card works in this tab until ${clock(member.practice.expiresAt)}.`) : null,
+      member.practice ? h('p', { class: 'small' }, `This practice card runs until ${day(member.practice.expiresAt)}. To keep it after closing this tab, save it on the My card page.`) : null,
       h('p', { class: 'actions' }, link('#/shelf', 'Go to my shelf', 'button'), link('#/card', 'My card', 'button button--quiet')),
       store.pass ? h('p', { class: 'small' }, 'You opened a reviewer link and already have a card, so the pass is unspent. To use it, forget this card first.') : null
     );
@@ -41,6 +42,7 @@ export function joinPage(): HTMLElement {
   const file = h('input', { id: 'file', type: 'file', accept: 'application/json' });
   const passphrase = h('input', { id: 'passphrase', type: 'password', autocomplete: 'off' });
   const gate = h('input', { id: 'gate', spellcheck: 'false', autocomplete: 'off', placeholder: '0x…' });
+  const keptPassphrase = h('input', { id: 'kept-passphrase', type: 'password', autocomplete: 'off' });
 
   return page(
     'join',
@@ -89,6 +91,30 @@ export function joinPage(): HTMLElement {
         'section',
         { class: 'panel', 'aria-labelledby': 'old-card' },
         h('h2', { id: 'old-card' }, 'Already a member'),
+        shownWhen(
+          () => store.member === null && deviceCard() !== null,
+          h(
+            'form',
+            {
+              class: 'form',
+              id: 'kept-card',
+              onsubmit: (event: Event) => {
+                event.preventDefault();
+                void openKept(keptPassphrase.value);
+                keptPassphrase.value = '';
+              }
+            },
+            h('p', { class: 'badge' }, 'A card is kept on this device'),
+            h('label', { for: 'kept-passphrase' }, 'Its passphrase'),
+            keptPassphrase,
+            h(
+              'p',
+              { class: 'actions' },
+              h('button', { type: 'submit', class: 'button' }, 'Open my card'),
+              h('button', { type: 'button', class: 'button button--quiet', onclick: removeKept }, 'Remove it from this device')
+            )
+          )
+        ),
         h('p', { class: 'small' }, 'Open the card file you saved, with its passphrase. It is decrypted here and never uploaded.'),
         h(
           'form',

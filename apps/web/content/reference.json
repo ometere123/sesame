@@ -899,7 +899,7 @@
       "title": "Check a demo session",
       "flow": "F2",
       "auth": "session",
-      "description": "Stage of the session (creating, ready, revoking, revoked or failed) and its transactions. Sessions last two hours.",
+      "description": "Stage of the session (creating, ready, revoking, revoked or failed) and its transactions. Sessions last seven days.",
       "response": "{ sessionId, gateId, actionId, expiresAt, stage, operations: [{ kind, status, txHash?, reason? }] }",
       "errors": [
         "UNAUTHORIZED",

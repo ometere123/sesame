@@ -169,7 +169,7 @@ const endpoints: Endpoint[] = [
   },
   {
     id: 'demo-status', group: 'Demo', method: 'GET', path: '/v1/demo/sessions/:sessionId', title: 'Check a demo session', flow: 'F2', auth: 'session',
-    description: 'Stage of the session (creating, ready, revoking, revoked or failed) and its transactions. Sessions last two hours.',
+    description: 'Stage of the session (creating, ready, revoking, revoked or failed) and its transactions. Sessions last seven days.',
     response: '{ sessionId, gateId, actionId, expiresAt, stage, operations: [{ kind, status, txHash?, reason? }] }',
     errors: ['UNAUTHORIZED', 'NOT_FOUND', 'RATE_LIMITED']
   },

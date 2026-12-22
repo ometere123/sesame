@@ -336,6 +336,31 @@ try {
     expect(Object.keys(JSON.parse(stored[0]![1]) as object).sort()).toEqual(['data', 'iv']);
   });
 
+  await check('a card kept on the device survives closing the tab, locked by its passphrase', async () => {
+    await go(page, '#/card');
+    await page.getByLabel('New passphrase').fill('a long test passphrase');
+    await page.getByRole('button', { name: 'Keep on this device' }).click();
+    await expect(page.locator('#notice-backup')).toContainText('Kept on this device', slow);
+    const kept = await page.evaluate(() => window.localStorage.getItem('field-library.card.v1')!);
+    for (const secret of ['ticketSecret', 'statusToken', 'practice']) expect(kept).not.toContain(secret);
+    // A new tab has no session storage: only the kept copy is left.
+    const tab = await context.newPage();
+    await tab.goto(`${CONSUMER}/#/join`);
+    await tab.getByLabel('Its passphrase').fill('the wrong passphrase');
+    await tab.getByRole('button', { name: 'Open my card' }).click();
+    await expect(tab.locator('#notice-restore.notice--bad')).toBeVisible(slow);
+    await inspect(tab, '11b-kept-card');
+    await tab.getByLabel('Its passphrase').fill('a long test passphrase');
+    await tab.getByRole('button', { name: 'Open my card' }).click();
+    await expect(tab.locator('#card-ready')).toBeVisible(slow);
+    await go(tab, '#/events');
+    await expect(tab.locator('#ticket')).toBeVisible();
+    await go(tab, '#/card');
+    await tab.getByRole('button', { name: 'Remove the copy from this device' }).click();
+    expect(await tab.evaluate(() => window.localStorage.getItem('field-library.card.v1'))).toBeNull();
+    await tab.close();
+  });
+
   await check('the saved card restores elsewhere, with its reservation', async () => {
     const other = await open();
     const tab = await other.newPage();
