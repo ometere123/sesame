@@ -1,8 +1,8 @@
 {
  "kind": "saesame.routing.bypass",
- "startedAt": "2026-12-22T07:38:32.280Z",
- "finishedAt": "2026-12-22T07:40:26.645Z",
- "commit": "50486f252534f9130a0f75a3a5b0e135209d7b7f",
+ "startedAt": "2026-12-22T09:47:30.181Z",
+ "finishedAt": "2026-12-22T09:49:24.062Z",
+ "commit": "f3a3818f2556a2ee22615fe003d91b8170bc00ef",
  "status": "passed",
  "transportTests": {
   "passed": 18,
@@ -29,7 +29,7 @@
   ]
  },
  "sourceScan": {
-  "files": 92,
+  "files": 108,
   "unexplained": [],
   "allowed": [
    {
@@ -41,11 +41,11 @@
     "why": "the deliberate direct attempt that the live check expects to be refused"
    },
    {
-    "file": "examples/external-host/src/main.ts",
+    "file": "examples/external-host/src/saesame.ts",
     "why": "loads the public circuit files from the site itself"
    },
    {
-    "file": "examples/external-host/src/main.ts",
+    "file": "examples/external-host/src/actions.ts",
     "why": "the deliberate direct attempt that the live check expects to be refused"
    },
    {
@@ -309,7 +309,7 @@
  ],
  "navigationWithoutCapability": {
   "status": 401,
-  "body": "{\"ok\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Not authorised.\",\"retryable\":false},\"requestId\":\"c1508b212cb894441ea9c5f9\"}"
+  "body": "{\"ok\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Not authorised.\",\"retryable\":false},\"requestId\":\"74596e8c3ec2dd5277b0266a\"}"
  },
  "residual": [
   "WebSocket: connect-src allows any wss: URL because Nym gateways have no fixed host names. No application or SDK code opens a socket to the service (source scan), and the service does not accept one.",
