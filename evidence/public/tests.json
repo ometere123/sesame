@@ -1,7 +1,7 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-22T03:17:19.757Z",
- "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
+ "generatedAt": "2026-12-22T04:28:23.745Z",
+ "commit": "5923bdb9abb0fc2e273f2998bf94d2b4d21bdbf1",
  "workingTreeClean": true,
  "runner": "local",
  "node": "v22.24.0",
@@ -9,7 +9,7 @@
   {
    "name": "unit",
    "command": "pnpm test",
-   "passed": 17,
+   "passed": 18,
    "failed": 0,
    "skipped": 0,
    "tests": [
@@ -96,6 +96,11 @@
     {
      "file": "packages/nym-transport/src/index.test.ts",
      "name": "privacyFetch fail-closed policy reports origins only in events",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "Nym client identity is new for every connection, and stores left by closed pages are deleted",
      "status": "passed"
     }
    ]
