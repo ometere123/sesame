@@ -73,7 +73,7 @@ pnpm contracts:test                      # Foundry unit and invariant tests
 pnpm exec tsx scripts/verify-bnb-live.ts # reads and simulations against the deployed contracts
 ```
 
-The second command sends no transaction. It compares deployed code with the deployment record, runs a fresh proof through the deployed verifier, and simulates the refusals: a second redemption, an old epoch, a missing proof, a root change without the issuer's signature. Its latest output is on the [evidence page](/evidence), with deployment receipts and every recorded transaction.
+The second command sends no transaction. It compares deployed code with the deployment record, checks source verification, compares the published policy and member list with the hashes on chain, confirms a recorded withdrawal moved the root, runs a fresh proof through the deployed verifier, and simulates the refusals: a second redemption, an old epoch, a missing proof, a root change without the issuer’s signature. Its latest output is on the [evidence page](/evidence), with deployment receipts and every recorded transaction.
 
 To accept a grant on your own server, including the finalized-chain checks, see [verify grants](/developers/verify-grants).
 

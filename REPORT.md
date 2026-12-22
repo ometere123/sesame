@@ -23,7 +23,7 @@ under `evidence/public/`; the criterion-by-criterion result is in [docs/ACCEPTAN
 | Contract source on Sourcify | Exact match for all three contracts | `chain.json` |
 | Journeys on the deployed sites through the real mixnet: holder application, Field Library, guided demo on desktop and emulated phone | All steps passed; no direct responses | `e2e-*.json` |
 | Field Library entered with a single-use reviewer pass, over the mixnet | Passed; the pass appeared in no request the browser logged | `e2e-reviewer.json` |
-| Deployed contracts: code, wiring, proof verification and refusals, by reads and simulations | 17 of 17 passed | `bnb-live.json` |
+| Deployed contracts: code, source, wiring, commitments, root change, proof verification and refusals, by reads and simulations | 27 of 27 passed | `bnb-live.json` |
 | Field Library in a browser against the real Worker and contracts on a local chain, with the Nym driver replaced (not mixnet evidence): navigation, recovery, refusals, layouts, accessibility | 19 of 19 passed | `pnpm test:library` |
 | Direct versus Nym, 30 trials per flow | No failed requests; source addresses differ | `routing-benchmark.json` |
 | Attempts to get around the mixnet | Blocked, with the documented WebSocket and navigation exceptions | `bypass.json` |

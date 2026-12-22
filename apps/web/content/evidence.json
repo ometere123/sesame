@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-22T10:08:47.781Z",
+ "generatedAt": "2026-12-22T10:51:36.807Z",
  "manifest": [
   {
    "name": "bnb-live.json",
-   "bytes": 4173,
-   "sha256": "571e4770218e56886b191dea12ed6d0c9469b534e8643e01a789f4fba20a884b",
+   "bytes": 6188,
+   "sha256": "69601b9bcff35be12e0c6dff269213e15e79b17740a822841d839aa08ac105fa",
    "kind": "saesame.bnb.live",
    "status": null,
    "commit": null,
@@ -24,12 +24,12 @@
   {
    "name": "chain.json",
    "bytes": 5205,
-   "sha256": "f2adb68b05fd73b77881d39040b812683055e3cf331a6c2dc18d6ce0f654ba5e",
+   "sha256": "52e2295859682dfbde0fa10b36119ad01ea7f17b244bd302aa3deefea3b4dff4",
    "kind": "saesame.chain",
    "status": null,
    "commit": null,
    "runUrl": null,
-   "recordedAt": "2026-12-22T10:08:47.780Z"
+   "recordedAt": "2026-12-22T10:51:36.806Z"
   },
   {
    "name": "comparison.json",
@@ -1267,9 +1267,9 @@
   ]
  },
  "bnbLive": {
-  "observedAt": "2026-12-22T09:52:48.292Z",
+  "observedAt": "2026-12-22T10:51:21.837Z",
   "method": "eth_call and reads only; no transaction was sent",
-  "passed": 17,
+  "passed": 27,
   "failed": 0,
   "checks": [
    {
@@ -1318,6 +1318,46 @@
    },
    {
     "name": "the ticket is recorded on chain",
+    "ok": true
+   },
+   {
+    "name": "the redemption was sent by the relayer to ActionGate",
+    "ok": true
+   },
+   {
+    "name": "withdrawal moved the gate to a later epoch",
+    "ok": true
+   },
+   {
+    "name": "the current root is the one recorded for the current epoch",
+    "ok": true
+   },
+   {
+    "name": "the root the ticket was proved against is kept, and differs",
+    "ok": true
+   },
+   {
+    "name": "the published policy matches the hash on chain",
+    "ok": true
+   },
+   {
+    "name": "the published member list matches the hash on chain and builds the root on chain",
+    "ok": true
+   },
+   {
+    "name": "an altered member list is refused",
+    "ok": true
+   },
+   {
+    "name": "SemaphoreVerifier source verified on Sourcify",
+    "ok": true
+   },
+   {
+    "name": "GateRegistry source verified on Sourcify",
+    "ok": true
+   },
+   {
+    "name": "ActionGate source verified on Sourcify",
     "ok": true
    },
    {

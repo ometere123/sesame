@@ -1,6 +1,6 @@
 {
   "kind": "saesame.bnb.live",
-  "observedAt": "2026-12-22T09:52:48.292Z",
+  "observedAt": "2026-12-22T10:51:21.837Z",
   "chainId": 97,
   "rpc": "bsc-testnet-rpc.publicnode.com",
   "method": "eth_call and reads only; no transaction was sent",
@@ -90,6 +90,66 @@
       "ok": true
     },
     {
+      "name": "the redemption was sent by the relayer to ActionGate",
+      "expected": "0x88e51B869c8cC219408cdC0E92C92178C0d94223 0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
+      "observed": "0x88e51b869c8cc219408cdc0e92c92178c0d94223 0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
+      "ok": true
+    },
+    {
+      "name": "withdrawal moved the gate to a later epoch",
+      "expected": "true",
+      "observed": "true",
+      "ok": true
+    },
+    {
+      "name": "the current root is the one recorded for the current epoch",
+      "expected": "16602867770651930405644319952161260543929970489027121352506433037375151473746",
+      "observed": "16602867770651930405644319952161260543929970489027121352506433037375151473746",
+      "ok": true
+    },
+    {
+      "name": "the root the ticket was proved against is kept, and differs",
+      "expected": "true",
+      "observed": "true",
+      "ok": true
+    },
+    {
+      "name": "the published policy matches the hash on chain",
+      "expected": "0x0be94c68441150450bef134027eaaf3b726aa585498dbb3e2ec14b44d798b5b7",
+      "observed": "0x0be94c68441150450bef134027eaaf3b726aa585498dbb3e2ec14b44d798b5b7",
+      "ok": true
+    },
+    {
+      "name": "the published member list matches the hash on chain and builds the root on chain",
+      "expected": "accepted",
+      "observed": "accepted",
+      "ok": true
+    },
+    {
+      "name": "an altered member list is refused",
+      "expected": "SNAPSHOT_DIGEST_MISMATCH",
+      "observed": "SNAPSHOT_DIGEST_MISMATCH",
+      "ok": true
+    },
+    {
+      "name": "SemaphoreVerifier source verified on Sourcify",
+      "expected": "exact_match",
+      "observed": "exact_match",
+      "ok": true
+    },
+    {
+      "name": "GateRegistry source verified on Sourcify",
+      "expected": "exact_match",
+      "observed": "exact_match",
+      "ok": true
+    },
+    {
+      "name": "ActionGate source verified on Sourcify",
+      "expected": "exact_match",
+      "observed": "exact_match",
+      "ok": true
+    },
+    {
       "name": "redeeming again with the same nullifier is refused",
       "expected": "AlreadyRedeemed",
       "observed": "AlreadyRedeemed",
@@ -120,6 +180,6 @@
       "ok": true
     }
   ],
-  "passed": 17,
+  "passed": 27,
   "failed": 0
 }
