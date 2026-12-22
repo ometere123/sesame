@@ -8,8 +8,8 @@ import reference from '../../../../content/reference.json';
 
 export const metadata: Metadata = { title: 'HTTP API reference' };
 
-const AUTH: Record<string, string> = { none: 'No token', capability: 'Access grant', 'status-token': 'Status token', admin: 'Administration token', scheduler: 'Scheduler token' };
-const GROUPS = ['Holder', 'Issuer', 'Service'] as const;
+const AUTH: Record<string, string> = { none: 'No token', capability: 'Access grant', 'status-token': 'Status token', admin: 'Administration token', scheduler: 'Scheduler token', session: 'Session token' };
+const GROUPS = ['Holder', 'Issuer', 'Demo', 'Service'] as const;
 
 interface Schema { type?: string; properties?: Record<string, Schema>; required?: string[]; items?: Schema; prefixItems?: Schema[]; pattern?: string; const?: unknown; minimum?: number; maximum?: number; minItems?: number; maxItems?: number; maxLength?: number; format?: string }
 

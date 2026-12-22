@@ -2,27 +2,9 @@
 import { useState } from 'react';
 import { RequireTunnel } from '@/components/connection';
 import { Button, Failure, Notice } from '@/components/ui';
-import { DEPLOYMENT } from '@/lib/deployment';
+import { attemptDirect } from '@/lib/direct';
 import { useTask } from '@/lib/hooks';
 import { useRuntime } from '@/lib/runtime';
-
-/** Asks the browser to connect directly to the gate service. It must refuse. */
-function attemptDirect(): Promise<'refused' | 'sent'> {
-  return new Promise((resolve) => {
-    let violated = false;
-    const onViolation = (event: SecurityPolicyViolationEvent) => {
-      if (event.effectiveDirective === 'connect-src') violated = true;
-    };
-    document.addEventListener('securitypolicyviolation', onViolation);
-    const finish = () => setTimeout(() => {
-      document.removeEventListener('securitypolicyviolation', onViolation);
-      resolve(violated ? 'refused' : 'sent');
-    }, 150);
-    // Deliberately not privacyFetch: this is the test that the direct path is closed.
-    // eslint-disable-next-line no-restricted-globals
-    fetch(`${DEPLOYMENT.apiUrl}/v1/health`, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(finish, finish);
-  });
-}
 
 export function LiveCheck() {
   const { withClient } = useRuntime();

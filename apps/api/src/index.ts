@@ -7,6 +7,7 @@ import { Hono } from 'hono';
 import { CHAIN_ID } from '@saesame/types';
 import { capabilityPublicJwk } from './capability.ts';
 import { assertDeploymentIdentity, contractsOf, rpc } from './chain.ts';
+import { demo } from './demo.ts';
 import { ApiError, randomHex, sameDigest, sha256Hex, type Env, type JobMessage } from './env.ts';
 import { holder } from './holder.ts';
 import { bearer, failure, ok, type App } from './http.ts';
@@ -65,6 +66,7 @@ app.post('/v1/internal/jobs/:job', async (c) => {
 });
 
 app.route('/v1/issuer', issuer);
+app.route('/v1/demo', demo);
 app.route('/v1', holder);
 
 app.notFound((c) => failure(c, 'NOT_FOUND'));

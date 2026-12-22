@@ -119,6 +119,26 @@ function useRuntimeValue() {
     [load, syncStatus]
   );
 
+  /** A protected request the SDK has no method for, recorded in the same trace. */
+  const protectedCall = useCallback(
+    async <T,>(flow: StepEvent['flow'], label: string, work: (transport: Loaded['transport']) => Promise<T>): Promise<T> => {
+      const { transport } = await load();
+      const started = Date.now();
+      record({ flow, label, phase: 'start' });
+      try {
+        const result = await work(transport);
+        record({ flow, label, phase: 'done', ms: Date.now() - started });
+        return result;
+      } catch (error) {
+        record({ flow, label, phase: 'failed', ms: Date.now() - started, code: (error as { code?: string }).code ?? 'INTERNAL' });
+        throw error;
+      } finally {
+        await syncStatus();
+      }
+    },
+    [load, record, syncStatus]
+  );
+
   const withIssuer = useCallback(
     async <T,>(work: (issuer: IssuerClient) => Promise<T>): Promise<T> => {
       if (!adminToken) throw new Error('Enter the issuer token first.');
@@ -205,7 +225,7 @@ function useRuntimeValue() {
 
   return {
     status, connectingSince, connectMs, connectError, connect, disconnect,
-    withClient, withIssuer,
+    withClient, withIssuer, protectedCall,
     trace, clearTrace: () => setTrace([]),
     hydrated, secret, sealed, credential,
     access, setAccess,

@@ -19,10 +19,10 @@ const root = new URL('../', import.meta.url);
 const at = (path: string) => new URL(path, root);
 const read = (path: string) => readFileSync(at(path), 'utf8');
 
-type Auth = 'none' | 'capability' | 'status-token' | 'admin' | 'scheduler';
+type Auth = 'none' | 'capability' | 'status-token' | 'admin' | 'scheduler' | 'session';
 interface Endpoint {
   id: string;
-  group: 'Holder' | 'Issuer' | 'Service';
+  group: 'Holder' | 'Issuer' | 'Demo' | 'Service';
   method: 'GET' | 'POST';
   path: string;
   title: string;
@@ -141,6 +141,25 @@ const endpoints: Endpoint[] = [
     errors: ['UNAUTHORIZED', 'INVALID_REQUEST']
   },
   {
+    id: 'demo-create', group: 'Demo', method: 'POST', path: '/v1/demo/sessions', title: 'Start a demo session', flow: 'F2', auth: 'none',
+    description: 'Creates a gate for one guided demo: the commitment you send, placed among 19 fictional members, with one protected note and one practice ticket. Keep the session token and send only its SHA-256. Limited globally per minute and per day, and refused when the relayer budget is low.',
+    request: z.strictObject({ commitment: decimal, tokenHash: z.string().regex(/^[0-9a-f]{64}$/) }),
+    response: '202 { sessionId, gateId, actionId, expiresAt }',
+    errors: ['INVALID_REQUEST', 'RATE_LIMITED', 'BUDGET_EXHAUSTED', 'NOT_CONFIGURED']
+  },
+  {
+    id: 'demo-status', group: 'Demo', method: 'GET', path: '/v1/demo/sessions/:sessionId', title: 'Check a demo session', flow: 'F2', auth: 'session',
+    description: 'Stage of the session (creating, ready, revoking, revoked or failed) and its transactions. Sessions last two hours.',
+    response: '{ sessionId, gateId, actionId, expiresAt, stage, operations: [{ kind, status, txHash?, reason? }] }',
+    errors: ['UNAUTHORIZED', 'NOT_FOUND', 'RATE_LIMITED']
+  },
+  {
+    id: 'demo-revoke', group: 'Demo', method: 'POST', path: '/v1/demo/sessions/:sessionId/revoke', title: 'Revoke your own demo credential', flow: 'F2', auth: 'session',
+    description: 'Removes the session’s own member and publishes the next epoch of that session’s gate. No other gate or member can be named.',
+    response: '202 { operationId, epoch }',
+    errors: ['UNAUTHORIZED', 'NOT_FOUND', 'UPDATE_IN_PROGRESS', 'CHAIN_UNAVAILABLE']
+  },
+  {
     id: 'health', group: 'Service', method: 'GET', path: '/v1/health', title: 'Service health', flow: null, auth: 'none',
     description: 'Deployment identity, relayer balance, scheduled job history and the public key that signs access grants. Informational only and never an authority.',
     response: '{ chain, chainId, contracts, issuer, relayer, capabilityKey, adminConfigured, drivers, jobs }',
@@ -163,10 +182,10 @@ function checkRoutes(): void {
   if (missing.length || extra.length) throw new Error(`API reference out of step. Undocumented: ${missing.join(', ') || 'none'}. Unknown: ${extra.join(', ') || 'none'}.`);
 }
 function appRoutes(): string[] {
-  const source = ['apps/api/src/index.ts', 'apps/api/src/holder.ts', 'apps/api/src/issuer.ts'];
-  const prefix: Record<string, string> = { 'apps/api/src/index.ts': '', 'apps/api/src/holder.ts': '/v1', 'apps/api/src/issuer.ts': '/v1/issuer' };
+  const prefix: Record<string, string> = { 'apps/api/src/index.ts': '', 'apps/api/src/holder.ts': '/v1', 'apps/api/src/issuer.ts': '/v1/issuer', 'apps/api/src/demo.ts': '/v1/demo' };
+  const source = Object.keys(prefix);
   return source.flatMap((file) =>
-    [...read(file).matchAll(/^(?:app|holder|issuer)\.(get|post|put|patch|delete)\('([^']+)'/gm)].map((m) => `${m[1]!.toUpperCase()} ${prefix[file]}${m[2]}`)
+    [...read(file).matchAll(/^(?:app|holder|issuer|demo)\.(get|post|put|patch|delete)\('([^']+)'/gm)].map((m) => `${m[1]!.toUpperCase()} ${prefix[file]}${m[2]}`)
   );
 }
 

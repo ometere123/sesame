@@ -1,0 +1,71 @@
+/**
+ * Plays the whole guided demo on the deployed site, over the real Nym mixnet: every button, in
+ * order, ending with the disconnect. Each step must report that the expected thing happened.
+ *
+ *   E2E_BASE=https://saesame.vercel.app tsx tests/e2e/demo.ts
+ */
+import { chromium, devices } from '@playwright/test';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+
+const base = process.env.E2E_BASE ?? 'https://saesame.vercel.app';
+const PROTECTED = ['https://saesame-api.delealufejoel.workers.dev', 'https://bsc-testnet-rpc.publicnode.com'];
+const SHOTS = 'evidence/private/e2e';
+const STEPS = ['connect', 'session', 'prove', 'read', 'redeem', 'replay', 'outsider', 'revoke', 'after', 'direct', 'disconnect'];
+
+mkdirSync(SHOTS, { recursive: true });
+mkdirSync('evidence/public', { recursive: true });
+
+const report = {
+  kind: 'saesame.e2e.demo',
+  base,
+  runner: process.env.GITHUB_ACTIONS ? 'github-actions' : 'local',
+  commit: process.env.GITHUB_SHA ?? null,
+  runUrl: process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : null,
+  startedAt: new Date().toISOString(),
+  finishedAt: '',
+  status: 'failed',
+  error: null as string | null,
+  session: null as unknown,
+  wire: { responsesFromProtectedOrigins: 0, websockets: [] as string[], pageErrors: [] as string[] }
+};
+
+const browser = await chromium.launch();
+const context = await browser.newContext(process.env.DEVICE ? devices[process.env.DEVICE]! : { viewport: { width: 1366, height: 900 } });
+const page = await context.newPage();
+context.on('response', (r) => {
+  if (PROTECTED.includes(new URL(r.url()).origin)) report.wire.responsesFromProtectedOrigins += 1;
+});
+page.on('websocket', (w) => {
+  const origin = new URL(w.url()).origin;
+  if (!report.wire.websockets.includes(origin)) report.wire.websockets.push(origin);
+});
+page.on('pageerror', (e) => report.wire.pageErrors.push(e.message.slice(0, 300)));
+
+try {
+  await page.goto(`${base}/demo`, { waitUntil: 'networkidle' });
+  for (const id of STEPS) {
+    const row = page.locator(`#step-${id}`);
+    await row.getByRole('button').click({ timeout: 60_000 });
+    await row.and(page.locator('[data-state="ok"], [data-state="bad"]')).waitFor({ timeout: 600_000 });
+    const state = await row.getAttribute('data-state');
+    const text = (await row.locator('.demo__result').innerText()).replace(/\s+/g, ' ');
+    console.log(`${state === 'ok' ? 'ok  ' : 'FAIL'} ${id}: ${text}`);
+    await page.screenshot({ path: `${SHOTS}/demo-${String(STEPS.indexOf(id) + 1).padStart(2, '0')}-${id}.png` }).catch(() => {});
+    if (state !== 'ok') throw new Error(`${id}: ${text}`);
+  }
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download report' }).click();
+  report.session = JSON.parse(readFileSync(await (await download).path(), 'utf8'));
+  await page.screenshot({ path: `${SHOTS}/demo-final.png`, fullPage: true });
+  report.status = report.wire.responsesFromProtectedOrigins === 0 && report.wire.pageErrors.length === 0 ? 'passed' : 'failed';
+} catch (error) {
+  report.error = String((error as Error).message).slice(0, 600);
+  await page.screenshot({ path: `${SHOTS}/demo-failed.png`, fullPage: true }).catch(() => {});
+} finally {
+  report.finishedAt = new Date().toISOString();
+  writeFileSync('evidence/public/e2e-demo.json', `${JSON.stringify(report, null, 2)}\n`);
+  if (process.env.GITHUB_ACTIONS) console.log(`::notice title=e2e-demo::${JSON.stringify(report).replaceAll('%', '%25')}`);
+  else console.log(JSON.stringify(report, null, 2));
+  await browser.close();
+  process.exit(report.status === 'passed' ? 0 : 1);
+}

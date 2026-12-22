@@ -25,7 +25,8 @@ const COPY: Record<string, [string, string]> = {
   UNAUTHORIZED: ['Not authorised', 'The token was not accepted.'],
   ARTIFACT_MISMATCH: ['Proving files do not match', 'The circuit served does not match the pinned hash. Do not continue.'],
   RATE_LIMITED: ['Too many requests', 'Wait a minute and try again.'],
-  BUDGET_EXHAUSTED: ['Relayer budget spent', 'The testnet relayer has no gas budget left.']
+  BUDGET_EXHAUSTED: ['Relayer budget spent', 'The testnet relayer has no gas budget left.'],
+  UPDATE_IN_PROGRESS: ['An update is still confirming', 'Wait a few seconds for the previous change to reach the chain, then try again.']
 };
 
 export function explain(error: unknown): Explained {

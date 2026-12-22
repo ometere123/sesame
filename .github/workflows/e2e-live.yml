@@ -36,6 +36,9 @@ jobs:
       - name: Consumer application on its own origin
         if: success() || failure()
         run: pnpm exec tsx tests/e2e/consumer.ts
+      - name: Guided demo, every step
+        if: success() || failure()
+        run: pnpm exec tsx tests/e2e/demo.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -43,4 +46,5 @@ jobs:
           path: |
             evidence/public/e2e-live.json
             evidence/public/e2e-consumer.json
+            evidence/public/e2e-demo.json
             evidence/private/e2e

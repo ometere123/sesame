@@ -6,6 +6,7 @@
 import type { Hex } from 'viem';
 import { documentHash } from '@saesame/types';
 import { assertDeploymentIdentity, finalizedGate, rpc } from './chain.ts';
+import { purgeDemoSessions } from './demo.ts';
 import { ApiError, now, type Env } from './env.ts';
 import { pump } from './relayer.ts';
 
@@ -31,9 +32,11 @@ async function sync(env: Env): Promise<string> {
   const client = rpc(env);
   await assertDeploymentIdentity(env, client);
   const gates = await env.DB.prepare(
-    `SELECT g.gate_id FROM gates g LEFT JOIN gate_health h ON h.gate_id = g.gate_id ORDER BY COALESCE(h.checked_at, 0) LIMIT ?1`
+    `SELECT g.gate_id FROM gates g LEFT JOIN gate_health h ON h.gate_id = g.gate_id
+     WHERE g.gate_id NOT IN (SELECT gate_id FROM demo_sessions WHERE expires_at < ?2)
+     ORDER BY COALESCE(h.checked_at, 0) LIMIT ?1`
   )
-    .bind(GATES_PER_SYNC)
+    .bind(GATES_PER_SYNC, now())
     .all<{ gate_id: Hex }>();
   const counts: Record<string, number> = {};
   for (const { gate_id: gateId } of gates.results) {
@@ -78,7 +81,8 @@ async function cleanup(env: Env): Promise<string> {
     env.DB.prepare(`UPDATE operations SET status = 'rejected', reason = 'INTERNAL', payload = NULL, updated_at = ?1 WHERE status = 'queued' AND created_at < ?2`).bind(at, at - 86_400)
   ]);
   const [challenges, counters, invites, expired] = results.map((r) => r.meta.changes);
-  return `challenges=${challenges} counters=${counters} invites=${invites} expired=${expired}`;
+  const demos = await purgeDemoSessions(env);
+  return `challenges=${challenges} counters=${counters} invites=${invites} expired=${expired} demos=${demos}`;
 }
 
 const JOBS: Record<JobName, (env: Env) => Promise<string>> = { reconcile, sync, cleanup };

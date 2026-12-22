@@ -695,6 +695,75 @@
       }
     },
     {
+      "id": "demo-create",
+      "group": "Demo",
+      "method": "POST",
+      "path": "/v1/demo/sessions",
+      "title": "Start a demo session",
+      "flow": "F2",
+      "auth": "none",
+      "description": "Creates a gate for one guided demo: the commitment you send, placed among 19 fictional members, with one protected note and one practice ticket. Keep the session token and send only its SHA-256. Limited globally per minute and per day, and refused when the relayer budget is low.",
+      "response": "202 { sessionId, gateId, actionId, expiresAt }",
+      "errors": [
+        "INVALID_REQUEST",
+        "RATE_LIMITED",
+        "BUDGET_EXHAUSTED",
+        "NOT_CONFIGURED"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "commitment": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,77})$"
+          },
+          "tokenHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "commitment",
+          "tokenHash"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "demo-status",
+      "group": "Demo",
+      "method": "GET",
+      "path": "/v1/demo/sessions/:sessionId",
+      "title": "Check a demo session",
+      "flow": "F2",
+      "auth": "session",
+      "description": "Stage of the session (creating, ready, revoking, revoked or failed) and its transactions. Sessions last two hours.",
+      "response": "{ sessionId, gateId, actionId, expiresAt, stage, operations: [{ kind, status, txHash?, reason? }] }",
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "RATE_LIMITED"
+      ]
+    },
+    {
+      "id": "demo-revoke",
+      "group": "Demo",
+      "method": "POST",
+      "path": "/v1/demo/sessions/:sessionId/revoke",
+      "title": "Revoke your own demo credential",
+      "flow": "F2",
+      "auth": "session",
+      "description": "Removes the session’s own member and publishes the next epoch of that session’s gate. No other gate or member can be named.",
+      "response": "202 { operationId, epoch }",
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "UPDATE_IN_PROGRESS",
+        "CHAIN_UNAVAILABLE"
+      ]
+    },
+    {
       "id": "health",
       "group": "Service",
       "method": "GET",

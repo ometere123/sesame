@@ -8,13 +8,14 @@ export function SiteNav() {
       <nav className="sitenav__bar" aria-label="Main">
         <Brand />
         <div className="sitenav__links">
-          <Link href="/#how">How it works</Link>
-          <Link href="/routing" prefetch={false}>Evidence</Link>
+          <Link href="/demo" prefetch={false}>Demo</Link>
           <Link href="/developers">Developers</Link>
           <Link href="/docs">Docs</Link>
+          <Link href="/docs/security-model">Security</Link>
+          <Link href="/routing" prefetch={false}>Evidence</Link>
         </div>
         <Link href="/verify" prefetch={false} className="btn btn--primary btn--small">
-          Open console <span className="arrow">→</span>
+          Launch app <span className="arrow">→</span>
         </Link>
       </nav>
     </div>
@@ -31,6 +32,7 @@ export function Footer() {
       <div>
         <h4>Holders</h4>
         <ul>
+          <li><Link href="/demo" prefetch={false}>Guided demo</Link></li>
           <li><Link href="/onboarding" prefetch={false}>Get started</Link></li>
           <li><Link href="/verify" prefetch={false}>Verify</Link></li>
           <li><Link href="/redeem" prefetch={false}>Redeem</Link></li>

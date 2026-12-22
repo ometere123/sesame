@@ -177,6 +177,11 @@ async function spentAndReserved(env: Env): Promise<bigint> {
   return rows.results.reduce((total, r) => total + BigInt(r.spent_wei ?? r.reserved_wei ?? '0'), 0n);
 }
 
+/** Gas budget left for new work, after everything spent and everything in flight. */
+export async function remainingBudget(env: Env): Promise<bigint> {
+  return BigInt(env.RELAYER_MAX_GAS_BUDGET_WEI || '0') - (await spentAndReserved(env));
+}
+
 async function reconcile(env: Env, client: PublicClient, op: OperationRow): Promise<void> {
   const hash = op.tx_hash as Hex;
   const receipt = await client.getTransactionReceipt({ hash }).catch((error: Error) => {

@@ -31,8 +31,8 @@ export default function Landing() {
                 Saesame lets a service check that you are an eligible member without learning which member. Your browser builds the proof, and every protected request goes through the Nym mixnet or does not go at all.
               </p>
               <div className="row">
-                <Link href="/verify" prefetch={false} className="btn btn--primary">Try the live gate <span className="arrow">→</span></Link>
-                <Link href="/docs" className="btn">How it works</Link>
+                <Link href="/demo" prefetch={false} className="btn btn--primary">Try the guided demo <span className="arrow">→</span></Link>
+                <Link href="/developers/quickstart" className="btn">Integrate the SDK</Link>
               </div>
             </div>
           </div>
@@ -155,7 +155,7 @@ export default function Landing() {
             <p className="muted" style={{ marginTop: 10 }}>A live gate on BNB testnet, a shared demo credential and a real proof in your browser.</p>
           </div>
           <div className="row">
-            <Link href="/verify" prefetch={false} className="btn btn--primary">Open the console <span className="arrow">→</span></Link>
+            <Link href="/verify" prefetch={false} className="btn btn--primary">Launch the app <span className="arrow">→</span></Link>
             <a className="btn btn--line" href={`${DEPLOYMENT.explorer}/address/${DEPLOYMENT.contracts.registry}`} target="_blank" rel="noreferrer noopener">View the registry contract ↗</a>
           </div>
         </section>
