@@ -257,14 +257,16 @@ holder.post('/redemptions', async (c) => {
 
 holder.get('/redemptions/:operationId', async (c) => {
   const tokenHash = await sha256Hex(bearer(c));
-  const row = await c.env.DB.prepare(`SELECT id, status, tx_hash, reason, status_token_hash FROM operations WHERE id = ?1 AND kind = 'redeem'`)
+  const row = await c.env.DB.prepare(`SELECT id, status, tx_hash, reason, route, status_token_hash FROM operations WHERE id = ?1 AND kind = 'redeem'`)
     .bind(c.req.param('operationId'))
-    .first<{ id: string; status: string; tx_hash: string | null; reason: string | null; status_token_hash: string | null }>();
+    .first<{ id: string; status: string; tx_hash: string | null; reason: string | null; route: string | null; status_token_hash: string | null }>();
   if (!row || !row.status_token_hash || !sameDigest(row.status_token_hash, tokenHash)) throw new ApiError('NOT_FOUND');
   return ok(c, {
     operationId: row.id,
     status: row.status,
     ...(row.tx_hash ? { txHash: row.tx_hash } : {}),
+    // How the relayer's calls for this transaction reached the chain.
+    ...(row.route ? { route: row.route } : {}),
     ...(row.reason ? { reason: row.reason } : {})
   });
 });

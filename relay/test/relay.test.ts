@@ -1,0 +1,124 @@
+// The relay's gate and its tunnel supervision, with a stand-in for the Nym thread. Routing itself
+// is proven against the deployed relay, not here.
+import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { encodeFunctionData, type Hex } from 'viem';
+import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { CONTRACTS, RELAYER } from '../src/config.ts';
+import { createHandler } from '../src/handler.ts';
+import { allowed, isRelayerTransaction } from '../src/policy.ts';
+import { createTunnel, type TunnelThread } from '../src/tunnel.ts';
+
+const TOKEN = 'a'.repeat(64);
+const sent: string[] = [];
+let fail = false;
+let base = '';
+const server = createServer(
+  createHandler({
+    tokenSha256: createHash('sha256').update(TOKEN).digest('hex'),
+    send: async (body) => {
+      if (fail) throw new Error('down');
+      sent.push(body);
+      return JSON.stringify({ jsonrpc: '2.0', id: 1, result: '0x61' });
+    }
+  })
+);
+
+const post = (body: unknown, token = TOKEN) =>
+  fetch(`${base}/rpc`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+const rpc = (method: string, params: unknown[] = []) => ({ jsonrpc: '2.0', id: 1, method, params });
+
+beforeAll(async () => {
+  await new Promise<void>((resolve) => server.listen(0, resolve));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+afterAll(() => void server.close());
+
+describe('relay', () => {
+  const data = encodeFunctionData({ abi: [{ type: 'function', name: 'x', inputs: [], outputs: [], stateMutability: 'view' }], functionName: 'x' });
+
+  it('refuses without the token and forwards nothing', async () => {
+    expect((await post(rpc('eth_chainId'), 'b'.repeat(64))).status).toBe(401);
+    expect((await fetch(`${base}/rpc`, { method: 'POST', body: '{}' })).status).toBe(401);
+    expect(sent).toHaveLength(0);
+  });
+
+  it('forwards only what the relayer needs', async () => {
+    expect((await post(rpc('eth_chainId'))).status).toBe(200);
+    expect((await post(rpc('eth_call', [{ from: RELAYER, to: CONTRACTS.actionGate, data }, 'latest']))).status).toBe(200);
+    for (const request of [
+      rpc('eth_getLogs', [{}]),
+      rpc('personal_sign', ['0x', RELAYER]),
+      rpc('eth_call', [{ to: RELAYER, data }, 'latest']),
+      rpc('eth_getBalance', [CONTRACTS.registry, 'latest']),
+      rpc('eth_sendRawTransaction', ['0x1234']),
+      rpc('__proto__')
+    ]) {
+      expect((await post(request)).status, request.method).toBe(403);
+    }
+    expect((await post({ ...rpc('eth_chainId'), extra: 1 })).status).toBe(400);
+    expect(sent).toHaveLength(2);
+  });
+
+  it('accepts a broadcast only if the relayer signed it for a Saesame contract on testnet', async () => {
+    // A stranger's key signs exactly what the relayer would: refused on the recovered sender.
+    const stranger = privateKeyToAccount(generatePrivateKey());
+    const raw = (await stranger.signTransaction({ chainId: 97, type: 'legacy', to: CONTRACTS.actionGate, gas: 100_000n, gasPrice: 100_000_000n, nonce: 0, value: 0n })) as Hex;
+    expect(await isRelayerTransaction(raw)).toBe(false);
+    expect(await allowed({ jsonrpc: '2.0', id: 1, method: 'eth_sendRawTransaction', params: [raw] })).toBe(false);
+  });
+
+  it('answers 502 and sends nothing another way when the tunnel fails', async () => {
+    fail = true;
+    const response = await post(rpc('eth_chainId'));
+    expect(response.status).toBe(502);
+    expect(await response.text()).toContain('Nothing was sent by any other route');
+    fail = false;
+  });
+});
+
+describe('tunnel supervision', () => {
+  function fakeThreads(behaviour: Array<'answer' | 'error' | 'silent'>) {
+    const made: Array<{ terminated: boolean }> = [];
+    const spawn = (): TunnelThread => {
+      const kind = behaviour[made.length] ?? 'answer';
+      const state = { terminated: false };
+      made.push(state);
+      let listener: (reply: { n: number; text?: string; error?: string }) => void = () => {};
+      return {
+        postMessage: ({ n, body }) => {
+          if (kind !== 'silent') queueMicrotask(() => listener(kind === 'answer' ? { n, text: `ok:${body}` } : { n, error: 'TUNNEL_UNAVAILABLE' }));
+        },
+        on: (event: string, handler: never) => {
+          if (event === 'message') listener = handler;
+        },
+        terminate: () => void (state.terminated = true)
+      };
+    };
+    return { made, spawn };
+  }
+
+  it('keeps one tunnel while it works', async () => {
+    const { made, spawn } = fakeThreads([]);
+    const send = createTunnel(spawn);
+    expect(await send('a')).toBe('ok:a');
+    expect(await send('b')).toBe('ok:b');
+    expect(made).toHaveLength(1);
+  });
+
+  it('replaces a failed or silent tunnel and tries once more', async () => {
+    for (const first of ['error', 'silent'] as const) {
+      const { made, spawn } = fakeThreads([first]);
+      expect(await createTunnel(spawn, 20)('a')).toBe('ok:a');
+      expect(made.map((t) => t.terminated)).toEqual([true, false]);
+    }
+  });
+
+  it('gives up after the second failure', async () => {
+    const { made, spawn } = fakeThreads(['error', 'error']);
+    await expect(createTunnel(spawn)('a')).rejects.toThrow('TUNNEL_UNAVAILABLE');
+    expect(made).toHaveLength(2);
+  });
+});

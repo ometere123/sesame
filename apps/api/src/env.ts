@@ -15,10 +15,16 @@ export interface Env {
   /** The reference library application. Practice publications are granted to it alone. */
   LIBRARY_ORIGIN?: string;
   RELAYER_MAX_GAS_BUDGET_WEI: string;
+  /** How the relayer reaches the chain: 'mixnet' (only through the relay) or 'direct'. */
+  RELAYER_RPC_ROUTE?: string;
+  /** The relay's JSON-RPC address, required for 'mixnet'. */
+  RELAY_URL?: string;
   SCHEDULER_DRIVER: string;
 
   // Secrets
   RELAYER_PRIVATE_KEY?: string;
+  /** Bearer token the relay requires. */
+  RELAY_TOKEN?: string;
   ISSUER_SIGNING_KEY?: string;
   /** Ed25519 private JWK. */
   CAPABILITY_SIGNING_PRIVATE_KEY?: string;

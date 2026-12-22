@@ -1,0 +1,56 @@
+/** Sends through the tunnel thread, replacing the thread and trying once more if it fails. */
+export interface TunnelThread {
+  postMessage(message: { n: number; body: string }): void;
+  on(event: 'message', listener: (reply: { n: number; text?: string; error?: string }) => void): unknown;
+  on(event: 'error' | 'exit', listener: () => void): unknown;
+  terminate(): unknown;
+}
+
+export function createTunnel(spawn: () => TunnelThread, attemptMs = 50_000) {
+  interface Live {
+    thread: TunnelThread;
+    waiting: Map<number, (reply: { text?: string; error?: string }) => void>;
+  }
+  let live: Live | undefined;
+  let counter = 0;
+
+  function retire(dead: Live): void {
+    if (live === dead) live = undefined;
+    for (const answer of dead.waiting.values()) answer({ error: 'CLOSED' });
+    dead.waiting.clear();
+    void dead.thread.terminate();
+  }
+
+  function start(): Live {
+    const next: Live = { thread: spawn(), waiting: new Map() };
+    next.thread.on('message', (reply) => next.waiting.get(reply.n)?.(reply));
+    next.thread.on('error', () => retire(next));
+    next.thread.on('exit', () => retire(next));
+    return next;
+  }
+
+  function attempt(body: string): Promise<string> {
+    const current = (live ??= start());
+    const n = ++counter;
+    return new Promise<string>((resolve, reject) => {
+      const done = (reply: { text?: string; error?: string }) => {
+        clearTimeout(timer);
+        current.waiting.delete(n);
+        if (reply.text !== undefined) resolve(reply.text);
+        else {
+          retire(current);
+          reject(new Error(reply.error ?? 'FAILED'));
+        }
+      };
+      const timer = setTimeout(() => done({ error: 'TIMEOUT' }), attemptMs);
+      current.waiting.set(n, done);
+      current.thread.postMessage({ n, body });
+    });
+  }
+
+  /**
+   * Sending the same request twice is safe here: reads change nothing, and a signed transaction
+   * is one transaction however often it is sent.
+   */
+  return (body: string): Promise<string> => attempt(body).catch(() => attempt(body));
+}

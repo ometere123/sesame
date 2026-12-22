@@ -6,7 +6,7 @@
 import { Hono } from 'hono';
 import { CHAIN_ID } from '@saesame/types';
 import { capabilityPublicJwk } from './capability.ts';
-import { assertDeploymentIdentity, contractsOf, rpc } from './chain.ts';
+import { assertDeploymentIdentity, contractsOf, rpc, relayerRoute } from './chain.ts';
 import { demo } from './demo.ts';
 import { ApiError, randomHex, sameDigest, sha256Hex, type Env, type JobMessage } from './env.ts';
 import { holder } from './holder.ts';
@@ -47,6 +47,7 @@ app.get('/v1/health', async (c) => {
     chain,
     contracts: safely(() => contractsOf(c.env)),
     relayer: safely(() => relayerAddress(c.env)),
+    relayerRoute: safely(() => relayerRoute(c.env)),
     issuer: safely(() => issuerAddress(c.env)),
     capabilityKey: safely(() => capabilityPublicJwk(c.env)),
     adminConfigured: Boolean(c.env.ADMIN_AUTH_SECRET),

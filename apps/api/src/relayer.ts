@@ -9,14 +9,14 @@
  *  - Proof material is deleted as soon as the operation reaches a terminal state.
  */
 import {
-  BaseError, ContractFunctionRevertedError, encodeFunctionData, keccak256, parseEventLogs,
+  BaseError, decodeErrorResult, encodeFunctionData, keccak256, parseEventLogs,
   type Address, type Hex, type PublicClient
 } from 'viem';
 import { privateKeyToAccount, type PrivateKeyAccount } from 'viem/accounts';
 import { secp256k1 } from '@noble/curves/secp256k1';
 import { actionGateAbi, gateRegistryAbi } from '@saesame/contracts';
 import { actionGateDomain, actionGateTypes, CHAIN_ID, registryDomain, registryTypes, type ErrorCode, type RedemptionStatus } from '@saesame/types';
-import { assertDeploymentIdentity, contractsOf, rpc } from './chain.ts';
+import { assertDeploymentIdentity, contractsOf, relayerRoute, relayerRpc } from './chain.ts';
 import { ApiError, now, randomHex, type Env } from './env.ts';
 
 export type OperationKind = 'create_gate' | 'register_action' | 'advance_root' | 'set_paused' | 'redeem';
@@ -35,6 +35,7 @@ export interface OperationRow {
   tx_hash: string | null;
   tx_nonce: number | null;
   raw_tx: string | null;
+  route: string | null;
   reserved_wei: string | null;
   spent_wei: string | null;
   reason: string | null;
@@ -121,12 +122,31 @@ const REVERT_REASONS: Record<string, ErrorCode> = {
   ActionClosed: 'ACTION_CLOSED',
   CapacityReached: 'CAPACITY_REACHED'
 };
+const REVERT_ABI = [...gateRegistryAbi, ...actionGateAbi].filter((item) => item.type === 'error');
 
+/**
+ * Names why a simulation reverted, or null if it did not revert. A plain call reports only the
+ * revert data, so the error name is decoded from that with the two contracts' ABIs.
+ */
 function revertReason(error: unknown): ErrorCode | 'REVERTED' | null {
   if (!(error instanceof BaseError)) return null;
-  const revert = error.walk((e) => e instanceof ContractFunctionRevertedError || (e as { name?: string }).name === 'CallExecutionError');
-  if (revert instanceof ContractFunctionRevertedError) return REVERT_REASONS[revert.data?.errorName ?? ''] ?? 'REVERTED';
+  const carrier = error.walk((e) => hexData(e) !== null);
+  const data = carrier ? hexData(carrier) : null;
+  if (data) {
+    try {
+      return REVERT_REASONS[decodeErrorResult({ abi: REVERT_ABI, data }).errorName] ?? 'REVERTED';
+    } catch {
+      return 'REVERTED';
+    }
+  }
   return /revert/i.test(error.message) ? 'REVERTED' : null;
+}
+
+/** Revert data as nodes hand it over: on the error itself, or one level down. */
+function hexData(error: unknown): Hex | null {
+  const data = (error as { data?: unknown }).data;
+  const value = typeof data === 'string' ? data : (data as { data?: unknown } | undefined)?.data;
+  return typeof value === 'string' && /^0x[0-9a-fA-F]{8,}$/.test(value) ? (value as Hex) : null;
 }
 
 async function buildCall(env: Env, client: PublicClient, op: OperationRow): Promise<{ to: Address; data: Hex }> {
@@ -300,9 +320,9 @@ async function submit(env: Env, client: PublicClient, op: OperationRow): Promise
   const nonce = Math.max(pending, (handedOut?.n ?? -1) + 1);
   const raw = await relayer.signTransaction({ chainId: CHAIN_ID, type: 'legacy', to: call.to, data: call.data, gas: gasLimit, gasPrice, nonce, value: 0n });
   const stored = await env.DB.prepare(
-    `UPDATE operations SET status = 'submitted', tx_hash = ?2, tx_nonce = ?3, raw_tx = ?4, reserved_wei = ?5, attempts = attempts + 1, updated_at = ?6 WHERE id = ?1 AND status = 'queued'`
+    `UPDATE operations SET status = 'submitted', tx_hash = ?2, tx_nonce = ?3, raw_tx = ?4, reserved_wei = ?5, attempts = attempts + 1, updated_at = ?6, route = ?7 WHERE id = ?1 AND status = 'queued'`
   )
-    .bind(op.id, keccak256(raw), nonce, raw, reserved.toString(), now())
+    .bind(op.id, keccak256(raw), nonce, raw, reserved.toString(), now(), relayerRoute(env))
     .run();
   // Another worker took this operation after our lease ran out. Its transaction is the one on record.
   if (stored.meta.changes !== 1) return;
@@ -320,7 +340,8 @@ async function submit(env: Env, client: PublicClient, op: OperationRow): Promise
 export async function pump(env: Env): Promise<'idle' | 'open' | 'busy'> {
   const holder = randomHex(16);
   const at = now();
-  const lock = await env.DB.prepare('UPDATE relayer_lock SET holder = ?1, expires_at = ?2 WHERE id = 1 AND expires_at < ?3').bind(holder, at + 45, at).run();
+  // Long enough for a submission through the mixnet; released as soon as this call ends.
+  const lock = await env.DB.prepare('UPDATE relayer_lock SET holder = ?1, expires_at = ?2 WHERE id = 1 AND expires_at < ?3').bind(holder, at + 180, at).run();
   if (lock.meta.changes !== 1) return 'busy';
   try {
     const inFlight = (await env.DB.prepare(`SELECT * FROM operations WHERE status IN ('submitted','reconciling') ORDER BY updated_at, seq`).all<OperationRow>()).results;
@@ -335,7 +356,7 @@ export async function pump(env: Env): Promise<'idle' | 'open' | 'busy'> {
           ).first<OperationRow>()
         : null;
     if (!next && inFlight.length === 0) return 'idle';
-    const client = rpc(env);
+    const client = relayerRpc(env);
     await assertDeploymentIdentity(env, client);
     if (next) await submit(env, client, next);
     for (const op of inFlight.slice(0, RECONCILES_PER_PUMP)) await reconcile(env, client, op);

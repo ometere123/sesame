@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - relay
 # Build scripts are allowed only for these reviewed packages.
 onlyBuiltDependencies:
   - esbuild

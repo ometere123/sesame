@@ -7,10 +7,10 @@ const bannedGlobals = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].ma
 }));
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/.next/**', '**/next-env.d.ts', '**/node_modules/**', '**/out/**', '**/cache/**', '**/.wrangler/**'] },
+  { ignores: ['**/dist/**', '**/.next/**', '**/next-env.d.ts', '**/node_modules/**', '**/out/**', '**/cache/**', '**/.wrangler/**', '**/.vercel/**'] },
   ...tseslint.configs.recommended,
   {
-    files: ['packages/sdk/src/**/*.{ts,tsx}', 'packages/proofs/src/**/*.ts', 'apps/web/src/**/*.{ts,tsx}', 'examples/external-host/src/**/*.{ts,tsx}'],
+    files: ['packages/sdk/src/**/*.{ts,tsx}', 'packages/proofs/src/**/*.ts', 'apps/web/src/**/*.{ts,tsx}', 'examples/external-host/src/**/*.{ts,tsx}', 'relay/src/**/*.ts'],
     ignores: ['**/*.test.ts'],
     rules: {
       'no-restricted-globals': ['error', ...bannedGlobals],

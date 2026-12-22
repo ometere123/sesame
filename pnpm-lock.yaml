@@ -233,6 +233,22 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  relay:
+    dependencies:
+      '@saesame/nym-transport':
+        specifier: workspace:*
+        version: link:../packages/nym-transport
+      viem:
+        specifier: 2.58.15
+        version: 2.58.15(typescript@5.9.3)(zod@4.6.7)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
+
 packages:
 
   '@adraffy/ens-normalize@1.10.1':

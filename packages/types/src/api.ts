@@ -130,6 +130,8 @@ export interface RedemptionView {
   status: RedemptionStatus;
   txHash?: `0x${string}`;
   reason?: ErrorCode;
+  /** How the relayer reached the chain: through the Nym mixnet, or directly. */
+  route?: 'mixnet' | 'direct';
 }
 
 export { address };

@@ -12,6 +12,7 @@ import {
   type ChallengeView, type GateView, type GrantView, type MembershipProof,
   SNARK_SCALAR_FIELD
 } from '../../packages/types/src/index.ts';
+import { createPolicy, rpcRequest } from '../../relay/src/policy.ts';
 import { ARTIFACTS, type LocalChain } from './support/chain.ts';
 import { APP, CONSUMER, hex, sha256, startStack, type Stack } from './support/stack.ts';
 
@@ -375,5 +376,78 @@ describe('Worker lifecycle', () => {
     expect((await call('GET', `/v1/gates/${gateId}`)).status).toBe(503);
     expect((await challenge()).code).toBe('CHAIN_UNAVAILABLE');
     await mf.setOptions(convertV4MiniflareOptions(options));
+  });
+});
+
+describe('a redemption somebody else sends first', () => {
+  it('reports confirmed, at no gas cost, when a copy of the proof lands before the relayer', async () => {
+    const token = hex(32);
+    const request = await redemption(secrets[11]!, token);
+    // Hold the relayer while someone else sends the same calldata straight to the contract.
+    await (await db()).prepare('UPDATE relayer_lock SET expires_at = ?1 WHERE id = 1').bind(Math.floor(Date.now() / 1000) + 600).run();
+    const queued = await call<{ operationId: string }>('POST', '/v1/redemptions', { body: request });
+    const points = request.points.map(BigInt) as [bigint, bigint, bigint, bigint, bigint, bigint, bigint, bigint];
+    const sent = await chain.wallet.writeContract({ address: chain.actionGate, abi: actionGateAbi, functionName: 'redeem', args: [gateId, actionId, BigInt(request.epoch), BigInt(request.nullifier), request.ticketCommitment, points] });
+    await chain.publicClient.waitForTransactionReceipt({ hash: sent });
+    await (await db()).prepare('UPDATE relayer_lock SET holder = NULL, expires_at = 0 WHERE id = 1').run();
+    await drain();
+    const status = await call<{ status: string; reason?: string; txHash?: Hex }>('GET', `/v1/redemptions/${queued.data.operationId}`, { token });
+    expect(status.data).toEqual({ operationId: queued.data.operationId, status: 'confirmed' });
+  });
+});
+
+describe('the relayer through the relay (RELAYER_RPC_ROUTE=mixnet)', () => {
+  const RELAY_URL = 'https://relay.saesame.test/rpc';
+  const RELAY_TOKEN = hex(32);
+  const carried: string[] = [];
+  const refused: string[] = [];
+  let up = true;
+
+  // Stands where the deployed relay stands, applying its real request policy to what viem sends,
+  // then forwarding to the local chain. The Nym hop itself is proven on the deployed relay.
+  async function relay(request: Request): Promise<Response> {
+    if (request.url !== RELAY_URL) return fetch(request.url, { method: request.method, headers: { 'content-type': 'application/json' }, body: await request.text() }) as never;
+    if (request.headers.get('authorization') !== `Bearer ${RELAY_TOKEN}`) return new Response('unauthorized', { status: 401 }) as never;
+    if (!up) return new Response('down', { status: 502 }) as never;
+    const parsed = rpcRequest.parse(await request.json());
+    const policy = createPolicy({ relayer: privateKeyToAccount(relayerKey as Hex).address, contracts: { registry: chain.registry, actionGate: chain.actionGate, verifier: chain.verifier } });
+    if (!(await policy.allowed(parsed))) {
+      refused.push(parsed.method);
+      return new Response('refused', { status: 403 }) as never;
+    }
+    carried.push(parsed.method);
+    const answer = await fetch(chain.url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(parsed) });
+    return new Response(await answer.text(), { headers: { 'content-type': 'application/json' } }) as never;
+  }
+
+  beforeAll(async () => {
+    await mf.setOptions(convertV4MiniflareOptions({ ...options, outboundService: relay as never, bindings: { ...options.bindings, RELAYER_RPC_ROUTE: 'mixnet', RELAY_URL, RELAY_TOKEN } }));
+  });
+
+  const token = hex(32);
+  let operationId = '';
+
+  it('waits, and sends nothing another way, while the relay is down', async () => {
+    up = false;
+    const queued = await call<{ operationId: string }>('POST', '/v1/redemptions', { body: await redemption(secrets[12]!, token) });
+    expect(queued.status).toBe(202);
+    operationId = queued.data.operationId;
+    const nonce = await chain.publicClient.getTransactionCount({ address: privateKeyToAccount(relayerKey as Hex).address });
+    await expect(drain()).rejects.toThrow('did not settle');
+    expect((await call<{ status: string }>('GET', `/v1/redemptions/${operationId}`, { token })).data.status).toBe('queued');
+    expect(await chain.publicClient.getTransactionCount({ address: privateKeyToAccount(relayerKey as Hex).address })).toBe(nonce);
+  });
+
+  it('carries every relayer call once it is back, and records the route', async () => {
+    up = true;
+    await drain();
+    const status = await call<{ status: string; route: string }>('GET', `/v1/redemptions/${operationId}`, { token });
+    expect(status.data).toMatchObject({ status: 'confirmed', route: 'mixnet' });
+    expect(refused).toEqual([]);
+    for (const method of ['eth_call', 'eth_estimateGas', 'eth_gasPrice', 'eth_getTransactionCount', 'eth_sendRawTransaction', 'eth_getTransactionReceipt', 'eth_getBlockByNumber']) {
+      expect(carried, method).toContain(method);
+    }
+    const health = await call<{ relayerRoute: string }>('GET', '/v1/health');
+    expect(health.data.relayerRoute).toBe('mixnet');
   });
 });

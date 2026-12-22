@@ -30,6 +30,33 @@ export function rpc(env: Env): PublicClient {
   });
 }
 
+export type RelayerRoute = 'mixnet' | 'direct';
+
+export function relayerRoute(env: Env): RelayerRoute {
+  const route = env.RELAYER_RPC_ROUTE || 'direct';
+  // A misspelt setting must not quietly become the direct route.
+  if (route !== 'mixnet' && route !== 'direct') throw new ApiError('NOT_CONFIGURED');
+  return route;
+}
+
+/**
+ * The relayer's connection to the chain: everything between simulating a transaction and seeing
+ * it final. With 'mixnet' it goes to the relay, which carries it through Nym. There is no
+ * fallback: if the relay or the tunnel is down, operations wait.
+ *
+ * Reads that decide who gets access do not use this; they read the RPC themselves (`rpc`).
+ */
+export function relayerRpc(env: Env): PublicClient {
+  if (relayerRoute(env) === 'direct') return rpc(env);
+  if (!env.RELAY_URL?.startsWith('https://') || !env.RELAY_TOKEN) throw new ApiError('NOT_CONFIGURED');
+  return createPublicClient({
+    chain: bscTestnet,
+    // The relay retries through a fresh tunnel itself, so a long wait and no retry here.
+    transport: http(env.RELAY_URL, { timeout: 110_000, retryCount: 0, fetchOptions: { headers: { authorization: `Bearer ${env.RELAY_TOKEN}` } } }),
+    batch: { multicall: false }
+  });
+}
+
 /** Wraps RPC failures so callers cannot confuse "unreachable" with "false". */
 export async function read<T>(work: Promise<T>): Promise<T> {
   try {
