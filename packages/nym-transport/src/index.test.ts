@@ -1,7 +1,10 @@
 // Policy tests for the transport. The driver here is a TEST DOUBLE: these tests
 // say nothing about real mixnet routing (see tests/routing for that).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPrivacyTransport, TransportError, type MixDriver } from './index.ts';
+import { createPrivacyTransport, nymMixDriver, TransportError, type MixDriver } from './index.ts';
+
+const sdkSetup = vi.hoisted(() => vi.fn(async (_options: { clientId?: string }) => {}));
+vi.mock('@nymproject/mix-fetch', () => ({ setupMixTunnel: sdkSetup, mixFetch: vi.fn() }));
 
 function double(overrides: Partial<MixDriver> = {}): MixDriver & { calls: string[] } {
   const calls: string[] = [];
@@ -171,5 +174,29 @@ describe('privacyFetch fail-closed policy', () => {
     await t.connect();
     await t.privacyFetch(`${ORIGIN}/v1/secret-path?q=1`, { headers: { authorization: 'Bearer token' } });
     expect(events.join()).not.toMatch(/secret-path|Bearer|q=1/);
+  });
+});
+
+describe('Nym client identity', () => {
+  it('is new for every connection, and stores left by closed pages are deleted', async () => {
+    const deleted: string[] = [];
+    const held: Array<{ name: string }> = [{ name: 'saesame-other-tab' }];
+    vi.stubGlobal('navigator', {
+      locks: {
+        request: (name: string, work: () => Promise<unknown>) => (held.push({ name }), work(), new Promise(() => {})),
+        query: async () => ({ held })
+      }
+    });
+    vi.stubGlobal('indexedDB', {
+      databases: async () => ['smolmix-wasm', 'saesame-gone', 'saesame-other-tab'].map((owner) => ({ name: `wasm-client-storage-${owner}` })).concat({ name: 'someone-elses' }),
+      deleteDatabase: (name: string) => deleted.push(name)
+    });
+    const driver = nymMixDriver();
+    await driver.setup({ connectTimeoutMs: 1000 });
+    await driver.setup({ connectTimeoutMs: 1000 });
+    const [first, second] = sdkSetup.mock.calls.map(([options]) => options.clientId!);
+    expect(first).toMatch(/^saesame-[0-9a-f]{16}$/);
+    expect(second).not.toBe(first);
+    expect([...new Set(deleted)]).toEqual(['wasm-client-storage-smolmix-wasm', 'wasm-client-storage-saesame-gone']);
   });
 });

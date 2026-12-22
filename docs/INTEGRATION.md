@@ -18,7 +18,7 @@ The developer portal is the maintained reference: https://saesame.vercel.app/dev
 npm install @saesame/sdk
 ```
 
-Published at [npmjs.com/package/@saesame/sdk](https://www.npmjs.com/package/@saesame/sdk) (0.2.0, testnet).
+Published at [npmjs.com/package/@saesame/sdk](https://www.npmjs.com/package/@saesame/sdk) (0.2.1, testnet).
 
 Copy the two circuit files from the package's `artifacts/` folder to your static hosting.
 

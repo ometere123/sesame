@@ -12,7 +12,7 @@ The SDK gives your application the same client the Saesame app uses: strict Nym 
 npm install @saesame/sdk
 ```
 
-[`@saesame/sdk`](https://www.npmjs.com/package/@saesame/sdk) is an ES module with TypeScript declarations. Version 0.2.0 is the current testnet release.
+[`@saesame/sdk`](https://www.npmjs.com/package/@saesame/sdk) is an ES module with TypeScript declarations. Version 0.2.1 is the current testnet release.
 
 ## Host the circuit files
 

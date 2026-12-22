@@ -4,6 +4,10 @@ group: Help
 order: 43
 summary: What changed in each release.
 ---
+## 0.2.1 — testnet
+
+- Every page load uses a new Nym identity and gateway. A reload now really can reach a different gateway, and visits are not linked at the entry gateway.
+
 ## 0.2.0 — testnet
 
 - The SDK is published to npm as `@saesame/sdk`.

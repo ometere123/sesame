@@ -4,6 +4,10 @@ group: Changelog
 order: 90
 summary: Changes to the HTTP API, SDK and contracts.
 ---
+## v1 · SDK 0.2.1
+
+- The transport gives the Nym client a new identity on every page load and deletes earlier client stores. No API change.
+
 ## v1 · SDK 0.2.0
 
 - First release on npm as `@saesame/sdk`.

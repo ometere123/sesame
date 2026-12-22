@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- A new Nym identity for every page load, with earlier stores deleted. Before, the browser kept one identity and gateway: an entry gateway could link visits, and a gateway that carried nothing was chosen again after every reload.
+
 ## 0.2.0
 
 First release on npm.

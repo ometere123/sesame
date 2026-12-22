@@ -1,6 +1,6 @@
 {
   "name": "@saesame/sdk",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Saesame: prove eligibility to a gate without revealing which member you are, over the Nym mixnet.",
   "license": "MIT",
   "homepage": "https://saesame.vercel.app/developers",

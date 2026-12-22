@@ -10,7 +10,7 @@ under `evidence/public/`; the criterion-by-criterion result is in [docs/ACCEPTAN
 | Contracts on BNB testnet (registry, one-use action, verifier) | Deployed, source verified on Sourcify |
 | Gate service on Cloudflare (D1, R2, Queues, external scheduler) | Deployed |
 | Application: holder flows, issuer console, guided demo, evidence, documentation, developer portal | https://saesame.vercel.app |
-| SDK | [`@saesame/sdk@0.2.0`](https://www.npmjs.com/package/@saesame/sdk) on npm |
+| SDK | [`@saesame/sdk@0.2.1`](https://www.npmjs.com/package/@saesame/sdk) on npm |
 | Reference consumer, own origin and server | https://saesame-consumer.vercel.app |
 | Routing report, comparison, preflight, submission drafts | In `docs/` |
 

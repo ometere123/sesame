@@ -110,13 +110,44 @@ export interface PrivacyTransport {
 
 const FORBIDDEN_HEADERS = new Set(['cookie', 'referer', 'origin', 'x-forwarded-for']);
 
+const CLIENT_PREFIX = 'saesame-';
+const STORE_PREFIX = 'wasm-client-storage-';
+
+/**
+ * A new Nym identity for every page load. Left alone, the SDK keeps one identity and gateway in the
+ * browser under a fixed name: the entry gateway could then link a person's visits, and a gateway that
+ * carries nothing would be chosen again after every reload. Stores left by earlier pages are deleted;
+ * a lock held for the life of the page keeps other tabs from deleting this one.
+ */
+async function freshClientId(): Promise<string> {
+  const id = CLIENT_PREFIX + Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
+  const locks = globalThis.navigator?.locks;
+  if (!locks || typeof indexedDB === 'undefined') return id;
+  try {
+    await new Promise<void>((held, refused) => {
+      locks.request(id, () => (held(), new Promise<never>(() => {}))).catch(refused);
+    });
+    const live = new Set((await locks.query()).held?.map((lock) => lock.name));
+    for (const { name } of await indexedDB.databases()) {
+      if (!name?.startsWith(STORE_PREFIX)) continue;
+      const owner = name.slice(STORE_PREFIX.length);
+      // `smolmix-wasm` is the SDK's fixed default, left by earlier releases.
+      if (owner === 'smolmix-wasm' || (owner.startsWith(CLIENT_PREFIX) && !live.has(owner))) indexedDB.deleteDatabase(name);
+    }
+  } catch {
+    // Tidying up is best effort. The identity is new either way.
+  }
+  return id;
+}
+
 /** Loads the Nym SDK lazily so the 18 MB wasm chunk is split from the shell. */
 export function nymMixDriver(): MixDriver {
   const load = () => import('@nymproject/mix-fetch');
   return {
     async setup({ connectTimeoutMs, preferredIpr }) {
       const sdk = await load();
-      await sdk.setupMixTunnel({ connectTimeoutMs, forceTls: true, maxRedirects: 0, ...(preferredIpr ? { preferredIpr } : {}) });
+      const clientId = await freshClientId();
+      await sdk.setupMixTunnel({ clientId, connectTimeoutMs, forceTls: true, maxRedirects: 0, ...(preferredIpr ? { preferredIpr } : {}) });
     },
     async fetch(url, init) {
       const sdk = await load();
