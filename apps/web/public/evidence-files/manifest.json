@@ -1,7 +1,7 @@
 {
  "kind": "saesame.evidence.manifest",
- "generatedAt": "2026-12-22T00:56:45.297Z",
- "commit": "d4f0a498dde450247cb2c204a7d614cb8c3534ad",
+ "generatedAt": "2026-12-22T00:58:01.098Z",
+ "commit": "101e4e7102c3dd1dbc56bfb826aec547054d66d7",
  "files": [
   {
    "name": "bypass.json",
@@ -16,12 +16,12 @@
   {
    "name": "chain.json",
    "bytes": 4780,
-   "sha256": "77482cbfb3ed1539c3f715820bbf56c0e30daf7ab35bc56da07f56deef75111c",
+   "sha256": "6b77d05813eef12e2d3d66e4df1ab29eee3766668a2412a36d63fa0754eb40c2",
    "kind": "saesame.chain",
    "status": null,
    "commit": null,
    "runUrl": null,
-   "recordedAt": "2026-12-22T00:56:45.296Z"
+   "recordedAt": "2026-12-22T00:58:01.098Z"
   },
   {
    "name": "e2e-consumer.json",
@@ -105,13 +105,13 @@
   },
   {
    "name": "tests.json",
-   "bytes": 14268,
-   "sha256": "22255cc6f0955248b07ba429e37273929a5bff4194f15198985b7658aa19bf45",
+   "bytes": 14267,
+   "sha256": "b69dc92561eabd7f91f1447c8bd40324faa51594a486b37ff9dd1000c22393f9",
    "kind": "saesame.tests",
    "status": "passed",
-   "commit": "d4f0a498dde450247cb2c204a7d614cb8c3534ad",
+   "commit": "101e4e7102c3dd1dbc56bfb826aec547054d66d7",
    "runUrl": null,
-   "recordedAt": "2026-12-22T00:53:34.005Z"
+   "recordedAt": "2026-12-22T00:57:28.697Z"
   },
   {
    "name": "worker-cpu.json",
