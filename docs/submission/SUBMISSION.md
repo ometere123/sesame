@@ -8,7 +8,7 @@ Saesame. Prove access. Conceal the trail.
 
 ## One line
 
-Verify eligibility without exposing identity: zero-knowledge membership anchored on BNB testnet, with every protected request over the Nym mixnet.
+Prove you are eligible without telling the service who you are or where you are: zero-knowledge membership anchored on BNB testnet, with every protected request over the Nym mixnet or not sent.
 
 ## Lead use case
 
@@ -18,7 +18,7 @@ Privacy-preserving access to member-only community resources and benefits withou
 
 Token gates learn a wallet, an address and every visit. Saesame checks only that someone is in the eligible group.
 
-An issuer publishes a group's root on BNB Smart Chain testnet. A member's browser builds a Semaphore proof locally. Chain reads, the challenge, the group download, verification, content and redemption all go through the Nym mixnet, and if the tunnel is not there the request is not sent. A one-use action is enforced by a contract, with a relayer paying gas so the member needs no wallet. Revocation changes the root and takes effect immediately on final state.
+An issuer publishes a group's root on BNB Smart Chain testnet. A member's browser builds a Semaphore proof locally. Chain reads, the challenge, the group download, verification, content and redemption all go through the Nym mixnet, and if the tunnel is not there the request is not sent. A one-use action is enforced by a contract, with a relayer paying gas so the member needs no wallet; the relayer's own chain calls go through Nym too. An application that would rather not trust our service checks the same proof itself, on its server or inside its own contract. Revocation changes the root and takes effect immediately on final state.
 
 It ships as an application, an issuer console, a published SDK ([`@saesame/sdk`](https://www.npmjs.com/package/@saesame/sdk)), a developer portal, and an evidence page with the routing measurements and the bypass attempts.
 
@@ -35,7 +35,7 @@ flowchart LR
   T -->|Nym mixnet only| API[Gate service: Cloudflare Worker, D1, R2]
   T -->|Nym mixnet only| RPC[BNB testnet RPC]
   T -->|Nym mixnet only| APP[Application's own server]
-  API -->|relayer transactions| C[(GateRegistry, ActionGate, SemaphoreVerifier)]
+  API -->|relayer calls, via a relay over Nym| C[(GateRegistry, ActionGate, SemaphoreVerifier)]
   API -->|eth_call at a finalized block| C
   APP -->|reads the gate| C
   RPC --- C
@@ -55,7 +55,7 @@ An adversarial review found that a login scope could let the service link two vi
 
 ## A judge's path
 
-Either open Field Library with a reviewer link and follow Join, Shelf, Desk, Events and Card; or open the demo link (a reviewer pass, if given, uses reserved capacity), connect, and run the eleven steps: join a fictional community of twenty, prove membership, read, claim once, be refused a second time, refuse an outsider, remove yourself, and watch the old access stop. Nothing needs a wallet or an account.
+Either open Field Library with a reviewer link and follow Join, Shelf, Desk, Events and Card; or open the demo link (a reviewer pass, if given, uses reserved capacity) and press **Run every step for me**: join a fictional community of twenty, prove membership, read, claim once, be refused a second time, refuse an outsider, remove yourself, and watch the old access stop. Nothing needs a wallet or an account.
 
 ## What each part contributes, and what is outside the model
 
@@ -63,7 +63,7 @@ Semaphore proves membership without naming the member. BNB testnet holds the one
 
 ## Integration
 
-`npm install @saesame/sdk` (0.3.0 or later), copy two circuit files, call `proveAccess`, verify the grant on your server. Field Library does exactly this on its own origin.
+`npm install @saesame/sdk` (0.4.0), copy two circuit files, call `proveAccess`, verify the grant on your server. Field Library does exactly this on its own origin. Or skip the service: check `presentMembership` proofs with `@saesame/sdk/verify`, or inherit `SaesameGated` in a contract.
 
 ## Against what gates use today
 
@@ -73,10 +73,10 @@ A wallet gate and a signed credential with a status list are simpler and faster,
 
 | Criterion | Where to look |
 | --- | --- |
-| Nym traffic coverage | Routing report: the outbound inventory and F1 to F6 |
+| Nym traffic coverage | Routing report: the outbound inventory, F1 to F6, the relayer's calls, and each clearnet exception |
 | Routing report | `docs/ROUTING_REPORT.md`, `evidence/public/`, `/evidence` |
 | End-to-end BNB flow | Field Library and `/demo`; `evidence/public/e2e-consumer.json`, `e2e-demo.json` |
-| BNB integration | `/developers/bnb-chain`; three verified contracts; transactions in `evidence/public/chain.json`; live contract checks in `bnb-live.json` |
+| BNB integration | `/developers/bnb-chain`; four verified contracts, one an example built on `SaesameGated`; transactions in `evidence/public/chain.json`; live contract checks in `bnb-live.json` |
 
 ## Links
 

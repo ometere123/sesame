@@ -1,33 +1,36 @@
 # Three-minute demonstration
 
+One story on the live site: an eligible member proves membership, opens what only members can, claims
+a one-time benefit, is refused a second claim, loses access on removal, and sends nothing once the
+mixnet is gone. Then the evidence for where those requests went.
+
 Automated recordings of the live sites (no narration, waits included) come from two workflows and are
-kept with their runs: `e2e-library` with `record` (Field Library) and `e2e-live` (the guided demo).
+kept with their runs: `e2e-live` (the guided demo) and `e2e-library` with `record` (Field Library).
 The narrated video is not recorded yet.
 
 ## Before recording
 
-- Check `https://saesame-api.delealufejoel.workers.dev/v1/health`.
-- Make reviewer links (`scripts/judge-pass.mjs`, or the Overview page of the issuer console) and open
-  Field Library with one. It uses reserved capacity. Never show the `#pass=` part on screen.
-- Run the journey once end to end. A tunnel can come up through a bad gateway: reload and connect again.
-- Mixnet requests and testnet confirmations take seconds to minutes. Cut the waits and say that you cut them.
+- Check `https://saesame-api.delealufejoel.workers.dev/v1/health`: chain `ok`, relayer route `mixnet`.
+- Run the demo once end to end. A tunnel can come up through a bad gateway: reload and connect again.
+- A full run takes about four minutes, mostly testnet confirmations and tunnel setup. Cut the waits and
+  say on screen that you cut them.
+- A reviewer pass, if used, takes reserved capacity. Never show it on screen.
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00 | Saesame landing page | A token gate learns who you are, where you are and every time you return. Saesame checks only that you belong. |
-| 0:15 | Field Library home, then Connect | A members' library on its own site. It never asks your name. The browser builds a Nym mixnet tunnel first; without it nothing is sent. |
-| 0:30 | Join: get a library card | A secret is made in this browser, and a gate is recorded on BNB testnet with this card among fictional ones. |
-| 0:50 | Shelf: unlock, open a text | The proof is built here. It says a member is asking, not which one. |
-| 1:10 | Desk: check in | The library's own server checks the pass, and reads the membership list from the chain itself. |
-| 1:25 | Events: reserve; open the receipt on BscScan | One place per card, enforced by a contract. A relayer pays the gas, so there is no wallet. |
-| 1:50 | Try a second place; withdraw the card; reopen a text | A second place is refused. Withdrawal publishes a new membership list, and the old pass stops working. |
-| 2:10 | How it works page: direct request, disconnect | A direct request is refused by the browser. Disconnected, nothing is sent. |
-| 2:25 | Evidence page | Direct against Nym, flow by flow, and the attempts to get around it. Say the medians shown there. |
-| 2:40 | BNB Chain page | The chain holds the one list everyone checks and remembers what was used. Semaphore hides which member; Nym hides where they are. |
-| 2:50 | `npm install @saesame/sdk` | Field Library uses only the published package. It is our own reference; no outside team has integrated it yet. |
-| 2:55 | Limitations | Testnet, unaudited, small groups are weak cover. |
+| 0:00 | Landing page, first screen | Get in without saying who you are. The service learns that you qualify. It does not get your name, your wallet or your internet address. |
+| 0:15 | `/demo`, press **Run every step for me** | No wallet and no account. First the browser builds a tunnel through the Nym mixnet. Without it, nothing is sent. |
+| 0:30 | Steps 1 and 2 | A secret is made here. A group of twenty, this one and nineteen fictional others, is recorded on BNB testnet. |
+| 0:45 | Steps 3 and 4 | The proof is built in the browser. It says a member is asking, not which one. Now the members' note opens. |
+| 1:05 | Step 5, open the transaction on BscScan | One ticket, enforced by a contract. A relayer pays the gas and sends it through the mixnet too. |
+| 1:25 | Steps 6 and 7 | A second claim is refused. A stranger cannot even build a proof. |
+| 1:45 | Steps 8 and 9 | The member is removed. A new root goes on chain, and the access that worked a minute ago stops. |
+| 2:05 | Steps 10 and 11 | A direct request is refused by the browser. Disconnected, nothing is sent by any other route. |
+| 2:20 | Evidence page | The same requests with and without the mixnet: a different source address, and the price in time, flow by flow. Say the medians shown there. |
+| 2:40 | `/docs/verify-yourself` | No need to trust our server: your own server or contract can check the proof against the chain. |
+| 2:50 | Limits | Testnet, unaudited. Small groups and timing are weak cover, and the site you load still sees you load it. |
 
-The guided demo at `/demo` shows the same guarantees as eleven labelled checks, and is the faster path
-for a judge who wants every refusal in one place.
+Field Library (https://saesame-consumer.vercel.app) shows the same guarantees as a product on its own
+origin, built only on the published SDK. It is our own reference; no outside team has integrated it.
 
 Do not say: fully anonymous, untraceable, audited, or anything about users or adoption.
