@@ -1,0 +1,20 @@
+# Three-minute demonstration
+
+Prepared, not recorded. Use the guided demo at https://saesame.vercel.app/demo: each step is real, and it creates an isolated gate for the session.
+
+Before recording: check `/v1/health`, run the demo once end to end, and keep the Requests drawer visible. A tunnel can come up through a bad gateway; reload and reconnect if the first request times out. Confirmations take a while: cut the wait and say that it was cut.
+
+| Time | Show | Say |
+| --- | --- | --- |
+| 0:00 | Landing page | A token gate learns who you are, where you are and every time you return. Saesame checks only that you are allowed. |
+| 0:20 | Demo steps 1 and 2 | The browser builds a Nym tunnel. Then it makes a secret and a gate is created on BNB testnet with that member among nineteen fictional ones. |
+| 0:45 | Steps 3 and 4; open a transaction | The proof is built here and checked by the verifier contract. It says a member is asking, not which. The content arrives through the mixnet. |
+| 1:15 | Steps 5 and 6 | One ticket on chain with no wallet. The second attempt is refused by the nullifier. |
+| 1:45 | Step 7 | Someone who is not a member gets nothing. |
+| 1:55 | Steps 8 and 9 | Revoke: a new root on chain. The old grant and a new proof are both refused. |
+| 2:20 | Steps 10 and 11 | A direct request is blocked by the browser. Disconnect, and nothing is sent. |
+| 2:35 | Evidence page | Direct against Nym, flow by flow, with the source address and the bypass attempts. Say the medians shown there. |
+| 2:45 | Developer portal and consumer app | The same SDK in a separate application. Not yet on npm; no outside team has integrated it. |
+| 2:55 | Limitations | Testnet, unaudited, small groups are weak cover. |
+
+Do not say: fully anonymous, untraceable, audited, or anything about users or adoption.
