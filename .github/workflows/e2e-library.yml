@@ -11,6 +11,10 @@ on:
         description: Come in with a reviewer pass (register the published hash while it waits)
         type: boolean
         default: false
+      record:
+        description: Keep a video of the browser with the run
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -49,6 +53,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm exec tsx tests/e2e/consumer.ts
+        env:
+          RECORD: ${{ inputs.record && '1' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

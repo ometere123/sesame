@@ -39,7 +39,8 @@ const report = {
 };
 
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const size = { width: 1280, height: 900 };
+const context = await browser.newContext({ viewport: size, ...(process.env.RECORD ? { recordVideo: { dir: `${SHOTS}/video`, size } } : {}) });
 const page = await context.newPage();
 context.on('request', (r) => {
   if (pass && `${r.url()}${JSON.stringify(r.headers())}${r.postData() ?? ''}`.includes(pass)) report.wire.requestsCarryingThePass += 1;
@@ -223,6 +224,7 @@ try {
   writeFileSync(`evidence/public/e2e-${kind}.json`, `${JSON.stringify(report, null, 2)}\n`);
   if (process.env.GITHUB_ACTIONS) console.log(`::notice title=e2e-${kind}::${JSON.stringify(report).replaceAll('%', '%25')}`);
   else console.log(JSON.stringify(report, null, 2));
+  await context.close();
   await browser.close();
   process.exit(report.status === 'passed' ? 0 : 1);
 }

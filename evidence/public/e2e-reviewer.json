@@ -1,0 +1,55 @@
+{
+  "kind": "saesame.e2e.reviewer",
+  "base": "https://saesame-consumer.vercel.app",
+  "runner": "github-actions",
+  "commit": "0f588c30463dfdbb1a213d62319740352934b6f6",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/51026479726",
+  "startedAt": "2026-12-22T09:50:18.343Z",
+  "finishedAt": "2026-12-22T09:51:55.206Z",
+  "status": "passed",
+  "error": null,
+  "steps": [
+    {
+      "name": "open the library",
+      "ok": true,
+      "ms": 788
+    },
+    {
+      "name": "a reviewer link admits a card into reserved capacity",
+      "ok": true,
+      "ms": 64255
+    },
+    {
+      "name": "prove membership and read a publication",
+      "ok": true,
+      "ms": 22686
+    },
+    {
+      "name": "its own server admits the visit slip",
+      "ok": true,
+      "ms": 7587
+    }
+  ],
+  "tunnelAttempts": 2,
+  "trace": [
+    "F1 Read gate root from BNB testnet · 14.59s",
+    "F2 Fetch gate policy · 0.82s",
+    "F2 Request a one-time challenge · 1.39s",
+    "F3 Download the whole group snapshot · 1.25s",
+    "F4 Verify the proof · 1.95s",
+    "F5 Fetch protected content · 1.47s",
+    "Desk admitted the grant"
+  ],
+  "ticketTx": null,
+  "retries": [],
+  "wire": {
+    "responsesFromProtectedOrigins": 0,
+    "websockets": [
+      "wss://nym-exit.ro-1.silentriver.foo:9001",
+      "wss://nym-exit.jp-2.silentriver.foo:9001"
+    ],
+    "answeredDirectly": [],
+    "pageErrors": [],
+    "requestsCarryingThePass": 0
+  }
+}

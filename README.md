@@ -10,7 +10,7 @@
 | Guided demo (no wallet, about three minutes) | https://saesame.vercel.app/demo |
 | Developer portal | https://saesame.vercel.app/developers |
 | Evidence | https://saesame.vercel.app/evidence |
-| Reference consumer (own origin and server) | https://saesame-consumer.vercel.app |
+| Field Library, an application built on the SDK (own origin and server) | https://saesame-consumer.vercel.app |
 | SDK on npm | https://www.npmjs.com/package/@saesame/sdk |
 | Gate service | https://saesame-api.delealufejoel.workers.dev/v1/health |
 
@@ -18,12 +18,13 @@ Testnet only. Not independently audited. SDK 0.2.1 and earlier had a login-linka
 
 ## What it is
 
-The lead use case is a community: members read protected resources and claim a benefit once each, the organiser can remove a member, and nobody, the organiser's server included, is told which member is at the door. The demo and consumer groups are fictional; no community or company uses it yet.
+The lead use case is a community: members read protected resources and claim a benefit once each, the organiser can remove a member, and nobody, the organiser's server included, is told which member is at the door. The demo and Field Library groups are fictional; no community or company uses it yet.
 
 - **App**: holder onboarding, credential backup and recovery, proofs, protected content, one-use redemption.
 - **Issuer console**: create gates, invite, publish, revoke, pause, edit protected content, watch transactions.
 - **SDK** (`packages/sdk`): the same client the app uses. [`npm install @saesame/sdk`](https://www.npmjs.com/package/@saesame/sdk).
 - **Protocol**: `GateRegistry` and `ActionGate` contracts, the Semaphore verifier, and a gate service that cannot name a holder.
+- **Field Library** (`examples/external-host`): a members' library on its own origin that installs the SDK from npm. A first-party reference, not third-party adoption.
 
 ## BNB testnet deployment (chain 97)
 
@@ -33,7 +34,7 @@ The lead use case is a community: members read protected resources and claim a b
 | ActionGate | [`0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1`](https://testnet.bscscan.com/address/0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1) |
 | SemaphoreVerifier | [`0x00e1e9621b390e9c72262f83546c021af9eb525d`](https://testnet.bscscan.com/address/0x00e1e9621b390e9c72262f83546c021af9eb525d) |
 
-Source is verified on Sourcify. Deployment transactions are in [deployments/bsc-testnet.json](deployments/bsc-testnet.json).
+Source is verified on Sourcify. Deployment transactions are in [deployments/bsc-testnet.json](deployments/bsc-testnet.json). What the chain decides, what it records and how to check it: [BNB Chain integration](https://saesame.vercel.app/developers/bnb-chain).
 
 ## Why these two networks
 
@@ -52,12 +53,14 @@ pnpm lint && pnpm typecheck
 pnpm test               # unit
 pnpm test:integration   # real proofs, real contracts on a local chain, the real Worker in Miniflare
 pnpm contracts:test     # Foundry
+pnpm test:library       # Field Library in a browser against the real Worker and contracts; Nym driver replaced
+pnpm exec tsx scripts/verify-bnb-live.ts  # reads and simulations against the deployed contracts
 pnpm test:external-sdk  # the packed SDK installed outside the monorepo
 pnpm test:routing       # tries to get around the mixnet on the deployed applications
 pnpm evidence:verify    # re-derives the published evidence
 ```
 
-`pnpm test:routing` and `pnpm evidence:verify` need network access. Tests that need a live Nym tunnel run in GitHub Actions (`.github/workflows/routing.yml`, `e2e-live.yml`).
+`pnpm test:routing` and `pnpm evidence:verify` need network access. Tests that need a live Nym tunnel run in GitHub Actions (`.github/workflows/routing.yml`, `e2e-live.yml`, `e2e-library.yml`).
 
 ## Layout
 
@@ -69,7 +72,7 @@ packages/sdk        Holder and issuer clients
 packages/nym-transport  The only network path for protected flows
 packages/proofs     Semaphore adapter
 packages/types      Wire schemas and canonical encodings
-examples            Type-checked samples and the separately deployed consumer
+examples            Type-checked samples and Field Library, deployed separately
 tests               Integration, routing and live browser journeys
 evidence/public     Machine-readable results with a SHA-256 manifest
 ```

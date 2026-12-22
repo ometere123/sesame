@@ -3,64 +3,64 @@
   "device": null,
   "base": "https://saesame.vercel.app",
   "runner": "github-actions",
-  "commit": "52cf7478d0a4146704c06a22dda1827f0e0ff1dc",
-  "runUrl": "https://github.com/ometere123/sesame/actions/runs/50997480052",
-  "startedAt": "2026-12-22T07:14:36.163Z",
-  "finishedAt": "2026-12-22T07:17:04.930Z",
+  "commit": "1efb5dd766d22b8cb02ca575ff3d2741f9226174",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/51024802515",
+  "startedAt": "2026-12-22T09:44:48.455Z",
+  "finishedAt": "2026-12-22T09:47:32.958Z",
   "status": "passed",
   "error": null,
   "session": {
     "kind": "saesame.demo.session",
-    "generatedAt": "2026-12-22T07:17:04.790Z",
+    "generatedAt": "2026-12-22T09:47:32.835Z",
     "network": "BNB Smart Chain testnet (97)",
     "contracts": {
       "registry": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
       "actionGate": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
       "verifier": "0x00e1e9621b390e9c72262f83546c021af9eb525d"
     },
-    "gateId": "0x040c21f6e0ada24d11a96c075ba03ed22b9d0a2fa3ba2a4b5e774dd7c4d6c339",
-    "actionId": "0x3a6db1bcbdcce6882bfef791b2e85a9026dd8514cb34e9389552c35b3f9e8675",
+    "gateId": "0x3909865c58e29bc64a95e7a5386564055f066de4d7525a22b5b5710785baf884",
+    "actionId": "0xab62355b51c51c5fa551419fb6454cd5fd4ce0a46fe3ec07da2aa32ad9b3f0ef",
     "steps": [
       {
         "step": "connect",
         "title": "Connect through Nym",
         "ok": true,
         "summary": "Tunnel ready.",
-        "ms": 13193,
-        "at": "2026-12-22T07:14:50.999Z"
+        "ms": 16700,
+        "at": "2026-12-22T09:45:06.565Z"
       },
       {
         "step": "session",
         "title": "Get a member credential and a gate",
         "ok": true,
         "summary": "Your gate is on chain at epoch 1, with a group of 20.",
-        "ms": 28108,
-        "at": "2026-12-22T07:15:23.322Z"
+        "ms": 29000,
+        "at": "2026-12-22T09:45:39.661Z"
       },
       {
         "step": "prove",
         "title": "Prove you are a member",
         "ok": true,
-        "summary": "Accepted. Access lasts until 7:20:34 AM.",
-        "ms": 7187,
-        "at": "2026-12-22T07:15:34.553Z"
+        "summary": "Accepted. Access lasts until 9:50:50 AM.",
+        "ms": 7210,
+        "at": "2026-12-22T09:45:50.851Z"
       },
       {
         "step": "read",
         "title": "Open the protected content",
         "ok": true,
         "summary": "Content received through the mixnet.",
-        "ms": 1020,
-        "at": "2026-12-22T07:15:39.639Z"
+        "ms": 1276,
+        "at": "2026-12-22T09:45:56.196Z"
       },
       {
         "step": "redeem",
         "title": "Redeem a one-use ticket on chain",
         "ok": true,
         "summary": "Confirmed. Your browser read your ticket back from the contract.",
-        "txHash": "0xda34aa37973d394ef8e58e003da56ee98da394f21dcb5a7c0c400eb1d5f4035d",
-        "ms": 18817,
-        "at": "2026-12-22T07:16:02.566Z"
+        "txHash": "0xb0b5c2a3d5e20587ce79f3ffddcc50c70706ad40fc1625569cd53d9544c37c7e",
+        "ms": 22144,
+        "at": "2026-12-22T09:46:22.324Z"
       },
       {
         "step": "replay",
@@ -68,8 +68,8 @@
         "ok": true,
         "code": "NULLIFIER_USED",
         "summary": "Refused: this credential has already redeemed.",
-        "ms": 6031,
-        "at": "2026-12-22T07:16:12.545Z"
+        "ms": 6040,
+        "at": "2026-12-22T09:46:32.455Z"
       },
       {
         "step": "outsider",
@@ -77,17 +77,17 @@
         "ok": true,
         "code": "REVOKED",
         "summary": "Refused: no proof can be built for a secret outside the group.",
-        "ms": 4406,
-        "at": "2026-12-22T07:16:21.093Z"
+        "ms": 4788,
+        "at": "2026-12-22T09:46:41.344Z"
       },
       {
         "step": "revoke",
         "title": "Revoke your own membership",
         "ok": true,
         "summary": "Revoked. The gate is now at epoch 2.",
-        "txHash": "0x5005e25836ddefab8250fc4d5c9ad3baaa9e35d3701fb99b7d50bc48b7cae9d4",
-        "ms": 18947,
-        "at": "2026-12-22T07:16:44.300Z"
+        "txHash": "0x53fa08e048c47acd24d5c5fd637cc69d9f32b5e68f0db5fd534de50304bbb26c",
+        "ms": 26427,
+        "at": "2026-12-22T09:47:11.599Z"
       },
       {
         "step": "after",
@@ -95,8 +95,8 @@
         "ok": true,
         "code": "REVOKED",
         "summary": "Old grant refused (STALE_ROOT). New proof refused: the credential is no longer in the group.",
-        "ms": 5315,
-        "at": "2026-12-22T07:16:53.368Z"
+        "ms": 5552,
+        "at": "2026-12-22T09:47:21.305Z"
       },
       {
         "step": "direct",
@@ -104,8 +104,8 @@
         "ok": true,
         "code": "CSP",
         "summary": "Refused by the browser before anything left: the service is not in the page’s connect-src.",
-        "ms": 153,
-        "at": "2026-12-22T07:16:57.316Z"
+        "ms": 155,
+        "at": "2026-12-22T09:47:25.481Z"
       },
       {
         "step": "disconnect",
@@ -113,30 +113,30 @@
         "ok": true,
         "code": "TUNNEL_UNAVAILABLE",
         "summary": "Refused: with no tunnel, nothing is sent.",
-        "ms": 13,
-        "at": "2026-12-22T07:17:01.144Z"
+        "ms": 12,
+        "at": "2026-12-22T09:47:29.235Z"
       }
     ],
     "transactions": [
       {
         "kind": "create_gate",
         "status": "confirmed",
-        "txHash": "0xe7aacf925ab5e9a736ffc5516f3699e24a6f0eec964899ac5317a0f086aed808"
+        "txHash": "0x25d302919603087847e98c7a7a2c6a5109f34504f3435f9a9e9ddf1a2f6cf5f4"
       },
       {
         "kind": "register_action",
         "status": "confirmed",
-        "txHash": "0xa7deb5851a1b615458a32993b3064d6d32b8dddf8ee498ac4dff57f46b92008c"
+        "txHash": "0x6e8d1a7130f50c5254e5451703993294278001b43e82a26ecf97734d4d114a9d"
       },
       {
         "kind": "redeem",
         "status": "confirmed",
-        "txHash": "0xda34aa37973d394ef8e58e003da56ee98da394f21dcb5a7c0c400eb1d5f4035d"
+        "txHash": "0xb0b5c2a3d5e20587ce79f3ffddcc50c70706ad40fc1625569cd53d9544c37c7e"
       },
       {
         "kind": "advance_root",
         "status": "confirmed",
-        "txHash": "0x5005e25836ddefab8250fc4d5c9ad3baaa9e35d3701fb99b7d50bc48b7cae9d4"
+        "txHash": "0x53fa08e048c47acd24d5c5fd637cc69d9f32b5e68f0db5fd534de50304bbb26c"
       }
     ],
     "protectedRequests": [
@@ -144,19 +144,116 @@
         "flow": "F4",
         "label": "Verify the proof",
         "outcome": "done",
-        "ms": 1557
+        "ms": 1936
       },
       {
         "flow": "F5",
         "label": "Fetch protected content",
         "outcome": "done",
-        "ms": 1017
+        "ms": 1274
       },
       {
         "flow": "F1",
         "label": "Read gate root from BNB testnet",
         "outcome": "done",
-        "ms": 1797
+        "ms": 1395
+      },
+      {
+        "flow": "F2",
+        "label": "Fetch gate policy",
+        "outcome": "done",
+        "ms": 1589
+      },
+      {
+        "flow": "F1",
+        "label": "Read action state from BNB testnet",
+        "outcome": "done",
+        "ms": 1620
+      },
+      {
+        "flow": "F3",
+        "label": "Download the whole group snapshot",
+        "outcome": "done",
+        "ms": 1253
+      },
+      {
+        "flow": "F6",
+        "label": "Submit the redemption",
+        "outcome": "done",
+        "ms": 2798
+      },
+      {
+        "flow": "F6",
+        "label": "Check redemption status",
+        "outcome": "done",
+        "ms": 934
+      },
+      {
+        "flow": "F6",
+        "label": "Check redemption status",
+        "outcome": "done",
+        "ms": 1147
+      },
+      {
+        "flow": "F6",
+        "label": "Check redemption status",
+        "outcome": "done",
+        "ms": 804
+      },
+      {
+        "flow": "F6",
+        "label": "Check redemption status",
+        "outcome": "done",
+        "ms": 739
+      },
+      {
+        "flow": "F1",
+        "label": "Confirm the ticket on BNB testnet",
+        "outcome": "done",
+        "ms": 739
+      },
+      {
+        "flow": "F2",
+        "label": "Check the demo session",
+        "outcome": "done",
+        "ms": 1060
+      },
+      {
+        "flow": "F1",
+        "label": "Read gate root from BNB testnet",
+        "outcome": "done",
+        "ms": 1569
+      },
+      {
+        "flow": "F2",
+        "label": "Fetch gate policy",
+        "outcome": "done",
+        "ms": 803
+      },
+      {
+        "flow": "F1",
+        "label": "Read action state from BNB testnet",
+        "outcome": "done",
+        "ms": 846
+      },
+      {
+        "flow": "F3",
+        "label": "Download the whole group snapshot",
+        "outcome": "done",
+        "ms": 881
+      },
+      {
+        "flow": "F6",
+        "label": "Submit the redemption",
+        "outcome": "failed",
+        "ms": 1445,
+        "code": "NULLIFIER_USED"
+      },
+      {
+        "flow": "F1",
+        "label": "Read gate root from BNB testnet",
+        "outcome": "done",
+        "ms": 1615
       },
       {
         "flow": "F2",
@@ -165,216 +262,119 @@
         "ms": 832
       },
       {
-        "flow": "F1",
-        "label": "Read action state from BNB testnet",
+        "flow": "F2",
+        "label": "Request a one-time challenge",
         "outcome": "done",
-        "ms": 585
+        "ms": 1192
       },
       {
         "flow": "F3",
         "label": "Download the whole group snapshot",
         "outcome": "done",
-        "ms": 837
-      },
-      {
-        "flow": "F6",
-        "label": "Submit the redemption",
-        "outcome": "done",
-        "ms": 1810
-      },
-      {
-        "flow": "F6",
-        "label": "Check redemption status",
-        "outcome": "done",
-        "ms": 660
-      },
-      {
-        "flow": "F6",
-        "label": "Check redemption status",
-        "outcome": "done",
-        "ms": 838
-      },
-      {
-        "flow": "F6",
-        "label": "Check redemption status",
-        "outcome": "done",
-        "ms": 747
-      },
-      {
-        "flow": "F6",
-        "label": "Check redemption status",
-        "outcome": "done",
-        "ms": 1028
-      },
-      {
-        "flow": "F1",
-        "label": "Confirm the ticket on BNB testnet",
-        "outcome": "done",
-        "ms": 529
+        "ms": 1136
       },
       {
         "flow": "F2",
         "label": "Check the demo session",
         "outcome": "done",
-        "ms": 862
+        "ms": 871
       },
       {
         "flow": "F1",
         "label": "Read gate root from BNB testnet",
         "outcome": "done",
-        "ms": 1429
+        "ms": 1807
       },
       {
         "flow": "F2",
         "label": "Fetch gate policy",
         "outcome": "done",
-        "ms": 851
-      },
-      {
-        "flow": "F1",
-        "label": "Read action state from BNB testnet",
-        "outcome": "done",
-        "ms": 601
-      },
-      {
-        "flow": "F3",
-        "label": "Download the whole group snapshot",
-        "outcome": "done",
-        "ms": 722
-      },
-      {
-        "flow": "F6",
-        "label": "Submit the redemption",
-        "outcome": "failed",
-        "ms": 1651,
-        "code": "NULLIFIER_USED"
-      },
-      {
-        "flow": "F1",
-        "label": "Read gate root from BNB testnet",
-        "outcome": "done",
-        "ms": 1329
-      },
-      {
-        "flow": "F2",
-        "label": "Fetch gate policy",
-        "outcome": "done",
-        "ms": 763
+        "ms": 1669
       },
       {
         "flow": "F2",
         "label": "Request a one-time challenge",
         "outcome": "done",
-        "ms": 1167
+        "ms": 1271
       },
       {
         "flow": "F3",
         "label": "Download the whole group snapshot",
         "outcome": "done",
-        "ms": 1125
-      },
-      {
-        "flow": "F2",
-        "label": "Check the demo session",
-        "outcome": "done",
-        "ms": 927
-      },
-      {
-        "flow": "F1",
-        "label": "Read gate root from BNB testnet",
-        "outcome": "done",
-        "ms": 1195
-      },
-      {
-        "flow": "F2",
-        "label": "Fetch gate policy",
-        "outcome": "done",
-        "ms": 785
-      },
-      {
-        "flow": "F2",
-        "label": "Request a one-time challenge",
-        "outcome": "done",
-        "ms": 910
-      },
-      {
-        "flow": "F3",
-        "label": "Download the whole group snapshot",
-        "outcome": "done",
-        "ms": 884
+        "ms": 1183
       },
       {
         "flow": "F4",
         "label": "Verify the proof",
         "outcome": "done",
-        "ms": 1579
+        "ms": 2226
       },
       {
         "flow": "F2",
         "label": "Revoke the demo member",
         "outcome": "done",
-        "ms": 1762
+        "ms": 1519
       },
       {
         "flow": "F2",
         "label": "Check the demo session",
         "outcome": "done",
-        "ms": 970
+        "ms": 908
       },
       {
         "flow": "F2",
         "label": "Check the demo session",
         "outcome": "done",
-        "ms": 1008
+        "ms": 1020
       },
       {
         "flow": "F2",
         "label": "Check the demo session",
         "outcome": "done",
-        "ms": 1017
+        "ms": 799
       },
       {
         "flow": "F1",
         "label": "Read gate root from BNB testnet",
         "outcome": "done",
-        "ms": 1304
+        "ms": 2960
       },
       {
         "flow": "F2",
         "label": "Fetch gate policy",
         "outcome": "done",
-        "ms": 817
+        "ms": 4590
       },
       {
         "flow": "F5",
         "label": "Fetch protected content",
         "outcome": "failed",
-        "ms": 857,
+        "ms": 876,
         "code": "STALE_ROOT"
       },
       {
         "flow": "F1",
         "label": "Read gate root from BNB testnet",
         "outcome": "done",
-        "ms": 2018
+        "ms": 1564
       },
       {
         "flow": "F2",
         "label": "Fetch gate policy",
         "outcome": "done",
-        "ms": 797
+        "ms": 1062
       },
       {
         "flow": "F2",
         "label": "Request a one-time challenge",
         "outcome": "done",
-        "ms": 778
+        "ms": 943
       },
       {
         "flow": "F3",
         "label": "Download the whole group snapshot",
         "outcome": "done",
-        "ms": 842
+        "ms": 1093
       },
       {
         "flow": "F1",
@@ -389,7 +389,7 @@
   "wire": {
     "responsesFromProtectedOrigins": 0,
     "websockets": [
-      "wss://nym-exit.ro-2.lunardao.net:9001"
+      "wss://exits-nl-19.aurorasky.org:9001"
     ],
     "pageErrors": []
   }
