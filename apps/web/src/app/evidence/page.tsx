@@ -173,17 +173,17 @@ export default function Evidence() {
             <>
               <p>One member logs in twice and reads a protected page, each of three ways. A value counts as linking if it is sent in both logins and in none of another member’s.</p>
               <div className="tablewrap" tabIndex={0}>
-                <table style={{ minWidth: 860 }}>
+                <table className="compared compared--wide">
                   <thead><tr><th>Approach</th><th>Links two logins</th><th>Address the verifier sees</th><th>Requests per login</th><th>Compute per login</th><th>Holder steps</th></tr></thead>
                   <tbody>
                     {data.comparison.approaches.map((a) => (
                       <tr key={a.name}>
-                        <td><strong>{a.name}</strong></td>
-                        <td className="mono">{a.valuesLinkingTwoLogins.join(', ') || 'nothing'}</td>
-                        <td>{a.sourceAddressSeenByVerifier}</td>
-                        <td className="mono">{a.requestsPerLogin}</td>
-                        <td className="mono">{a.loginComputeMsMedian} ms</td>
-                        <td>{a.holderSteps.join(', then ')}</td>
+                        <th scope="row">{a.name}</th>
+                        <td className="mono" data-label="Links">{a.valuesLinkingTwoLogins.join(', ') || 'nothing'}</td>
+                        <td data-label="Address">{a.sourceAddressSeenByVerifier}</td>
+                        <td className="mono" data-label="Requests">{a.requestsPerLogin}</td>
+                        <td className="mono" data-label="Compute">{a.loginComputeMsMedian} ms</td>
+                        <td data-label="Steps">{a.holderSteps.join(', then ')}</td>
                       </tr>
                     ))}
                   </tbody>

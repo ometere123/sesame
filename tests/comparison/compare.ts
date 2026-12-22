@@ -13,6 +13,7 @@
  *
  *   pnpm compare
  */
+import { execFileSync } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
@@ -218,7 +219,7 @@ async function saesame() {
 const report = {
   kind: 'saesame.comparison',
   runner: process.env.GITHUB_ACTIONS ? 'github-actions' : 'local',
-  commit: process.env.GITHUB_SHA ?? null,
+  commit: process.env.GITHUB_SHA ?? execFileSync('git', ['rev-parse', 'HEAD']).toString().trim(),
   at: new Date().toISOString(),
   note: 'In-process baselines on one machine: times are compute only, with no network. A value links a member if it is sent in both of their logins and in none of another member’s.',
   approaches: [

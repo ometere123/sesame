@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { AnonymitySet } from '@/components/anonymity';
 import { Mixnet } from '@/components/mixnet';
 import { Footer, SiteNav } from '@/components/site';
+import evidence from '../../content/evidence.json';
 import { DEPLOYMENT } from '@/lib/deployment';
 
 const FLOWS = [
@@ -11,6 +12,19 @@ const FLOWS = [
   ['F4', 'Submit the proof', 'Gate service', 'That some member of the group is eligible'],
   ['F5', 'Fetch protected content', 'Gate service', 'What was read, by an unnamed short-lived capability'],
   ['F6', 'Redeem and check status', 'Gate service → BNB testnet', 'One public ticket per credential per action']
+] as const;
+
+/** Measured on one machine by `pnpm compare`; see the evidence page for the method. */
+const measured = (name: string) => evidence.comparison?.approaches.find((a) => a.name === name);
+const requests = (name: string) => measured(name)?.requestsPerLogin ?? '–';
+
+const COMPARED = [
+  ['Two visits can be linked by', 'Your wallet address', 'The credential and its status index', 'Nothing the protocol sends'],
+  ['The service sees your network address', 'Yes', 'Yes', 'No: it sees a Nym exit'],
+  ['One use per member, without knowing who', 'No', 'No', 'Yes, by a nullifier on chain'],
+  ['Revocation takes effect', 'When the allowlist is edited', 'When verifiers refresh the list', 'When the new root is final'],
+  ['Requests per login, before network delay', String(requests('Wallet gate')), String(requests('Signed credential and cached status list')), String(requests('Saesame'))],
+  ['What it costs you', 'A wallet', 'A credential file', 'Seconds of waiting, and a passphrase']
 ] as const;
 
 export default function Landing() {
@@ -110,6 +124,58 @@ export default function Landing() {
           </p>
         </section>
 
+        <section className="section" aria-labelledby="why">
+          <div className="section__head">
+            <div>
+              <span className="eyebrow">Why Nym and why BNB</span>
+              <h2 id="why">Take either one away and it stops working.</h2>
+            </div>
+            <p className="lead">A proof that hides who you are is not much use if the connection that carries it says where you are, or if one operator decides what the group is.</p>
+          </div>
+          <div className="why">
+            <article>
+              <h3>Without the Nym mixnet</h3>
+              <p>The gate service, the chain node and anyone between would see your address at the moment you prove membership, and could tie visits together by it.</p>
+              <p><strong>With it,</strong> all six holder requests leave from a mixnet exit, chosen by the Nym client, or are not sent. There is no direct fallback to switch on.</p>
+              <Link href="/docs/private-transport" className="textlink">How the transport is enforced <span className="arrow">→</span></Link>
+            </article>
+            <article>
+              <h3>Without BNB Smart Chain</h3>
+              <p>The group and the spent tickets would live in the operator’s database. It could show one member a different group, or quietly let a ticket be used twice.</p>
+              <p><strong>With it,</strong> every holder checks the same finalized root on chain, the verifier contract checks the proof, and ActionGate refuses a second redemption.</p>
+              <Link href="/developers/contracts" className="textlink">Read the contracts <span className="arrow">→</span></Link>
+            </article>
+          </div>
+        </section>
+
+        <section className="section" aria-labelledby="compared">
+          <div className="section__head">
+            <div>
+              <span className="eyebrow">Compared fairly</span>
+              <h2 id="compared">Next to what gates use today.</h2>
+            </div>
+            <p className="lead">Both alternatives are simpler and faster. Use one when linking a member’s visits is acceptable; use Saesame when it is not.</p>
+          </div>
+          <div className="tablewrap compared__wrap" tabIndex={0}>
+            <table className="compared">
+              <thead><tr><th scope="col"><span className="sr-only">Property</span></th><th scope="col">Wallet gate</th><th scope="col">Signed credential with status list</th><th scope="col">Saesame</th></tr></thead>
+              <tbody>
+                {COMPARED.map(([property, wallet, list, saesame]) => (
+                  <tr key={property}>
+                    <th scope="row">{property}</th>
+                    <td className="muted" data-label="Wallet gate">{wallet}</td>
+                    <td className="muted" data-label="Status list">{list}</td>
+                    <td data-label="Saesame">{saesame}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p style={{ marginTop: 18 }}>
+            <Link href="/evidence#compare" prefetch={false} className="textlink">How this was measured, and what the baselines assume <span className="arrow">→</span></Link>
+          </p>
+        </section>
+
         <section className="section">
           <div className="section__head">
             <div>
@@ -117,12 +183,13 @@ export default function Landing() {
               <h2>Gate your own app.</h2>
             </div>
             <div>
-              <p className="lead">The SDK is the same code this console runs: strict transport, chain checks, local proving.</p>
+              <p className="lead">Saesame is authorization infrastructure with a reference application on top. The SDK is the same code this console runs: strict transport, chain checks, local proving.</p>
               <Link href="/developers/quickstart" className="textlink">Read the integration guide <span className="arrow">→</span></Link>
             </div>
           </div>
           <pre tabIndex={0} className="code">
             <code>
+              <span className="c">{'$ '}</span>{`npm install @saesame/sdk\n\n`}
               <span className="k">const</span>{` client = createSaesameClient({ transport, apiUrl, rpcUrl, contracts,\n  audience: location.origin, trustedIssuers, loadArtifacts });\n\n`}
               <span className="k">await</span>{` client.connect();                 `}<span className="c">{'// Nym tunnel, or nothing'}</span>{`\n`}
               <span className="k">const</span>{` access = `}<span className="k">await</span>{` client.proveAccess({ gateId, secret });\n`}
@@ -149,15 +216,39 @@ export default function Landing() {
           </ul>
         </section>
 
-        <section className="cta">
-          <div>
-            <h2>Try it with a fictional member.</h2>
-            <p className="muted" style={{ marginTop: 10 }}>A live gate on BNB testnet, a shared demo credential and a real proof in your browser.</p>
+        <section className="section" aria-labelledby="start">
+          <div className="section__head">
+            <div>
+              <span className="eyebrow">Start here</span>
+              <h2 id="start">Pick what you came to do.</h2>
+            </div>
+            <p className="lead">Nothing to install for the demo, and no wallet for any of it.</p>
           </div>
-          <div className="row">
-            <Link href="/verify" prefetch={false} className="btn btn--primary">Launch the app <span className="arrow">→</span></Link>
-            <a className="btn btn--line" href={`${DEPLOYMENT.explorer}/address/${DEPLOYMENT.contracts.registry}`} target="_blank" rel="noreferrer noopener">View the registry contract ↗</a>
-          </div>
+          <ul className="paths">
+            <li>
+              <h3>Try it</h3>
+              <p>A private practice gate with a fictional member: prove, read, redeem, get refused, get revoked. A few minutes.</p>
+              <Link href="/demo" prefetch={false} className="btn btn--primary">Open the guided demo <span className="arrow">→</span></Link>
+            </li>
+            <li>
+              <h3>Use a membership</h3>
+              <p>Have an invitation? Create a credential on your device, join the group and open what it protects.</p>
+              <Link href="/onboarding" prefetch={false} className="btn btn--line">Get started <span className="arrow">→</span></Link>
+            </li>
+            <li>
+              <h3>Build with it</h3>
+              <p>Install the SDK, gate a page in your own application, and verify grants on your own server.</p>
+              <Link href="/developers/quickstart" className="btn btn--line">Read the quickstart <span className="arrow">→</span></Link>
+            </li>
+            <li>
+              <h3>Check the claims</h3>
+              <p>Routing measurements, live journeys, test results, contract addresses and transactions, with the commands to repeat them.</p>
+              <Link href="/evidence" prefetch={false} className="btn btn--line">See the evidence <span className="arrow">→</span></Link>
+            </li>
+          </ul>
+          <p className="small muted" style={{ marginTop: 18 }}>
+            Contracts on BNB testnet: <a className="textlink" href={`${DEPLOYMENT.explorer}/address/${DEPLOYMENT.contracts.registry}`} target="_blank" rel="noreferrer noopener">GateRegistry ↗</a> and <a className="textlink" href={`${DEPLOYMENT.explorer}/address/${DEPLOYMENT.contracts.actionGate}`} target="_blank" rel="noreferrer noopener">ActionGate ↗</a>.
+          </p>
         </section>
       </main>
       <Footer />
