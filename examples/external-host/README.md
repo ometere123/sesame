@@ -18,7 +18,7 @@ Deployed at <https://saesame-consumer.vercel.app>. BNB Smart Chain testnet only.
 | `#/shelf`, `#/read/<id>` | A zero-knowledge membership proof becomes a five-minute grant; each text is fetched against it and put away when it ends |
 | `#/desk` | This application's own server (`api/desk.ts`) verifies the grant: signature, audience, expiry, gate, scope, and the issuer, membership list and policy on the finalized chain |
 | `#/events` | One place per card, enforced by the deployed ActionGate contract; a second attempt is refused |
-| `#/card` | Membership state, receipts, an encrypted card file, withdrawal of a practice card |
+| `#/card` | Membership state, receipts, an encrypted card file or a locked copy kept on the device, withdrawal of a practice card |
 | `#/technology` | Refusals you can run yourself, what went through the mixnet and what did not |
 
 The publications are not in this application. They are held by the gate service, which grants them
@@ -52,7 +52,8 @@ nothing of value.
 ## What is not protected
 
 Loading the page and its circuit files, the Nym topology lookup and the connection to the Nym entry
-gateway show your IP address to those parties. Small groups and timing can narrow who acted. The
+gateway show your IP address to those parties. The circuit files are asked for as the page opens, so
+that asking for them does not say when a card is used. Small groups and timing can narrow who acted. The
 card kept across a reload is encrypted against reading of storage, not against script running in
 the page.
 
