@@ -144,16 +144,19 @@ describe('tunnel supervision', () => {
     try {
       let pings = 0;
       const events: Array<Record<string, unknown>> = [];
-      const hold = createKeepWarm(async () => void (pings += 1), { everyMs: 10, forMs: 35, log: (event) => events.push(event) });
-      const first = hold();
+      const hold = createKeepWarm(async () => void (pings += 1), { everyMs: 10, forMs: 30, log: (event) => events.push(event) });
+      let firstDone = false;
+      void hold().then(() => (firstDone = true));
       await vi.advanceTimersByTimeAsync(20);
       expect(pings).toBe(2);
-      // More work restarts the window without starting a second loop.
-      expect(hold()).toBe(first);
-      await vi.advanceTimersByTimeAsync(100);
-      await first;
+      // Newer work takes the hold over, so the earlier request is released within one interval.
+      const second = hold();
+      await vi.advanceTimersByTimeAsync(10);
+      expect(firstDone).toBe(true);
+      await vi.advanceTimersByTimeAsync(20);
+      await second;
       expect(pings).toBe(5);
-      expect(events).toEqual([{ event: 'tunnel_held', pings: 5 }]);
+      expect(events).toEqual([{ event: 'tunnel_held', pings: 3 }]);
       await vi.advanceTimersByTimeAsync(100);
       expect(pings).toBe(5);
     } finally {

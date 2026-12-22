@@ -10,22 +10,23 @@ export interface KeepWarmOptions {
   log?: (event: Record<string, unknown>) => void;
 }
 
-/** Returns the function to call after real work. Its promise settles when the window closes. */
-export function createKeepWarm(ping: () => Promise<unknown>, { everyMs = 15_000, forMs = 75_000, log = () => {} }: KeepWarmOptions = {}) {
-  let usedAt = 0;
-  let holding: Promise<void> | undefined;
-  return (): Promise<void> => {
-    usedAt = Date.now();
-    return (holding ??= (async () => {
-      let pings = 0;
-      for (;;) {
-        await new Promise((resolve) => setTimeout(resolve, everyMs));
-        if (Date.now() - usedAt >= forMs) break;
-        // A failed ping is not an error here: the next real call replaces the tunnel as usual.
-        await ping().then(() => (pings += 1), () => {});
-      }
-      holding = undefined;
-      log({ event: 'tunnel_held', pings });
-    })());
+/**
+ * Returns the function to call after real work, inside the request that did it. Its promise is what
+ * that request waits on, so it ends a fixed time later: a newer call takes the hold over, and no
+ * request is kept open past the platform's limit for it.
+ */
+export function createKeepWarm(ping: () => Promise<unknown>, { everyMs = 15_000, forMs = 60_000, log = () => {} }: KeepWarmOptions = {}) {
+  let latest = 0;
+  return async (): Promise<void> => {
+    const mine = ++latest;
+    const until = Date.now() + forMs;
+    let pings = 0;
+    while (Date.now() + everyMs <= until) {
+      await new Promise((resolve) => setTimeout(resolve, everyMs));
+      if (mine !== latest) return;
+      // A failed ping is not an error here: the next real call replaces the tunnel as usual.
+      await ping().then(() => (pings += 1), () => {});
+    }
+    if (mine === latest) log({ event: 'tunnel_held', pings });
   };
 }

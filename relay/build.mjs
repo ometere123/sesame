@@ -31,8 +31,8 @@ const tunnelRoot = dirname(dirname(dirname(mixFetch.resolve('@nymproject/mix-tun
 copyFileSync(join(tunnelRoot, 'dist/node/smolmix_wasm_bg.wasm'), join(func, 'smolmix_wasm_bg.wasm'));
 
 writeFileSync(join(func, '.vc-config.json'), JSON.stringify({ runtime: 'nodejs22.x', handler: 'index.mjs', launcherType: 'Nodejs', shouldAddHelpers: false,
-  // Long enough for a slow call followed by the window in which the tunnel is held open.
-  maxDuration: 180,
+  // Long enough for a slow call, the window in which the tunnel is held open, and a slow last ping.
+  maxDuration: 240,
   // One region, so calls find the instance whose tunnel is already open.
   regions: ['iad1'] }));
 writeFileSync(join(func, 'package.json'), JSON.stringify({ type: 'module' }));
