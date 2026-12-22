@@ -68,6 +68,16 @@
       "gasUsed": "21000",
       "effectiveGasPrice": "100000000",
       "cost": "2100000000000"
+    },
+    {
+      "purpose": "fund 0x88e51B869c8cC219408cdC0E92C92178C0d94223",
+      "hash": "0x30d6bd078543e336a01cbd28025de8f45aa859ccb8e299fe3048d73d3690a02e",
+      "value": "70000000000000000",
+      "status": "success",
+      "block": "149882517",
+      "gasUsed": "21000",
+      "effectiveGasPrice": "100000000",
+      "cost": "2100000000000"
     }
   ]
 }
