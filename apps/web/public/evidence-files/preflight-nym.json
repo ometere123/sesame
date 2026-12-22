@@ -1,148 +1,197 @@
 {
   "kind": "saesame.preflight.nym",
-  "startedAt": "2026-12-22T09:50:25.659Z",
+  "startedAt": "2026-12-22T20:21:58.274Z",
   "runner": "github-actions",
-  "commit": "f3a3818f2556a2ee22615fe003d91b8170bc00ef",
-  "runUrl": "https://github.com/ometere123/sesame/actions/runs/51026104424",
+  "commit": "3b269b344f7318f0c31879557e25adda346c8693",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/51159926290",
   "browser": "chromium 153.0.8010.12",
   "sdk": "@nymproject/mix-fetch@3.1.2",
   "status": "passed",
+  "tunnelAttempts": [
+    {
+      "ok": true,
+      "ms": 5988
+    }
+  ],
   "blockedBeforeConnect": {
-    "ms": 2.3999999999941792,
+    "ms": 2.099999999976717,
     "ok": false,
     "error": "TUNNEL_UNAVAILABLE"
   },
   "coldTunnelSetup": {
     "ok": true,
-    "ms": 8288
+    "ms": 5988
   },
   "mix": [
     {
       "method": "eth_chainId",
-      "ms": 11318,
+      "ms": 8125,
       "ok": true,
       "result": "0x61"
     },
     {
       "method": "eth_chainId",
-      "ms": 702,
+      "ms": 502,
       "ok": true,
       "result": "0x61"
     },
     {
       "method": "eth_chainId",
-      "ms": 667,
+      "ms": 545,
       "ok": true,
       "result": "0x61"
     },
     {
       "method": "eth_chainId",
-      "ms": 935,
+      "ms": 469,
       "ok": true,
       "result": "0x61"
     },
     {
       "method": "eth_chainId",
-      "ms": 614,
+      "ms": 664,
       "ok": true,
       "result": "0x61"
     },
     {
       "method": "eth_call",
-      "ms": 696,
+      "ms": 569,
       "ok": true,
-      "result": "0x000000000000000000000000000000000000000000003ada190ec430b49aa8d8"
+      "result": "0x000000000000000000000000000000000000000000003ada705271be9e049678"
     },
     {
       "method": "eth_call",
-      "ms": 1539,
+      "ms": 831,
       "ok": true,
-      "result": "0x000000000000000000000000000000000000000000003ada190ec430b49aa8d8"
+      "result": "0x000000000000000000000000000000000000000000003ada705271be9e049678"
     },
     {
       "method": "eth_call",
-      "ms": 670,
+      "ms": 373,
       "ok": true,
-      "result": "0x000000000000000000000000000000000000000000003ada190ec430b49aa8d8"
+      "result": "0x000000000000000000000000000000000000000000003ada705271be9e049678"
     },
     {
       "method": "eth_call",
-      "ms": 565,
+      "ms": 439,
       "ok": true,
-      "result": "0x000000000000000000000000000000000000000000003ada190ec430b49aa8d8"
+      "result": "0x000000000000000000000000000000000000000000003ada705271be9e049678"
     },
     {
       "method": "eth_call",
-      "ms": 715,
+      "ms": 591,
       "ok": true,
-      "result": "0x000000000000000000000000000000000000000000003ada190ec430b49aa8d8"
+      "result": "0x000000000000000000000000000000000000000000003ada705271be9e049678"
     }
   ],
   "direct": [
     {
       "method": "eth_chainId",
-      "ms": 207,
+      "ms": 251,
       "ok": true,
       "result": "0x61"
     },
     {
       "method": "eth_chainId",
-      "ms": 68,
+      "ms": 145,
       "ok": true,
       "result": "0x61"
     },
     {
       "method": "eth_chainId",
-      "ms": 66,
+      "ms": 95,
       "ok": true,
       "result": "0x61"
     },
     {
       "method": "eth_chainId",
-      "ms": 66,
+      "ms": 17,
       "ok": true,
       "result": "0x61"
     },
     {
       "method": "eth_chainId",
-      "ms": 70,
+      "ms": 103,
       "ok": true,
       "result": "0x61"
     },
     {
       "method": "eth_call",
-      "ms": 73,
+      "ms": 24,
       "ok": true,
-      "result": "0x000000000000000000000000000000000000000000003ada190ec430b49aa8d8"
+      "result": "0x000000000000000000000000000000000000000000003ada705271be9e049678"
     },
     {
       "method": "eth_call",
-      "ms": 74,
+      "ms": 41,
       "ok": true,
-      "result": "0x000000000000000000000000000000000000000000003ada190ec430b49aa8d8"
+      "result": "0x000000000000000000000000000000000000000000003ada705271be9e049678"
     },
     {
       "method": "eth_call",
-      "ms": 68,
+      "ms": 44,
       "ok": true,
-      "result": "0x000000000000000000000000000000000000000000003ada190ec430b49aa8d8"
+      "result": "0x000000000000000000000000000000000000000000003ada705271be9e049678"
     },
     {
       "method": "eth_call",
-      "ms": 67,
+      "ms": 19,
       "ok": true,
-      "result": "0x000000000000000000000000000000000000000000003ada190ec430b49aa8d8"
+      "result": "0x000000000000000000000000000000000000000000003ada705271be9e049678"
     },
     {
       "method": "eth_call",
-      "ms": 73,
+      "ms": 19,
       "ok": true,
-      "result": "0x000000000000000000000000000000000000000000003ada190ec430b49aa8d8"
+      "result": "0x000000000000000000000000000000000000000000003ada705271be9e049678"
     }
   ],
+  "headersReceived": {
+    "browserSentAs": {
+      "userAgent": "SaesameProbeMarker/1.0",
+      "locale": "fr-FR"
+    },
+    "mix": {
+      "names": [
+        "accept",
+        "accept-encoding",
+        "accept-language",
+        "host",
+        "user-agent"
+      ],
+      "identifying": {
+        "accept-language": "en-US,en;q=0.9",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+      }
+    },
+    "direct": {
+      "names": [
+        "accept",
+        "accept-encoding",
+        "accept-language",
+        "host",
+        "origin",
+        "priority",
+        "referer",
+        "sec-ch-ua",
+        "sec-ch-ua-mobile",
+        "sec-ch-ua-platform",
+        "sec-fetch-dest",
+        "sec-fetch-mode",
+        "sec-fetch-site",
+        "user-agent"
+      ],
+      "identifying": {
+        "accept-language": "fr-FR",
+        "origin": "http://127.0.0.1:46823",
+        "referer": "http://127.0.0.1:46823/",
+        "user-agent": "SaesameProbeMarker/1.0"
+      }
+    }
+  },
   "sourceIp": {
-    "mix": "195.x.x.x",
-    "direct": "52.x.x.x",
+    "mix": "37.x.x.x",
+    "direct": "68.x.x.x",
     "differ": true,
     "errors": []
   },
@@ -157,13 +206,14 @@
       "load": [],
       "connect": [
         "http https://validator.nymtech.net",
-        "websocket wss://nym-exit-nl01.hermes-stakepool.de:9001"
+        "websocket wss://node-07.privacymeow.fyi:9001"
       ],
       "direct-baseline": [
         "http https://bsc-testnet-rpc.publicnode.com",
-        "http https://api.ipify.org"
+        "http https://api.ipify.org",
+        "http https://httpbin.org"
       ]
     }
   },
-  "finishedAt": "2026-12-22T09:50:59.234Z"
+  "finishedAt": "2026-12-22T20:22:28.117Z"
 }

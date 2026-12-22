@@ -2,124 +2,126 @@
   "kind": "saesame.e2e.consumer",
   "base": "https://saesame-consumer.vercel.app",
   "runner": "github-actions",
-  "commit": "1efb5dd766d22b8cb02ca575ff3d2741f9226174",
-  "runUrl": "https://github.com/ometere123/sesame/actions/runs/51024802515",
-  "startedAt": "2026-12-22T09:42:50.402Z",
-  "finishedAt": "2026-12-22T09:44:47.781Z",
+  "commit": "33054bfb83e4d7774b8386cba9017b91173666ad",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/51157524793",
+  "startedAt": "2026-12-22T20:09:48.088Z",
+  "finishedAt": "2026-12-22T20:12:22.996Z",
   "status": "passed",
   "error": null,
   "steps": [
     {
       "name": "open the library",
       "ok": true,
-      "ms": 1136
+      "ms": 825
     },
     {
       "name": "a direct request is refused",
       "ok": true,
-      "ms": 57
+      "ms": 87
     },
     {
       "name": "build nym tunnel",
       "ok": true,
-      "ms": 13874
+      "ms": 9875
     },
     {
       "name": "get a library card",
       "ok": true,
-      "ms": 19181
+      "ms": 49326
     },
     {
       "name": "prove membership and read a publication",
       "ok": true,
-      "ms": 21177
+      "ms": 15625
     },
     {
       "name": "its own server admits the visit slip",
       "ok": true,
-      "ms": 5567
+      "ms": 6064
     },
     {
       "name": "reserve the one place on chain",
       "ok": true,
-      "ms": 24679
+      "ms": 25673
     },
     {
       "name": "a second place is refused",
       "ok": true,
-      "ms": 7071
+      "ms": 5072
     },
     {
       "name": "a stranger is refused",
       "ok": true,
-      "ms": 5574
+      "ms": 4566
     },
     {
       "name": "a withdrawn card is refused",
       "ok": true,
-      "ms": 17904
+      "ms": 36446
     },
     {
       "name": "without a tunnel nothing protected is sent",
       "ok": true,
-      "ms": 56
+      "ms": 70
     }
   ],
   "tunnelAttempts": 1,
   "trace": [
     "Direct request to saesame-api.delealufejoel.workers.dev refused by the browser",
     "Direct request to saesame-consumer.vercel.app refused by the browser",
-    "F1 Read gate root from BNB testnet · 14.11s",
-    "F2 Fetch gate policy · 0.65s",
-    "F2 Request a one-time challenge · 1.16s",
-    "F3 Download the whole group snapshot · 1.14s",
-    "F4 Verify the proof · 1.66s",
-    "F5 Fetch protected content · 1.53s",
+    "F1 Read gate root from BNB testnet · 8.75s",
+    "F2 Fetch gate policy · 1.17s",
+    "F2 Request a one-time challenge · 0.99s",
+    "F3 Download the whole group snapshot · 0.95s",
+    "F4 Verify the proof · 1.75s",
+    "F5 Fetch protected content · 1.10s",
     "Desk admitted the grant",
-    "F1 Read gate root from BNB testnet · 1.86s",
-    "F2 Fetch gate policy · 0.74s",
-    "F1 Read action state from BNB testnet · 0.75s",
-    "F3 Download the whole group snapshot · 0.96s",
-    "F6 Submit the redemption · 2.36s",
-    "F6 Check redemption status · 0.58s",
-    "F6 Check redemption status · 0.66s",
+    "F1 Read gate root from BNB testnet · 1.43s",
+    "F2 Fetch gate policy · 0.90s",
+    "F1 Read action state from BNB testnet · 0.36s",
+    "F3 Download the whole group snapshot · 1.23s",
+    "F6 Submit the redemption · 1.84s",
+    "F6 Check redemption status · 0.55s",
     "F6 Check redemption status · 0.53s",
-    "F6 Check redemption status · 0.82s",
-    "F6 Check redemption status · 0.79s",
-    "F6 Check redemption status · 0.60s",
-    "F1 Confirm the ticket on BNB testnet · 0.89s",
-    "F1 Read gate root from BNB testnet · 1.32s",
-    "F2 Fetch gate policy · 1.05s",
-    "F1 Read action state from BNB testnet · 0.85s",
-    "F3 Download the whole group snapshot · 0.94s",
+    "F6 Check redemption status · 0.69s",
+    "F6 Check redemption status · 0.48s",
+    "F6 Check redemption status · 0.52s",
+    "F6 Check redemption status · 0.49s",
+    "F6 Check redemption status · 0.55s",
+    "F1 Confirm the ticket on BNB testnet · 0.37s",
+    "F1 Read gate root from BNB testnet · 1.12s",
+    "F2 Fetch gate policy · 0.61s",
+    "F1 Read action state from BNB testnet · 0.71s",
+    "F3 Download the whole group snapshot · 0.93s",
     "F6 Submit the redemption · NULLIFIER_USED",
-    "F1 Read gate root from BNB testnet · 1.33s",
-    "F2 Fetch gate policy · 0.76s",
-    "F2 Request a one-time challenge · 0.91s",
-    "F3 Download the whole group snapshot · 1.04s",
+    "F1 Read gate root from BNB testnet · 1.19s",
+    "F2 Fetch gate policy · 0.66s",
+    "F2 Request a one-time challenge · 1.24s",
+    "F3 Download the whole group snapshot · 0.58s",
     "Desk refused: NO_GRANT",
-    "F1 Read gate root from BNB testnet · 1.36s",
-    "F2 Fetch gate policy · 0.57s",
-    "F2 Request a one-time challenge · 0.85s",
-    "F3 Download the whole group snapshot · 1.03s",
-    "F4 Verify the proof · 1.66s",
+    "F1 Read gate root from BNB testnet · 1.09s",
+    "F2 Fetch gate policy · 0.80s",
+    "F2 Request a one-time challenge · 0.94s",
+    "F3 Download the whole group snapshot · 1.01s",
+    "F4 Verify the proof · 2.09s",
     "Desk refused: MEMBERSHIP_CHANGED",
     "F5 Fetch protected content · STALE_ROOT",
-    "F1 Read gate root from BNB testnet · 0.98s",
-    "F2 Fetch gate policy · 0.63s",
-    "F2 Request a one-time challenge · 1.20s",
-    "F3 Download the whole group snapshot · 0.93s",
+    "F1 Read gate root from BNB testnet · 0.94s",
+    "F2 Fetch gate policy · 0.95s",
+    "F2 Request a one-time challenge · 0.79s",
+    "F3 Download the whole group snapshot · 1.14s",
     "F1 Read gate root from BNB testnet · TUNNEL_UNAVAILABLE"
   ],
-  "ticketTx": "https://testnet.bscscan.com/tx/0xfa7cd2240a108e28aec1477331a0eb6b7999807e01802d95c4c21f80a7475b23",
+  "ticketTx": "https://testnet.bscscan.com/tx/0x58ebff8589c8fd7ae24d367814b94e286dadca899eaf48227998cff4db5acd9e",
   "retries": [],
   "wire": {
     "responsesFromProtectedOrigins": 0,
     "websockets": [
-      "wss://nl1.nymgateway.com:9001"
+      "wss://nym-exit.node1.supermeia.com:9001"
     ],
     "answeredDirectly": [],
     "pageErrors": [],
-    "requestsCarryingThePass": 0
+    "requestsCarryingThePass": 0,
+    "circuitRequestsAfterOpening": 0
   }
 }

@@ -1,0 +1,107 @@
+{
+  "kind": "saesame.nym-node",
+  "node": "v22.24.0",
+  "at": "2026-12-22T12:32:41.864Z",
+  "commit": "dfd29ab74594d91cb5294bc2b602c26a5f48d755",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/51057516510",
+  "attempts": 8,
+  "succeeded": 8,
+  "results": [
+    {
+      "connectMs": 7721,
+      "chainIdMs": 13742,
+      "chainId": 97,
+      "broadcastMs": 913,
+      "broadcastReachedNode": true,
+      "broadcastReply": "insufficient funds for gas * price + value: have 0 want 2100000000000",
+      "echoMs": 7206,
+      "addressHidden": true,
+      "ok": true,
+      "totalMs": 29714
+    },
+    {
+      "connectMs": 8074,
+      "chainIdMs": 11485,
+      "chainId": 97,
+      "broadcastMs": 862,
+      "broadcastReachedNode": true,
+      "broadcastReply": "insufficient funds for gas * price + value: have 0 want 2100000000000",
+      "echoMs": 6140,
+      "addressHidden": true,
+      "ok": true,
+      "totalMs": 26715
+    },
+    {
+      "connectMs": 7019,
+      "chainIdMs": 10849,
+      "chainId": 97,
+      "broadcastMs": 759,
+      "broadcastReachedNode": true,
+      "broadcastReply": "insufficient funds for gas * price + value: have 0 want 2100000000000",
+      "echoMs": 7212,
+      "addressHidden": true,
+      "ok": true,
+      "totalMs": 25974
+    },
+    {
+      "connectMs": 8036,
+      "chainIdMs": 13783,
+      "chainId": 97,
+      "broadcastMs": 776,
+      "broadcastReachedNode": true,
+      "broadcastReply": "insufficient funds for gas * price + value: have 0 want 2100000000000",
+      "echoMs": 7301,
+      "addressHidden": true,
+      "ok": true,
+      "totalMs": 30036
+    },
+    {
+      "connectMs": 6663,
+      "chainIdMs": 12143,
+      "chainId": 97,
+      "broadcastMs": 547,
+      "broadcastReachedNode": true,
+      "broadcastReply": "insufficient funds for gas * price + value: have 0 want 2100000000000",
+      "echoMs": 5087,
+      "addressHidden": true,
+      "ok": true,
+      "totalMs": 24582
+    },
+    {
+      "connectMs": 5928,
+      "chainIdMs": 10538,
+      "chainId": 97,
+      "broadcastMs": 696,
+      "broadcastReachedNode": true,
+      "broadcastReply": "insufficient funds for gas * price + value: have 0 want 2100000000000",
+      "echoMs": 5239,
+      "addressHidden": true,
+      "ok": true,
+      "totalMs": 22535
+    },
+    {
+      "connectMs": 6119,
+      "chainIdMs": 11969,
+      "chainId": 97,
+      "broadcastMs": 441,
+      "broadcastReachedNode": true,
+      "broadcastReply": "insufficient funds for gas * price + value: have 0 want 2100000000000",
+      "echoMs": 5020,
+      "addressHidden": true,
+      "ok": true,
+      "totalMs": 23685
+    },
+    {
+      "connectMs": 7211,
+      "chainIdMs": 11447,
+      "chainId": 97,
+      "broadcastMs": 496,
+      "broadcastReachedNode": true,
+      "broadcastReply": "insufficient funds for gas * price + value: have 0 want 2100000000000",
+      "echoMs": 5055,
+      "addressHidden": true,
+      "ok": true,
+      "totalMs": 24348
+    }
+  ]
+}

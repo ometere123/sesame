@@ -1,6 +1,6 @@
 {
  "kind": "saesame.chain",
- "readAt": "2026-12-22T10:51:36.806Z",
+ "readAt": "2026-12-22T20:35:37.082Z",
  "chainId": 97,
  "contracts": [
   {
@@ -29,6 +29,15 @@
    "onChainCodeHash": "0x2047df7754a2e5fdaa5140cc90b18f1fab5425562235ebb74169872a5b4552d5",
    "deployTx": "0x32c1d7e0e8a8b612fd23d6c66ae990fe43dd4bc59758edf92ed6e2dda91b5cbb",
    "block": 149857310
+  },
+  {
+   "name": "ReadersChoice",
+   "address": "0x73adb9fc4e14cd0bc928be0f7e27e65c3ea00310",
+   "sourcify": "exact_match",
+   "recordedCodeHash": "0xf6a6ee6d20262c675da98c462725d132950177d9e7f6b0cce296c53c4d642b29",
+   "onChainCodeHash": "0xf6a6ee6d20262c675da98c462725d132950177d9e7f6b0cce296c53c4d642b29",
+   "deployTx": "0xf1f4a45169f252491f25c67f1fd1f639ca496af0490ee49bbeeccc0a7e3a39d1",
+   "block": 149989939
   }
  ],
  "transactions": [
@@ -93,63 +102,75 @@
    }
   },
   {
-   "hash": "0x25d302919603087847e98c7a7a2c6a5109f34504f3435f9a9e9ddf1a2f6cf5f4",
+   "hash": "0xf1f4a45169f252491f25c67f1fd1f639ca496af0490ee49bbeeccc0a7e3a39d1",
+   "purpose": "deploy ReadersChoice",
+   "source": "deployments/bsc-testnet.json",
+   "receipt": {
+    "status": "success",
+    "block": 149989939,
+    "from": "0xe7ddfc3244c1fe0a619a7a8b763d872b9154313b",
+    "to": "0x73adb9fc4e14cd0bc928be0f7e27e65c3ea00310",
+    "gasUsed": 737850
+   }
+  },
+  {
+   "hash": "0xf7849c7b85741a06f801f42cd108b9a64c5ab57345f0e115a45764b3ed1b5053",
    "purpose": "create a gate with its first root",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 149938449,
+    "block": 150021992,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
-    "gasUsed": 146568
+    "gasUsed": 146556
    }
   },
   {
-   "hash": "0x6e8d1a7130f50c5254e5451703993294278001b43e82a26ecf97734d4d114a9d",
+   "hash": "0xf2beb71650a575f72b094a57337c97638a26997fabe798bf092d76832c87dd5b",
    "purpose": "register a one-use action",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 149938459,
+    "block": 150022037,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
     "gasUsed": 69254
    }
   },
   {
-   "hash": "0xb0b5c2a3d5e20587ce79f3ffddcc50c70706ad40fc1625569cd53d9544c37c7e",
+   "hash": "0x6ef785fe05bcd756b64ce683db262a08c413a4ebd8a9e5d06b83b38c8da08e71",
    "purpose": "redeem a one-use ticket",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 149938569,
+    "block": 150022176,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
-    "gasUsed": 297275
+    "gasUsed": 297251
    }
   },
   {
-   "hash": "0x53fa08e048c47acd24d5c5fd637cc69d9f32b5e68f0db5fd534de50304bbb26c",
+   "hash": "0xb1e1956ec1d5e957913df0ce34dbc2d47abea3f03426c87926e42567142e0cf9",
    "purpose": "publish a new root (revocation)",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 149938668,
+    "block": 150022301,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
-    "gasUsed": 94661
+    "gasUsed": 94649
    }
   },
   {
-   "hash": "0xfa7cd2240a108e28aec1477331a0eb6b7999807e01802d95c4c21f80a7475b23",
+   "hash": "0x58ebff8589c8fd7ae24d367814b94e286dadca899eaf48227998cff4db5acd9e",
    "purpose": "redeem a one-use ticket (Field Library)",
    "source": "e2e-consumer.json",
    "receipt": {
     "status": "success",
-    "block": 149938286,
+    "block": 150021785,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
-    "gasUsed": 297239
+    "gasUsed": 297275
    }
   }
  ]

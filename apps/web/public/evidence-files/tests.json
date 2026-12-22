@@ -1,7 +1,7 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-22T10:06:16.958Z",
- "commit": "9407dcfe8b7f3c755d00526358823ed582871b72",
+ "generatedAt": "2026-12-22T20:32:34.332Z",
+ "commit": "5c1f0a83e0d81c9f20d8707e6f2d6518de8baa6e",
  "workingTreeClean": true,
  "runner": "local",
  "node": "v22.24.0",
@@ -9,10 +9,60 @@
   {
    "name": "unit",
    "command": "pnpm test",
-   "passed": 18,
+   "passed": 28,
    "failed": 0,
    "skipped": 0,
    "tests": [
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay refuses without the token and forwards nothing",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay forwards only what the relayer needs",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay forwards a batch only if every entry is allowed",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay accepts a broadcast only if the relayer signed it for a Saesame contract on testnet",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay answers 502 and sends nothing another way when the tunnel fails",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "tunnel supervision keeps one tunnel while it works",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "tunnel supervision replaces a failed or silent tunnel and tries once more",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "tunnel supervision replaces a tunnel that sat idle instead of waiting for it to time out",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "tunnel supervision holds the tunnel open for a while after real work, then lets it go",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "tunnel supervision gives up after the second failure",
+     "status": "passed"
+    },
     {
      "file": "packages/nym-transport/src/index.test.ts",
      "name": "privacyFetch fail-closed policy checks a new tunnel with one request before reporting it ready",
@@ -108,7 +158,7 @@
   {
    "name": "integration",
    "command": "pnpm test:integration",
-   "passed": 79,
+   "passed": 93,
    "failed": 0,
    "skipped": 0,
    "tests": [
@@ -180,6 +230,41 @@
     {
      "file": "tests/integration/demo.test.ts",
      "name": "guided demo sessions removes expired sessions from the database after a week",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/evidence.test.ts",
+     "name": "the evidence publisher’s address check refuses an unmasked address wherever it appears",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/evidence.test.ts",
+     "name": "the evidence publisher’s address check does not take a browser version for an address",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/independent.test.ts",
+     "name": "a server that trusts the chain, not the service admits a member who answers its request, and asks the service nothing",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/independent.test.ts",
+     "name": "a server that trusts the chain, not the service refuses a changed, redirected, stale or out-of-field presentation",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/independent.test.ts",
+     "name": "a server that trusts the chain, not the service fails closed when the chain cannot be read",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/independent.test.ts",
+     "name": "a contract built on SaesameGated, with the real verifier counts one vote per card, for the choice the member proved",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/independent.test.ts",
+     "name": "a contract built on SaesameGated, with the real verifier stops accepting a removed member, and keeps others voting",
      "status": "passed"
     },
     {
@@ -255,6 +340,11 @@
     {
      "file": "tests/integration/sdk.test.ts",
      "name": "SDK over a single transport makes unlinkable logins even when the server repeats everything it controls",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sdk.test.ts",
+     "name": "SDK over a single transport asks its own host for the circuit before any proof, never while proving",
      "status": "passed"
     },
     {
@@ -398,6 +488,16 @@
      "status": "passed"
     },
     {
+     "file": "tests/integration/wake.test.ts",
+     "name": "waking the relayer comes back soon after progress, however long it had been waiting",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wake.test.ts",
+     "name": "waking the relayer backs off while nothing moves, and then stops",
+     "status": "passed"
+    },
+    {
      "file": "tests/integration/worker.test.ts",
      "name": "Worker lifecycle reports health without exposing secrets",
      "status": "passed"
@@ -506,13 +606,33 @@
      "file": "tests/integration/worker.test.ts",
      "name": "Worker lifecycle fails closed when the chain cannot be read",
      "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "a redemption somebody else sends first reports confirmed, at no gas cost, when a copy of the proof lands before the relayer",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "the relayer through the relay (RELAYER_RPC_ROUTE=mixnet) keeps its lease short and renews it while a slow call is in flight",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "the relayer through the relay (RELAYER_RPC_ROUTE=mixnet) waits, and sends nothing another way, while the relay is down",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "the relayer through the relay (RELAYER_RPC_ROUTE=mixnet) carries every relayer call once it is back, and records the route",
+     "status": "passed"
     }
    ]
   },
   {
    "name": "contracts",
    "command": "pnpm contracts:test",
-   "passed": 21,
+   "passed": 26,
    "failed": 0,
    "skipped": 0,
    "tests": [
@@ -619,6 +739,31 @@
     {
      "file": "packages/contracts/test/GateRegistry.t.sol",
      "name": "testSignatureCannotBeReplayedAfterNonceMoves()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ReadersChoice.t.sol",
+     "name": "testAnotherIssuersGateIsNotAccepted()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ReadersChoice.t.sol",
+     "name": "testMembershipChangeRejectsOldProofsAndDoesNotAllowASecondVote()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ReadersChoice.t.sol",
+     "name": "testPausedClosedAndInvalid()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ReadersChoice.t.sol",
+     "name": "testSubmitterCannotChangeTheChoice()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ReadersChoice.t.sol",
+     "name": "testVoteCountsOnce()",
      "status": "passed"
     }
    ]
