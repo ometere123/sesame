@@ -35,14 +35,17 @@ const report = {
   trace: [] as string[],
   ticketTx: null as string | null,
   retries: [] as string[],
-  wire: { responsesFromProtectedOrigins: 0, websockets: [] as string[], answeredDirectly: [] as string[], pageErrors: [] as string[], requestsCarryingThePass: 0 }
+  wire: { responsesFromProtectedOrigins: 0, websockets: [] as string[], answeredDirectly: [] as string[], pageErrors: [] as string[], requestsCarryingThePass: 0, circuitRequestsAfterOpening: 0 }
 };
 
 const browser = await chromium.launch();
 const size = { width: 1280, height: 900 };
 const context = await browser.newContext({ viewport: size, ...(process.env.RECORD ? { recordVideo: { dir: `${SHOTS}/video`, size } } : {}) });
 const page = await context.newPage();
+let opened = false;
 context.on('request', (r) => {
+  // The circuit files are asked for as the page opens, never while a card is being used.
+  if (opened && new URL(r.url()).pathname.startsWith('/artifacts/')) report.wire.circuitRequestsAfterOpening += 1;
   if (pass && `${r.url()}${JSON.stringify(r.headers())}${r.postData() ?? ''}`.includes(pass)) report.wire.requestsCarryingThePass += 1;
 });
 context.on('response', (r) => {
@@ -152,6 +155,7 @@ try {
     await page.goto(base, { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText('It knows you belong');
   });
+  opened = true;
 
   if (pass) {
     await step('a reviewer link admits a card into reserved capacity', card);
@@ -216,7 +220,8 @@ try {
 
   await go(page, '#/technology');
   report.trace = await page.locator('#log li').allInnerTexts();
-  report.status = report.wire.responsesFromProtectedOrigins === 0 && report.wire.pageErrors.length === 0 && report.wire.requestsCarryingThePass === 0 ? 'passed' : 'failed';
+  const { responsesFromProtectedOrigins, pageErrors, requestsCarryingThePass, circuitRequestsAfterOpening } = report.wire;
+  report.status = !responsesFromProtectedOrigins && !pageErrors.length && !requestsCarryingThePass && !circuitRequestsAfterOpening ? 'passed' : 'failed';
 } catch (error) {
   report.error = clean(String((error as Error).message)).slice(0, 600);
 } finally {

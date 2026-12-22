@@ -18,6 +18,7 @@ import { readPage } from './pages/read.js';
 import { connectionPill, connectNotice } from './pages/shared.js';
 import { shelfPage } from './pages/shelf.js';
 import { technologyPage } from './pages/technology.js';
+import { client } from './saesame.js';
 import { store } from './store.js';
 import { external, h, link } from './ui.js';
 
@@ -75,6 +76,9 @@ function render(moved: boolean): void {
 
 async function start(): Promise<void> {
   takePass();
+  // The circuit files come from this site, outside the tunnel. Asked for now, the request does not
+  // say when a card is used. A failure is reported by the step that needs them.
+  client.prepare().catch(() => {});
   await restoreTab();
   const skip = h('button', { type: 'button', class: 'skip', onclick: () => main.focus() }, 'Skip to content');
   document.getElementById('app')!.replaceChildren(
