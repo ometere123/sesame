@@ -1,0 +1,15 @@
+{
+ "kind": "saesame.routing.benchmark",
+ "startedAt": "2026-12-22T00:50:58.504Z",
+ "finishedAt": "2026-12-22T00:51:33.955Z",
+ "runner": "github-actions",
+ "commit": "d4f0a498dde450247cb2c204a7d614cb8c3534ad",
+ "runUrl": "https://github.com/ometere123/sesame/actions/runs/50938612368",
+ "sdk": "@nymproject/mix-fetch@3.1.2",
+ "method": "One Chromium page per route. Each trial calls the SDK once per route, alternating which goes first: chain read (F1), policy and challenge (F2), group download (F3), proof verification (F4), protected content (F5), redemption status (F6). Times run from send to the last response byte. The baseline page runs with web security off so it can read responses the service withholds from browsers; it is a test harness, not the application.",
+ "trials": 30,
+ "status": "failed",
+ "browser": "chromium 153.0.8010.12",
+ "coldTunnelSetupMs": 10359,
+ "error": "page.evaluate: TransportError: Request through Nym failed. It was not retried or sent directly.\n    at fail (http://127.0.0.1:34641/bench.js:12556:12)\n    at Object.privacyFetch (http://127.0.0.1:34641/bench.js:12614:13)\n    at async Object.sourceIp (http://127.0.0.1:34641/bench.js:62044:20)\n    at async <anonymous>:337:30"
+}

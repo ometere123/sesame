@@ -60,25 +60,43 @@ async function isListedNymNode(ip) {
   return false;
 }
 
-try {
-  for (const route of ['nym', 'direct']) {
-    pages[route] = await (await browsers[route].newContext()).newPage();
-    await pages[route].goto(`http://127.0.0.1:${server.address().port}/?route=${route}`);
-    await pages[route].waitForFunction(() => window.bench, null, { timeout: 60_000 });
-  }
-  report.coldTunnelSetupMs = Math.round(await call('nym', 'connect'));
-  await call('direct', 'connect');
+async function open(route) {
+  await pages[route]?.context().close();
+  pages[route] = await (await browsers[route].newContext()).newPage();
+  await pages[route].goto(`http://127.0.0.1:${server.address().port}/?route=${route}`);
+  await pages[route].waitForFunction(() => window.bench, null, { timeout: 60_000 });
+}
 
-  const mixIp = await call('nym', 'sourceIp');
-  const directIp = await call('direct', 'sourceIp');
+/**
+ * A tunnel is sometimes built through a gateway that then carries nothing. Setup gets three tunnels,
+ * each in a new page, and every one that failed is reported. Trials are never retried.
+ */
+async function setUp() {
+  report.setupFailures = [];
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await open('nym');
+      report.coldTunnelSetupMs = Math.round(await call('nym', 'connect'));
+      const mixIp = await call('nym', 'sourceIp');
+      const directIp = await call('direct', 'sourceIp');
+      return { mixIp, directIp, fixture: await call('nym', 'fixture') };
+    } catch (error) {
+      report.setupFailures.push({ attempt, error: String(error.message ?? error).split('\n')[0].slice(0, 200) });
+      if (attempt === 3) throw error;
+    }
+  }
+}
+
+try {
+  await open('direct');
+  await call('direct', 'connect');
+  const { mixIp, directIp, fixture } = await setUp();
   report.sourceIp = {
     nym: mask(mixIp),
     direct: mask(directIp),
     differ: mixIp !== directIp,
     exitListedAsNymNode: await isListedNymNode(mixIp).catch(() => null)
   };
-
-  const fixture = await call('nym', 'fixture');
   report.gateId = fixture.gateId;
 
   const samples = [];
