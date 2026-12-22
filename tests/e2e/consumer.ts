@@ -72,7 +72,6 @@ async function step(name: string, work: () => Promise<void>): Promise<void> {
 }
 
 const go = (p: Page, hash: string) => p.evaluate((h) => (location.hash = h), hash);
-const pill = page.locator('#tunnel');
 
 /** Builds the tunnel. A gateway that carries nothing is replaced by reloading, as the page asks. */
 async function connect(): Promise<void> {

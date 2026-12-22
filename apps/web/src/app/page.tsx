@@ -213,7 +213,6 @@ export default function Landing() {
             </div>
           </div>
           <a href={DEPLOYMENT.consumerOrigin} rel="noreferrer" className="shot">
-            {/* eslint-disable-next-line @next/next/no-img-element -- a small static picture, served as it is */}
             <img src="/field-library.png" width={1160} height={940} loading="lazy" alt="The Field Library home page: a headline reading ‘It knows you belong. It never asks who you are.’ above four illustrated publications." />
           </a>
         </section>
