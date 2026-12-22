@@ -1,0 +1,34 @@
+name: nym-node
+
+# The Nym tunnel from plain Node on a runner: setup time, success rate, an RPC read and a
+# transaction broadcast (signed by a throwaway key with no funds). No secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      attempts:
+        description: Fresh tunnels to try
+        default: '8'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsx scripts/nym-node-probe.ts "${ATTEMPTS//[^0-9]/}"
+        env:
+          ATTEMPTS: ${{ inputs.attempts }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nym-node
+          path: evidence/public/nym-node.json
