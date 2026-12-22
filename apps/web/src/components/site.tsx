@@ -12,7 +12,7 @@ export function SiteNav() {
           <Link href="/developers">Developers</Link>
           <Link href="/docs">Docs</Link>
           <Link href="/docs/security-model">Security</Link>
-          <Link href="/routing" prefetch={false}>Evidence</Link>
+          <Link href="/evidence" prefetch={false}>Evidence</Link>
         </div>
         <Link href="/verify" prefetch={false} className="btn btn--primary btn--small">
           Launch app <span className="arrow">→</span>
@@ -50,7 +50,8 @@ export function Footer() {
       <div>
         <h4>Verify us</h4>
         <ul>
-          <li><Link href="/routing" prefetch={false}>Routing evidence</Link></li>
+          <li><Link href="/evidence" prefetch={false}>Evidence</Link></li>
+          <li><Link href="/routing" prefetch={false}>Live routing check</Link></li>
           <li><Link href="/docs/threat-model">Threat model</Link></li>
           <li><a href={DEPLOYMENT.repository} rel="noreferrer">Source ↗</a></li>
         </ul>

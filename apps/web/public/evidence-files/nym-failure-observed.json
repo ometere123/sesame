@@ -1,0 +1,172 @@
+{
+ "kind": "saesame.routing.observed-failure",
+ "startedAt": "2026-12-22T00:41:11.076Z",
+ "runner": "github-actions",
+ "commit": "c2436a7361bae884d143c09c2bde12efc16c3100",
+ "browser": "chromium 153.0.8010.12",
+ "sdk": "@nymproject/mix-fetch@3.1.2",
+ "status": "failed",
+ "blockedBeforeConnect": {
+  "ms": 2.8000000000174623,
+  "ok": false,
+  "error": "TUNNEL_UNAVAILABLE"
+ },
+ "coldTunnelSetup": {
+  "ok": true,
+  "ms": 8403
+ },
+ "mix": [
+  {
+   "method": "eth_chainId",
+   "ms": 24012,
+   "ok": false,
+   "error": "TUNNEL_UNAVAILABLE"
+  },
+  {
+   "method": "eth_chainId",
+   "ms": 24007,
+   "ok": false,
+   "error": "TUNNEL_UNAVAILABLE"
+  },
+  {
+   "method": "eth_chainId",
+   "ms": 24006,
+   "ok": false,
+   "error": "TUNNEL_UNAVAILABLE"
+  },
+  {
+   "method": "eth_chainId",
+   "ms": 24011,
+   "ok": false,
+   "error": "TUNNEL_UNAVAILABLE"
+  },
+  {
+   "method": "eth_chainId",
+   "ms": 0,
+   "ok": false,
+   "error": "TUNNEL_UNAVAILABLE"
+  },
+  {
+   "method": "eth_call",
+   "ms": 0,
+   "ok": false,
+   "error": "TUNNEL_UNAVAILABLE"
+  },
+  {
+   "method": "eth_call",
+   "ms": 0,
+   "ok": false,
+   "error": "TUNNEL_UNAVAILABLE"
+  },
+  {
+   "method": "eth_call",
+   "ms": 0,
+   "ok": false,
+   "error": "TUNNEL_UNAVAILABLE"
+  },
+  {
+   "method": "eth_call",
+   "ms": 0,
+   "ok": false,
+   "error": "TUNNEL_UNAVAILABLE"
+  },
+  {
+   "method": "eth_call",
+   "ms": 0,
+   "ok": false,
+   "error": "TUNNEL_UNAVAILABLE"
+  }
+ ],
+ "direct": [
+  {
+   "method": "eth_chainId",
+   "ms": 253,
+   "ok": true,
+   "result": "0x61"
+  },
+  {
+   "method": "eth_chainId",
+   "ms": 108,
+   "ok": true,
+   "result": "0x61"
+  },
+  {
+   "method": "eth_chainId",
+   "ms": 104,
+   "ok": true,
+   "result": "0x61"
+  },
+  {
+   "method": "eth_chainId",
+   "ms": 104,
+   "ok": true,
+   "result": "0x61"
+  },
+  {
+   "method": "eth_chainId",
+   "ms": 113,
+   "ok": true,
+   "result": "0x61"
+  },
+  {
+   "method": "eth_call",
+   "ms": 101,
+   "ok": true,
+   "result": "0x000000000000000000000000000000000000000000003ad84b5b932fff17c54b"
+  },
+  {
+   "method": "eth_call",
+   "ms": 101,
+   "ok": true,
+   "result": "0x000000000000000000000000000000000000000000003ad84b5b932fff17c54b"
+  },
+  {
+   "method": "eth_call",
+   "ms": 111,
+   "ok": true,
+   "result": "0x000000000000000000000000000000000000000000003ad84b5b932fff17c54b"
+  },
+  {
+   "method": "eth_call",
+   "ms": 104,
+   "ok": true,
+   "result": "0x000000000000000000000000000000000000000000003ad84b5b932fff17c54b"
+  },
+  {
+   "method": "eth_call",
+   "ms": 106,
+   "ok": true,
+   "result": "0x000000000000000000000000000000000000000000003ad84b5b932fff17c54b"
+  }
+ ],
+ "sourceIp": {
+  "mix": null,
+  "direct": "3.x.x.x",
+  "differ": null,
+  "errors": [
+   "TUNNEL_UNAVAILABLE"
+  ]
+ },
+ "afterDisconnect": {
+  "ms": 0.1000000000349246,
+  "ok": false,
+  "error": "TUNNEL_UNAVAILABLE"
+ },
+ "wire": {
+  "directRequestsToProtectedOriginsOutsideBaseline": 0,
+  "originsByPhase": {
+   "load": [],
+   "connect": [
+    "http https://validator.nymtech.net",
+    "websocket wss://stake-12.turquoiselab.io:9001"
+   ],
+   "direct-baseline": [
+    "http https://bsc-testnet-rpc.publicnode.com",
+    "http https://api.ipify.org"
+   ]
+  }
+ },
+ "finishedAt": "2026-12-22T00:42:57.048Z",
+ "runUrl": "https://github.com/ometere123/sesame/actions/runs/50937162010",
+ "observation": "The tunnel came up through one gateway and then carried no traffic. Four requests timed out, the transport declared the tunnel dropped and refused the rest. No protected request left the browser by any other route. The benchmark in the same job, on a new tunnel, completed every request."
+}

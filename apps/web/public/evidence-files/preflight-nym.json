@@ -1,0 +1,169 @@
+{
+  "kind": "saesame.preflight.nym",
+  "startedAt": "2026-12-21T23:10:46.347Z",
+  "runner": "github-actions",
+  "commit": "2f4348f7d27dff735494fe329d69b0ce3a395f9b",
+  "browser": "chromium 153.0.8010.12",
+  "sdk": "@nymproject/mix-fetch@3.1.2",
+  "status": "passed",
+  "blockedBeforeConnect": {
+    "ms": 2.900000000001455,
+    "ok": false,
+    "error": "TUNNEL_UNAVAILABLE"
+  },
+  "coldTunnelSetup": {
+    "ok": true,
+    "ms": 5881
+  },
+  "mix": [
+    {
+      "method": "eth_chainId",
+      "ms": 16188,
+      "ok": true,
+      "result": "0x61"
+    },
+    {
+      "method": "eth_chainId",
+      "ms": 850,
+      "ok": true,
+      "result": "0x61"
+    },
+    {
+      "method": "eth_chainId",
+      "ms": 3887,
+      "ok": true,
+      "result": "0x61"
+    },
+    {
+      "method": "eth_chainId",
+      "ms": 725,
+      "ok": true,
+      "result": "0x61"
+    },
+    {
+      "method": "eth_chainId",
+      "ms": 1070,
+      "ok": true,
+      "result": "0x61"
+    },
+    {
+      "method": "eth_call",
+      "ms": 2351,
+      "ok": true,
+      "result": "0x000000000000000000000000000000000000000000003ad83c15e5aab888e288"
+    },
+    {
+      "method": "eth_call",
+      "ms": 2125,
+      "ok": true,
+      "result": "0x000000000000000000000000000000000000000000003ad83c15e5aab888e288"
+    },
+    {
+      "method": "eth_call",
+      "ms": 624,
+      "ok": true,
+      "result": "0x000000000000000000000000000000000000000000003ad83c15e5aab888e288"
+    },
+    {
+      "method": "eth_call",
+      "ms": 755,
+      "ok": true,
+      "result": "0x000000000000000000000000000000000000000000003ad83c15e5aab888e288"
+    },
+    {
+      "method": "eth_call",
+      "ms": 2190,
+      "ok": true,
+      "result": "0x000000000000000000000000000000000000000000003ad83c15e5aab888e288"
+    }
+  ],
+  "direct": [
+    {
+      "method": "eth_chainId",
+      "ms": 47,
+      "ok": true,
+      "result": "0x61"
+    },
+    {
+      "method": "eth_chainId",
+      "ms": 18,
+      "ok": true,
+      "result": "0x61"
+    },
+    {
+      "method": "eth_chainId",
+      "ms": 18,
+      "ok": true,
+      "result": "0x61"
+    },
+    {
+      "method": "eth_chainId",
+      "ms": 49,
+      "ok": true,
+      "result": "0x61"
+    },
+    {
+      "method": "eth_chainId",
+      "ms": 20,
+      "ok": true,
+      "result": "0x61"
+    },
+    {
+      "method": "eth_call",
+      "ms": 26,
+      "ok": true,
+      "result": "0x000000000000000000000000000000000000000000003ad83c38ff11c3e2b439"
+    },
+    {
+      "method": "eth_call",
+      "ms": 21,
+      "ok": true,
+      "result": "0x000000000000000000000000000000000000000000003ad83c38ff11c3e2b439"
+    },
+    {
+      "method": "eth_call",
+      "ms": 20,
+      "ok": true,
+      "result": "0x000000000000000000000000000000000000000000003ad83c38ff11c3e2b439"
+    },
+    {
+      "method": "eth_call",
+      "ms": 27,
+      "ok": true,
+      "result": "0x000000000000000000000000000000000000000000003ad83c38ff11c3e2b439"
+    },
+    {
+      "method": "eth_call",
+      "ms": 19,
+      "ok": true,
+      "result": "0x000000000000000000000000000000000000000000003ad83c38ff11c3e2b439"
+    }
+  ],
+  "sourceIp": {
+    "mix": "213.x.x.x",
+    "direct": "48.x.x.x",
+    "differ": true,
+    "errors": []
+  },
+  "afterDisconnect": {
+    "ms": 0,
+    "ok": false,
+    "error": "TUNNEL_UNAVAILABLE"
+  },
+  "wire": {
+    "directRequestsToProtectedOriginsOutsideBaseline": 0,
+    "originsByPhase": {
+      "load": [],
+      "connect": [
+        "http https://validator.nymtech.net",
+        "websocket wss://nym-exit.ch-1.spectredao.net:9001"
+      ],
+      "direct-baseline": [
+        "http https://bsc-testnet-rpc.publicnode.com",
+        "http https://api.ipify.org"
+      ]
+    }
+  },
+  "finishedAt": "2026-12-21T23:11:29.774Z",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/50922065183"
+}

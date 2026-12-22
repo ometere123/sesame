@@ -1,0 +1,12 @@
+{
+  "kind": "saesame.preflight.bsc-verifier",
+  "method": "eth_call with code state override (not a deployment)",
+  "chainId": 97,
+  "block": "149853052",
+  "verifierRuntimeBytes": 15856,
+  "validProofAccepted": true,
+  "wrongRootAccepted": false,
+  "nodeProofMsOnDevMachine": 873,
+  "gasPriceGwei": "0",
+  "at": "2026-12-21T23:03:38.553Z"
+}

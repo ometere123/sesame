@@ -417,7 +417,7 @@ export function Demo() {
             )}
             {finished && (
               <Notice tone={passed === STEPS.length ? 'ok' : 'warn'} title={passed === STEPS.length ? 'Every check passed' : `${STEPS.length - passed} checks did not pass`}>
-                <Link className="textlink" href="/routing" prefetch={false}>See the recorded evidence</Link>
+                <Link className="textlink" href="/evidence" prefetch={false}>See the recorded evidence</Link>
               </Notice>
             )}
             <p className="small muted">

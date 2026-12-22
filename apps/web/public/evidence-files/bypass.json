@@ -1,0 +1,314 @@
+{
+ "kind": "saesame.routing.bypass",
+ "startedAt": "2026-12-22T00:54:05.822Z",
+ "finishedAt": "2026-12-22T00:55:57.511Z",
+ "commit": "d4f0a498dde450247cb2c204a7d614cb8c3534ad",
+ "status": "passed",
+ "transportTests": {
+  "passed": 13,
+  "failed": 0,
+  "names": [
+   "passed: blocks before the tunnel is ready and never touches platform fetch",
+   "passed: stays blocked when setup fails",
+   "passed: blocks when the tunnel drops mid-session",
+   "passed: does not retry or fall back when the mixnet request errors",
+   "passed: refuses plain http",
+   "passed: refuses other host",
+   "passed: refuses lookalike suffix",
+   "passed: refuses other port",
+   "passed: refuses url credentials",
+   "passed: refuses relative",
+   "passed: refuses redirects, oversize responses and cookie headers",
+   "passed: times out a hung request",
+   "passed: reports origins only in events"
+  ]
+ },
+ "sourceScan": {
+  "files": 83,
+  "unexplained": [],
+  "allowed": [
+   {
+    "file": "apps/web/src/lib/runtime.tsx",
+    "why": "loads the public circuit files from the site itself"
+   },
+   {
+    "file": "apps/web/src/lib/direct.ts",
+    "why": "the deliberate direct attempt that the live check expects to be refused"
+   },
+   {
+    "file": "examples/external-host/src/main.ts",
+    "why": "loads the public circuit files from the site itself"
+   },
+   {
+    "file": "examples/external-host/src/main.ts",
+    "why": "the deliberate direct attempt that the live check expects to be refused"
+   },
+   {
+    "file": "packages/nym-transport/src/index.ts",
+    "why": "the driver interface"
+   },
+   {
+    "file": "packages/nym-transport/src/index.ts",
+    "why": "the Nym implementation of the driver"
+   },
+   {
+    "file": "packages/nym-transport/src/index.ts",
+    "why": "the single place a protected request is sent"
+   }
+  ]
+ },
+ "browser": "chromium 159.0.8154.112",
+ "apps": [
+  {
+   "url": "https://saesame.vercel.app/demo",
+   "connectSrc": "connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss:",
+   "protectedOriginsInPolicy": [],
+   "resourceHints": [],
+   "vectors": [
+    {
+     "vector": "fetch",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "fetch",
+     "target": "bsc-testnet-rpc.publicnode.com",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "xhr",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "sendBeacon",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "sendBeacon",
+     "target": "bsc-testnet-rpc.publicnode.com",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "eventsource",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "image",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "script",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "stylesheet",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "iframe",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "video",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "font",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "worker fetch",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "form post",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "websocket",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "not-covered-by-policy",
+     "observed": "allowed-by-policy",
+     "ok": true
+    },
+    {
+     "vector": "navigation",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "not-covered-by-policy",
+     "observed": "reached-server",
+     "status": 401,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "url": "https://saesame-consumer.vercel.app/",
+   "connectSrc": "connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss:",
+   "protectedOriginsInPolicy": [],
+   "resourceHints": [],
+   "vectors": [
+    {
+     "vector": "fetch",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "fetch",
+     "target": "bsc-testnet-rpc.publicnode.com",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "xhr",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "sendBeacon",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "sendBeacon",
+     "target": "bsc-testnet-rpc.publicnode.com",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "eventsource",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "image",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "script",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "stylesheet",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "iframe",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "video",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "font",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "worker fetch",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "form post",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "websocket",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "not-covered-by-policy",
+     "observed": "allowed-by-policy",
+     "ok": true
+    },
+    {
+     "vector": "navigation",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "not-covered-by-policy",
+     "observed": "reached-server",
+     "status": 401,
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "navigationWithoutCapability": {
+  "status": 401,
+  "body": "{\"ok\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Not authorised.\",\"retryable\":false},\"requestId\":\"aea205e38b4e08441cec776e\"}"
+ },
+ "residual": [
+  "WebSocket: connect-src allows any wss: URL because Nym gateways have no fixed host names. No application or SDK code opens a socket to the service (source scan), and the service does not accept one.",
+  "Top-level navigation, preconnect and DNS lookups are not governed by Content Security Policy. A link typed or followed to the service shows it the address; it returns no protected content without a capability.",
+  "Browser extensions, the wallet of a visitor and other software on the device are outside the page policy."
+ ]
+}

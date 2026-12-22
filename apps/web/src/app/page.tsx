@@ -106,7 +106,7 @@ export default function Landing() {
             </table>
           </div>
           <p style={{ marginTop: 18 }}>
-            <Link href="/routing" prefetch={false} className="textlink">See the measured routing evidence <span className="arrow">→</span></Link>
+            <Link href="/evidence" prefetch={false} className="textlink">See the measured routing evidence <span className="arrow">→</span></Link>
           </p>
         </section>
 

@@ -1,5 +1,6 @@
 // The real Worker bundle on Miniflare (D1, R2, Queues) against real contracts on a local chain,
 // driven with real Semaphore proofs. Nym is not involved here; routing is tested separately.
+import { decodeJwt, generateKeyPair, importJWK, SignJWT, type CryptoKey, type JWTPayload } from 'jose';
 import { convertV4MiniflareOptions } from 'miniflare';
 import type { Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -187,6 +188,51 @@ describe('Worker lifecycle', () => {
     expect(await redeemedCount()).toBe(1);
   });
 
+  it('recovers a broadcast that was lost, by resending the same transaction', async () => {
+    const evm = (method: string, params: unknown[]) => chain.publicClient.request({ method: method as never, params: params as never });
+    await evm('evm_setAutomine', [false]);
+    try {
+      const token = hex(32);
+      const accepted = await call<{ operationId: string }>('POST', '/v1/redemptions', { body: await redemption(secrets[8]!, token) });
+      const row = async () => (await db()).prepare('SELECT status, tx_hash FROM operations WHERE id = ?1').bind(accepted.data.operationId).first<{ status: string; tx_hash: Hex }>();
+      let sent = await row();
+      for (let i = 0; i < 100 && sent?.status !== 'submitted'; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        sent = await row();
+      }
+      expect(sent?.status).toBe('submitted');
+      // The node forgets it, as a restarted or overloaded node would.
+      await evm('anvil_dropTransaction', [sent!.tx_hash]);
+      await expect(chain.publicClient.getTransaction({ hash: sent!.tx_hash })).rejects.toThrow();
+      await evm('evm_setAutomine', [true]);
+      await drain();
+      const status = await call<{ status: string; txHash: Hex }>('GET', `/v1/redemptions/${accepted.data.operationId}`, { token });
+      expect(status.data).toMatchObject({ status: 'confirmed', txHash: sent!.tx_hash });
+      expect(await redeemedCount()).toBe(2);
+    } finally {
+      await evm('evm_setAutomine', [true]);
+    }
+  });
+
+  it('refuses an expired, foreign, wrong-audience or outdated capability', async () => {
+    const granted = (await login(secrets[9]!)).data;
+    const read = (token: string) => call('GET', '/v1/resources/handbook', { token });
+    expect((await read(granted.capability)).status).toBe(200);
+    const claims = decodeJwt(granted.capability);
+    const sign = (key: CryptoKey | Uint8Array, change: JWTPayload) => new SignJWT({ ...claims, ...change }).setProtectedHeader({ alg: 'EdDSA', typ: 'saesame-cap+jwt' }).sign(key);
+    const service = await importJWK(JSON.parse(options.bindings.CAPABILITY_SIGNING_PRIVATE_KEY!), 'EdDSA');
+    const past = Math.floor(Date.now() / 1000) - 5;
+    expect((await read(await sign(service, { exp: past }))).code).toBe('CAPABILITY_EXPIRED');
+    expect((await read(await sign(service, { aud: 'https://elsewhere.example' }))).code).toBe('FORBIDDEN');
+    expect((await read(await sign(service, { epoch: (claims.epoch as number) + 1 }))).code).toBe('STALE_ROOT');
+    expect((await read(await sign(service, { rights: [] }))).code).toBe('FORBIDDEN');
+    const stranger = await generateKeyPair('EdDSA', { crv: 'Ed25519' });
+    expect((await read(await sign(stranger.privateKey, {}))).code).toBe('UNAUTHORIZED');
+    const [header, , signature] = granted.capability.split('.');
+    const forged = Buffer.from(JSON.stringify({ ...claims, exp: (claims.exp as number) + 3600 })).toString('base64url');
+    expect((await read(`${header}.${forged}.${signature}`)).code).toBe('UNAUTHORIZED');
+  });
+
   it('purges proof material and keeps no member linkage in verification tables', async () => {
     const operations = await (await db()).prepare('SELECT * FROM operations').all();
     for (const row of operations.results) expect([row.payload, row.raw_tx]).toEqual([null, null]);
@@ -274,7 +320,7 @@ describe('Worker lifecycle', () => {
     await drain();
     const status = await call<{ status: string; reason: string }>('GET', `/v1/redemptions/${accepted.data.operationId}`, { token });
     expect(status.data).toMatchObject({ status: 'rejected', reason: 'BUDGET_EXHAUSTED' });
-    expect(await redeemedCount()).toBe(1);
+    expect(await redeemedCount()).toBe(2);
   });
 
   it('fails closed when the chain cannot be read', async () => {

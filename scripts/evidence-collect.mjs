@@ -1,0 +1,77 @@
+// pnpm evidence:collect: gathers the recorded runs, reads every transaction they mention back from
+// BNB testnet, and writes chain.json, a SHA-256 manifest, the downloadable copies and the summary
+// the evidence page renders. It measures nothing itself and invents nothing: a run that is not on
+// disk is listed as not recorded.
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { evaluate } from './acceptance.mjs';
+import { codeHash, DIR, PUBLIC_COPY, rawIpAddresses, receipt, sha256 } from './evidence-lib.mjs';
+
+const read = (name) => (existsSync(`${DIR}/${name}`) ? JSON.parse(readFileSync(`${DIR}/${name}`, 'utf8')) : null);
+const deployment = JSON.parse(readFileSync('deployments/bsc-testnet.json', 'utf8'));
+
+// Transactions, with what each one was.
+const seen = new Map();
+const add = (hash, purpose, source) => hash && !seen.has(hash) && seen.set(hash, { hash, purpose, source });
+for (const t of deployment.transactions) add(t.hash, t.purpose, 'deployments/bsc-testnet.json');
+const demo = read('e2e-demo.json');
+const names = { create_gate: 'create a gate with its first root', register_action: 'register a one-use action', redeem: 'redeem a one-use ticket', advance_root: 'publish a new root (revocation)' };
+for (const t of demo?.session?.transactions ?? []) add(t.txHash, names[t.kind] ?? t.kind, 'e2e-demo.json');
+const live = read('e2e-live.json');
+for (const step of live?.steps ?? []) add(step.detail?.match(/0x[0-9a-f]{64}/)?.[0], 'redeem a one-use ticket', 'e2e-live.json');
+
+const transactions = [];
+for (const entry of seen.values()) transactions.push({ ...entry, receipt: await receipt(entry.hash) });
+const contracts = [];
+for (const [name, c] of Object.entries(deployment.contracts)) {
+  const verified = await fetch(`https://sourcify.dev/server/v2/contract/97/${c.address}`).then((r) => r.json()).then((r) => r.match ?? null, () => null);
+  contracts.push({ name, address: c.address, sourcify: verified, recordedCodeHash: c.codeHash, onChainCodeHash: await codeHash(c.address), deployTx: c.txHash, block: Number(c.block) });
+}
+writeFileSync(`${DIR}/chain.json`, `${JSON.stringify({ kind: 'saesame.chain', readAt: new Date().toISOString(), chainId: 97, contracts, transactions }, null, 1)}\n`);
+
+// Manifest over every public artifact.
+const files = readdirSync(DIR).filter((f) => f.endsWith('.json') && f !== 'manifest.json').sort();
+const manifest = {
+  kind: 'saesame.evidence.manifest',
+  generatedAt: new Date().toISOString(),
+  commit: execFileSync('git', ['rev-parse', 'HEAD']).toString().trim(),
+  files: files.map((name) => {
+    const bytes = readFileSync(`${DIR}/${name}`);
+    const leaks = rawIpAddresses(bytes.toString());
+    if (leaks.length) throw new Error(`${name} holds an unmasked address; refusing to publish it`);
+    const body = JSON.parse(bytes.toString());
+    return { name, bytes: bytes.length, sha256: sha256(bytes), kind: body.kind ?? null, status: body.status ?? null, commit: body.commit ?? null, runUrl: body.runUrl ?? null, recordedAt: body.finishedAt ?? body.generatedAt ?? body.startedAt ?? body.readAt ?? null };
+  })
+};
+writeFileSync(`${DIR}/manifest.json`, `${JSON.stringify(manifest, null, 1)}\n`);
+
+rmSync(PUBLIC_COPY, { recursive: true, force: true });
+mkdirSync(PUBLIC_COPY, { recursive: true });
+for (const name of [...files, 'manifest.json']) copyFileSync(`${DIR}/${name}`, `${PUBLIC_COPY}/${name}`);
+
+// What the page shows.
+const bench = read('routing-benchmark.json');
+const bypass = read('bypass.json');
+const tests = read('tests.json');
+const sdk = read('external-sdk.json');
+const consumer = read('e2e-consumer.json');
+const nym = read('preflight-nym.json');
+const summary = {
+  generatedAt: manifest.generatedAt,
+  manifest: manifest.files,
+  contracts,
+  transactions,
+  benchmark: bench && { status: bench.status, recordedAt: bench.finishedAt, runUrl: bench.runUrl, commit: bench.commit, trials: bench.trials, method: bench.method, browser: bench.browser, coldTunnelSetupMs: bench.coldTunnelSetupMs ?? null, sourceIp: bench.sourceIp ?? null, localProofMs: bench.localProofMs ?? null, failures: bench.failures?.length ?? null, rows: bench.summary ?? [] },
+  bypass: bypass && { status: bypass.status, recordedAt: bypass.finishedAt, commit: bypass.commit, apps: bypass.apps, transportTests: { passed: bypass.transportTests.passed, failed: bypass.transportTests.failed }, sourceScan: { files: bypass.sourceScan.files, unexplained: bypass.sourceScan.unexplained.length }, residual: bypass.residual },
+  journeys: [live, demo?.session && demo, consumer].filter(Boolean).map((r) => ({ kind: r.kind, status: r.status, recordedAt: r.finishedAt, runUrl: r.runUrl, base: r.base, commit: r.commit, directResponses: r.wire.responsesFromProtectedOrigins, steps: r.session?.steps ? r.session.steps.map((s) => ({ name: s.title, ok: s.ok, ms: s.ms, code: s.code ?? null })) : r.steps.map((s) => ({ name: s.name, ok: s.ok, ms: s.ms, code: null })) })),
+  tests: tests && { status: tests.status, commit: tests.commit, recordedAt: tests.generatedAt, suites: tests.suites.map(({ name, command, passed, failed, skipped }) => ({ name, command, passed, failed, skipped })) },
+  sdk: sdk && { status: sdk.status ?? null, recordedAt: sdk.finishedAt ?? sdk.startedAt ?? null },
+  nymPreflight: nym && { status: nym.status, runner: nym.runner },
+  cpu: read('worker-cpu.json'),
+  observedFailure: read('nym-failure-observed.json') && { runUrl: read('nym-failure-observed.json').runUrl, observation: read('nym-failure-observed.json').observation }
+};
+summary.acceptance = evaluate({ tests, journeys: summary.journeys, bypass, benchmark: bench, external: sdk });
+mkdirSync('apps/web/content', { recursive: true });
+writeFileSync('apps/web/content/evidence.json', `${JSON.stringify(summary, null, 1)}\n`);
+for (const row of summary.acceptance.filter((r) => r.state === 'not-shown')) console.log(`not shown: ${row.id} ${row.checks.filter((c) => !c.ok).map((c) => c.label).join('; ')}`);
+console.log(`${files.length} artifacts, ${transactions.filter((t) => t.receipt).length}/${transactions.length} transactions read back from chain`);

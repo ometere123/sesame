@@ -1,0 +1,111 @@
+{
+ "kind": "saesame.worker.cpu",
+ "source": "wrangler tail on the deployed Worker while GitHub Actions run 50936304843 drove it",
+ "runUrl": "https://github.com/ometere123/sesame/actions/runs/50936304843",
+ "commit": "3809dcca604b8fc3dac8a1cba640b859e1dc922b",
+ "unit": "ms of CPU per invocation",
+ "workersFreeLimitMs": 10,
+ "invocations": 106,
+ "notOk": 0,
+ "routes": [
+  {
+   "route": "GET /v1/demo/sessions/:id",
+   "count": 12,
+   "p50": 2,
+   "p95": 111,
+   "max": 111
+  },
+  {
+   "route": "GET /v1/gates/:id",
+   "count": 19,
+   "p50": 4,
+   "p95": 52,
+   "max": 52
+  },
+  {
+   "route": "GET /v1/gates/:id/snapshots/:epoch",
+   "count": 14,
+   "p50": 1,
+   "p95": 2,
+   "max": 2
+  },
+  {
+   "route": "GET /v1/health",
+   "count": 1,
+   "p50": 16,
+   "p95": 16,
+   "max": 16
+  },
+  {
+   "route": "GET /v1/redemptions/:id",
+   "count": 12,
+   "p50": 1,
+   "p95": 7,
+   "max": 7
+  },
+  {
+   "route": "GET /v1/resources/field-notes",
+   "count": 6,
+   "p50": 5,
+   "p95": 11,
+   "max": 11
+  },
+  {
+   "route": "POST /v1/challenges",
+   "count": 9,
+   "p50": 4,
+   "p95": 47,
+   "max": 47
+  },
+  {
+   "route": "POST /v1/demo/sessions",
+   "count": 2,
+   "p50": 85,
+   "p95": 109,
+   "max": 109
+  },
+  {
+   "route": "POST /v1/demo/sessions/:id/revoke",
+   "count": 1,
+   "p50": 23,
+   "p95": 23,
+   "max": 23
+  },
+  {
+   "route": "POST /v1/internal/jobs/reconcile",
+   "count": 6,
+   "p50": 4,
+   "p95": 10,
+   "max": 10
+  },
+  {
+   "route": "POST /v1/internal/jobs/sync",
+   "count": 1,
+   "p50": 49,
+   "p95": 49,
+   "max": 49
+  },
+  {
+   "route": "POST /v1/redemptions",
+   "count": 5,
+   "p50": 7,
+   "p95": 42,
+   "max": 42
+  },
+  {
+   "route": "POST /v1/verify",
+   "count": 7,
+   "p50": 8,
+   "p95": 57,
+   "max": 57
+  },
+  {
+   "route": "queue consumer",
+   "count": 11,
+   "p50": 9,
+   "p95": 89,
+   "max": 89
+  }
+ ],
+ "note": "Medians of proof verification and challenge issue are under 10 ms; their maxima, gate creation and chain-writing jobs are well above it. No invocation failed. The account's plan could not be read with the available token, so compatibility with the Workers Free limit is not claimed."
+}

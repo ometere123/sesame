@@ -1,0 +1,433 @@
+{
+ "kind": "saesame.tests",
+ "generatedAt": "2026-12-22T00:53:34.005Z",
+ "commit": "d4f0a498dde450247cb2c204a7d614cb8c3534ad",
+ "workingTreeClean": false,
+ "runner": "local",
+ "node": "v22.24.0",
+ "suites": [
+  {
+   "name": "unit",
+   "command": "pnpm test",
+   "passed": 13,
+   "failed": 0,
+   "skipped": 0,
+   "tests": [
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy blocks before the tunnel is ready and never touches platform fetch",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy stays blocked when setup fails",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy blocks when the tunnel drops mid-session",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy does not retry or fall back when the mixnet request errors",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy refuses plain http",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy refuses other host",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy refuses lookalike suffix",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy refuses other port",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy refuses url credentials",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy refuses relative",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy refuses redirects, oversize responses and cookie headers",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy times out a hung request",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy reports origins only in events",
+     "status": "passed"
+    }
+   ]
+  },
+  {
+   "name": "integration",
+   "command": "pnpm test:integration",
+   "passed": 45,
+   "failed": 0,
+   "skipped": 0,
+   "tests": [
+    {
+     "file": "tests/integration/demo.test.ts",
+     "name": "guided demo sessions gives each visitor a separate gate that becomes ready on chain",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/demo.test.ts",
+     "name": "guided demo sessions keeps a session to the holder of its token",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/demo.test.ts",
+     "name": "guided demo sessions lets a visitor prove, read and redeem once",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/demo.test.ts",
+     "name": "guided demo sessions revokes only the caller, leaving the other visitor untouched",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/demo.test.ts",
+     "name": "guided demo sessions stops creating sessions before the relayer budget runs out, and limits the rate",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/demo.test.ts",
+     "name": "guided demo sessions removes expired sessions from the database after a week",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/proofs-onchain.test.ts",
+     "name": "login proofs verified by eth_call accepts a member and gives unlinkable nullifiers across challenges",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/proofs-onchain.test.ts",
+     "name": "login proofs verified by eth_call rejects tampered points and any change to the bound context",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/proofs-onchain.test.ts",
+     "name": "login proofs verified by eth_call refuses a non-member before proving",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/proofs-onchain.test.ts",
+     "name": "one-use redemption with real proofs matches the contract scope and message encodings",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/proofs-onchain.test.ts",
+     "name": "one-use redemption with real proofs rejects a mutated ticket, then redeems exactly once",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/proofs-onchain.test.ts",
+     "name": "one-use redemption with real proofs after rotation: stale proof fails, the same credential keeps its nullifier and stays spent",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/proofs-onchain.test.ts",
+     "name": "one-use redemption with real proofs revoked member cannot prove against the new group, and an old-root proof is rejected",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/proofs-onchain.test.ts",
+     "name": "one-use redemption with real proofs two competing submissions of one proof spend once",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/proofs-onchain.test.ts",
+     "name": "snapshot verification (CR-20, CR-21) rebuilds the anchored root from the whole group, tombstones included",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/proofs-onchain.test.ts",
+     "name": "snapshot verification (CR-20, CR-21) fails closed on wrong, truncated, oversized or re-encoded bytes",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sdk.test.ts",
+     "name": "SDK over a single transport blocks everything until the tunnel is ready",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sdk.test.ts",
+     "name": "SDK over a single transport creates a gate through the issuer client",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sdk.test.ts",
+     "name": "SDK over a single transport proves access and reads content without touching the platform network",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sdk.test.ts",
+     "name": "SDK over a single transport refuses an issuer it was not told to trust, and a tampered circuit",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sdk.test.ts",
+     "name": "SDK over a single transport enrols a new holder by invitation",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sdk.test.ts",
+     "name": "SDK over a single transport redeems one ticket per member and confirms it from chain state",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sdk.test.ts",
+     "name": "SDK over a single transport cuts off a revoked member, including an already issued capability",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sdk.test.ts",
+     "name": "SDK over a single transport fails closed when the tunnel drops",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sdk.test.ts",
+     "name": "SDK over a single transport seals a credential that only the passphrase opens",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle reports health without exposing secrets",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle refuses unauthenticated administration and job calls",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle creates a gate with protected content and anchors it on chain",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle serves every holder the same snapshot bytes",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle grants access once per challenge and serves the protected content",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle rejects bad challenges, audiences and proofs",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle limits a capability to the resources of its audience",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle redeems once even under concurrent submission",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle gives a copied proof neither the status nor a second ticket",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle recovers a broadcast that was lost, by resending the same transaction",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle refuses an expired, foreign, wrong-audience or outdated capability",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle purges proof material and keeps no member linkage in verification tables",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle revokes a member: new epoch, old capabilities and proofs stop working",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle keeps one-use across the root rotation",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle enrols a new holder by invitation and publishes a new epoch",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle closes access while the gate is paused",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle runs each scheduled job once per window and reports what it did",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle sends no CORS headers to a browser origin",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle stops relaying when the gas budget is spent",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle fails closed when the chain cannot be read",
+     "status": "passed"
+    }
+   ]
+  },
+  {
+   "name": "contracts",
+   "command": "pnpm contracts:test",
+   "passed": 21,
+   "failed": 0,
+   "skipped": 0,
+   "tests": [
+    {
+     "file": "packages/contracts/test/ActionGate.t.sol",
+     "name": "invariant_countMatchesAndRespectsCapacity()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ActionGate.t.sol",
+     "name": "invariant_epochMonotonic()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ActionGate.t.sol",
+     "name": "invariant_noDoubleSpendAcrossRotations()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ActionGate.t.sol",
+     "name": "testActionIsImmutableAndIssuerOnly()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ActionGate.t.sol",
+     "name": "testAlteredTicketRejected()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ActionGate.t.sol",
+     "name": "testCapacityPauseDeadlineAndUnknownAction()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ActionGate.t.sol",
+     "name": "testFuzzAlteredNullifierRejected(uint256)",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ActionGate.t.sol",
+     "name": "testOldEpochAndOldRootProofsRejected()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ActionGate.t.sol",
+     "name": "testRedeemRecordsTicketOnce()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ActionGate.t.sol",
+     "name": "testRelayerRegistersWithIssuerSignature()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ActionGate.t.sol",
+     "name": "testSpentStaysSpentAfterRootRotation()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/ActionGate.t.sol",
+     "name": "testZeroTicketRejected()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/GateRegistry.t.sol",
+     "name": "testAdvanceRequiresIssuerAndCurrentExpectation()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/GateRegistry.t.sol",
+     "name": "testCannotCreateGateForAnotherIssuerWithoutSignature()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/GateRegistry.t.sol",
+     "name": "testCreateStoresRootAtEpochOne()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/GateRegistry.t.sol",
+     "name": "testDuplicateGateRejected()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/GateRegistry.t.sol",
+     "name": "testForeignSignatureRejected()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/GateRegistry.t.sol",
+     "name": "testFuzzStrangersCannotMutate(address,uint256)",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/GateRegistry.t.sol",
+     "name": "testInvalidContentRejected()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/GateRegistry.t.sol",
+     "name": "testRelayerCanCreateWithIssuerSignature()",
+     "status": "passed"
+    },
+    {
+     "file": "packages/contracts/test/GateRegistry.t.sol",
+     "name": "testSignatureCannotBeReplayedAfterNonceMoves()",
+     "status": "passed"
+    }
+   ]
+  }
+ ],
+ "status": "passed"
+}

@@ -34,6 +34,22 @@ A compromised browser or extension sees everything you do. Redemption receipts, 
 
 See [what is not protected](/docs/private-transport). Your network provider can tell that you use Nym.
 
+## What the page policy does not cover
+
+The browser's Content Security Policy blocks direct requests to the gate service and the chain node from scripts, images, frames, forms and workers. It does not cover opening a link to the service, DNS lookups, or WebSocket connections, which must stay open to any host because Nym gateways have no fixed names. The application opens none of these to the service, and `pnpm test:routing` records each case.
+
+## Reliability
+
+A Nym tunnel can come up through a gateway that then carries no traffic. Requests time out and are refused; reload to try another gateway. This has been observed in testing.
+
+## One person, again
+
+The issuer can revoke and re-admit a person with a new credential. The new one has not redeemed anything.
+
+## Server limits
+
+Some service requests use more CPU time than the Cloudflare Workers Free plan allows for a single invocation. None has failed, but that plan is not claimed to be sufficient.
+
 ## Testnet and review
 
 The deployment is on a testnet, has not been independently audited, and may be reset.

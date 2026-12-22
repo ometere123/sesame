@@ -20,7 +20,8 @@
     "evidence:collect": "node scripts/evidence-collect.mjs",
     "evidence:verify": "node scripts/evidence-verify.mjs",
     "docs:gen": "tsx scripts/docs-reference.ts",
-    "docs:check": "tsx scripts/docs-reference.ts --check"
+    "docs:check": "tsx scripts/docs-reference.ts --check",
+    "test:report": "node scripts/test-report.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

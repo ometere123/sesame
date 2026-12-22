@@ -1,0 +1,54 @@
+{
+  "kind": "saesame.e2e.consumer",
+  "base": "https://saesame-consumer.vercel.app",
+  "runner": "github-actions",
+  "commit": "d4f0a498dde450247cb2c204a7d614cb8c3534ad",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/50938813966",
+  "startedAt": "2026-12-22T00:52:53.517Z",
+  "finishedAt": "2026-12-22T00:53:31.486Z",
+  "status": "passed",
+  "error": null,
+  "steps": [
+    {
+      "name": "open the host application",
+      "ok": true,
+      "ms": 1086
+    },
+    {
+      "name": "a direct request is refused",
+      "ok": true,
+      "ms": 42
+    },
+    {
+      "name": "build nym tunnel",
+      "ok": true,
+      "ms": 10366
+    },
+    {
+      "name": "prove membership and read protected content",
+      "ok": true,
+      "ms": 25943
+    },
+    {
+      "name": "without a tunnel the content is refused",
+      "ok": true,
+      "ms": 59
+    }
+  ],
+  "trace": [
+    "F1 Read gate root from BNB testnet · 12.02s",
+    "F2 Fetch gate policy · 7.43s",
+    "F2 Request a one-time challenge · 1.20s",
+    "F3 Download the whole group snapshot · 1.21s",
+    "F4 Verify the proof · 1.75s",
+    "F5 Fetch protected content · 1.22s",
+    "F5 Fetch protected content · TUNNEL_UNAVAILABLE"
+  ],
+  "wire": {
+    "responsesFromProtectedOrigins": 0,
+    "websockets": [
+      "wss://pulse9.nymgateway.com:9001"
+    ],
+    "pageErrors": []
+  }
+}

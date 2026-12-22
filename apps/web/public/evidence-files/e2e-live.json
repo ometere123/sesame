@@ -1,0 +1,107 @@
+{
+  "kind": "saesame.e2e.live",
+  "base": "https://saesame.vercel.app",
+  "runner": "github-actions",
+  "commit": "d4f0a498dde450247cb2c204a7d614cb8c3534ad",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/50938813966",
+  "gateId": "0x42fa56057ff37324220663b989a683ac67d5a6ecaf2e507a2047285b436ae634",
+  "expectRevoked": false,
+  "startedAt": "2026-12-22T00:51:09.730Z",
+  "finishedAt": "2026-12-22T00:52:52.739Z",
+  "status": "passed",
+  "error": null,
+  "steps": [
+    {
+      "name": "open verify page",
+      "ok": true,
+      "ms": 1771
+    },
+    {
+      "name": "build nym tunnel",
+      "ok": true,
+      "ms": 9362
+    },
+    {
+      "name": "read gate from chain and service",
+      "ok": true,
+      "ms": 23390
+    },
+    {
+      "name": "prove membership with demo member",
+      "ok": true,
+      "ms": 9376
+    },
+    {
+      "name": "fetch protected content",
+      "ok": true,
+      "ms": 2812
+    },
+    {
+      "name": "redeem a one-use ticket",
+      "ok": true,
+      "ms": 26628,
+      "detail": "confirmed https://testnet.bscscan.com/tx/0xdf06b1a856524641f4e321759e9e43d8d35784a5e2822c99c22b761281eccd37"
+    },
+    {
+      "name": "second redemption is refused",
+      "ok": true,
+      "ms": 10353
+    },
+    {
+      "name": "revocable member still has access",
+      "ok": true,
+      "ms": 13682
+    },
+    {
+      "name": "live routing check",
+      "ok": true,
+      "ms": 2618
+    }
+  ],
+  "trace": [
+    "F1 Read gate root from BNB testnet 16.40s",
+    "F2 Fetch gate policy 6.64s",
+    "F1 Read gate root from BNB testnet 2.05s",
+    "F2 Fetch gate policy 0.95s",
+    "F2 Request a one-time challenge 1.06s",
+    "F3 Download the whole group snapshot 1.33s",
+    "F4 Verify the proof 2.72s",
+    "F5 Fetch protected content 1.61s",
+    "F1 Read gate root from BNB testnet 1.96s",
+    "F2 Fetch gate policy 1.08s",
+    "F1 Read action state from BNB testnet 1.51s",
+    "F1 Read gate root from BNB testnet 1.79s",
+    "F2 Fetch gate policy 1.28s",
+    "F1 Read action state from BNB testnet 0.94s",
+    "F3 Download the whole group snapshot 0.95s",
+    "F6 Submit the redemption 2.80s",
+    "F6 Check redemption status 0.88s",
+    "F1 Confirm the ticket on BNB testnet 0.94s",
+    "F1 Read action state from BNB testnet 0.98s",
+    "F1 Read gate root from BNB testnet 3.60s",
+    "F2 Fetch gate policy 1.09s",
+    "F1 Read action state from BNB testnet 0.88s",
+    "F3 Download the whole group snapshot 1.26s",
+    "F6 Submit the redemption NULLIFIER_USED 2.67s",
+    "F1 Read gate root from BNB testnet 1.76s",
+    "F2 Fetch gate policy 1.04s",
+    "F1 Read gate root from BNB testnet 2.00s",
+    "F2 Fetch gate policy 0.98s",
+    "F2 Request a one-time challenge 1.14s",
+    "F3 Download the whole group snapshot 1.16s",
+    "F4 Verify the proof 2.76s",
+    "F2 Read service health 1.18s"
+  ],
+  "wire": {
+    "responsesFromProtectedOrigins": 0,
+    "refusedDirectAttempts": [],
+    "websockets": [
+      "wss://gateway12.petroff-staking.space:9001"
+    ],
+    "pageErrors": [],
+    "cspViolations": [
+      "Connecting to 'https://saesame-api.delealufejoel.workers.dev/v1/health' violates the following Content Security Policy directive: \"connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss:\". The action has been blocked.",
+      "Fetch API cannot load https://saesame-api.delealufejoel.workers.dev/v1/health. Refused to connect because it violates the document's Content Security Policy."
+    ]
+  }
+}

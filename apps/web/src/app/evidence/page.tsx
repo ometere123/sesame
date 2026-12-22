@@ -1,0 +1,281 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Footer, SiteNav } from '@/components/site';
+import data from '../../../content/evidence.json';
+import { DEPLOYMENT } from '@/lib/deployment';
+import { LatencyChart, pairs, type Row } from './chart';
+
+export const metadata: Metadata = {
+  title: 'Evidence',
+  description: 'Recorded routing, latency, bypass and on-chain evidence for Saesame, with the commands to reproduce it.'
+};
+
+const REPO = DEPLOYMENT.repository;
+const short = (value: string) => `${value.slice(0, 10)}…${value.slice(-6)}`;
+const day = (value: string | null | undefined) => (value ? `${value.slice(0, 16).replace('T', ' ')} UTC` : 'not recorded');
+const tx = (hash: string) => `${DEPLOYMENT.explorer}/tx/${hash}`;
+
+const FLOWS = [
+  ['F1', 'Chain reads: current root, action state, ticket', 'BNB testnet RPC', 'A mixnet exit asked about a gate'],
+  ['F2', 'Gate policy and one-time challenge', 'Gate service', 'Someone is about to prove eligibility'],
+  ['F3', 'Whole-group snapshot', 'Gate service', 'Nothing about who: identical bytes for everyone'],
+  ['F4', 'Proof submission', 'Gate service', 'Some member of the group is eligible'],
+  ['F5', 'Protected content', 'Gate service', 'What was read, under an unnamed short capability'],
+  ['F6', 'Redemption and status', 'Gate service, then BNB testnet', 'One public ticket per credential per action']
+] as const;
+
+const OUTSIDE = [
+  ['Loading the site and its scripts', 'Vercel sees your address and that you use Saesame'],
+  ['Circuit files used to build proofs', 'Served by the same site; identical for everyone'],
+  ['Nym node list', 'validator.nymtech.net sees that you are starting Nym'],
+  ['Connection to the entry gateway', 'The gateway sees your address, not the destination'],
+  ['Demo and issuer console', 'The demo goes through the tunnel. An issuer is a known party, not protected from their own service']
+] as const;
+
+function Anchor({ id, weight, title, children }: { id: string; weight?: string; title: string; children: React.ReactNode }) {
+  return (
+    <section className="ev" id={id} aria-labelledby={`${id}-h`}>
+      <div className="ev__head">
+        {weight && <span className="eyebrow">{weight}</span>}
+        <h2 id={`${id}-h`}>{title}</h2>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export default function Evidence() {
+  const bench = data.benchmark;
+  const bypass = data.bypass;
+  const vectors = bypass?.apps.flatMap((a) => a.vectors) ?? [];
+  const covered = vectors.filter((v) => v.expected === 'blocked');
+  const confirmed = data.transactions.filter((t) => t.receipt?.status === 'success').length;
+  const testTotals = data.tests?.suites.reduce((n, s) => ({ passed: n.passed + s.passed, failed: n.failed + s.failed }), { passed: 0, failed: 0 });
+  const shown = data.acceptance.filter((a) => a.state === 'shown').length;
+  const checked = data.acceptance.filter((a) => a.state !== 'by-design').length;
+  const latency = pairs((bench?.rows ?? []) as Row[]);
+
+  return (
+    <>
+      <SiteNav />
+      <main className="container">
+        <header className="ev__hero">
+          <h1>Evidence</h1>
+          <p className="lead">What was run, when, on which commit, and what it showed. Nothing on this page is estimated, and the gaps are listed beside the results.</p>
+          <dl className="ev__figures">
+            <div><dt>Acceptance checks shown</dt><dd>{shown}<small> of {checked}</small></dd></div>
+            <div><dt>Bypass vectors blocked</dt><dd>{covered.filter((v) => v.observed === 'blocked').length}<small> of {covered.length}</small></dd></div>
+            <div><dt>Tests passed</dt><dd>{testTotals?.passed ?? '—'}<small>{testTotals ? `, ${testTotals.failed} failed` : ''}</small></dd></div>
+            <div><dt>Transactions read back</dt><dd>{confirmed}<small> of {data.transactions.length}</small></dd></div>
+          </dl>
+          <nav className="ev__nav" aria-label="On this page">
+            <a href="#coverage">Traffic coverage</a>
+            <a href="#routing">Routing report</a>
+            <a href="#flow">End-to-end flow</a>
+            <a href="#bnb">BNB integration</a>
+            <a href="#acceptance">Acceptance matrix</a>
+            <a href="#reproduce">Reproduce</a>
+          </nav>
+        </header>
+
+        <Anchor id="coverage" weight="Network coverage · 30%" title="Every holder request, and every one that is not protected">
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th>Flow</th><th>Request</th><th>Destination</th><th>What the destination learns</th></tr></thead>
+              <tbody>
+                {FLOWS.map(([id, name, to, learns]) => (
+                  <tr key={id}><td><span className="flow">{id}</span></td><td>{name}</td><td>{to}</td><td className="muted">{learns}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <h3>Outside the mixnet</h3>
+          <ul className="ev__list">
+            {OUTSIDE.map(([what, seen]) => <li key={what}><strong>{what}</strong><span className="muted">{seen}</span></li>)}
+          </ul>
+        </Anchor>
+
+        <Anchor id="routing" weight="Routing report · 25%" title="Source address, latency and bypass">
+          {bench?.sourceIp ? (
+            <div className="ev__ips">
+              <div><span>The service sees, connecting directly</span><strong>{bench.sourceIp.direct}</strong></div>
+              <div><span>The service sees, through Nym</span><strong>{bench.sourceIp.nym}</strong></div>
+              <p className="muted small">{bench.sourceIp.exitListedAsNymNode ? 'The second address is one the Nym network lists for one of its nodes.' : 'The exit address could not be matched to a listed Nym node.'} Measured on a CI runner; addresses are masked before anything is written.</p>
+            </div>
+          ) : <p className="muted">No source-address comparison has been recorded.</p>}
+
+          <h3>Latency by flow</h3>
+          <LatencyChart rows={(bench?.rows ?? []) as Row[]} />
+          {bench && (
+            <>
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th>Request</th><th>Direct median / p95</th><th>Nym median / p95</th><th>Succeeded</th></tr></thead>
+                  <tbody>
+                    {latency.map((d) => (
+                      <tr key={d.key}>
+                        <td><span className="flow">{d.flow}</span> {d.name}</td>
+                        <td className="mono">{d.direct.medianMs} / {d.direct.p95Ms} ms</td>
+                        <td className="mono">{d.nym.medianMs} / {d.nym.p95Ms} ms</td>
+                        <td className="mono">{d.direct.ok + d.nym.ok} of {d.direct.ok + d.direct.failed + d.nym.ok + d.nym.failed}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="small muted">
+                {bench.trials} trials per route, {bench.browser}, recorded {day(bench.recordedAt)}. Cold tunnel setup {bench.coldTunnelSetupMs ? `${(bench.coldTunnelSetupMs / 1000).toFixed(1)} s` : 'not recorded'}; local proof generation {bench.localProofMs?.median ?? '—'} ms median. {bench.method}{' '}
+                {bench.runUrl && <a className="textlink" href={bench.runUrl} rel="noreferrer">CI run ↗</a>}
+              </p>
+            </>
+          )}
+          {data.observedFailure && (
+            <div className="notice notice--warn">
+              <div>
+                <strong>A real failure, observed</strong>
+                <p>{data.observedFailure.observation} <a className="textlink" href={data.observedFailure.runUrl} rel="noreferrer">Run ↗</a></p>
+              </div>
+            </div>
+          )}
+
+          <h3>Trying to get around the mixnet</h3>
+          {bypass ? (
+            <>
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th>Way out of the page</th><th>Target</th>{bypass.apps.map((a) => <th key={a.url}>{new URL(a.url).host}</th>)}</tr></thead>
+                  <tbody>
+                    {bypass.apps[0]?.vectors.map((v, i) => (
+                      <tr key={`${v.vector}-${v.target}`}>
+                        <td>{v.vector}</td>
+                        <td className="muted">{v.target.includes('publicnode') ? 'chain RPC' : 'gate service'}</td>
+                        {bypass.apps.map((a) => {
+                          const seen = a.vectors[i]!.observed;
+                          return <td key={a.url}><span className={`status status--${seen === 'blocked' ? 'ok' : 'busy'}`}>{seen === 'blocked' ? 'Blocked' : seen === 'reached-server' ? 'Not covered: reaches server' : 'Not covered: allowed'}</span></td>;
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <ul className="ev__notes">{bypass.residual.map((r) => <li key={r}>{r}</li>)}</ul>
+              <p className="small muted">
+                Also: {bypass.transportTests.passed} transport fail-closed tests passed, {bypass.sourceScan.files} source files scanned with {bypass.sourceScan.unexplained} unexplained network calls. Recorded {day(bypass.recordedAt)}. The first run of this test found that a script tag could reach the service; the policy was tightened and it is now blocked.{' '}
+                <Link className="textlink" href="/routing" prefetch={false}>Run the live check in your browser</Link>
+              </p>
+            </>
+          ) : <p className="muted">No bypass run has been recorded.</p>}
+        </Anchor>
+
+        <Anchor id="flow" weight="End-to-end BNB flow · 25%" title="Live journeys on the deployed applications">
+          <div className="ev__journeys">
+            {data.journeys.map((j) => (
+              <details key={j.kind}>
+                <summary>
+                  <span className={`status status--${j.status === 'passed' ? 'ok' : 'bad'}`}>{j.status}</span>
+                  <strong>{j.kind === 'saesame.e2e.demo' ? 'Guided demo, every step' : j.kind === 'saesame.e2e.consumer' ? 'Separately hosted SDK application' : 'Holder application'}</strong>
+                  <span className="muted small">{j.steps.filter((s) => s.ok).length} of {j.steps.length} steps · {j.directResponses} direct responses · {day(j.recordedAt)}</span>
+                </summary>
+                <ol>
+                  {j.steps.map((s) => <li key={s.name}><span>{s.ok ? '✓' : '✗'} {s.name}{s.code ? <code> {s.code}</code> : null}</span><span className="mono muted">{(s.ms / 1000).toFixed(1)} s</span></li>)}
+                </ol>
+                {j.runUrl && <a className="textlink small" href={j.runUrl} rel="noreferrer">CI run on {j.base} ↗</a>}
+              </details>
+            ))}
+          </div>
+          <p><Link className="btn btn--primary" href="/demo" prefetch={false}>Run the same journey yourself <span className="arrow">→</span></Link></p>
+        </Anchor>
+
+        <Anchor id="bnb" weight="BNB integration · 20%" title="Contracts and transactions on BNB Smart Chain testnet">
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th>Contract</th><th>Address</th><th>Source</th><th>Deployed code</th></tr></thead>
+              <tbody>
+                {data.contracts.map((c) => (
+                  <tr key={c.name}>
+                    <td style={{ fontWeight: 550 }}>{c.name}</td>
+                    <td className="mono"><a href={`${DEPLOYMENT.explorer}/address/${c.address}`} rel="noreferrer">{short(c.address)} ↗</a></td>
+                    <td>{c.sourcify ? <a href={`https://repo.sourcify.dev/97/${c.address}`} rel="noreferrer">{c.sourcify.replace('_', ' ')} ↗</a> : 'not verified'}</td>
+                    <td>{c.onChainCodeHash === c.recordedCodeHash ? 'matches the record' : 'differs'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th>Transaction</th><th>What it did</th><th>Block</th><th>Gas</th></tr></thead>
+              <tbody>
+                {data.transactions.map((t) => (
+                  <tr key={t.hash}>
+                    <td className="mono"><a href={tx(t.hash)} rel="noreferrer">{short(t.hash)} ↗</a></td>
+                    <td>{t.purpose}</td>
+                    <td className="mono">{t.receipt?.block ?? 'not found'}</td>
+                    <td className="mono">{t.receipt?.gasUsed.toLocaleString('en') ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {data.cpu && (
+            <p className="small muted">
+              Service CPU time was measured on the deployed Worker: {data.cpu.note}
+            </p>
+          )}
+        </Anchor>
+
+        <Anchor id="acceptance" title="Acceptance matrix">
+          <p className="muted">A row counts as shown only when every check named in it passed in the recorded runs.</p>
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th>ID</th><th>Requirement</th><th>Result</th><th>Shown by</th></tr></thead>
+              <tbody>
+                {data.acceptance.map((a) => (
+                  <tr key={a.id}>
+                    <td className="mono">{a.id}</td>
+                    <td>{a.requirement}{a.note && <><br /><span className="small muted">{a.note}</span></>}</td>
+                    <td><span className={`status status--${a.state === 'shown' ? 'ok' : a.state === 'by-design' ? 'idle' : 'bad'}`}>{a.state === 'shown' ? 'Shown' : a.state === 'by-design' ? 'By design' : 'Not shown'}</span></td>
+                    <td className="small muted">{a.checks.map((c) => c.label).join(' · ') || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Anchor>
+
+        <Anchor id="reproduce" title="Reproduce and download">
+          <pre className="code">{`git clone ${REPO}.git && cd ${REPO.split('/').pop()}
+pnpm install --frozen-lockfile && pnpm build
+pnpm test:report        # unit, integration and contract tests
+pnpm test:routing       # bypass test against the deployed sites
+pnpm test:external-sdk  # pack, install outside the repository, build
+pnpm evidence:verify    # hashes, benchmark summary, code and receipts from chain
+node tests/routing/bench.mjs   # direct vs Nym; needs open egress to Nym gateways`}</pre>
+          {data.tests && (
+            <p className="small muted">
+              {data.tests.suites.map((s) => `${s.command}: ${s.passed} passed, ${s.failed} failed, ${s.skipped} skipped`).join('. ')}. Recorded {day(data.tests.recordedAt)}.
+            </p>
+          )}
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th>File</th><th>Recorded</th><th>SHA-256</th></tr></thead>
+              <tbody>
+                {data.manifest.map((f) => (
+                  <tr key={f.name}>
+                    <td><a href={`/evidence-files/${f.name}`} download>{f.name}</a></td>
+                    <td className="small">{day(f.recordedAt)}</td>
+                    <td className="mono small" title={f.sha256}>{short(f.sha256)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="small muted">
+            Manifest: <a className="textlink" href="/evidence-files/manifest.json" download>manifest.json</a>. Limits of the whole system: <Link className="textlink" href="/docs/privacy-limitations">privacy limitations</Link> and <Link className="textlink" href="/docs/threat-model">threat model</Link>. Not audited. Testnet only.
+          </p>
+        </Anchor>
+      </main>
+      <Footer />
+    </>
+  );
+}
