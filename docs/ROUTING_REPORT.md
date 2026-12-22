@@ -18,7 +18,7 @@ Every one uses the single strict transport (`@nymproject/mix-fetch` 3.1.2 over H
 Before F1, the application and Field Library send one `GET /v1/health` through the new tunnel to check that it carries traffic. It holds no holder data. If nothing answers in 20 seconds, the tunnel is closed and the page asks for a reload.
 
 Field Library also sends its grant to its own server (`/api/desk`) through the same transport, and leaves that path out of its `connect-src`. Practice sessions and issuer console calls use the same transport. 
-After F6 the service's relayer sends the transaction. Its chain calls go to a relay (`relay/`, on Vercel) that sends them on to the RPC node through its own Nym tunnel, so the node sees a mixnet exit for them too. The Worker reaches the relay over ordinary HTTPS; the relay accepts only this relayer's calls to these contracts. If the tunnel does not answer, the write waits: there is no direct route.
+After F6 the service's relayer sends the transaction. Its chain calls go to a relay (`relay/`, on Vercel) that sends them on to the RPC node through its own Nym tunnel, so the node sees a mixnet exit for them too. The Worker reaches the relay over ordinary HTTPS; the relay accepts only this relayer's calls to these contracts. If the tunnel does not answer, the write waits: there is no direct route. After a call the relay keeps that tunnel in use for up to a minute, so the calls of one transaction and the next share one exit.
 
 ## Outside the mixnet
 
