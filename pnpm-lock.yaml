@@ -17,6 +17,9 @@ importers:
       '@saesame/proofs':
         specifier: workspace:*
         version: link:packages/proofs
+      '@saesame/sdk':
+        specifier: workspace:*
+        version: link:packages/sdk
       '@saesame/types':
         specifier: workspace:*
         version: link:packages/types
@@ -50,6 +53,9 @@ importers:
       vitest:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@22.20.8)(vite@8.4.5(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.16))
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   apps/api:
     dependencies:
@@ -93,6 +99,9 @@ importers:
       '@saesame/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      marked:
+        specifier: 18.4.2
+        version: 18.4.2
       next:
         specifier: 16.5.3
         version: 16.5.3(@playwright/test@1.63.0)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2450,6 +2459,11 @@ packages:
 
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
+
+  marked@18.4.2:
+    resolution: {integrity: sha512-EHujIgGWudiac7qfNcbxZNaxyQej0dGsZhcxGzbnO4HeqaAntrvOnVE5RGrDRMMLjnmooblSINei/xD05Ma0wQ==}
+    engines: {node: '>= 20'}
+    hasBin: true
 
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
@@ -5130,6 +5144,8 @@ snapshots:
   magic-string@0.30.21:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  marked@18.4.2: {}
 
   math-intrinsics@1.1.0: {}
 

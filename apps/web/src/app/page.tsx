@@ -118,7 +118,7 @@ export default function Landing() {
             </div>
             <div>
               <p className="lead">The SDK is the same code this console runs: strict transport, chain checks, local proving.</p>
-              <Link href="/docs/sdk" className="textlink">Read the integration guide <span className="arrow">→</span></Link>
+              <Link href="/developers/quickstart" className="textlink">Read the integration guide <span className="arrow">→</span></Link>
             </div>
           </div>
           <pre className="code">

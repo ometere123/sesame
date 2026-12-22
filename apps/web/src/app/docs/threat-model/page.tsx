@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Page } from '@/components/portal/article';
 
 export const metadata: Metadata = { title: 'Threat model' };
 
@@ -15,11 +16,9 @@ const THREATS = [
   ['The device is lost or compromised', 'The secret is encrypted at rest with your passphrase.', 'Redemption receipts are stored unencrypted. A compromised browser defeats all of it.']
 ] as const;
 
-export default function Page() {
+export default function ThreatModel() {
   return (
-    <>
-      <h1>Threat model</h1>
-      <p className="lead">What Saesame defends against, how, and what remains. It has not been independently audited.</p>
+    <Page crumbs={['Documentation', 'Security']} title="Threat model" lead="What Saesame defends against, how, and what remains. It has not been independently audited.">
       <div className="tablewrap">
         <table>
           <thead><tr><th>Threat</th><th>Defence</th><th>What remains</th></tr></thead>
@@ -30,6 +29,6 @@ export default function Page() {
           </tbody>
         </table>
       </div>
-    </>
+    </Page>
   );
 }

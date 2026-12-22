@@ -1,5 +1,6 @@
 import { ERRORS, type ErrorCode } from '@saesame/types';
 
+/** Service error codes plus the checks the client makes itself. */
 export type ClientErrorCode =
   | ErrorCode
   | 'ARTIFACT_MISMATCH'

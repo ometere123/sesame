@@ -1,0 +1,45 @@
+---
+title: Browser integration
+group: Guides
+order: 10
+summary: Security policy, client-only boundaries, loading states and failures.
+---
+## Keep it in the browser
+
+The transport uses WebAssembly and a worker, and proofs need the holder's secret. In a server-rendering framework, import the SDK only from client components and load it on demand. Do not prefetch or render protected data on a server: the server would be the one making the request.
+
+```ts
+const sdk = await import('@saesame/sdk'); // inside an effect or event handler
+```
+
+## Set a Content Security Policy
+
+This is what turns "we use Nym" from a promise into something the browser enforces. Leave your service and RPC **out** of `connect-src`.
+
+```
+default-src 'self';
+script-src 'self' 'nonce-…' 'strict-dynamic' 'wasm-unsafe-eval';
+connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss:;
+worker-src 'self' blob:;
+object-src 'none'; base-uri 'none'; frame-ancestors 'none'
+```
+
+## Show the states
+
+| State | Show |
+| --- | --- |
+| Tunnel connecting | Progress; protected controls disabled |
+| Tunnel failed | That nothing was sent, and a way to retry |
+| Proving | A few seconds of local work |
+| `REVOKED`, `GATE_PAUSED` | Final answers, not retries |
+| `STALE_ROOT`, `CAPABILITY_EXPIRED` | Offer to run the step again |
+
+Use the `onStep` callback: it reports the flow, label, duration and error code of each protected step, and nothing identifying.
+
+## Store claims before submitting
+
+`prepareClaim` returns the ticket secret. Persist it, then call `submitClaim`. If the page closes in between, submit the same claim again.
+
+## Render content as text
+
+Protected resources are plain text written by an issuer. Never inject them as markup.

@@ -1,0 +1,39 @@
+---
+title: Troubleshooting
+group: Help
+order: 40
+summary: Common messages and what to do about them.
+---
+## The Nym tunnel does not connect
+
+Setup can take longer than usual when a gateway is slow. Reload the page and connect again, which selects afresh. Networks that block outbound WebSockets on non-standard ports will block Nym; try another network. Nothing is sent directly while you wait.
+
+## The first request is very slow
+
+The first request through a new tunnel is the slowest, sometimes by many seconds. Later ones are usually one to three seconds.
+
+## "This credential is not in the current group"
+
+Either you have not been published yet, or you were revoked. Check that you unlocked the right credential and that the issuer has published since you enrolled.
+
+## "Membership changed"
+
+The issuer published a new epoch while you were working. Run the step again; it reads the new group.
+
+## "Already redeemed"
+
+This credential has already used this action. That is permanent. If you redeemed from another browser, the receipt is there.
+
+## "Your access expired"
+
+Grants last five minutes. Prove eligibility again.
+
+## "BNB testnet could not be read"
+
+The RPC node is unavailable through the current Nym exit. Retry shortly. Access stays closed meanwhile by design.
+
+## A redemption stays queued
+
+The relayer may be waiting for gas or for an earlier transaction. The status updates by itself; the claim is safe to submit again.
+
+All codes are listed in the [error reference](/developers/errors).

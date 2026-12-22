@@ -45,7 +45,9 @@ export const policySchema = z.strictObject({
   /** Who decides eligibility, shown to holders before they enrol. */
   issuerStatement: z.string().max(400)
 });
+/** The gate policy. Its canonical bytes are hashed on chain. */
 export type Policy = z.infer<typeof policySchema>;
 
 export const encodePolicy = (policy: Policy): string => JSON.stringify(policySchema.parse(policy));
+/** keccak256 of a canonical document, as anchored on chain. */
 export const documentHash = (text: string): Hex => keccak256(toBytes(text));

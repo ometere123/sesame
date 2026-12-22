@@ -1,16 +1,11 @@
 import type { ReactNode } from 'react';
-import { Footer, SiteNav } from '@/components/site';
-import { DocsNav } from './nav';
+import { PortalShell } from '@/components/portal/shell';
+import { navigation, searchIndex } from '@/lib/content';
 
 export default function DocsLayout({ children }: { children: ReactNode }) {
   return (
-    <>
-      <SiteNav />
-      <div className="container docs">
-        <DocsNav />
-        <article className="prose">{children}</article>
-      </div>
-      <Footer />
-    </>
+    <PortalShell groups={navigation('docs')} index={searchIndex()}>
+      {children}
+    </PortalShell>
   );
 }

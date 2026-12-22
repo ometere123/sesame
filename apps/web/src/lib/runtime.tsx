@@ -190,6 +190,11 @@ function useRuntimeValue() {
         writeClaims(next);
         setClaims(next);
       },
+      remove(statusToken: string) {
+        const next = readClaims().filter((c) => c.claim.statusToken !== statusToken);
+        writeClaims(next);
+        setClaims(next);
+      },
       clear() {
         writeClaims([]);
         setClaims([]);

@@ -27,6 +27,7 @@ interface ActionRow {
 }
 
 const FINAL = new Set(['confirmed', 'rejected']);
+const REFUSED = new Set(['NULLIFIER_USED', 'STALE_ROOT', 'GATE_PAUSED', 'ACTION_CLOSED', 'CAPACITY_REACHED', 'BAD_PROOF', 'INVALID_REQUEST', 'NOT_FOUND', 'RATE_LIMITED', 'CHAIN_UNAVAILABLE']);
 
 function Receipt({ entry }: { entry: StoredClaim }) {
   const { withClient, receipts, status } = useRuntime();
@@ -107,8 +108,12 @@ export function Redeem() {
   const { run: runLoadActions } = loadActions;
   useEffect(() => {
     setActions(null);
+  }, [gate]);
+  // Capacity is read again whenever one of this browser's tickets reaches the chain.
+  const confirmed = claims.filter((entry) => entry.status === 'confirmed').length;
+  useEffect(() => {
     if (gate) void runLoadActions();
-  }, [gate, runLoadActions]);
+  }, [gate, confirmed, runLoadActions]);
 
   const redeem = useTask(
     useCallback(
@@ -126,7 +131,9 @@ export function Redeem() {
           receipts.update(claim.statusToken, { claim: submitted, status: submitted.status });
           setDone(true);
         } catch (error) {
-          if ((error as { code?: string }).code === 'NULLIFIER_USED') receipts.update(claim.statusToken, { status: 'rejected', reason: 'NULLIFIER_USED' });
+          // A definite refusal queued nothing, so this ticket will never exist. Only an uncertain
+          // outcome keeps its receipt, so that it can be submitted again.
+          if (REFUSED.has((error as { code?: string }).code ?? '')) receipts.remove(claim.statusToken);
           throw error;
         }
       },

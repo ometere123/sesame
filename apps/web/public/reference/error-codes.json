@@ -1,0 +1,254 @@
+[
+  {
+    "code": "INVALID_REQUEST",
+    "origin": "Service",
+    "status": 400,
+    "retryable": false,
+    "message": "The request is not valid."
+  },
+  {
+    "code": "UNAUTHORIZED",
+    "origin": "Service",
+    "status": 401,
+    "retryable": false,
+    "message": "Not authorised."
+  },
+  {
+    "code": "CAPABILITY_EXPIRED",
+    "origin": "Service",
+    "status": 401,
+    "retryable": true,
+    "message": "Your access expired. Prove eligibility again."
+  },
+  {
+    "code": "FORBIDDEN",
+    "origin": "Service",
+    "status": 403,
+    "retryable": false,
+    "message": "This access does not allow that."
+  },
+  {
+    "code": "ISSUER_UNTRUSTED",
+    "origin": "Service",
+    "status": 403,
+    "retryable": false,
+    "message": "The gate issuer does not match the trusted issuer."
+  },
+  {
+    "code": "NOT_FOUND",
+    "origin": "Service",
+    "status": 404,
+    "retryable": false,
+    "message": "Not found."
+  },
+  {
+    "code": "BAD_PROOF",
+    "origin": "Service",
+    "status": 422,
+    "retryable": false,
+    "message": "The membership proof did not verify."
+  },
+  {
+    "code": "PROOF_UNSUPPORTED",
+    "origin": "Service",
+    "status": 422,
+    "retryable": false,
+    "message": "This proof format is not supported."
+  },
+  {
+    "code": "INVALID_CHALLENGE",
+    "origin": "Service",
+    "status": 422,
+    "retryable": true,
+    "message": "The challenge is unknown or expired. Request a new one."
+  },
+  {
+    "code": "CHALLENGE_USED",
+    "origin": "Service",
+    "status": 409,
+    "retryable": false,
+    "message": "This challenge was already used."
+  },
+  {
+    "code": "STALE_ROOT",
+    "origin": "Service",
+    "status": 409,
+    "retryable": true,
+    "message": "Membership changed. Refresh and prove again."
+  },
+  {
+    "code": "POLICY_CHANGED",
+    "origin": "Service",
+    "status": 409,
+    "retryable": true,
+    "message": "The gate policy changed. Refresh."
+  },
+  {
+    "code": "REVOKED",
+    "origin": "Service",
+    "status": 403,
+    "retryable": false,
+    "message": "This credential is not in the current group."
+  },
+  {
+    "code": "GATE_PAUSED",
+    "origin": "Service",
+    "status": 423,
+    "retryable": true,
+    "message": "The issuer paused this gate."
+  },
+  {
+    "code": "NULLIFIER_USED",
+    "origin": "Service",
+    "status": 409,
+    "retryable": false,
+    "message": "This credential already redeemed this action."
+  },
+  {
+    "code": "ACTION_CLOSED",
+    "origin": "Service",
+    "status": 409,
+    "retryable": false,
+    "message": "This action is closed."
+  },
+  {
+    "code": "CAPACITY_REACHED",
+    "origin": "Service",
+    "status": 409,
+    "retryable": false,
+    "message": "This action is full."
+  },
+  {
+    "code": "BUDGET_EXHAUSTED",
+    "origin": "Service",
+    "status": 503,
+    "retryable": false,
+    "message": "The relayer reached its testnet gas budget."
+  },
+  {
+    "code": "INVITE_INVALID",
+    "origin": "Service",
+    "status": 403,
+    "retryable": false,
+    "message": "The invitation is unknown or already used."
+  },
+  {
+    "code": "RATE_LIMITED",
+    "origin": "Service",
+    "status": 429,
+    "retryable": true,
+    "message": "Too many requests. Try again shortly."
+  },
+  {
+    "code": "UPDATE_IN_PROGRESS",
+    "origin": "Service",
+    "status": 409,
+    "retryable": true,
+    "message": "A membership update is already waiting for the chain."
+  },
+  {
+    "code": "CHAIN_UNAVAILABLE",
+    "origin": "Service",
+    "status": 503,
+    "retryable": true,
+    "message": "BNB testnet could not be read. Access stays closed."
+  },
+  {
+    "code": "NOT_CONFIGURED",
+    "origin": "Service",
+    "status": 503,
+    "retryable": false,
+    "message": "The service is not fully configured."
+  },
+  {
+    "code": "INTERNAL",
+    "origin": "Service",
+    "status": 500,
+    "retryable": true,
+    "message": "Something failed. Nothing was granted."
+  },
+  {
+    "code": "ARTIFACT_MISMATCH",
+    "origin": "SDK",
+    "status": null,
+    "retryable": false,
+    "message": "The proving files do not match the pinned circuit hashes."
+  },
+  {
+    "code": "SNAPSHOT_INVALID",
+    "origin": "SDK",
+    "status": null,
+    "retryable": false,
+    "message": "The group snapshot is malformed."
+  },
+  {
+    "code": "SNAPSHOT_DIGEST_MISMATCH",
+    "origin": "SDK",
+    "status": null,
+    "retryable": false,
+    "message": "The snapshot does not hash to the value anchored on chain."
+  },
+  {
+    "code": "POLICY_DIGEST_MISMATCH",
+    "origin": "SDK",
+    "status": null,
+    "retryable": false,
+    "message": "The policy does not hash to the value anchored on chain."
+  },
+  {
+    "code": "WRONG_CHAIN",
+    "origin": "SDK",
+    "status": null,
+    "retryable": false,
+    "message": "The RPC endpoint is not BNB testnet (chain 97)."
+  },
+  {
+    "code": "BAD_PASSPHRASE",
+    "origin": "SDK",
+    "status": null,
+    "retryable": false,
+    "message": "The backup could not be opened: wrong passphrase or altered file."
+  },
+  {
+    "code": "TUNNEL_UNAVAILABLE",
+    "origin": "Transport",
+    "status": null,
+    "retryable": true,
+    "message": "The Nym tunnel is not ready or a request through it failed. Nothing was sent directly."
+  },
+  {
+    "code": "TUNNEL_TIMEOUT",
+    "origin": "Transport",
+    "status": null,
+    "retryable": true,
+    "message": "Tunnel setup or a request took too long."
+  },
+  {
+    "code": "DESTINATION_NOT_ALLOWED",
+    "origin": "Transport",
+    "status": null,
+    "retryable": false,
+    "message": "The URL is not HTTPS or its origin is not on the allowlist."
+  },
+  {
+    "code": "REDIRECT_REFUSED",
+    "origin": "Transport",
+    "status": null,
+    "retryable": false,
+    "message": "The protected origin attempted a redirect."
+  },
+  {
+    "code": "RESPONSE_TOO_LARGE",
+    "origin": "Transport",
+    "status": null,
+    "retryable": false,
+    "message": "The response exceeded the size limit."
+  },
+  {
+    "code": "REQUEST_NOT_ALLOWED",
+    "origin": "Transport",
+    "status": null,
+    "retryable": false,
+    "message": "Disallowed method or header."
+  }
+]

@@ -8,12 +8,19 @@ import { SaesameError } from './errors.ts';
 
 const ITERATIONS = 600_000;
 
+/** An encrypted credential backup: a JSON file that is safe to store. */
 export interface SealedCredential {
+  /** Always saesame.credential. */
   format: 'saesame.credential';
+  /** Format version. */
   v: 1;
+  /** Public commitment, bound to the ciphertext as additional data. */
   commitment: string;
+  /** PBKDF2 parameters. */
   kdf: { name: 'PBKDF2-SHA256'; iterations: number; salt: string };
+  /** AES-GCM nonce. */
   iv: string;
+  /** The encrypted 32-byte secret. */
   ciphertext: string;
 }
 
@@ -32,6 +39,7 @@ async function keyFor(passphrase: string, salt: Uint8Array, iterations: number):
   );
 }
 
+/** Encrypts a holder secret with a passphrase of at least 8 characters. */
 export async function sealCredential(secret: Uint8Array, passphrase: string): Promise<SealedCredential> {
   if (passphrase.length < 8) throw new SaesameError('BAD_PASSPHRASE', 'Use a passphrase of at least 8 characters.');
   const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -49,6 +57,7 @@ export async function sealCredential(secret: Uint8Array, passphrase: string): Pr
   };
 }
 
+/** Decrypts a backup. Throws BAD_PASSPHRASE on a wrong passphrase or altered file. */
 export async function openCredential(sealed: SealedCredential | string, passphrase: string): Promise<Uint8Array> {
   let value: SealedCredential;
   try {

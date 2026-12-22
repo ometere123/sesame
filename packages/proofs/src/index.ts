@@ -41,6 +41,7 @@ export function identityFromSecret(secret: Uint8Array): Identity {
   return new Identity(secret);
 }
 
+/** The public commitment of a holder secret. */
 export const commitmentOf = (secret: Uint8Array): bigint => identityFromSecret(secret).commitment;
 
 export function buildGroup(members: readonly bigint[]): Group {

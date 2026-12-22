@@ -1,0 +1,26 @@
+{
+  "SemaphoreVerifier": {
+    "address": "0x00e1e9621b390e9c72262f83546c021af9eb525d",
+    "txHash": "0xc9854a659f685536720ad27d4ca71393cd063de8c064e9b84791e516bf6c077c",
+    "block": "149857288",
+    "codeHash": "0x0858fc4a399b97035659f43bb5f6bbed29add70cb501a0e7a30b64b970508dc0",
+    "constructorArgs": []
+  },
+  "GateRegistry": {
+    "address": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
+    "txHash": "0x9fd848e46033098c4c3067289df342dfd09e5f72768bbce0a8977fe1f618b722",
+    "block": "149857299",
+    "codeHash": "0xb2f7c66bce8c05a8c4c317f5ab1109bb57eb88e6fe13788dc5010821b50f7e6c",
+    "constructorArgs": []
+  },
+  "ActionGate": {
+    "address": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
+    "txHash": "0x32c1d7e0e8a8b612fd23d6c66ae990fe43dd4bc59758edf92ed6e2dda91b5cbb",
+    "block": "149857310",
+    "codeHash": "0x2047df7754a2e5fdaa5140cc90b18f1fab5425562235ebb74169872a5b4552d5",
+    "constructorArgs": [
+      "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
+      "0x00e1e9621b390e9c72262f83546c021af9eb525d"
+    ]
+  }
+}

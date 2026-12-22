@@ -4,8 +4,11 @@
  */
 import { encodeAbiParameters, keccak256, toBytes, type Address, type Hex } from 'viem';
 
+/** BNB Smart Chain testnet. */
 export const CHAIN_ID = 97;
+/** Fixed circuit depth, so a proof does not reveal group size by depth. */
 export const TREE_DEPTH = 10;
+/** Largest group a gate can hold. */
 export const MAX_MEMBERS = 2 ** TREE_DEPTH;
 export const MAX_SNAPSHOT_BYTES = 128 * 1024;
 export const CHALLENGE_TTL_SECONDS = 180;
@@ -18,6 +21,7 @@ const LOGIN_MESSAGE = tag('LOGIN_MESSAGE');
 const REDEEM_SCOPE = tag('REDEEM_SCOPE');
 const REDEEM_MESSAGE = tag('REDEEM_MESSAGE');
 
+/** Identifier of an action, derived from its name. */
 export const actionIdFor = (name: string): Hex => tag(`saesame.action:${name}`);
 export const gateSaltFor = (name: string): Hex => tag(`saesame.gate:${name}`);
 export const gateIdFor = (issuer: Address, salt: Hex): Hex =>

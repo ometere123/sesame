@@ -10,7 +10,7 @@ export function SiteNav() {
         <div className="sitenav__links">
           <Link href="/#how">How it works</Link>
           <Link href="/routing" prefetch={false}>Evidence</Link>
-          <Link href="/docs/sdk">SDK</Link>
+          <Link href="/developers">Developers</Link>
           <Link href="/docs">Docs</Link>
         </div>
         <Link href="/verify" prefetch={false} className="btn btn--primary btn--small">
@@ -40,7 +40,8 @@ export function Footer() {
         <h4>Builders</h4>
         <ul>
           <li><Link href="/issuer" prefetch={false}>Issuer console</Link></li>
-          <li><Link href="/docs/sdk">SDK</Link></li>
+          <li><Link href="/developers">Developer portal</Link></li>
+          <li><Link href="/developers/api">API reference</Link></li>
           <li><a href={DEPLOYMENT.consumerOrigin} rel="noreferrer">Example app ↗</a></li>
         </ul>
       </div>

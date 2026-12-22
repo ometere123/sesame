@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { address, bytes32, decimal } from './primitives.ts';
 
+/** Service error codes with HTTP status, whether a retry can help, and a message. */
 export const ERRORS = {
   INVALID_REQUEST: [400, false, 'The request is not valid.'],
   UNAUTHORIZED: [401, false, 'Not authorised.'],
@@ -29,6 +30,7 @@ export const ERRORS = {
   INTERNAL: [500, true, 'Something failed. Nothing was granted.']
 } as const satisfies Record<string, readonly [number, boolean, string]>;
 
+/** A service error code. */
 export type ErrorCode = keyof typeof ERRORS;
 
 export interface Envelope<T> {
@@ -101,6 +103,7 @@ export interface GrantView {
   resources: Array<{ id: string; title: string }>;
 }
 
+/** A protected document. */
 export interface ResourceView {
   id: string;
   title: string;
@@ -108,7 +111,9 @@ export interface ResourceView {
   body: string;
 }
 
+/** Life cycle of a relayed transaction. */
 export type RedemptionStatus = 'queued' | 'submitted' | 'confirmed' | 'rejected' | 'reconciling';
+/** Status of one redemption. */
 export interface RedemptionView {
   operationId: string;
   status: RedemptionStatus;

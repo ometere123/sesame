@@ -2,15 +2,23 @@ import { TransportError, type PrivacyTransport } from '@saesame/nym-transport';
 import type { Envelope } from '@saesame/types';
 import { SaesameError } from './errors.ts';
 
+/** The six protected flows: chain reads, policy and challenge, snapshot, verification, content, redemption. */
 export type Flow = 'F1' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6';
 
+/** Progress of one protected step, safe to log. */
 export interface StepEvent {
+  /** Which protected flow. */
   flow: Flow;
+  /** Human-readable step name. */
   label: string;
+  /** start, done or failed. */
   phase: 'start' | 'done' | 'failed';
+  /** Duration once finished. */
   ms?: number;
+  /** Error code if it failed. */
   code?: string;
 }
+/** Receives step events. */
 export type StepListener = (event: StepEvent) => void;
 
 /** Times one protected step and reports it without paths, identifiers or payloads. */

@@ -20,3 +20,4 @@ test-results/
 playwright-report/
 packages/sdk/artifacts/
 apps/web/next-env.d.ts
+apps/web/src/lib/content.generated.json

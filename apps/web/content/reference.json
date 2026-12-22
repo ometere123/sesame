@@ -1,0 +1,2853 @@
+{
+  "endpoints": [
+    {
+      "id": "get-gate",
+      "group": "Holder",
+      "method": "GET",
+      "path": "/v1/gates/:gateId",
+      "title": "Read a gate",
+      "flow": "F2",
+      "auth": "none",
+      "description": "Returns the gate’s current finalized chain state, the canonical policy bytes and each action’s counters. The policy is a string so that a client can hash the exact bytes and compare them with the hash on chain. Do not take the root from this response: read it from the registry yourself.",
+      "response": "{ gateId, issuer, epoch, root, snapshotHash, policyHash, paused, policy, actions: [{ id, deadline, capacity, redeemed }] }",
+      "errors": [
+        "NOT_FOUND",
+        "CHAIN_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "get-snapshot",
+      "group": "Holder",
+      "method": "GET",
+      "path": "/v1/gates/:gateId/snapshots/:epoch",
+      "title": "Download the group snapshot",
+      "flow": "F3",
+      "auth": "none",
+      "description": "The whole group for one epoch, byte for byte the same for every caller. There is deliberately no lookup by member or index. The body is the snapshot document itself, not an envelope, because its hash is anchored on chain.",
+      "response": "The snapshot document (see the Snapshot schema).",
+      "errors": [
+        "INVALID_REQUEST",
+        "NOT_FOUND"
+      ]
+    },
+    {
+      "id": "create-challenge",
+      "group": "Holder",
+      "method": "POST",
+      "path": "/v1/challenges",
+      "title": "Request a login challenge",
+      "flow": "F2",
+      "auth": "none",
+      "description": "Issues a single-use challenge bound to a gate, your origin, the current epoch and policy. It expires after three minutes. The audience must be listed in the gate policy and allowed by the service.",
+      "response": "{ challengeId, nonce, expiresAt, epoch }",
+      "errors": [
+        "INVALID_REQUEST",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "GATE_PAUSED",
+        "POLICY_CHANGED",
+        "RATE_LIMITED",
+        "CHAIN_UNAVAILABLE"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "gateId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "audience": {
+            "type": "string",
+            "format": "uri"
+          },
+          "purpose": {
+            "type": "string",
+            "const": "login"
+          }
+        },
+        "required": [
+          "gateId",
+          "audience",
+          "purpose"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "verify",
+      "group": "Holder",
+      "method": "POST",
+      "path": "/v1/verify",
+      "title": "Verify a membership proof",
+      "flow": "F4",
+      "auth": "none",
+      "description": "Recomputes the expected scope and message from server and chain state, calls the verifier contract at the finalized block, consumes the challenge atomically and returns an access grant that names no one.",
+      "response": "{ capability, expiresAt, resources: [{ id, title }] }",
+      "errors": [
+        "INVALID_REQUEST",
+        "INVALID_CHALLENGE",
+        "CHALLENGE_USED",
+        "STALE_ROOT",
+        "POLICY_CHANGED",
+        "BAD_PROOF",
+        "FORBIDDEN",
+        "GATE_PAUSED",
+        "RATE_LIMITED",
+        "CHAIN_UNAVAILABLE"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "gateId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "challengeId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "nonce": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "audience": {
+            "type": "string",
+            "format": "uri"
+          },
+          "proof": {
+            "type": "object",
+            "properties": {
+              "merkleTreeDepth": {
+                "type": "number",
+                "const": 10
+              },
+              "merkleTreeRoot": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              },
+              "nullifier": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              },
+              "message": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              },
+              "scope": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              },
+              "points": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  }
+                ],
+                "items": false,
+                "minItems": 8,
+                "maxItems": 8
+              }
+            },
+            "required": [
+              "merkleTreeDepth",
+              "merkleTreeRoot",
+              "nullifier",
+              "message",
+              "scope",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "gateId",
+          "challengeId",
+          "nonce",
+          "audience",
+          "proof"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "get-resource",
+      "group": "Holder",
+      "method": "GET",
+      "path": "/v1/resources/:resourceId",
+      "title": "Read protected content",
+      "flow": "F5",
+      "auth": "capability",
+      "description": "Returns one protected document. The current epoch, policy and pause state are read from the chain on every request, so a revocation takes effect before the grant expires. The body is plain text: render it as text.",
+      "response": "{ id, title, body }",
+      "errors": [
+        "UNAUTHORIZED",
+        "CAPABILITY_EXPIRED",
+        "FORBIDDEN",
+        "STALE_ROOT",
+        "POLICY_CHANGED",
+        "GATE_PAUSED",
+        "NOT_FOUND",
+        "CHAIN_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "create-redemption",
+      "group": "Holder",
+      "method": "POST",
+      "path": "/v1/redemptions",
+      "title": "Submit a redemption",
+      "flow": "F6",
+      "auth": "none",
+      "description": "Checks the proof with the verifier contract, then queues one relayed transaction. Repeating the same request returns the same operation and never a second transaction. Keep the status token; send only its SHA-256.",
+      "response": "202 { operationId, status: \"queued\" }, or 200 with the existing operation",
+      "errors": [
+        "INVALID_REQUEST",
+        "NOT_FOUND",
+        "NULLIFIER_USED",
+        "GATE_PAUSED",
+        "STALE_ROOT",
+        "ACTION_CLOSED",
+        "CAPACITY_REACHED",
+        "BAD_PROOF",
+        "RATE_LIMITED",
+        "CHAIN_UNAVAILABLE"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "gateId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "actionId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "epoch": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nullifier": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,77})$"
+          },
+          "ticketCommitment": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "points": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              },
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              },
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              },
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              },
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              },
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              },
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              },
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              }
+            ],
+            "items": false,
+            "minItems": 8,
+            "maxItems": 8
+          },
+          "statusHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "gateId",
+          "actionId",
+          "epoch",
+          "nullifier",
+          "ticketCommitment",
+          "points",
+          "statusHash"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "get-redemption",
+      "group": "Holder",
+      "method": "GET",
+      "path": "/v1/redemptions/:operationId",
+      "title": "Check a redemption",
+      "flow": "F6",
+      "auth": "status-token",
+      "description": "Status of one operation: queued, submitted, reconciling, confirmed or rejected. Confirmed means the receipt is in a finalized block. A wrong token is indistinguishable from an unknown operation.",
+      "response": "{ operationId, status, txHash?, reason? }",
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND"
+      ]
+    },
+    {
+      "id": "enroll",
+      "group": "Holder",
+      "method": "POST",
+      "path": "/v1/enrollments",
+      "title": "Enrol with an invitation",
+      "flow": "F2",
+      "auth": "none",
+      "description": "Exchanges a single-use invitation for a place in the next epoch. This tells the issuer that whoever received the invitation now holds this commitment. Access starts after the issuer publishes.",
+      "response": "201 { gateId, status: \"awaiting-issuer-publication\" }",
+      "errors": [
+        "INVALID_REQUEST",
+        "INVITE_INVALID",
+        "RATE_LIMITED"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "invite": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "commitment": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,77})$"
+          }
+        },
+        "required": [
+          "invite",
+          "commitment"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "issuer-create-gate",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/gates",
+      "title": "Create a gate",
+      "flow": null,
+      "auth": "admin",
+      "description": "Stores the content and first group, then queues the on-chain gate and action registrations. Gate identifiers are derived from the issuer address and the gate name.",
+      "response": "202 { gateId, policyHash, root, operations: string[] }",
+      "errors": [
+        "UNAUTHORIZED",
+        "INVALID_REQUEST",
+        "NOT_CONFIGURED"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{3,40}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "audiences": {
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "issuerStatement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "resources": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]{1,64}$"
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "audiences": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32000
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "audiences",
+                "body"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "actions": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]{3,40}$"
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "deadline": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "capacity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "name",
+                "title",
+                "deadline",
+                "capacity"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "members": {
+            "minItems": 1,
+            "maxItems": 1024,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "audiences",
+          "issuerStatement",
+          "resources",
+          "actions",
+          "members"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "issuer-gates",
+      "group": "Issuer",
+      "method": "GET",
+      "path": "/v1/issuer/gates",
+      "title": "List gates",
+      "flow": null,
+      "auth": "admin",
+      "description": "Gates with active and revoked member counts and the latest anchored epoch.",
+      "response": "{ gates: [{ gate_id, name, created_at, active_members, revoked_members, anchored_epoch }] }",
+      "errors": [
+        "UNAUTHORIZED"
+      ]
+    },
+    {
+      "id": "issuer-roots",
+      "group": "Issuer",
+      "method": "GET",
+      "path": "/v1/issuer/roots/:gateId",
+      "title": "List epochs",
+      "flow": null,
+      "auth": "admin",
+      "description": "Root history with snapshot hashes, member counts and anchoring transactions.",
+      "response": "{ epochs: [{ epoch, root, snapshot_hash, member_count, anchored_at, tx_hash }] }",
+      "errors": [
+        "UNAUTHORIZED"
+      ]
+    },
+    {
+      "id": "issuer-operations",
+      "group": "Issuer",
+      "method": "GET",
+      "path": "/v1/issuer/operations",
+      "title": "List chain operations",
+      "flow": null,
+      "auth": "admin",
+      "description": "The 50 most recent entries of the transaction outbox, with status, reason and gas spent.",
+      "response": "{ operations: [{ id, kind, gate_id, status, reason, tx_hash, spent_wei, attempts, created_at, updated_at }] }",
+      "errors": [
+        "UNAUTHORIZED"
+      ]
+    },
+    {
+      "id": "issuer-invites",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/invites",
+      "title": "Create invitations",
+      "flow": null,
+      "auth": "admin",
+      "description": "Single-use invitations valid for 24 hours. Only their hashes are stored.",
+      "response": "201 { invites: string[] }",
+      "errors": [
+        "UNAUTHORIZED",
+        "INVALID_REQUEST"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "gateId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "gateId",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "issuer-publish",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/publish",
+      "title": "Publish new members",
+      "flow": null,
+      "auth": "admin",
+      "description": "Builds the next group from current membership and queues the root update. One update may be pending per gate.",
+      "response": "202 { epoch, root, operationId }",
+      "errors": [
+        "UNAUTHORIZED",
+        "INVALID_REQUEST",
+        "UPDATE_IN_PROGRESS",
+        "CHAIN_UNAVAILABLE"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "gateId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "gateId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "issuer-revoke",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/revocations",
+      "title": "Revoke members",
+      "flow": null,
+      "auth": "admin",
+      "description": "Replaces the leaves of the given commitments with zero and publishes the next epoch. Older proofs and grants stop working when the update is final.",
+      "response": "202 { epoch, root, operationId }",
+      "errors": [
+        "UNAUTHORIZED",
+        "INVALID_REQUEST",
+        "NOT_FOUND",
+        "UPDATE_IN_PROGRESS",
+        "CHAIN_UNAVAILABLE"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "gateId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "commitments": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            }
+          }
+        },
+        "required": [
+          "gateId",
+          "commitments"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "issuer-pause",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/pause",
+      "title": "Pause or resume",
+      "flow": null,
+      "auth": "admin",
+      "description": "Queues an on-chain pause flag. A paused gate grants nothing and accepts no redemption.",
+      "response": "202 { operationId }",
+      "errors": [
+        "UNAUTHORIZED",
+        "INVALID_REQUEST"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "gateId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "paused": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "gateId",
+          "paused"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "health",
+      "group": "Service",
+      "method": "GET",
+      "path": "/v1/health",
+      "title": "Service health",
+      "flow": null,
+      "auth": "none",
+      "description": "Deployment identity, relayer balance, scheduled job history and the public key that signs access grants. Informational only and never an authority.",
+      "response": "{ chain, chainId, contracts, issuer, relayer, capabilityKey, adminConfigured, drivers, jobs }",
+      "errors": []
+    },
+    {
+      "id": "internal-job",
+      "group": "Service",
+      "method": "POST",
+      "path": "/v1/internal/jobs/:job",
+      "title": "Run a maintenance job",
+      "flow": null,
+      "auth": "scheduler",
+      "description": "Called by the external scheduler with its own bearer token. Jobs are reconcile, sync and cleanup. They are idempotent, leased against overlap and grant nothing.",
+      "response": "{ job, outcome: \"ran\" | \"skipped\", detail? }",
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "NOT_CONFIGURED"
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": "INVALID_REQUEST",
+      "origin": "Service",
+      "status": 400,
+      "retryable": false,
+      "message": "The request is not valid."
+    },
+    {
+      "code": "UNAUTHORIZED",
+      "origin": "Service",
+      "status": 401,
+      "retryable": false,
+      "message": "Not authorised."
+    },
+    {
+      "code": "CAPABILITY_EXPIRED",
+      "origin": "Service",
+      "status": 401,
+      "retryable": true,
+      "message": "Your access expired. Prove eligibility again."
+    },
+    {
+      "code": "FORBIDDEN",
+      "origin": "Service",
+      "status": 403,
+      "retryable": false,
+      "message": "This access does not allow that."
+    },
+    {
+      "code": "ISSUER_UNTRUSTED",
+      "origin": "Service",
+      "status": 403,
+      "retryable": false,
+      "message": "The gate issuer does not match the trusted issuer."
+    },
+    {
+      "code": "NOT_FOUND",
+      "origin": "Service",
+      "status": 404,
+      "retryable": false,
+      "message": "Not found."
+    },
+    {
+      "code": "BAD_PROOF",
+      "origin": "Service",
+      "status": 422,
+      "retryable": false,
+      "message": "The membership proof did not verify."
+    },
+    {
+      "code": "PROOF_UNSUPPORTED",
+      "origin": "Service",
+      "status": 422,
+      "retryable": false,
+      "message": "This proof format is not supported."
+    },
+    {
+      "code": "INVALID_CHALLENGE",
+      "origin": "Service",
+      "status": 422,
+      "retryable": true,
+      "message": "The challenge is unknown or expired. Request a new one."
+    },
+    {
+      "code": "CHALLENGE_USED",
+      "origin": "Service",
+      "status": 409,
+      "retryable": false,
+      "message": "This challenge was already used."
+    },
+    {
+      "code": "STALE_ROOT",
+      "origin": "Service",
+      "status": 409,
+      "retryable": true,
+      "message": "Membership changed. Refresh and prove again."
+    },
+    {
+      "code": "POLICY_CHANGED",
+      "origin": "Service",
+      "status": 409,
+      "retryable": true,
+      "message": "The gate policy changed. Refresh."
+    },
+    {
+      "code": "REVOKED",
+      "origin": "Service",
+      "status": 403,
+      "retryable": false,
+      "message": "This credential is not in the current group."
+    },
+    {
+      "code": "GATE_PAUSED",
+      "origin": "Service",
+      "status": 423,
+      "retryable": true,
+      "message": "The issuer paused this gate."
+    },
+    {
+      "code": "NULLIFIER_USED",
+      "origin": "Service",
+      "status": 409,
+      "retryable": false,
+      "message": "This credential already redeemed this action."
+    },
+    {
+      "code": "ACTION_CLOSED",
+      "origin": "Service",
+      "status": 409,
+      "retryable": false,
+      "message": "This action is closed."
+    },
+    {
+      "code": "CAPACITY_REACHED",
+      "origin": "Service",
+      "status": 409,
+      "retryable": false,
+      "message": "This action is full."
+    },
+    {
+      "code": "BUDGET_EXHAUSTED",
+      "origin": "Service",
+      "status": 503,
+      "retryable": false,
+      "message": "The relayer reached its testnet gas budget."
+    },
+    {
+      "code": "INVITE_INVALID",
+      "origin": "Service",
+      "status": 403,
+      "retryable": false,
+      "message": "The invitation is unknown or already used."
+    },
+    {
+      "code": "RATE_LIMITED",
+      "origin": "Service",
+      "status": 429,
+      "retryable": true,
+      "message": "Too many requests. Try again shortly."
+    },
+    {
+      "code": "UPDATE_IN_PROGRESS",
+      "origin": "Service",
+      "status": 409,
+      "retryable": true,
+      "message": "A membership update is already waiting for the chain."
+    },
+    {
+      "code": "CHAIN_UNAVAILABLE",
+      "origin": "Service",
+      "status": 503,
+      "retryable": true,
+      "message": "BNB testnet could not be read. Access stays closed."
+    },
+    {
+      "code": "NOT_CONFIGURED",
+      "origin": "Service",
+      "status": 503,
+      "retryable": false,
+      "message": "The service is not fully configured."
+    },
+    {
+      "code": "INTERNAL",
+      "origin": "Service",
+      "status": 500,
+      "retryable": true,
+      "message": "Something failed. Nothing was granted."
+    },
+    {
+      "code": "ARTIFACT_MISMATCH",
+      "origin": "SDK",
+      "status": null,
+      "retryable": false,
+      "message": "The proving files do not match the pinned circuit hashes."
+    },
+    {
+      "code": "SNAPSHOT_INVALID",
+      "origin": "SDK",
+      "status": null,
+      "retryable": false,
+      "message": "The group snapshot is malformed."
+    },
+    {
+      "code": "SNAPSHOT_DIGEST_MISMATCH",
+      "origin": "SDK",
+      "status": null,
+      "retryable": false,
+      "message": "The snapshot does not hash to the value anchored on chain."
+    },
+    {
+      "code": "POLICY_DIGEST_MISMATCH",
+      "origin": "SDK",
+      "status": null,
+      "retryable": false,
+      "message": "The policy does not hash to the value anchored on chain."
+    },
+    {
+      "code": "WRONG_CHAIN",
+      "origin": "SDK",
+      "status": null,
+      "retryable": false,
+      "message": "The RPC endpoint is not BNB testnet (chain 97)."
+    },
+    {
+      "code": "BAD_PASSPHRASE",
+      "origin": "SDK",
+      "status": null,
+      "retryable": false,
+      "message": "The backup could not be opened: wrong passphrase or altered file."
+    },
+    {
+      "code": "TUNNEL_UNAVAILABLE",
+      "origin": "Transport",
+      "status": null,
+      "retryable": true,
+      "message": "The Nym tunnel is not ready or a request through it failed. Nothing was sent directly."
+    },
+    {
+      "code": "TUNNEL_TIMEOUT",
+      "origin": "Transport",
+      "status": null,
+      "retryable": true,
+      "message": "Tunnel setup or a request took too long."
+    },
+    {
+      "code": "DESTINATION_NOT_ALLOWED",
+      "origin": "Transport",
+      "status": null,
+      "retryable": false,
+      "message": "The URL is not HTTPS or its origin is not on the allowlist."
+    },
+    {
+      "code": "REDIRECT_REFUSED",
+      "origin": "Transport",
+      "status": null,
+      "retryable": false,
+      "message": "The protected origin attempted a redirect."
+    },
+    {
+      "code": "RESPONSE_TOO_LARGE",
+      "origin": "Transport",
+      "status": null,
+      "retryable": false,
+      "message": "The response exceeded the size limit."
+    },
+    {
+      "code": "REQUEST_NOT_ALLOWED",
+      "origin": "Transport",
+      "status": null,
+      "retryable": false,
+      "message": "Disallowed method or header."
+    }
+  ],
+  "schemas": {
+    "Policy": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "gateId": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "audiences": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "resources": {
+          "maxItems": 16,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]{1,64}$"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "audiences": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "audiences"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "actions": {
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^0x[0-9a-f]{64}$"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 120
+              }
+            },
+            "required": [
+              "id",
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "issuerStatement": {
+          "type": "string",
+          "maxLength": 400
+        }
+      },
+      "required": [
+        "v",
+        "gateId",
+        "name",
+        "audiences",
+        "resources",
+        "actions",
+        "issuerStatement"
+      ],
+      "additionalProperties": false
+    },
+    "Snapshot": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "chainId": {
+          "type": "number",
+          "const": 97
+        },
+        "registry": {
+          "type": "string",
+          "pattern": "^0x[0-9a-fA-F]{40}$"
+        },
+        "gateId": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "epoch": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "treeDepth": {
+          "type": "number",
+          "const": 10
+        },
+        "tree": {
+          "type": "string",
+          "const": "semaphore-v4-leanimt"
+        },
+        "members": {
+          "minItems": 1,
+          "maxItems": 1024,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,77})$"
+          }
+        }
+      },
+      "required": [
+        "v",
+        "chainId",
+        "registry",
+        "gateId",
+        "epoch",
+        "treeDepth",
+        "tree",
+        "members"
+      ],
+      "additionalProperties": false
+    },
+    "MembershipProof": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "merkleTreeDepth": {
+          "type": "number",
+          "const": 10
+        },
+        "merkleTreeRoot": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,77})$"
+        },
+        "nullifier": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,77})$"
+        },
+        "message": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,77})$"
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,77})$"
+        },
+        "points": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            }
+          ],
+          "items": false,
+          "minItems": 8,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "merkleTreeDepth",
+        "merkleTreeRoot",
+        "nullifier",
+        "message",
+        "scope",
+        "points"
+      ],
+      "additionalProperties": false
+    },
+    "ChallengeRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "gateId": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "audience": {
+          "type": "string",
+          "format": "uri"
+        },
+        "purpose": {
+          "type": "string",
+          "const": "login"
+        }
+      },
+      "required": [
+        "gateId",
+        "audience",
+        "purpose"
+      ],
+      "additionalProperties": false
+    },
+    "VerifyRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "gateId": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "challengeId": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "nonce": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "audience": {
+          "type": "string",
+          "format": "uri"
+        },
+        "proof": {
+          "type": "object",
+          "properties": {
+            "merkleTreeDepth": {
+              "type": "number",
+              "const": 10
+            },
+            "merkleTreeRoot": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            "nullifier": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            "message": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            "scope": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            "points": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,77})$"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,77})$"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,77})$"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,77})$"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,77})$"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,77})$"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,77})$"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,77})$"
+                }
+              ],
+              "items": false,
+              "minItems": 8,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "merkleTreeDepth",
+            "merkleTreeRoot",
+            "nullifier",
+            "message",
+            "scope",
+            "points"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "gateId",
+        "challengeId",
+        "nonce",
+        "audience",
+        "proof"
+      ],
+      "additionalProperties": false
+    },
+    "RedemptionRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "gateId": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "actionId": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "epoch": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "nullifier": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,77})$"
+        },
+        "ticketCommitment": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "points": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            },
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            }
+          ],
+          "items": false,
+          "minItems": 8,
+          "maxItems": 8
+        },
+        "statusHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "gateId",
+        "actionId",
+        "epoch",
+        "nullifier",
+        "ticketCommitment",
+        "points",
+        "statusHash"
+      ],
+      "additionalProperties": false
+    },
+    "EnrollmentRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "invite": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "commitment": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,77})$"
+        }
+      },
+      "required": [
+        "invite",
+        "commitment"
+      ],
+      "additionalProperties": false
+    },
+    "CreateGateRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{3,40}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "audiences": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "issuerStatement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "resources": {
+          "maxItems": 16,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]{1,64}$"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "audiences": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32000
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "audiences",
+              "body"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "actions": {
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]{3,40}$"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "deadline": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "capacity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              }
+            },
+            "required": [
+              "name",
+              "title",
+              "deadline",
+              "capacity"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "members": {
+          "minItems": 1,
+          "maxItems": 1024,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,77})$"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "title",
+        "audiences",
+        "issuerStatement",
+        "resources",
+        "actions",
+        "members"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "sdk": [
+    {
+      "name": "Access",
+      "kind": "type",
+      "signature": "Access",
+      "doc": "A verified, short-lived grant.",
+      "members": [
+        {
+          "name": "gateId",
+          "signature": "`0x${string}`",
+          "doc": "The gate this grant is for."
+        },
+        {
+          "name": "capability",
+          "signature": "string",
+          "doc": "Short-lived signed grant. Send it only through the transport."
+        },
+        {
+          "name": "expiresAt",
+          "signature": "number",
+          "doc": "Unix time in seconds."
+        },
+        {
+          "name": "resources",
+          "signature": "{ id: string; title: string; }[]",
+          "doc": "What this grant may read."
+        }
+      ]
+    },
+    {
+      "name": "actionIdFor",
+      "kind": "constant",
+      "signature": "(name: string): Hex",
+      "doc": "Identifier of an action, derived from its name."
+    },
+    {
+      "name": "ARTIFACT_SHA256",
+      "kind": "constant",
+      "signature": "{ readonly wasm: \"1e9e1e3ad9917164bc96c751e32fae724400b92063f5a2cfd22ca64674bf4f96\"; readonly zkey: \"f644af6753be9d48454d8f9bb74bf2e9a416dd7d1a704c3cf1d50e535969a19a\"; }",
+      "doc": "SHA-256 of the depth-10 artifacts from snark-artifacts.pse.dev/semaphore/4.13.0."
+    },
+    {
+      "name": "CHAIN_ID",
+      "kind": "constant",
+      "signature": "97",
+      "doc": "BNB Smart Chain testnet."
+    },
+    {
+      "name": "Claim",
+      "kind": "type",
+      "signature": "Claim",
+      "doc": "Everything needed to submit, poll and later show one redemption. Store it before submitting.",
+      "members": [
+        {
+          "name": "gateId",
+          "signature": "`0x${string}`",
+          "doc": "Gate of the action."
+        },
+        {
+          "name": "actionId",
+          "signature": "`0x${string}`",
+          "doc": "The action being redeemed."
+        },
+        {
+          "name": "epoch",
+          "signature": "number",
+          "doc": "Epoch the proof was built for."
+        },
+        {
+          "name": "nullifier",
+          "signature": "string",
+          "doc": "Stable per credential and action. Public once redeemed."
+        },
+        {
+          "name": "ticketSecret",
+          "signature": "`0x${string}`",
+          "doc": "Your proof that the ticket is yours. Keep it private."
+        },
+        {
+          "name": "ticketCommitment",
+          "signature": "`0x${string}`",
+          "doc": "Hash of the ticket secret. Recorded on chain."
+        },
+        {
+          "name": "points",
+          "signature": "string[]",
+          "doc": "The Groth16 proof."
+        },
+        {
+          "name": "statusToken",
+          "signature": "string",
+          "doc": "Random token needed to read the status of this redemption."
+        },
+        {
+          "name": "operationId",
+          "signature": "string | undefined",
+          "doc": "Set once the service accepted the claim."
+        }
+      ]
+    },
+    {
+      "name": "ClientConfig",
+      "kind": "type",
+      "signature": "ClientConfig",
+      "doc": "Everything a holder client trusts. None of it is fetched from the service.",
+      "members": [
+        {
+          "name": "transport",
+          "signature": "PrivacyTransport",
+          "doc": "The strict Nym transport. Every request this client makes goes through it."
+        },
+        {
+          "name": "apiUrl",
+          "signature": "string",
+          "doc": "Base URL of the gate service. Its origin must be on the transport allowlist."
+        },
+        {
+          "name": "rpcUrl",
+          "signature": "string",
+          "doc": "BNB testnet JSON-RPC endpoint. Its origin must be on the transport allowlist."
+        },
+        {
+          "name": "contracts",
+          "signature": "{ registry: Address; actionGate: Address; }",
+          "doc": "Deployed GateRegistry and ActionGate addresses."
+        },
+        {
+          "name": "audience",
+          "signature": "string",
+          "doc": "This application's origin, as listed in the gate policy."
+        },
+        {
+          "name": "trustedIssuers",
+          "signature": "readonly `0x${string}`[]",
+          "doc": "Issuer addresses this application accepts. A gate from anyone else is refused."
+        },
+        {
+          "name": "loadArtifacts",
+          "signature": "(): Promise<ProofArtifactBytes>",
+          "doc": "Loads the circuit files, normally from the application's own static hosting."
+        },
+        {
+          "name": "onStep",
+          "signature": "StepListener | undefined",
+          "doc": "Observes each protected step and its duration. Never receives identifiers or payloads."
+        }
+      ]
+    },
+    {
+      "name": "ClientErrorCode",
+      "kind": "type",
+      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"ARTIFACT_MISMATCH\" | \"SNAPSHOT_INVALID\" | \"SNAPSHOT_DIGEST_MISMATCH\" | \"POLICY_DIGEST_MISMATCH\" | \"WRONG_CHAIN\" | \"BAD_PASSPHRASE\"",
+      "doc": "Service error codes plus the checks the client makes itself."
+    },
+    {
+      "name": "commitmentOf",
+      "kind": "constant",
+      "signature": "(secret: Uint8Array): bigint",
+      "doc": "The public commitment of a holder secret."
+    },
+    {
+      "name": "createIssuerClient",
+      "kind": "function",
+      "signature": "createIssuerClient(config: { transport, apiUrl, adminToken }): IssuerClient",
+      "doc": "Creates an issuer client. It uses the same transport, so the service needs no cross-origin access.",
+      "members": [
+        {
+          "name": "listGates",
+          "signature": "(): Promise<IssuerGate[]>",
+          "doc": "Gates with member counts."
+        },
+        {
+          "name": "createGate",
+          "signature": "(gate: NewGate): Promise<{ gateId: Hex; policyHash: Hex; root: string; operations: string[]; }>",
+          "doc": "Creates a gate and queues its registration on chain."
+        },
+        {
+          "name": "listEpochs",
+          "signature": "(gateId: Hex): Promise<IssuerEpoch[]>",
+          "doc": "Root history of a gate."
+        },
+        {
+          "name": "listOperations",
+          "signature": "(): Promise<IssuerOperation[]>",
+          "doc": "The 50 most recent chain operations."
+        },
+        {
+          "name": "createInvites",
+          "signature": "(gateId: Hex, count: number): Promise<string[]>",
+          "doc": "Single-use invitations, valid for 24 hours."
+        },
+        {
+          "name": "publish",
+          "signature": "(gateId: Hex): Promise<{ epoch: number; root: string; operationId: string; }>",
+          "doc": "Publishes members enrolled since the last epoch."
+        },
+        {
+          "name": "revoke",
+          "signature": "(gateId: Hex, commitments: string[]): Promise<{ epoch: number; root: string; operationId: string; }>",
+          "doc": "Removes members by commitment and publishes the next epoch."
+        },
+        {
+          "name": "setPaused",
+          "signature": "(gateId: Hex, paused: boolean): Promise<{ operationId: string; }>",
+          "doc": "Pauses or resumes a gate on chain."
+        }
+      ]
+    },
+    {
+      "name": "createPrivacyTransport",
+      "kind": "function",
+      "signature": "createPrivacyTransport(config: TransportConfig): PrivacyTransport",
+      "doc": "Creates the strict Nym transport: HTTPS only, allowlisted origins only, no redirects, no fallback.",
+      "members": [
+        {
+          "name": "status",
+          "signature": "TunnelStatus",
+          "doc": "Current tunnel state."
+        },
+        {
+          "name": "connect",
+          "signature": "(): Promise<void>",
+          "doc": "Builds the tunnel."
+        },
+        {
+          "name": "privacyFetch",
+          "signature": "(url: string, init?: PrivacyRequestInit): Promise<Response>",
+          "doc": "HTTPS GET or POST through Nym to an allowlisted origin. Throws instead of falling back."
+        },
+        {
+          "name": "disconnect",
+          "signature": "(): Promise<void>",
+          "doc": "Closes the tunnel for good."
+        }
+      ]
+    },
+    {
+      "name": "createSaesameClient",
+      "kind": "function",
+      "signature": "createSaesameClient(config: ClientConfig): SaesameClient",
+      "doc": "Creates a holder client. Every failure throws and grants nothing.",
+      "members": [
+        {
+          "name": "getServiceHealth",
+          "signature": "(): Promise<ServiceHealth>",
+          "doc": "Public service status, fetched through the same tunnel. Informational only, never an authority."
+        },
+        {
+          "name": "connect",
+          "signature": "(): Promise<void>",
+          "doc": "Builds the Nym tunnel. Every other call fails until this resolves."
+        },
+        {
+          "name": "disconnect",
+          "signature": "(): Promise<void>",
+          "doc": "Closes the tunnel for good."
+        },
+        {
+          "name": "status",
+          "signature": "TunnelStatus",
+          "doc": "Tunnel state: idle, connecting, ready, failed or closed."
+        },
+        {
+          "name": "readGate",
+          "signature": "(gateId: Hex): Promise<GateInfo>",
+          "doc": "Reads root, policy and snapshot hashes from the chain (F1), then fetches the policy and checks it (F2)."
+        },
+        {
+          "name": "readGroup",
+          "signature": "(gate: GateInfo): Promise<{ snapshot: Snapshot; group: Group; }>",
+          "doc": "Every holder downloads the identical whole group and finds itself locally."
+        },
+        {
+          "name": "readAction",
+          "signature": "(gateId: Hex, actionId: Hex): Promise<{ deadline: number; capacity: number; redeemed: number; }>",
+          "doc": "Reads an action’s deadline, capacity and redemption count from the chain (F1)."
+        },
+        {
+          "name": "proveAccess",
+          "signature": "(input: { gateId: Hex; secret: Uint8Array; onProving?: () => void; }): Promise<Access>",
+          "doc": "Proves membership locally and exchanges the proof for a short access grant (F1 to F4)."
+        },
+        {
+          "name": "fetchResource",
+          "signature": "(access: Access, resourceId: string): Promise<ResourceView>",
+          "doc": "Returns plain text. Render it as text, never as markup."
+        },
+        {
+          "name": "prepareClaim",
+          "signature": "(input: { gateId: Hex; actionId: Hex; secret: Uint8Array; onProving?: () => void; }): Promise<Claim>",
+          "doc": "Builds a redemption proof bound to a new ticket. Store the result before submitting it."
+        },
+        {
+          "name": "submitClaim",
+          "signature": "(claim: Claim): Promise<Claim & { operationId: string; status: RedemptionView[\"status\"]; }>",
+          "doc": "Safe to repeat with the same claim: the service returns the same operation."
+        },
+        {
+          "name": "getRedemptionStatus",
+          "signature": "(claim: Pick<Claim, \"operationId\" | \"statusToken\">): Promise<RedemptionView>",
+          "doc": "Reads the service’s view of a submitted redemption (F6)."
+        },
+        {
+          "name": "isTicketOnChain",
+          "signature": "(claim: Pick<Claim, \"gateId\" | \"actionId\" | \"nullifier\" | \"ticketCommitment\">): Promise<boolean>",
+          "doc": "Confirms the ticket independently of the service, from finalized chain state."
+        },
+        {
+          "name": "enroll",
+          "signature": "(input: { invite: string; secret: Uint8Array; }): Promise<{ gateId: Hex; status: \"awaiting-issuer-publication\"; }>",
+          "doc": "Enrolment tells the issuer that this invitation now has this commitment."
+        }
+      ]
+    },
+    {
+      "name": "documentHash",
+      "kind": "constant",
+      "signature": "(text: string): Hex",
+      "doc": "keccak256 of a canonical document, as anchored on chain."
+    },
+    {
+      "name": "ErrorCode",
+      "kind": "type",
+      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\"",
+      "doc": "A service error code."
+    },
+    {
+      "name": "ERRORS",
+      "kind": "constant",
+      "signature": "{ readonly INVALID_REQUEST: readonly [400, false, \"The request is not valid.\"]; readonly UNAUTHORIZED: readonly [401, false, \"Not authorised.\"]; readonly CAPABILITY_EXPIRED: readonly [401, true, \"Your access expired. Prove eligibility again.\"]; readonly FORBIDDEN: readonly [403, false, \"This access does not allow that.\"]; readonly ISSUER_UNTRUSTED: readonly [403, false, \"The gate issuer does not match the trusted issuer.\"]; readonly NOT_FOUND: readonly [404, false, \"Not found.\"]; readonly BAD_PROOF: readonly [422, false, \"The membership proof did not verify.\"]; readonly PROOF_UNSUPPORTED: readonly [422, false, \"This proof format is not supported.\"]; readonly INVALID_CHALLENGE: readonly [422, true, \"The challenge is unknown or expired. Request a new one.\"]; readonly CHALLENGE_USED: readonly [409, false, \"This challenge was already used.\"]; readonly STALE_ROOT: readonly [409, true, \"Membership changed. Refresh and prove again.\"]; readonly POLICY_CHANGED: readonly [409, true, \"The gate policy changed. Refresh.\"]; readonly REVOKED: readonly [403, false, \"This credential is not in the current group.\"]; readonly GATE_PAUSED: readonly [423, true, \"The issuer paused this gate.\"]; readonly NULLIFIER_USED: readonly [409, false, \"This credential already redeemed this action.\"]; readonly ACTION_CLOSED: readonly [409, false, \"This action is closed.\"]; readonly CAPACITY_REACHED: readonly [409, false, \"This action is full.\"]; readonly BUDGET_EXHAUSTED: readonly [503, false, \"The relayer reached its testnet gas budget.\"]; readonly INVITE_INVALID: readonly [403, false, \"The invitation is unknown or already used.\"]; readonly RATE_LIMITED: readonly [429, true, \"Too many requests. Try again shortly.\"]; readonly UPDATE_IN_PROGRESS: readonly [409, true, \"A membership update is already waiting for the chain.\"]; readonly CHAIN_UNAVAILABLE: readonly [503, true, \"BNB testnet could not be read. Access stays closed.\"]; readonly NOT_CONFIGURED: readonly [503, false, \"The service is not fully configured.\"]; readonly INTERNAL: readonly [500, true, \"Something failed. Nothing was granted.\"]; }",
+      "doc": "Service error codes with HTTP status, whether a retry can help, and a message."
+    },
+    {
+      "name": "Flow",
+      "kind": "type",
+      "signature": "\"F1\" | \"F2\" | \"F3\" | \"F4\" | \"F5\" | \"F6\"",
+      "doc": "The six protected flows: chain reads, policy and challenge, snapshot, verification, content, redemption."
+    },
+    {
+      "name": "GateInfo",
+      "kind": "type",
+      "signature": "GateInfo",
+      "doc": "A gate as read from finalized chain state, with its policy checked against the anchored hash.",
+      "members": [
+        {
+          "name": "gateId",
+          "signature": "`0x${string}`",
+          "doc": "Gate identifier."
+        },
+        {
+          "name": "issuer",
+          "signature": "`0x${string}`",
+          "doc": "The address that controls membership. It must be one of the trusted issuers."
+        },
+        {
+          "name": "epoch",
+          "signature": "number",
+          "doc": "Increases with every membership change."
+        },
+        {
+          "name": "root",
+          "signature": "bigint",
+          "doc": "Current membership root. Proofs must be built against exactly this value."
+        },
+        {
+          "name": "paused",
+          "signature": "boolean",
+          "doc": "A paused gate grants nothing."
+        },
+        {
+          "name": "snapshotHash",
+          "signature": "`0x${string}`",
+          "doc": "Hash of the group snapshot for this epoch."
+        },
+        {
+          "name": "policyHash",
+          "signature": "`0x${string}`",
+          "doc": "Hash of the canonical policy bytes."
+        },
+        {
+          "name": "policy",
+          "signature": "{ v: 1; gateId: `0x${string}`; name: string; audiences: string[]; resources: { id: string; title: string; audiences: string[]; }[]; actions: { id: `0x${string}`; title: string; }[]; issuerStatement: string; }",
+          "doc": "Audiences, resources, actions and the issuer statement."
+        },
+        {
+          "name": "blockNumber",
+          "signature": "bigint",
+          "doc": "The finalized block the values were read at."
+        }
+      ]
+    },
+    {
+      "name": "IssuerClient",
+      "kind": "type",
+      "signature": "IssuerClient",
+      "doc": "The client returned by createIssuerClient.",
+      "members": [
+        {
+          "name": "listGates",
+          "signature": "(): Promise<IssuerGate[]>",
+          "doc": "Gates with member counts."
+        },
+        {
+          "name": "createGate",
+          "signature": "(gate: NewGate): Promise<{ gateId: Hex; policyHash: Hex; root: string; operations: string[]; }>",
+          "doc": "Creates a gate and queues its registration on chain."
+        },
+        {
+          "name": "listEpochs",
+          "signature": "(gateId: Hex): Promise<IssuerEpoch[]>",
+          "doc": "Root history of a gate."
+        },
+        {
+          "name": "listOperations",
+          "signature": "(): Promise<IssuerOperation[]>",
+          "doc": "The 50 most recent chain operations."
+        },
+        {
+          "name": "createInvites",
+          "signature": "(gateId: Hex, count: number): Promise<string[]>",
+          "doc": "Single-use invitations, valid for 24 hours."
+        },
+        {
+          "name": "publish",
+          "signature": "(gateId: Hex): Promise<{ epoch: number; root: string; operationId: string; }>",
+          "doc": "Publishes members enrolled since the last epoch."
+        },
+        {
+          "name": "revoke",
+          "signature": "(gateId: Hex, commitments: string[]): Promise<{ epoch: number; root: string; operationId: string; }>",
+          "doc": "Removes members by commitment and publishes the next epoch."
+        },
+        {
+          "name": "setPaused",
+          "signature": "(gateId: Hex, paused: boolean): Promise<{ operationId: string; }>",
+          "doc": "Pauses or resumes a gate on chain."
+        }
+      ]
+    },
+    {
+      "name": "IssuerEpoch",
+      "kind": "type",
+      "signature": "IssuerEpoch",
+      "doc": "One entry of a gate’s root history.",
+      "members": [
+        {
+          "name": "epoch",
+          "signature": "number",
+          "doc": "Epoch number."
+        },
+        {
+          "name": "root",
+          "signature": "string",
+          "doc": "Membership root."
+        },
+        {
+          "name": "snapshot_hash",
+          "signature": "`0x${string}`",
+          "doc": "Hash of the snapshot document."
+        },
+        {
+          "name": "member_count",
+          "signature": "number",
+          "doc": "Leaves, including revoked ones."
+        },
+        {
+          "name": "anchored_at",
+          "signature": "number | null",
+          "doc": "When the root became final, or null."
+        },
+        {
+          "name": "tx_hash",
+          "signature": "`0x${string}` | null",
+          "doc": "Anchoring transaction."
+        }
+      ]
+    },
+    {
+      "name": "IssuerGate",
+      "kind": "type",
+      "signature": "IssuerGate",
+      "doc": "A gate as the issuer sees it.",
+      "members": [
+        {
+          "name": "gate_id",
+          "signature": "`0x${string}`",
+          "doc": "Gate identifier."
+        },
+        {
+          "name": "name",
+          "signature": "string",
+          "doc": "Name the identifier was derived from."
+        },
+        {
+          "name": "created_at",
+          "signature": "number",
+          "doc": "Unix time in seconds."
+        },
+        {
+          "name": "active_members",
+          "signature": "number",
+          "doc": "Members in the current group."
+        },
+        {
+          "name": "revoked_members",
+          "signature": "number",
+          "doc": "Members replaced by zero leaves."
+        },
+        {
+          "name": "anchored_epoch",
+          "signature": "number | null",
+          "doc": "Latest epoch final on chain, or null."
+        }
+      ]
+    },
+    {
+      "name": "IssuerOperation",
+      "kind": "type",
+      "signature": "IssuerOperation",
+      "doc": "One entry of the transaction outbox.",
+      "members": [
+        {
+          "name": "id",
+          "signature": "string",
+          "doc": "Operation identifier."
+        },
+        {
+          "name": "kind",
+          "signature": "\"redeem\" | \"create_gate\" | \"register_action\" | \"advance_root\" | \"set_paused\"",
+          "doc": "Which contract call it makes."
+        },
+        {
+          "name": "gate_id",
+          "signature": "`0x${string}`",
+          "doc": "Gate it acts on."
+        },
+        {
+          "name": "status",
+          "signature": "RedemptionStatus",
+          "doc": "queued, submitted, reconciling, confirmed or rejected."
+        },
+        {
+          "name": "reason",
+          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"REVERTED\" | null",
+          "doc": "Why it was rejected."
+        },
+        {
+          "name": "tx_hash",
+          "signature": "`0x${string}` | null",
+          "doc": "Transaction, once signed."
+        },
+        {
+          "name": "spent_wei",
+          "signature": "string | null",
+          "doc": "Gas paid by the relayer."
+        },
+        {
+          "name": "attempts",
+          "signature": "number",
+          "doc": "Signed transactions so far."
+        },
+        {
+          "name": "created_at",
+          "signature": "number",
+          "doc": "Unix time in seconds."
+        },
+        {
+          "name": "updated_at",
+          "signature": "number",
+          "doc": "Unix time of the last change."
+        }
+      ]
+    },
+    {
+      "name": "MAX_MEMBERS",
+      "kind": "constant",
+      "signature": "number",
+      "doc": "Largest group a gate can hold."
+    },
+    {
+      "name": "MixDriver",
+      "kind": "type",
+      "signature": "MixDriver",
+      "doc": "The subset of the Nym SDK that the transport depends on.",
+      "members": [
+        {
+          "name": "setup",
+          "signature": "(options: MixDriverOptions): Promise<void>",
+          "doc": ""
+        },
+        {
+          "name": "fetch",
+          "signature": "(url: string, init: RequestInit): Promise<Response>",
+          "doc": "Sends one request through it."
+        },
+        {
+          "name": "state",
+          "signature": "(): Promise<string>",
+          "doc": "'ready' while the tunnel can carry traffic."
+        },
+        {
+          "name": "disconnect",
+          "signature": "(): Promise<void>",
+          "doc": "Closes the tunnel."
+        }
+      ]
+    },
+    {
+      "name": "NewGate",
+      "kind": "type",
+      "signature": "NewGate",
+      "doc": "Request body for creating a gate. See the CreateGateRequest schema.",
+      "members": [
+        {
+          "name": "name",
+          "signature": "string",
+          "doc": ""
+        },
+        {
+          "name": "title",
+          "signature": "string",
+          "doc": ""
+        },
+        {
+          "name": "audiences",
+          "signature": "string[]",
+          "doc": ""
+        },
+        {
+          "name": "issuerStatement",
+          "signature": "string",
+          "doc": ""
+        },
+        {
+          "name": "resources",
+          "signature": "{ id: string; title: string; audiences: string[]; body: string; }[]",
+          "doc": ""
+        },
+        {
+          "name": "actions",
+          "signature": "{ name: string; title: string; deadline: number; capacity: number; }[]",
+          "doc": ""
+        },
+        {
+          "name": "members",
+          "signature": "string[]",
+          "doc": "Commitments to seed at creation (fictional demo members)."
+        }
+      ]
+    },
+    {
+      "name": "newHolderSecret",
+      "kind": "function",
+      "signature": "newHolderSecret(): Uint8Array",
+      "doc": "32 random bytes from the platform CSPRNG."
+    },
+    {
+      "name": "openCredential",
+      "kind": "function",
+      "signature": "openCredential(sealed: SealedCredential | string, passphrase: string): Promise<Uint8Array>",
+      "doc": "Decrypts a backup. Throws BAD_PASSPHRASE on a wrong passphrase or altered file."
+    },
+    {
+      "name": "Policy",
+      "kind": "type",
+      "signature": "Policy",
+      "doc": "The gate policy. Its canonical bytes are hashed on chain.",
+      "members": [
+        {
+          "name": "v",
+          "signature": "1",
+          "doc": ""
+        },
+        {
+          "name": "gateId",
+          "signature": "`0x${string}`",
+          "doc": ""
+        },
+        {
+          "name": "name",
+          "signature": "string",
+          "doc": ""
+        },
+        {
+          "name": "audiences",
+          "signature": "string[]",
+          "doc": "App origins that may request access. Login proofs are bound to one of them."
+        },
+        {
+          "name": "resources",
+          "signature": "{ id: string; title: string; audiences: string[]; }[]",
+          "doc": "resourceId to the audiences allowed to read it."
+        },
+        {
+          "name": "actions",
+          "signature": "{ id: `0x${string}`; title: string; }[]",
+          "doc": ""
+        },
+        {
+          "name": "issuerStatement",
+          "signature": "string",
+          "doc": "Who decides eligibility, shown to holders before they enrol."
+        }
+      ]
+    },
+    {
+      "name": "PrivacyTransport",
+      "kind": "type",
+      "signature": "PrivacyTransport",
+      "doc": "The only network path for protected flows.",
+      "members": [
+        {
+          "name": "status",
+          "signature": "TunnelStatus",
+          "doc": "Current tunnel state."
+        },
+        {
+          "name": "connect",
+          "signature": "(): Promise<void>",
+          "doc": "Builds the tunnel."
+        },
+        {
+          "name": "privacyFetch",
+          "signature": "(url: string, init?: PrivacyRequestInit): Promise<Response>",
+          "doc": "HTTPS GET or POST through Nym to an allowlisted origin. Throws instead of falling back."
+        },
+        {
+          "name": "disconnect",
+          "signature": "(): Promise<void>",
+          "doc": "Closes the tunnel for good."
+        }
+      ]
+    },
+    {
+      "name": "ProofArtifactBytes",
+      "kind": "type",
+      "signature": "ProofArtifactBytes",
+      "doc": "The Semaphore circuit files. Their hashes are checked before use.",
+      "members": [
+        {
+          "name": "wasm",
+          "signature": "Uint8Array<ArrayBufferLike>",
+          "doc": "The witness generator."
+        },
+        {
+          "name": "zkey",
+          "signature": "Uint8Array<ArrayBufferLike>",
+          "doc": "The proving key."
+        }
+      ]
+    },
+    {
+      "name": "RedemptionStatus",
+      "kind": "type",
+      "signature": "\"queued\" | \"submitted\" | \"confirmed\" | \"rejected\" | \"reconciling\"",
+      "doc": "Life cycle of a relayed transaction."
+    },
+    {
+      "name": "RedemptionView",
+      "kind": "type",
+      "signature": "RedemptionView",
+      "doc": "Status of one redemption.",
+      "members": [
+        {
+          "name": "operationId",
+          "signature": "string",
+          "doc": ""
+        },
+        {
+          "name": "status",
+          "signature": "RedemptionStatus",
+          "doc": ""
+        },
+        {
+          "name": "txHash",
+          "signature": "`0x${string}` | undefined",
+          "doc": ""
+        },
+        {
+          "name": "reason",
+          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "ResourceView",
+      "kind": "type",
+      "signature": "ResourceView",
+      "doc": "A protected document.",
+      "members": [
+        {
+          "name": "id",
+          "signature": "string",
+          "doc": ""
+        },
+        {
+          "name": "title",
+          "signature": "string",
+          "doc": ""
+        },
+        {
+          "name": "body",
+          "signature": "string",
+          "doc": "Plain text. Render as inert text, never as markup."
+        }
+      ]
+    },
+    {
+      "name": "SaesameClient",
+      "kind": "type",
+      "signature": "SaesameClient",
+      "doc": "The holder client returned by createSaesameClient.",
+      "members": [
+        {
+          "name": "getServiceHealth",
+          "signature": "(): Promise<ServiceHealth>",
+          "doc": "Public service status, fetched through the same tunnel. Informational only, never an authority."
+        },
+        {
+          "name": "connect",
+          "signature": "(): Promise<void>",
+          "doc": "Builds the Nym tunnel. Every other call fails until this resolves."
+        },
+        {
+          "name": "disconnect",
+          "signature": "(): Promise<void>",
+          "doc": "Closes the tunnel for good."
+        },
+        {
+          "name": "status",
+          "signature": "TunnelStatus",
+          "doc": "Tunnel state: idle, connecting, ready, failed or closed."
+        },
+        {
+          "name": "readGate",
+          "signature": "(gateId: Hex): Promise<GateInfo>",
+          "doc": "Reads root, policy and snapshot hashes from the chain (F1), then fetches the policy and checks it (F2)."
+        },
+        {
+          "name": "readGroup",
+          "signature": "(gate: GateInfo): Promise<{ snapshot: Snapshot; group: Group; }>",
+          "doc": "Every holder downloads the identical whole group and finds itself locally."
+        },
+        {
+          "name": "readAction",
+          "signature": "(gateId: Hex, actionId: Hex): Promise<{ deadline: number; capacity: number; redeemed: number; }>",
+          "doc": "Reads an action’s deadline, capacity and redemption count from the chain (F1)."
+        },
+        {
+          "name": "proveAccess",
+          "signature": "(input: { gateId: Hex; secret: Uint8Array; onProving?: () => void; }): Promise<Access>",
+          "doc": "Proves membership locally and exchanges the proof for a short access grant (F1 to F4)."
+        },
+        {
+          "name": "fetchResource",
+          "signature": "(access: Access, resourceId: string): Promise<ResourceView>",
+          "doc": "Returns plain text. Render it as text, never as markup."
+        },
+        {
+          "name": "prepareClaim",
+          "signature": "(input: { gateId: Hex; actionId: Hex; secret: Uint8Array; onProving?: () => void; }): Promise<Claim>",
+          "doc": "Builds a redemption proof bound to a new ticket. Store the result before submitting it."
+        },
+        {
+          "name": "submitClaim",
+          "signature": "(claim: Claim): Promise<Claim & { operationId: string; status: RedemptionView[\"status\"]; }>",
+          "doc": "Safe to repeat with the same claim: the service returns the same operation."
+        },
+        {
+          "name": "getRedemptionStatus",
+          "signature": "(claim: Pick<Claim, \"operationId\" | \"statusToken\">): Promise<RedemptionView>",
+          "doc": "Reads the service’s view of a submitted redemption (F6)."
+        },
+        {
+          "name": "isTicketOnChain",
+          "signature": "(claim: Pick<Claim, \"gateId\" | \"actionId\" | \"nullifier\" | \"ticketCommitment\">): Promise<boolean>",
+          "doc": "Confirms the ticket independently of the service, from finalized chain state."
+        },
+        {
+          "name": "enroll",
+          "signature": "(input: { invite: string; secret: Uint8Array; }): Promise<{ gateId: Hex; status: \"awaiting-issuer-publication\"; }>",
+          "doc": "Enrolment tells the issuer that this invitation now has this commitment."
+        }
+      ]
+    },
+    {
+      "name": "SaesameError",
+      "kind": "class",
+      "signature": "class SaesameError",
+      "doc": "Every failure means nothing was granted."
+    },
+    {
+      "name": "sealCredential",
+      "kind": "function",
+      "signature": "sealCredential(secret: Uint8Array, passphrase: string): Promise<SealedCredential>",
+      "doc": "Encrypts a holder secret with a passphrase of at least 8 characters."
+    },
+    {
+      "name": "SealedCredential",
+      "kind": "type",
+      "signature": "SealedCredential",
+      "doc": "An encrypted credential backup: a JSON file that is safe to store.",
+      "members": [
+        {
+          "name": "format",
+          "signature": "\"saesame.credential\"",
+          "doc": "Always saesame.credential."
+        },
+        {
+          "name": "v",
+          "signature": "1",
+          "doc": "Format version."
+        },
+        {
+          "name": "commitment",
+          "signature": "string",
+          "doc": "Public commitment, bound to the ciphertext as additional data."
+        },
+        {
+          "name": "kdf",
+          "signature": "{ name: \"PBKDF2-SHA256\"; iterations: number; salt: string; }",
+          "doc": "PBKDF2 parameters."
+        },
+        {
+          "name": "iv",
+          "signature": "string",
+          "doc": "AES-GCM nonce."
+        },
+        {
+          "name": "ciphertext",
+          "signature": "string",
+          "doc": "The encrypted 32-byte secret."
+        }
+      ]
+    },
+    {
+      "name": "ServiceHealth",
+      "kind": "type",
+      "signature": "ServiceHealth",
+      "doc": "Public status of the service. Informational only.",
+      "members": [
+        {
+          "name": "chain",
+          "signature": "string",
+          "doc": "Result of the deployment identity check."
+        },
+        {
+          "name": "chainId",
+          "signature": "number",
+          "doc": "Chain the service is bound to."
+        },
+        {
+          "name": "relayer",
+          "signature": "{ address: Address; balanceWei: string; } | null",
+          "doc": "Relayer address and balance."
+        },
+        {
+          "name": "issuer",
+          "signature": "`0x${string}` | null",
+          "doc": "Issuer address the service signs with."
+        },
+        {
+          "name": "jobs",
+          "signature": "{ name: string; last_success: number | null; runs: number; }[]",
+          "doc": "Last success and run count of each scheduled job."
+        }
+      ]
+    },
+    {
+      "name": "StepEvent",
+      "kind": "type",
+      "signature": "StepEvent",
+      "doc": "Progress of one protected step, safe to log.",
+      "members": [
+        {
+          "name": "flow",
+          "signature": "Flow",
+          "doc": "Which protected flow."
+        },
+        {
+          "name": "label",
+          "signature": "string",
+          "doc": "Human-readable step name."
+        },
+        {
+          "name": "phase",
+          "signature": "\"failed\" | \"done\" | \"start\"",
+          "doc": "start, done or failed."
+        },
+        {
+          "name": "ms",
+          "signature": "number | undefined",
+          "doc": "Duration once finished."
+        },
+        {
+          "name": "code",
+          "signature": "string | undefined",
+          "doc": "Error code if it failed."
+        }
+      ]
+    },
+    {
+      "name": "StepListener",
+      "kind": "type",
+      "signature": "(event: StepEvent) => void",
+      "doc": "Receives step events."
+    },
+    {
+      "name": "TransportConfig",
+      "kind": "type",
+      "signature": "TransportConfig",
+      "doc": "Settings of the strict transport. There is no option to fall back to a direct connection.",
+      "members": [
+        {
+          "name": "allowedOrigins",
+          "signature": "readonly string[]",
+          "doc": "Exact origins, e.g. \"https://api.example\"."
+        },
+        {
+          "name": "connectTimeoutMs",
+          "signature": "number | undefined",
+          "doc": "Tunnel setup limit. Default 90 seconds."
+        },
+        {
+          "name": "requestTimeoutMs",
+          "signature": "number | undefined",
+          "doc": "Per-request limit. Default 60 seconds."
+        },
+        {
+          "name": "maxResponseBytes",
+          "signature": "number | undefined",
+          "doc": "Response size limit. Default 512 KiB."
+        },
+        {
+          "name": "preferredIpr",
+          "signature": "string | undefined",
+          "doc": "Pin a specific Nym exit."
+        },
+        {
+          "name": "driver",
+          "signature": "MixDriver | undefined",
+          "doc": "Replace the Nym driver, for tests only."
+        },
+        {
+          "name": "onEvent",
+          "signature": "((event: TransportEvent) => void) | undefined",
+          "doc": "Observes traffic by origin only."
+        }
+      ]
+    },
+    {
+      "name": "TransportError",
+      "kind": "class",
+      "signature": "class TransportError",
+      "doc": "A protected request was not made, or its response was refused."
+    },
+    {
+      "name": "TransportEvent",
+      "kind": "type",
+      "signature": "TransportEvent",
+      "doc": "Traffic as observed by the transport: origin and status only, never paths or bodies.",
+      "members": [
+        {
+          "name": "type",
+          "signature": "\"connecting\" | \"ready\" | \"failed\" | \"closed\" | \"error\" | \"request\" | \"response\"",
+          "doc": "connecting, ready, failed, request, response, error or closed."
+        },
+        {
+          "name": "origin",
+          "signature": "string | undefined",
+          "doc": "Origin only. Paths, queries, headers and bodies are never reported."
+        },
+        {
+          "name": "ms",
+          "signature": "number | undefined",
+          "doc": "Duration."
+        },
+        {
+          "name": "status",
+          "signature": "number | undefined",
+          "doc": "HTTP status."
+        },
+        {
+          "name": "code",
+          "signature": "TransportErrorCode | undefined",
+          "doc": "Error code."
+        }
+      ]
+    },
+    {
+      "name": "TREE_DEPTH",
+      "kind": "constant",
+      "signature": "10",
+      "doc": "Fixed circuit depth, so a proof does not reveal group size by depth."
+    },
+    {
+      "name": "TunnelStatus",
+      "kind": "type",
+      "signature": "\"idle\" | \"connecting\" | \"ready\" | \"failed\" | \"closed\"",
+      "doc": "The only network path for protected holder flows (F1-F6). Invariants: - HTTPS only, to an explicit origin allowlist. - No request leaves unless the Nym tunnel reported ready. - There is no fallback: this module never references the platform fetch. - Redirects are refused, so an allowed host cannot bounce a request elsewhere."
+    },
+    {
+      "name": "verifySnapshot",
+      "kind": "function",
+      "signature": "verifySnapshot(text: string, trusted: TrustedState): { snapshot: Snapshot; group: Group; }",
+      "doc": "Accepts a downloaded snapshot only if it is exactly the bytes anchored on chain and rebuilds to the anchored root. `trusted` must come from the registry, not from the API."
+    }
+  ],
+  "contracts": [
+    {
+      "name": "GateRegistry",
+      "summary": "Publishes, per gate, the issuer-approved membership root and the hashes that bind the group snapshot and policy to it. Stores no member data and no wallet list. Every mutation is authorised by the gate issuer, either as msg.sender or with an EIP-712 signature so that a relayer can pay gas while the issuer key never holds funds. Testnet pilot. Not audited. No upgrade path and no owner.",
+      "functions": [
+        {
+          "name": "advanceRoot",
+          "signature": "advanceRoot(bytes32 gateId, uint256 expectedOldRoot, uint64 expectedEpoch, uint256 nextRoot, bytes32 nextSnapshotHash, bytes signature)",
+          "mutability": "nonpayable",
+          "doc": "Replaces the root. The expected old root and epoch reject concurrent updates."
+        },
+        {
+          "name": "createGate",
+          "signature": "createGate(address issuer, bytes32 salt, uint256 root, bytes32 snapshotHash, bytes32 policyHash, bytes signature) returns (bytes32 gateId)",
+          "mutability": "nonpayable",
+          "doc": ""
+        },
+        {
+          "name": "gateIdFor",
+          "signature": "gateIdFor(address issuer, bytes32 salt) returns (bytes32)",
+          "mutability": "pure",
+          "doc": ""
+        },
+        {
+          "name": "getGate",
+          "signature": "getGate(bytes32 gateId) returns (tuple)",
+          "mutability": "view",
+          "doc": ""
+        },
+        {
+          "name": "rootAt",
+          "signature": "rootAt(bytes32 gateId, uint64 epoch) returns (uint256 root)",
+          "mutability": "view",
+          "doc": ""
+        },
+        {
+          "name": "setPaused",
+          "signature": "setPaused(bytes32 gateId, bool paused, bytes signature)",
+          "mutability": "nonpayable",
+          "doc": ""
+        },
+        {
+          "name": "setPolicyHash",
+          "signature": "setPolicyHash(bytes32 gateId, bytes32 newHash, bytes signature)",
+          "mutability": "nonpayable",
+          "doc": ""
+        }
+      ],
+      "events": [
+        {
+          "signature": "GateCreated(bytes32 indexed gateId, address indexed issuer, uint256 root, bytes32 snapshotHash, bytes32 policyHash)"
+        },
+        {
+          "signature": "GatePaused(bytes32 indexed gateId, bool paused)"
+        },
+        {
+          "signature": "PolicyChanged(bytes32 indexed gateId, bytes32 policyHash)"
+        },
+        {
+          "signature": "RootAdvanced(bytes32 indexed gateId, uint64 indexed epoch, uint256 root, bytes32 snapshotHash)"
+        }
+      ],
+      "errors": [
+        {
+          "signature": "GateExists()"
+        },
+        {
+          "signature": "InvalidHash()"
+        },
+        {
+          "signature": "InvalidRoot()"
+        },
+        {
+          "signature": "NotIssuer()"
+        },
+        {
+          "signature": "StaleExpectation()"
+        },
+        {
+          "signature": "UnknownGate()"
+        }
+      ]
+    },
+    {
+      "name": "ActionGate",
+      "summary": "Records one non-financial ticket per credential per action. Holds and moves no value. The nullifier scope is fixed for an action: it never includes epoch, root, deadline or relayer, so a credential that redeemed once cannot redeem again after a root rotation. The proof message binds the current root, epoch and ticket commitment, so a proof made under an old root or for another ticket is rejected. Anyone may submit a proof; a copied proof can only create the same ticket. Testnet pilot. Not audited.",
+      "functions": [
+        {
+          "name": "getAction",
+          "signature": "getAction(bytes32 gateId, bytes32 actionId) returns (tuple)",
+          "mutability": "view",
+          "doc": ""
+        },
+        {
+          "name": "messageFor",
+          "signature": "messageFor(bytes32 gateId, bytes32 actionId, uint64 epoch, uint256 root, bytes32 ticketCommitment, uint64 deadline) returns (uint256)",
+          "mutability": "view",
+          "doc": ""
+        },
+        {
+          "name": "redeem",
+          "signature": "redeem(bytes32 gateId, bytes32 actionId, uint64 epoch, uint256 nullifier, bytes32 ticketCommitment, uint256[8] points)",
+          "mutability": "nonpayable",
+          "doc": ""
+        },
+        {
+          "name": "registerAction",
+          "signature": "registerAction(bytes32 gateId, bytes32 actionId, uint64 deadline, uint32 capacity, bytes signature)",
+          "mutability": "nonpayable",
+          "doc": "Registers an immutable campaign. Only the gate issuer can do this, once per id."
+        },
+        {
+          "name": "registry",
+          "signature": "registry() returns (address)",
+          "mutability": "view",
+          "doc": ""
+        },
+        {
+          "name": "scopeFor",
+          "signature": "scopeFor(bytes32 gateId, bytes32 actionId) returns (uint256)",
+          "mutability": "view",
+          "doc": ""
+        },
+        {
+          "name": "ticketOf",
+          "signature": "ticketOf(bytes32 gateId, bytes32 actionId, uint256 nullifier) returns (bytes32)",
+          "mutability": "view",
+          "doc": ""
+        },
+        {
+          "name": "usedNullifier",
+          "signature": "usedNullifier(bytes32 gateId, bytes32 actionId, uint256 nullifier) returns (bool)",
+          "mutability": "view",
+          "doc": ""
+        },
+        {
+          "name": "verifier",
+          "signature": "verifier() returns (address)",
+          "mutability": "view",
+          "doc": ""
+        }
+      ],
+      "events": [
+        {
+          "signature": "ActionRegistered(bytes32 indexed gateId, bytes32 indexed actionId, uint64 deadline, uint32 capacity)"
+        },
+        {
+          "signature": "Redeemed(bytes32 indexed gateId, bytes32 indexed actionId, uint256 indexed nullifier, bytes32 ticketCommitment, uint64 epoch)"
+        }
+      ],
+      "errors": [
+        {
+          "signature": "ActionClosed()"
+        },
+        {
+          "signature": "ActionExists()"
+        },
+        {
+          "signature": "AlreadyRedeemed()"
+        },
+        {
+          "signature": "BadProof()"
+        },
+        {
+          "signature": "CapacityReached()"
+        },
+        {
+          "signature": "GateIsPaused()"
+        },
+        {
+          "signature": "InvalidAction()"
+        },
+        {
+          "signature": "InvalidTicket()"
+        },
+        {
+          "signature": "NotIssuer()"
+        },
+        {
+          "signature": "ReentrancyGuardReentrantCall()"
+        },
+        {
+          "signature": "StaleEpoch()"
+        },
+        {
+          "signature": "UnknownAction()"
+        }
+      ]
+    }
+  ]
+}

@@ -18,6 +18,7 @@ export type TransportErrorCode =
   | 'RESPONSE_TOO_LARGE'
   | 'REQUEST_NOT_ALLOWED';
 
+/** A protected request was not made, or its response was refused. */
 export class TransportError extends Error {
   readonly code: TransportErrorCode;
   constructor(code: TransportErrorCode, message: string, options?: { cause?: unknown }) {
@@ -30,9 +31,11 @@ export class TransportError extends Error {
 /** The subset of the Nym SDK that the transport depends on. */
 export interface MixDriver {
   setup(options: MixDriverOptions): Promise<void>;
+  /** Sends one request through it. */
   fetch(url: string, init: RequestInit): Promise<Response>;
   /** 'ready' while the tunnel can carry traffic. */
   state(): Promise<string>;
+  /** Closes the tunnel. */
   disconnect(): Promise<void>;
 }
 
@@ -41,23 +44,35 @@ export interface MixDriverOptions {
   preferredIpr?: string;
 }
 
+/** Traffic as observed by the transport: origin and status only, never paths or bodies. */
 export interface TransportEvent {
+  /** connecting, ready, failed, request, response, error or closed. */
   type: 'connecting' | 'ready' | 'failed' | 'request' | 'response' | 'error' | 'closed';
   /** Origin only. Paths, queries, headers and bodies are never reported. */
   origin?: string;
+  /** Duration. */
   ms?: number;
+  /** HTTP status. */
   status?: number;
+  /** Error code. */
   code?: TransportErrorCode;
 }
 
+/** Settings of the strict transport. There is no option to fall back to a direct connection. */
 export interface TransportConfig {
   /** Exact origins, e.g. "https://api.example". */
   allowedOrigins: readonly string[];
+  /** Tunnel setup limit. Default 90 seconds. */
   connectTimeoutMs?: number;
+  /** Per-request limit. Default 60 seconds. */
   requestTimeoutMs?: number;
+  /** Response size limit. Default 512 KiB. */
   maxResponseBytes?: number;
+  /** Pin a specific Nym exit. */
   preferredIpr?: string;
+  /** Replace the Nym driver, for tests only. */
   driver?: MixDriver;
+  /** Observes traffic by origin only. */
   onEvent?: (event: TransportEvent) => void;
 }
 
@@ -69,10 +84,15 @@ export interface PrivacyRequestInit {
   maxResponseBytes?: number;
 }
 
+/** The only network path for protected flows. */
 export interface PrivacyTransport {
+  /** Current tunnel state. */
   readonly status: TunnelStatus;
+  /** Builds the tunnel. */
   connect(): Promise<void>;
+  /** HTTPS GET or POST through Nym to an allowlisted origin. Throws instead of falling back. */
   privacyFetch(url: string, init?: PrivacyRequestInit): Promise<Response>;
+  /** Closes the tunnel for good. */
   disconnect(): Promise<void>;
 }
 
@@ -123,6 +143,7 @@ function withTimeout<T>(work: Promise<T>, ms: number, message: string): Promise<
   });
 }
 
+/** Creates the strict Nym transport: HTTPS only, allowlisted origins only, no redirects, no fallback. */
 export function createPrivacyTransport(config: TransportConfig): PrivacyTransport {
   const allowed = new Set(config.allowedOrigins.map(normaliseOrigin));
   const driver = config.driver ?? nymMixDriver();

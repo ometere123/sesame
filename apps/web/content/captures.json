@@ -1,0 +1,93 @@
+{
+  "capturedAt": "2026-12-22T00:10:29.834Z",
+  "responses": {
+    "get-gate": {
+      "ok": true,
+      "data": {
+        "gateId": "0x42fa56057ff37324220663b989a683ac67d5a6ecaf2e507a2047285b436ae634",
+        "issuer": "0xC27F0982e0F170412BCE0884D08012bf6b5a05F0",
+        "epoch": 1,
+        "root": "20780166355443366094880944434055681367656430889790478337237260095092063233476",
+        "snapshotHash": "0xf1e99a0ac6dfba27bd4e6020bba25db0dd4f7101f62212cb99e736356d39b5c1",
+        "policyHash": "0x0be94c68441150450bef134027eaaf3b726aa585498dbb3e2ec14b44d798b5b7",
+        "paused": false,
+        "policy": "{\"v\":1,\"gateId\":\"0x42fa56057ff37324220663b989a683ac67d5a6ecaf2e507a2047285b436ae634\",\"name\":\"Saesame demo research room\",\"audiences\":[\"https://saesame.vercel.app\",\"https://saesame-consumer.vercel.app\"],\"resources\":[{\"id\":\"field-notes\",\"title\":\"Field notes for members\",\"audiences\":[\"https://saesame.vercel.app\",\"https://saesame-consumer.vercel.app\"]}],\"actions\":[{\"id\":\"0x78c8a7c515d878a534ced3ec8b32b75ca8833e04dd5df7a2f8337a5db522d5cf\",\"title\":\"Workshop seat\"}],\"issuerStatement\":\"Public demonstration. All members are fictional and some credentials are published for anyone to use.\"}",
+        "actions": [
+          {
+            "id": "0x78c8a7c515d878a534ced3ec8b32b75ca8833e04dd5df7a2f8337a5db522d5cf",
+            "deadline": 1823817827,
+            "capacity": 500,
+            "redeemed": 1
+          }
+        ]
+      },
+      "requestId": "7a781604f09835228f20e458"
+    },
+    "get-snapshot": {
+      "v": 1,
+      "chainId": 97,
+      "registry": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
+      "gateId": "0x42fa56057ff37324220663b989a683ac67d5a6ecaf2e507a2047285b436ae634",
+      "epoch": 1,
+      "treeDepth": 10,
+      "tree": "semaphore-v4-leanimt",
+      "members": [
+        "1999395840907854497197076066844890848292178845510000076714992752335014677878",
+        "13227513683031275380449019095361616172532657491576602272670783161256565756106",
+        "15407620958571844597812296579336743303146699684299796463052425623975865150806",
+        "… 27 more"
+      ]
+    },
+    "health": {
+      "ok": true,
+      "data": {
+        "service": "saesame-api",
+        "chainId": 97,
+        "chain": "ok",
+        "contracts": {
+          "registry": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
+          "actionGate": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
+          "verifier": "0x00e1e9621b390e9c72262f83546c021af9eb525d"
+        },
+        "relayer": "0x88e51B869c8cC219408cdC0E92C92178C0d94223",
+        "issuer": "0xC27F0982e0F170412BCE0884D08012bf6b5a05F0",
+        "capabilityKey": {
+          "crv": "Ed25519",
+          "x": "Sr9JQ3JSaSZm8eAXpGy7OSziMkTFbCKSaufoR70Scpc",
+          "kty": "OKP",
+          "alg": "EdDSA"
+        },
+        "adminConfigured": true,
+        "drivers": {
+          "database": "d1",
+          "objects": "r2",
+          "scheduler": "cron-job.org"
+        },
+        "jobs": [
+          {
+            "name": "cleanup",
+            "last_success": null,
+            "last_failure": null,
+            "detail": null,
+            "runs": 0
+          },
+          {
+            "name": "reconcile",
+            "last_success": 1797898156,
+            "last_failure": null,
+            "detail": "relayer=idle open=0",
+            "runs": 28
+          },
+          {
+            "name": "sync",
+            "last_success": 1797897930,
+            "last_failure": null,
+            "detail": "checked=1 in_sync=1",
+            "runs": 5
+          }
+        ]
+      },
+      "requestId": "0f9aa6a2597cb6c149ed5b0e"
+    }
+  }
+}

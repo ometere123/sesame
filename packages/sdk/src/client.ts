@@ -14,15 +14,23 @@ import { createPublicClient, custom, keccak256, type Address, type Hex } from 'v
 import { SaesameError } from './errors.ts';
 import { apiCaller, step, type StepListener } from './http.ts';
 
+/** The Semaphore circuit files. Their hashes are checked before use. */
 export interface ProofArtifactBytes {
+  /** The witness generator. */
   wasm: Uint8Array;
+  /** The proving key. */
   zkey: Uint8Array;
 }
 
+/** Everything a holder client trusts. None of it is fetched from the service. */
 export interface ClientConfig {
+  /** The strict Nym transport. Every request this client makes goes through it. */
   transport: PrivacyTransport;
+  /** Base URL of the gate service. Its origin must be on the transport allowlist. */
   apiUrl: string;
+  /** BNB testnet JSON-RPC endpoint. Its origin must be on the transport allowlist. */
   rpcUrl: string;
+  /** Deployed GateRegistry and ActionGate addresses. */
   contracts: { registry: Address; actionGate: Address };
   /** This application's origin, as listed in the gate policy. */
   audience: string;
@@ -30,46 +38,77 @@ export interface ClientConfig {
   trustedIssuers: readonly Address[];
   /** Loads the circuit files, normally from the application's own static hosting. */
   loadArtifacts: () => Promise<ProofArtifactBytes>;
+  /** Observes each protected step and its duration. Never receives identifiers or payloads. */
   onStep?: StepListener;
 }
 
+/** A gate as read from finalized chain state, with its policy checked against the anchored hash. */
 export interface GateInfo {
+  /** Gate identifier. */
   gateId: Hex;
+  /** The address that controls membership. It must be one of the trusted issuers. */
   issuer: Address;
+  /** Increases with every membership change. */
   epoch: number;
+  /** Current membership root. Proofs must be built against exactly this value. */
   root: bigint;
+  /** A paused gate grants nothing. */
   paused: boolean;
+  /** Hash of the group snapshot for this epoch. */
   snapshotHash: Hex;
+  /** Hash of the canonical policy bytes. */
   policyHash: Hex;
+  /** Audiences, resources, actions and the issuer statement. */
   policy: Policy;
+  /** The finalized block the values were read at. */
   blockNumber: bigint;
 }
 
+/** Public status of the service. Informational only. */
 export interface ServiceHealth {
+  /** Result of the deployment identity check. */
   chain: string;
+  /** Chain the service is bound to. */
   chainId: number;
+  /** Relayer address and balance. */
   relayer: { address: Address; balanceWei: string } | null;
+  /** Issuer address the service signs with. */
   issuer: Address | null;
+  /** Last success and run count of each scheduled job. */
   jobs: Array<{ name: string; last_success: number | null; runs: number }>;
 }
 
+/** A verified, short-lived grant. */
 export interface Access {
+  /** The gate this grant is for. */
   gateId: Hex;
+  /** Short-lived signed grant. Send it only through the transport. */
   capability: string;
+  /** Unix time in seconds. */
   expiresAt: number;
+  /** What this grant may read. */
   resources: GrantView['resources'];
 }
 
 /** Everything needed to submit, poll and later show one redemption. Store it before submitting. */
 export interface Claim {
+  /** Gate of the action. */
   gateId: Hex;
+  /** The action being redeemed. */
   actionId: Hex;
+  /** Epoch the proof was built for. */
   epoch: number;
+  /** Stable per credential and action. Public once redeemed. */
   nullifier: string;
+  /** Your proof that the ticket is yours. Keep it private. */
   ticketSecret: Hex;
+  /** Hash of the ticket secret. Recorded on chain. */
   ticketCommitment: Hex;
+  /** The Groth16 proof. */
   points: string[];
+  /** Random token needed to read the status of this redemption. */
   statusToken: string;
+  /** Set once the service accepted the claim. */
   operationId?: string;
 }
 
@@ -86,6 +125,7 @@ async function sha256Hex(data: Uint8Array | string): Promise<string> {
   return hexOf(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as BufferSource))).slice(2);
 }
 
+/** Creates a holder client. Every failure throws and grants nothing. */
 export function createSaesameClient(config: ClientConfig) {
   const { transport, onStep } = config;
   const api = apiCaller(transport, config.apiUrl);
@@ -130,6 +170,7 @@ export function createSaesameClient(config: ClientConfig) {
     });
   }
 
+  /** Reads root, policy and snapshot hashes from the chain (F1), then fetches the policy and checks it (F2). */
   async function readGate(gateId: Hex): Promise<GateInfo> {
     const chain = await chainRead('Read gate root from BNB testnet', async () => {
       const block = await rpc.getBlock({ blockTag: 'finalized' });
@@ -193,6 +234,7 @@ export function createSaesameClient(config: ClientConfig) {
     }
   }
 
+  /** Proves membership locally and exchanges the proof for a short access grant (F1 to F4). */
   async function proveAccess(input: { gateId: Hex; secret: Uint8Array; onProving?: () => void }): Promise<Access> {
     const gate = await readGate(input.gateId);
     if (gate.paused) throw new SaesameError('GATE_PAUSED');
@@ -224,6 +266,7 @@ export function createSaesameClient(config: ClientConfig) {
   const fetchResource = (access: Access, resourceId: string) =>
     step(onStep, 'F5', 'Fetch protected content', () => api.call<ResourceView>(`/v1/resources/${encodeURIComponent(resourceId)}`, { token: access.capability }));
 
+  /** Reads an action’s deadline, capacity and redemption count from the chain (F1). */
   async function readAction(gateId: Hex, actionId: Hex) {
     const action = await chainRead('Read action state from BNB testnet', () =>
       rpc.readContract({ address: config.contracts.actionGate, abi: actionGateAbi, functionName: 'getAction', args: [gateId, actionId], blockTag: 'finalized' })
@@ -231,6 +274,7 @@ export function createSaesameClient(config: ClientConfig) {
     return { deadline: Number(action.deadline), capacity: action.capacity, redeemed: action.redeemed };
   }
 
+  /** Builds a redemption proof bound to a new ticket. Store the result before submitting it. */
   async function prepareClaim(input: { gateId: Hex; actionId: Hex; secret: Uint8Array; onProving?: () => void }): Promise<Claim> {
     const gate = await readGate(input.gateId);
     if (gate.paused) throw new SaesameError('GATE_PAUSED');
@@ -284,6 +328,7 @@ export function createSaesameClient(config: ClientConfig) {
     return { ...claim, ...result };
   }
 
+  /** Reads the service’s view of a submitted redemption (F6). */
   const getRedemptionStatus = (claim: Pick<Claim, 'operationId' | 'statusToken'>) =>
     step(onStep, 'F6', 'Check redemption status', () => api.call<RedemptionView>(`/v1/redemptions/${claim.operationId}`, { token: claim.statusToken }));
 
@@ -312,8 +357,11 @@ export function createSaesameClient(config: ClientConfig) {
 
   return {
     getServiceHealth,
+    /** Builds the Nym tunnel. Every other call fails until this resolves. */
     connect: () => transport.connect(),
+    /** Closes the tunnel for good. */
     disconnect: () => transport.disconnect(),
+    /** Tunnel state: idle, connecting, ready, failed or closed. */
     get status() {
       return transport.status;
     },
@@ -330,4 +378,5 @@ export function createSaesameClient(config: ClientConfig) {
   };
 }
 
+/** The holder client returned by createSaesameClient. */
 export type SaesameClient = ReturnType<typeof createSaesameClient>;

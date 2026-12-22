@@ -4,15 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter @saesame/sdk build && next dev",
-    "build": "pnpm --filter @saesame/sdk build && next build",
+    "dev": "pnpm content && next dev",
+    "build": "pnpm content && pnpm --filter @saesame/sdk build && next build",
     "start": "next start",
-    "typecheck": "pnpm --filter @saesame/sdk build && next typegen && tsc -p tsconfig.json"
+    "typecheck": "pnpm content && pnpm --filter @saesame/sdk build && next typegen && tsc -p tsconfig.json",
+    "content": "node ../../scripts/content.mjs"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "5.3.1",
     "@fontsource/ibm-plex-mono": "5.3.2",
     "@saesame/sdk": "workspace:*",
+    "marked": "18.4.2",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

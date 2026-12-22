@@ -11,7 +11,7 @@ import { useRuntime } from '@/lib/runtime';
 
 const STAGES: Stage[] = [
   { id: 'Read gate root from BNB testnet', title: 'Read the root from BNB testnet', note: 'F1 · your browser reads it, the service cannot substitute it' },
-  { id: 'Request a one-time challenge', title: 'Take a one-time challenge', note: 'F2 · bound to this site and about two minutes' },
+  { id: 'Request a one-time challenge', title: 'Take a one-time challenge', note: 'F2 · bound to this site, valid three minutes' },
   { id: 'Download the whole group snapshot', title: 'Download the whole group', note: 'F3 · checked against the on-chain hash' },
   { id: 'local-proof', title: 'Build the proof on this device', note: 'Your secret is used here and nowhere else' },
   { id: 'Verify the proof', title: 'Submit for verification', note: 'F4 · a proof, a challenge id, no identity' }
