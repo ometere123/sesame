@@ -23,6 +23,10 @@ Holder requests that could reveal who is interested in a gate go through the [Ny
 2. **Lint rules** ban `fetch`, `XMLHttpRequest`, `WebSocket` and beacons in holder code.
 3. **Content Security Policy.** The page's `connect-src` does not list the service or the RPC, so the browser itself refuses a direct request. The [routing page](/routing) tries one and shows the refusal.
 
+## What the destination receives
+
+A request through the mixnet reaches the service with no `Origin` or `Referer`, and with a `User-Agent` and `Accept-Language` fixed by the Nym client, the same for every visitor. Measured with a marker browser identity; see `evidence/public/preflight-nym.json`. The body of a request, and when requests arrive, are still visible to the service.
+
 ## Not protected
 
 | Connection | What it reveals |
