@@ -121,12 +121,15 @@ describe('guided demo sessions', () => {
 
   it('stops creating sessions before the relayer budget runs out, and limits the rate', async () => {
     const body = () => ({ commitment: commitmentOf(newHolderSecret()).toString(), tokenHash: sha256(hex(32)) });
-    const results: number[] = [];
-    for (let i = 0; i < 12; i++) results.push((await createSession(body())).status);
-    expect(results).toContain(429);
-    await stack.drain();
-
     const database = await stack.db();
+    // The minute's allowance already used, in this window and the next: proof of work takes long
+    // enough that making the requests one by one could straddle the boundary.
+    const minute = Math.floor(Date.now() / 60_000);
+    for (const window of [minute, minute + 1]) {
+      await database.prepare('INSERT OR REPLACE INTO rate_counters (bucket, count, expires_at) VALUES (?1, 10, ?2)').bind(`paid:demo:${window}`, (window + 2) * 60).run();
+    }
+    expect((await createSession(body())).code).toBe('RATE_LIMITED');
+    await stack.drain();
     await database.prepare(`DELETE FROM rate_counters`).run();
     await database.prepare(`UPDATE operations SET spent_wei = '999900000000000000' WHERE id = (SELECT id FROM operations LIMIT 1)`).run();
     expect((await createSession(body())).code).toBe('BUDGET_EXHAUSTED');

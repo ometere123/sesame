@@ -53,6 +53,11 @@ async function loginBody(secret: Uint8Array, issued: ChallengeView) {
 
 const verify = (body: unknown) => stack.call<GrantView>('POST', '/v1/verify', { body });
 const clearCounters = async () => (await sql('DELETE FROM rate_counters')).run();
+/** Allowances are per clock minute, so a test that fills one must not run into the next. */
+async function withinOneMinute(seconds: number) {
+  const left = 60_000 - (Date.now() % 60_000);
+  if (left < seconds * 1000) await new Promise((resolve) => setTimeout(resolve, left + 50));
+}
 
 beforeAll(async () => {
   stack = await startStack(8957);
@@ -126,6 +131,7 @@ describe('abuse of shared capacity', () => {
   });
 
   it('keeps serving holders while a flood without work fills the free lane', async () => {
+    await withinOneMinute(30);
     await clearCounters();
     const flood = await Promise.all(Array.from({ length: 200 }, () => askChallenge(gateId)));
     expect(flood.filter((r) => r.status === 201).length).toBeLessThanOrEqual(120);
