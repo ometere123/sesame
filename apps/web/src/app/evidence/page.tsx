@@ -274,7 +274,7 @@ export default function Evidence() {
           )}
           {data.cpu && (
             <p className="small muted">
-              The service runs on the Cloudflare Workers Free plan, which allows {data.cpu.workersFreeLimitMs} ms of CPU per request. Over {data.cpu.invocations} measured requests none failed, but some routes use more: {data.cpu.note} <a className="textlink" href="/evidence-files/worker-cpu.json">worker-cpu.json</a>
+              The service runs on the Cloudflare Workers Free plan, which allows {data.cpu.workersFreeLimitMs} ms of CPU per request. Over {data.cpu.invocations} measured requests none failed. {data.cpu.note} <a className="textlink" href="/evidence-files/worker-cpu.json">worker-cpu.json</a>
             </p>
           )}
         </Anchor>
