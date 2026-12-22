@@ -56,6 +56,10 @@ interface Membership {
   /** Present only for a practice membership. */
   practice?: PracticeSession & { token: string };
   claim?: Claim;
+  /** The practice gate is final on chain. */
+  ready?: boolean;
+  /** Withdrawal has been asked for; do not ask twice. */
+  revoking?: boolean;
   revoked?: boolean;
 }
 
@@ -67,6 +71,8 @@ const codeOf = (error: unknown) => (error as { code?: string }).code ?? 'INTERNA
 
 let membership: Membership | null = null;
 let access: Access | null = null;
+/** The grant held at the moment of withdrawal, to show that it stops working. */
+let withdrawn: Access | null = null;
 let busy = false;
 
 /** A practice membership survives a reload of this tab, which is how a tunnel is rebuilt. */
@@ -86,7 +92,8 @@ function recall(): Membership | null {
 
 const describe = (error: unknown) => {
   if (!(error instanceof SaesameError || error instanceof TransportError || (error as { code?: string }).code)) return 'Something failed. Nothing was granted.';
-  return `${codeOf(error)}: ${(error as Error).message}`;
+  const next = codeOf(error) === 'TUNNEL_UNAVAILABLE' ? ' Press the button to try again, or reload for another gateway.' : '';
+  return `${codeOf(error)}: ${(error as Error).message}${next}`;
 };
 
 const TUNNEL: Record<string, [string, Tone]> = {
@@ -107,21 +114,23 @@ function refresh() {
     $('tunnel').dataset.state = status;
   }
   const up = status === 'ready' || status === 'degraded';
-  const member = membership && !membership.revoked;
+  const usable = membership && (!membership.practice || membership.ready);
+  const member = usable && !membership!.revoking;
   const enable = (id: string, when: unknown) => {
     button(id).disabled = busy || !when;
   };
   $('reload').hidden = !(status === 'closed' || status === 'failed');
   enable('connect', status === 'idle' || status === 'degraded');
   button('connect').textContent = status === 'degraded' ? 'Check the connection' : 'Connect to Nym';
-  enable('join', up && !membership);
+  enable('join', up && (!membership || (membership.practice && !membership.ready)));
+  button('join').textContent = membership?.practice && !membership.ready ? 'Check on my membership' : 'Create a practice membership';
   enable('restore', up);
-  enable('open', up && membership);
+  enable('open', up && usable);
   enable('desk', up && access);
   enable('claim', up && member && membership?.practice);
   enable('again', up && member && membership?.claim);
-  enable('outsider', up && membership);
-  enable('revoke', up && member && membership?.practice);
+  enable('outsider', up && usable);
+  enable('revoke', up && usable && membership?.practice && !membership.revoked);
   enable('disconnect', up && membership);
 }
 setInterval(refresh, 700);
@@ -211,13 +220,17 @@ $('connect').addEventListener('click', () =>
 
 $('join').addEventListener('click', () =>
   void run('membership', 'Creating your membership…', async () => {
-    const secret = newHolderSecret();
-    const token = hex(crypto.getRandomValues(new Uint8Array(32)));
-    const tokenHash = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))));
-    const session = await startPractice(transport, commitmentOf(secret).toString(), tokenHash);
-    membership = { secret, gateId: session.gateId, practice: { ...session, token } };
-    remember();
+    if (!membership) {
+      const secret = newHolderSecret();
+      const token = hex(crypto.getRandomValues(new Uint8Array(32)));
+      const tokenHash = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))));
+      const session = await startPractice(transport, commitmentOf(secret).toString(), tokenHash);
+      membership = { secret, gateId: session.gateId, practice: { ...session, token } };
+      remember();
+    }
     await waitFor('ready', 'membership', 'Waiting for BNB testnet to finalize your gate');
+    membership.ready = true;
+    remember();
     say('membership', 'Your practice membership is ready', 'ok');
   })
 );
@@ -317,6 +330,7 @@ $('again').addEventListener('click', () =>
     const { actionId } = membership!.practice!;
     const code = await refused(async () => client.submitClaim(await client.prepareClaim({ gateId: membership!.gateId, actionId, secret: membership!.secret })));
     if (code === null) return say('ticket', 'A second ticket was accepted. This would be a defect.', 'bad');
+    if (code === 'TUNNEL_UNAVAILABLE') throw new TransportError('TUNNEL_UNAVAILABLE', 'The attempt did not get through.');
     say('ticket', code === 'NULLIFIER_USED' ? 'Refused: this membership has already claimed its ticket.' : `Refused: ${code}`, code === 'NULLIFIER_USED' ? 'ok' : 'bad');
   })
 );
@@ -324,6 +338,7 @@ $('again').addEventListener('click', () =>
 $('outsider').addEventListener('click', () =>
   void run('refusal', 'Trying with a secret that was never admitted…', async () => {
     const proof = await refused(() => client.proveAccess({ gateId: membership!.gateId, secret: newHolderSecret() }));
+    if (proof === 'TUNNEL_UNAVAILABLE') throw new TransportError('TUNNEL_UNAVAILABLE', 'The check did not get through.');
     const desk = await askDesk(null);
     if (proof === null || desk.admitted) return say('refusal', 'A stranger got in. This would be a defect.', 'bad');
     say('refusal', `Stranger refused: no proof can be built (${proof}), and the desk refuses a visitor with no grant (${desk.code}).`, 'ok');
@@ -332,21 +347,29 @@ $('outsider').addEventListener('click', () =>
 
 $('revoke').addEventListener('click', () =>
   void run('refusal', 'Keeping a fresh grant to test afterwards…', async () => {
-    const held = await prove();
     const { sessionId, token } = membership!.practice!;
-    say('refusal', 'Withdrawing your membership…', 'wait');
-    await revokePractice(transport, sessionId, token);
+    if (!membership!.revoking) {
+      withdrawn = await prove();
+      say('refusal', 'Withdrawing your membership…', 'wait');
+      await revokePractice(transport, sessionId, token);
+      membership!.revoking = true;
+      remember();
+    }
     await waitFor('revoked', 'refusal', 'Waiting for the new membership list to be final on chain');
+    const held = withdrawn;
+    const desk = held ? await askDesk(held.capability) : null;
+    const read = held ? await refused(() => client.fetchResource(held, held.resources[0]!.id)) : null;
+    const again = await refused(() => client.proveAccess({ gateId: membership!.gateId, secret: membership!.secret }));
+    // A request that never arrived proves nothing either way.
+    if (read === 'TUNNEL_UNAVAILABLE' || again === 'TUNNEL_UNAVAILABLE') throw new TransportError('TUNNEL_UNAVAILABLE', 'The checks did not get through.');
     membership!.revoked = true;
     remember();
-    const desk = await askDesk(held.capability);
-    const read = await refused(() => client.fetchResource(held, held.resources[0]!.id));
-    const again = await refused(() => client.proveAccess({ gateId: membership!.gateId, secret: membership!.secret }));
     access = null;
     $('content').hidden = true;
     $('receipt').hidden = true;
-    if (desk.admitted || read === null || again === null) return say('refusal', 'Withdrawn access still worked. This would be a defect.', 'bad');
-    say('refusal', `Membership withdrawn. The grant you still held is refused at the desk (${desk.code}) and at the library (${read}), and a new proof is impossible (${again}).`, 'ok');
+    if (desk?.admitted || (held && read === null) || again === null) return say('refusal', 'Withdrawn access still worked. This would be a defect.', 'bad');
+    const earlier = held ? `The grant you still held is refused at the desk (${desk!.code}) and at the library (${read}), and` : 'After the reload no earlier grant was held;';
+    say('refusal', `Membership withdrawn. ${earlier} a new proof is impossible (${again}).`, 'ok');
   })
 );
 

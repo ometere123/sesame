@@ -28,6 +28,7 @@ const report = {
   tunnelAttempts: 1,
   trace: [] as string[],
   ticketTx: null as string | null,
+  retries: [] as string[],
   wire: { responsesFromProtectedOrigins: 0, websockets: [] as string[], answeredDirectly: [] as string[], pageErrors: [] as string[] }
 };
 
@@ -73,6 +74,24 @@ async function passed(output: string, text: string | RegExp, timeout = 60_000): 
 const press = async (id: string) => {
   await page.click(`#${id}`, { timeout: 60_000 });
 };
+/**
+ * Presses a button and waits for its success. A request the mixnet dropped is tried again, as the
+ * page asks the visitor to do; every such retry is recorded. Any other failure ends the run.
+ */
+async function act(id: string, output: string, text: string, timeout = 60_000): Promise<void> {
+  for (let attempt = 1; ; attempt++) {
+    await press(id);
+    try {
+      return await passed(output, text, timeout);
+    } catch (error) {
+      const message = String((error as Error).message);
+      if (attempt >= 3 || !message.startsWith('TUNNEL_UNAVAILABLE')) throw error;
+      report.retries.push(`${id}: ${message.slice(0, 160)}`);
+      // The old message must be replaced before it is read again.
+      await page.waitForTimeout(1_000);
+    }
+  }
+}
 
 try {
   await step('open the host application', async () => {
@@ -94,34 +113,27 @@ try {
     }
   });
   await step('create a private practice membership', async () => {
-    await press('join');
-    await passed('membership', 'Your practice membership is ready', 420_000);
+    await act('join', 'membership', 'Your practice membership is ready', 420_000);
   });
   await step('prove membership and read protected content', async () => {
-    await press('open');
-    await passed('status', 'Access granted for five minutes', 420_000);
+    await act('open', 'status', 'Access granted for five minutes', 420_000);
     await see('zero-knowledge membership proof', 1_000);
   });
   await step('its own server admits the grant', async () => {
-    await press('desk');
-    await passed('admitted', 'The desk admitted you', 180_000);
+    await act('desk', 'admitted', 'The desk admitted you', 180_000);
   });
   await step('claim the one-time ticket on chain', async () => {
-    await press('claim');
-    await passed('ticket', 'Ticket claimed', 480_000);
+    await act('claim', 'ticket', 'Ticket claimed', 480_000);
     report.ticketTx = await page.locator('#ticket a').getAttribute('href').catch(() => null);
   });
   await step('a second claim is refused', async () => {
-    await press('again');
-    await passed('ticket', 'already claimed', 300_000);
+    await act('again', 'ticket', 'already claimed', 300_000);
   });
   await step('a stranger is refused', async () => {
-    await press('outsider');
-    await passed('refusal', 'Stranger refused', 300_000);
+    await act('outsider', 'refusal', 'Stranger refused', 300_000);
   });
   await step('withdrawn membership is refused', async () => {
-    await press('revoke');
-    await passed('refusal', 'Membership withdrawn', 600_000);
+    await act('revoke', 'refusal', 'Membership withdrawn', 600_000);
   });
   await step('without a tunnel the content is refused', async () => {
     await press('disconnect');
