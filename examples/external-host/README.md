@@ -3,8 +3,8 @@
 A small application, on its own origin, that uses the `@saesame/sdk` package and nothing else from
 the Saesame repository: no workspace aliases, no shared database, no private imports.
 
-The package is not on npm yet, so `vendor/` holds the tarball produced by `pnpm pack`.
-`pnpm test:external-sdk` at the repository root rebuilds it and installs it in a clean directory.
+It installs the published package, [`@saesame/sdk`](https://www.npmjs.com/package/@saesame/sdk), from npm.
+`pnpm test:external-sdk --registry` at the repository root repeats that in a clean directory.
 
 ```bash
 npm install

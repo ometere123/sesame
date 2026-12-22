@@ -12,7 +12,7 @@ import {
   BaseError, ContractFunctionRevertedError, encodeFunctionData, keccak256, parseEventLogs,
   type Address, type Hex, type PublicClient
 } from 'viem';
-import { privateKeyToAccount } from 'viem/accounts';
+import { privateKeyToAccount, type PrivateKeyAccount } from 'viem/accounts';
 import { secp256k1 } from '@noble/curves/secp256k1';
 import { actionGateAbi, gateRegistryAbi } from '@saesame/contracts';
 import { actionGateDomain, actionGateTypes, CHAIN_ID, registryDomain, registryTypes, type ErrorCode, type RedemptionStatus } from '@saesame/types';
@@ -83,6 +83,14 @@ const MIN_GAS_PRICE = 100_000_000n;
 // isolate. A smaller one costs about 6 ms and makes each later signature only slightly slower.
 secp256k1.ProjectivePoint.BASE._setWindowSize(4);
 
+// Deriving an account from its key is real work, so each isolate does it once per key.
+const accounts = new Map<string, PrivateKeyAccount>();
+function accountOf(key: string): PrivateKeyAccount {
+  let account = accounts.get(key);
+  if (!account) accounts.set(key, (account = privateKeyToAccount(key as Hex)));
+  return account;
+}
+
 /** Transactions awaiting finality at once, never two for the same gate. */
 const MAX_IN_FLIGHT = 6;
 /** Receipts looked up per call, so one invocation stays small. */
@@ -109,7 +117,7 @@ async function buildCall(env: Env, client: PublicClient, op: OperationRow): Prom
   if (!env.ISSUER_SIGNING_KEY) throw new ApiError('NOT_CONFIGURED');
   const contracts = contractsOf(env);
   const gateId = op.gate_id as Hex;
-  const issuer = privateKeyToAccount(env.ISSUER_SIGNING_KEY as Hex);
+  const issuer = accountOf(env.ISSUER_SIGNING_KEY);
   const nonceNow = async () =>
     (await client.readContract({ address: contracts.registry, abi: gateRegistryAbi, functionName: 'getGate', args: [gateId] }));
 
@@ -215,7 +223,7 @@ async function reconcile(env: Env, client: PublicClient, op: OperationRow): Prom
     return finish(env, op, 'rejected', { reason: op.kind === 'redeem' && (await redeemedElsewhere(env, client, op)) ? 'NULLIFIER_USED' : 'REVERTED', spentWei });
   }
 
-  const relayer = privateKeyToAccount(env.RELAYER_PRIVATE_KEY as Hex);
+  const relayer = accountOf(env.RELAYER_PRIVATE_KEY!);
   const used = await client.getTransactionCount({ address: relayer.address, blockTag: 'finalized' });
   if (used > op.tx_nonce!) {
     // Another transaction took this nonce, so ours can never be included.
@@ -244,7 +252,7 @@ async function redeemedElsewhere(env: Env, client: PublicClient, op: OperationRo
 
 async function submit(env: Env, client: PublicClient, op: OperationRow): Promise<void> {
   if (!env.RELAYER_PRIVATE_KEY) throw new ApiError('NOT_CONFIGURED');
-  const relayer = privateKeyToAccount(env.RELAYER_PRIVATE_KEY as Hex);
+  const relayer = accountOf(env.RELAYER_PRIVATE_KEY!);
   const call = await buildCall(env, client, op);
 
   let gas: bigint;
@@ -319,6 +327,6 @@ export async function pump(env: Env): Promise<'idle' | 'open' | 'busy'> {
 }
 
 export const relayerAddress = (env: Env): Address | null =>
-  env.RELAYER_PRIVATE_KEY ? privateKeyToAccount(env.RELAYER_PRIVATE_KEY as Hex).address : null;
+  env.RELAYER_PRIVATE_KEY ? accountOf(env.RELAYER_PRIVATE_KEY).address : null;
 export const issuerAddress = (env: Env): Address | null =>
-  env.ISSUER_SIGNING_KEY ? privateKeyToAccount(env.ISSUER_SIGNING_KEY as Hex).address : null;
+  env.ISSUER_SIGNING_KEY ? accountOf(env.ISSUER_SIGNING_KEY).address : null;

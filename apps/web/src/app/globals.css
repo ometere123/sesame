@@ -363,6 +363,9 @@ pre.code .s { color: #9fd8c4; }
 .kind { font: 500 0.6875rem var(--mono); color: var(--faint); text-transform: uppercase; margin-right: 6px; }
 .group { padding-top: 12px; }
 .doc details summary { cursor: pointer; font-weight: 550; color: var(--accent); }
+.setup summary { cursor: pointer; font-weight: 550; }
+.setup[open] summary { margin-bottom: 14px; }
+.setup input { width: 100%; font-size: 0.8125rem; }
 .doc table code { overflow-wrap: anywhere; }
 .doc td:first-child code { white-space: nowrap; }
 .searchbtn { display: inline-flex; align-items: center; justify-content: space-between; gap: 28px; border: 1px solid var(--line-2); background: var(--paper); border-radius: 8px; padding: 5px 8px 5px 12px; font: 500 0.875rem var(--sans); color: var(--muted); cursor: pointer; }

@@ -19,7 +19,7 @@ Testnet only. Not independently audited. Read [limitations](docs/LIMITATIONS.md)
 
 - **App**: holder onboarding, credential backup and recovery, proofs, protected content, one-use redemption.
 - **Issuer console**: create gates, invite, publish, revoke, pause, edit protected content, watch transactions.
-- **SDK** (`packages/sdk`): the same client the app uses. Installable from a tarball; not yet on npm.
+- **SDK** (`packages/sdk`): the same client the app uses. [`npm install @saesame/sdk`](https://www.npmjs.com/package/@saesame/sdk).
 - **Protocol**: `GateRegistry` and `ActionGate` contracts, the Semaphore verifier, and a gate service that cannot name a holder.
 
 ## BNB testnet deployment (chain 97)

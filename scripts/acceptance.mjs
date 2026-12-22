@@ -19,7 +19,7 @@ export const ACCEPTANCE = [
   ['CR-13', 'A nullifier race spends exactly once', [test('two competing submissions of one proof spend once'), test('redeems once even under concurrent submission')]],
   ['CR-14', 'No secrets, proofs or member linkage are stored', [test('purges proof material and keeps no member linkage'), test('reports health without exposing secrets')]],
   ['CR-15', 'Timeouts and packet loss never fall back', [test('times out a hung request'), test('does not retry or fall back')], 'Observed once for real: a gateway carried no traffic and every request was refused (nym-failure-observed.json).'],
-  ['CR-16', 'A separate host installs the package and works', [{ external: true }, step('saesame.e2e.consumer', 'prove membership and read protected content')], 'Installed from a packed tarball; the package is not on the npm registry.'],
+  ['CR-16', 'A separate host installs the package and works', [{ external: true }, step('saesame.e2e.consumer', 'prove membership and read protected content')], 'Installed from the npm registry by a first-party application; no third party has integrated it.'],
   ['CR-17', 'Re-proving after a root change keeps the same nullifier', [test('the same credential keeps its nullifier and stays spent'), test('testSpentStaysSpentAfterRootRotation')]],
   ['CR-18', 'Revoked or old-root redemption proofs are rejected by the contract', [test('testOldEpochAndOldRootProofsRejected'), test('revoked member cannot prove against the new group')]],
   ['CR-19', 'A copied proof yields at most the original ticket', [test('gives a copied proof neither the status nor a second ticket'), test('rejects a mutated ticket')]],

@@ -14,7 +14,7 @@ Before recording: check `/v1/health`, run the demo once end to end, and keep the
 | 1:55 | Steps 8 and 9 | Revoke: a new root on chain. The old grant and a new proof are both refused. |
 | 2:20 | Steps 10 and 11 | A direct request is blocked by the browser. Disconnect, and nothing is sent. |
 | 2:35 | Evidence page | Direct against Nym, flow by flow, with the source address and the bypass attempts. Say the medians shown there. |
-| 2:45 | Developer portal and consumer app | The same SDK in a separate application. Not yet on npm; no outside team has integrated it. |
+| 2:45 | Developer portal and consumer app | `npm install @saesame/sdk`, used by a separate first-party application. No outside team has integrated it yet. |
 | 2:55 | Limitations | Testnet, unaudited, small groups are weak cover. |
 
 Do not say: fully anonymous, untraceable, audited, or anything about users or adoption.

@@ -8,19 +8,11 @@ The SDK gives your application the same client the Saesame app uses: strict Nym 
 
 ## Install
 
-The package is **not yet published to npm**. Build a tarball from source:
-
 ```bash
-git clone https://github.com/ometere123/sesame && cd sesame
-pnpm install && pnpm --filter @saesame/sdk build
-pnpm --filter @saesame/sdk pack --pack-destination ..
+npm install @saesame/sdk
 ```
 
-Then, in your application:
-
-```bash
-npm install ../saesame-sdk-0.1.0.tgz
-```
+[`@saesame/sdk`](https://www.npmjs.com/package/@saesame/sdk) is an ES module with TypeScript declarations. Version 0.2.0 is the current testnet release.
 
 ## Host the circuit files
 

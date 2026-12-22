@@ -277,7 +277,7 @@ export default function Evidence() {
 pnpm install --frozen-lockfile && pnpm build
 pnpm test:report        # unit, integration and contract tests
 pnpm test:routing       # bypass test against the deployed sites
-pnpm test:external-sdk  # pack, install outside the repository, build
+pnpm test:external-sdk --registry  # install @saesame/sdk from npm outside the repository, build
 pnpm evidence:verify    # hashes, benchmark summary, code and receipts from chain
 node tests/routing/bench.mjs   # direct vs Nym; needs open egress to Nym gateways`}</pre>
           {data.tests && (

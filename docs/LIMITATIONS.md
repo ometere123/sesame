@@ -19,7 +19,7 @@
 ## Scope
 
 - BNB testnet only. No independent audit of the contracts or the service.
-- The SDK is not on npm, and no third party has integrated it.
+- No third party has integrated the SDK yet; the separate consumer application is first-party.
 - Groups are limited to 1,024 members.
 - Only the two published applications are allowed origins on the hosted pilot.
 - One issuer key and one administration token per deployment; no roles or multi-tenancy.

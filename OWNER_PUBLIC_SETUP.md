@@ -24,7 +24,7 @@ Public, non-secret values only. Never put tokens, private keys, seed phrases, pa
 - ActionGate: 0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1
 - Deployment receipts: deployments/bsc-testnet.json
 - Allowed application origins: https://saesame.vercel.app, https://saesame-consumer.vercel.app
-- npm publication: not published (no `NPM_TOKEN` repository secret)
+- npm publication: `@saesame/sdk@0.2.0` published (https://www.npmjs.com/package/@saesame/sdk). The `NPM_TOKEN` repository secret for the publish workflow is not set.
 - Paid resources: none enabled
 
 Privacy mode: strict. No frontend fallback. No Nym fallback. No mainnet deployment.

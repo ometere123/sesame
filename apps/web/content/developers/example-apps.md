@@ -8,10 +8,10 @@ summary: Running applications and type-checked scripts you can start from.
 
 | Application | What it shows | Source |
 | --- | --- | --- |
-| [saesame-consumer.vercel.app](https://saesame-consumer.vercel.app) | A separate static site with its own origin, using only the packed SDK | `examples/external-host` |
+| [saesame-consumer.vercel.app](https://saesame-consumer.vercel.app) | A separate static site with its own origin, using only the SDK from npm | `examples/external-host` |
 | [saesame.vercel.app](https://saesame.vercel.app) | Holder, issuer and guided demo in Next.js | `apps/web` |
 
-The consumer imports nothing from the monorepo. It installs the package from a tarball, hosts its own circuit files and sets its own [policy](/developers/csp-and-cors).
+The consumer imports nothing from the monorepo. It installs [`@saesame/sdk`](https://www.npmjs.com/package/@saesame/sdk) from npm, hosts its own circuit files and sets its own [policy](/developers/csp-and-cors).
 
 ## Run the consumer yourself
 

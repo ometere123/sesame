@@ -53,7 +53,7 @@ for (const name of [...files, 'manifest.json']) copyFileSync(`${DIR}/${name}`, `
 const bench = read('routing-benchmark.json');
 const bypass = read('bypass.json');
 const tests = read('tests.json');
-const sdk = read('external-sdk.json');
+const sdk = read('external-sdk-registry.json') ?? read('external-sdk.json');
 const consumer = read('e2e-consumer.json');
 const nym = read('preflight-nym.json');
 const summary = {

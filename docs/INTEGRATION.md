@@ -14,20 +14,17 @@ The developer portal is the maintained reference: https://saesame.vercel.app/dev
 
 ## Install
 
-The package is not published to npm (no publishing credential was available). Build the tarball:
-
 ```bash
-git clone https://github.com/ometere123/sesame && cd sesame
-pnpm install && pnpm --filter @saesame/sdk build
-pnpm --filter @saesame/sdk pack --pack-destination ..
-cd ../your-app && npm install ../saesame-sdk-0.1.0.tgz
+npm install @saesame/sdk
 ```
+
+Published at [npmjs.com/package/@saesame/sdk](https://www.npmjs.com/package/@saesame/sdk) (0.2.0, testnet).
 
 Copy the two circuit files from the package's `artifacts/` folder to your static hosting.
 
 ## Independent consumer
 
-`examples/external-host` is a separate static application on its own origin (https://saesame-consumer.vercel.app). It installs the SDK from the vendored tarball, imports nothing from the monorepo and has its own policy. `pnpm test:external-sdk` repeats the installation outside the repository; `pnpm vendor:sdk` refreshes the tarball after an SDK change.
+`examples/external-host` is a separate static application on its own origin (https://saesame-consumer.vercel.app). It installs the SDK from npm, imports nothing from the monorepo and has its own policy. `pnpm test:external-sdk --registry` repeats the installation outside the repository; without the flag it tests the package built from the working tree.
 
 It is run by the same team. No third party has integrated the SDK yet.
 
