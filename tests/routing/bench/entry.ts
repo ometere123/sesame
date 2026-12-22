@@ -2,6 +2,7 @@
 // driver, or a direct-fetch driver that exists only here, for the baseline. Everything above the
 // driver is the same code, so the two routes carry identical requests. Fixtures are synthetic.
 import { createPrivacyTransport, nymMixDriver, type MixDriver } from '../../../packages/nym-transport/src/index.ts';
+import { withAdmission } from '../../../packages/sdk/src/admission.ts';
 import { createSaesameClient, type Access, type Claim } from '../../../packages/sdk/src/client.ts';
 import { commitmentOf, newHolderSecret } from '../../../packages/proofs/src/index.ts';
 
@@ -79,13 +80,16 @@ const hex = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, '0')
 const unhex = (v: string) => Uint8Array.from(v.match(/../g)!, (x) => parseInt(x, 16));
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function api<T>(path: string, init: { token?: string; body?: unknown } = {}): Promise<T> {
+const api = <T,>(path: string, init: { token?: string; body?: unknown } = {}): Promise<T> =>
+  withAdmission((work) => once<T>(path, work ? { ...init, body: { ...(init.body as object), work } } : init));
+
+async function once<T>(path: string, init: { token?: string; body?: unknown }): Promise<T> {
   const headers: Record<string, string> = {};
   if (init.token) headers.authorization = `Bearer ${init.token}`;
   if (init.body !== undefined) headers['content-type'] = 'application/json';
   const response = await transport.privacyFetch(`${API}${path}`, { method: init.body === undefined ? 'GET' : 'POST', headers, ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }) });
-  const reply = (await response.json()) as { ok: boolean; data: T; error?: { code: string } };
-  if (!reply.ok) throw new Error(reply.error?.code);
+  const reply = (await response.json()) as { ok: boolean; data: T; error?: { code: string; admission?: unknown } };
+  if (!reply.ok) throw Object.assign(new Error(reply.error?.code), { admission: reply.error?.admission });
   return reply.data;
 }
 
