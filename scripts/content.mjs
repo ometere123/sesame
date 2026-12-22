@@ -15,7 +15,7 @@ function articles(section) {
       if (!match) throw new Error(`${section}/${file}: missing front matter`);
       const meta = Object.fromEntries(match[1].split('\n').map((line) => [line.slice(0, line.indexOf(':')).trim(), line.slice(line.indexOf(':') + 1).trim()]));
       for (const key of ['title', 'group', 'order', 'summary']) if (!meta[key]) throw new Error(`${section}/${file}: front matter needs ${key}`);
-      const body = match[2].replace(/<!-- include: (\S+) -->/g, (_, path) => `\`\`\`ts\n${read(path).trimEnd()}\n\`\`\``);
+      const body = match[2].replace(/<!-- include: (\S+) -->/g, (_, path) => `\`\`\`${path.endsWith('.json') ? 'json' : 'ts'}\n${read(path).trimEnd()}\n\`\`\``);
       return { slug: file.slice(0, -3), title: meta.title, group: meta.group, order: Number(meta.order), summary: meta.summary, body };
     })
     .sort((a, b) => a.order - b.order);

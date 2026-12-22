@@ -1,0 +1,66 @@
+---
+title: Configuration reference
+group: Get started
+order: 4
+summary: Every setting of the client, the transport and a self-hosted service.
+---
+## Holder client
+
+`createSaesameClient` takes everything it trusts from you. None of it is fetched from the service.
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `transport` | Yes | The strict Nym transport. Every request goes through it. |
+| `apiUrl` | Yes | Base URL of the gate service. Its origin must be on the transport allowlist. |
+| `rpcUrl` | Yes | BNB testnet JSON-RPC endpoint, also on the allowlist. |
+| `contracts.registry`, `contracts.actionGate` | Yes | Deployed contract addresses. |
+| `audience` | Yes | Your application's origin, as listed in the gate policy. |
+| `trustedIssuers` | Yes | Issuer addresses you accept. A gate from anyone else is refused. |
+| `loadArtifacts` | Yes | Returns the circuit files. Their SHA-256 is checked before use. |
+| `onStep` | No | Flow, label, duration and error code of each protected step. |
+
+## Transport
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `allowedOrigins` | None, required | Exact HTTPS origins. Anything else throws before it is sent. |
+| `connectTimeoutMs` | 90000 | Limit for building the tunnel. |
+| `requestTimeoutMs` | 60000 | Limit for one request. |
+| `maxResponseBytes` | 524288 | Larger responses are refused. |
+| `preferredIpr` | Chosen by Nym | Pin a particular exit. |
+| `onEvent` | None | Traffic by origin and status only, never paths or bodies. |
+| `driver` | Nym | Replaces the mixnet client, for tests only. |
+
+There is no option that enables a direct connection. Only GET and POST are sent, redirects are refused, and the headers `cookie`, `referer`, `origin` and `x-forwarded-for` cannot be set.
+
+## The testnet pilot
+
+| Setting | Value |
+| --- | --- |
+| `apiUrl` | `https://saesame-api.delealufejoel.workers.dev` |
+| `rpcUrl` | `https://bsc-testnet-rpc.publicnode.com` |
+| `contracts.registry` | `0x74055543c6feb299eec7a2c9e730eddf72d7eba8` |
+| `contracts.actionGate` | `0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1` |
+| `trustedIssuers` | `0xC27F0982e0F170412BCE0884D08012bf6b5a05F0` |
+| Chain | BNB Smart Chain testnet, id 97 |
+
+## Self-hosted service variables
+
+| Variable | Meaning |
+| --- | --- |
+| `BSC_TESTNET_RPC_URL` | RPC the service reads finalized state from. |
+| `GATE_REGISTRY_ADDRESS`, `ACTION_GATE_ADDRESS`, `SEMAPHORE_VERIFIER_ADDRESS` | Deployed contracts. |
+| `CONTRACT_CODE_HASHES` | Expected runtime code hashes. A mismatch closes access. |
+| `APP_ALLOWED_ORIGINS` | Comma-separated application origins that may appear as an audience. |
+| `RELAYER_MAX_GAS_BUDGET_WEI` | Total the relayer may ever spend. |
+| `SCHEDULER_DRIVER` | Who calls the scheduled jobs. |
+
+Secrets, set in the provider and never in the repository:
+
+| Secret | Content |
+| --- | --- |
+| `RELAYER_PRIVATE_KEY` | A testnet wallet that only pays for gate operations. |
+| `ISSUER_SIGNING_KEY` | The key whose address owns your gates. |
+| `CAPABILITY_SIGNING_PRIVATE_KEY` | Ed25519 private JWK that signs access grants. |
+| `ADMIN_AUTH_SECRET` | SHA-256, in hex, of the administration token. |
+| `SCHEDULER_AUTH_TOKEN` | Bearer token the scheduler sends. |

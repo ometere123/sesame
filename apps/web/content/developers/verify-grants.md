@@ -1,7 +1,7 @@
 ---
 title: Verify grants on your server
 group: Guides
-order: 11
+order: 15
 summary: Protect your own API with a Saesame access grant.
 ---
 If your application has its own backend, the browser can present the grant to it. Your server checks the signature and audience, and that the gate has not moved on.

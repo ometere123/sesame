@@ -2,15 +2,34 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
-    "lib": ["ES2023", "DOM"],
-    "types": ["node"],
+    "lib": [
+      "ES2023",
+      "DOM"
+    ],
+    "types": [
+      "node"
+    ],
     "paths": {
-      "@saesame/sdk": ["../packages/sdk/src/index.ts"],
-      "@saesame/contracts": ["../packages/contracts/generated/index.ts"],
-      "@saesame/types": ["../packages/types/src/index.ts"],
-      "@saesame/proofs": ["../packages/proofs/src/index.ts"],
-      "@saesame/nym-transport": ["../packages/nym-transport/src/index.ts"]
-    }
+      "@saesame/sdk": [
+        "../packages/sdk/src/index.ts"
+      ],
+      "@saesame/contracts": [
+        "../packages/contracts/generated/index.ts"
+      ],
+      "@saesame/types": [
+        "../packages/types/src/index.ts"
+      ],
+      "@saesame/proofs": [
+        "../packages/proofs/src/index.ts"
+      ],
+      "@saesame/nym-transport": [
+        "../packages/nym-transport/src/index.ts"
+      ]
+    },
+    "jsx": "react-jsx"
   },
-  "include": ["*.ts"]
+  "include": [
+    "*.ts",
+    "*.tsx"
+  ]
 }

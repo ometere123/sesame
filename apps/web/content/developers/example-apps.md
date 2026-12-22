@@ -1,0 +1,38 @@
+---
+title: Example applications
+group: Cookbook
+order: 23
+summary: Running applications and type-checked scripts you can start from.
+---
+## Deployed
+
+| Application | What it shows | Source |
+| --- | --- | --- |
+| [saesame-consumer.vercel.app](https://saesame-consumer.vercel.app) | A separate static site with its own origin, using only the packed SDK | `examples/external-host` |
+| [saesame.vercel.app](https://saesame.vercel.app) | Holder, issuer and guided demo in Next.js | `apps/web` |
+
+The consumer imports nothing from the monorepo. It installs the package from a tarball, hosts its own circuit files and sets its own [policy](/developers/csp-and-cors).
+
+## Run the consumer yourself
+
+```bash
+git clone https://github.com/ometere123/sesame && cd sesame/examples/external-host
+npm install
+npm run dev
+```
+
+To use your own origin, add it to a gate's audiences and to the service's `APP_ALLOWED_ORIGINS`, which means running your own service.
+
+## Scripts
+
+| File | Task |
+| --- | --- |
+| `examples/holder-login.ts` | Sign a holder in and read a document |
+| `examples/react-gate.tsx` | The same, as a React hook and component |
+| `examples/redeem-ticket.ts` | Redeem once and recover after a closed tab |
+| `examples/issuer-admin.ts` | Invite, publish and revoke |
+| `examples/verify-grant.ts` | Accept a grant on your own server |
+| `examples/audit-gate.ts` | Check a gate against the chain without trusting the service |
+| `examples/check-ticket.ts` | Confirm a redemption ticket from chain data |
+
+All are compiled by `pnpm typecheck`.

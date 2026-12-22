@@ -1,7 +1,7 @@
 ---
 title: Automate an issuer
 group: Guides
-order: 12
+order: 16
 summary: Invite, publish and revoke from your own operator tool.
 ---
 <!-- include: examples/issuer-admin.ts -->

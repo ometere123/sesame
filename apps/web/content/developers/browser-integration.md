@@ -18,11 +18,13 @@ This is what turns "we use Nym" from a promise into something the browser enforc
 
 ```
 default-src 'self';
-script-src 'self' 'nonce-…' 'strict-dynamic' 'wasm-unsafe-eval';
+script-src 'self' 'nonce-…' 'wasm-unsafe-eval';
 connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss:;
 worker-src 'self' blob:;
 object-src 'none'; base-uri 'none'; frame-ancestors 'none'
 ```
+
+Do not add `'strict-dynamic'`: it opens a way around `connect-src`. Full policies and the reasoning are in [CSP and CORS](/developers/csp-and-cors).
 
 ## Show the states
 
