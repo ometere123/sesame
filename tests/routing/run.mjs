@@ -28,8 +28,8 @@ report.transportTests = {
 const ALLOWED = [
   ['apps/web/src/lib/runtime.tsx', '/artifacts/', 'loads the public circuit files from the site itself'],
   ['apps/web/src/lib/direct.ts', '/v1/health', 'the deliberate direct attempt that the live check expects to be refused'],
-  ['examples/external-host/src/main.ts', '/artifacts/', 'loads the public circuit files from the site itself'],
-  ['examples/external-host/src/main.ts', "mode: 'no-cors'", 'the deliberate direct attempt that the live check expects to be refused'],
+  ['examples/external-host/src/saesame.ts', '/artifacts/', 'loads the public circuit files from the site itself'],
+  ['examples/external-host/src/actions.ts', "mode: 'no-cors'", 'the deliberate direct attempt that the live check expects to be refused'],
   ['packages/nym-transport/src/index.ts', 'fetch(url: string', 'the driver interface'],
   ['packages/nym-transport/src/index.ts', 'fetch(url, init)', 'the Nym implementation of the driver'],
   ['packages/nym-transport/src/index.ts', 'driver.fetch(', 'the single place a protected request is sent']

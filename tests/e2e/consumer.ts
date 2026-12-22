@@ -125,6 +125,8 @@ async function card(): Promise<void> {
   }
   // The pass may not have been registered yet: the runner publishes only its hash and waits.
   for (let attempt = 1; ; attempt++) {
+    // A link differing only in its fragment does not reload the page, so leave it first.
+    await page.goto('about:blank');
     await page.goto(`${base}/#pass=${pass}`, { waitUntil: 'networkidle' });
     await expect(page.locator('#pass-ready')).toBeVisible({ timeout: 30_000 });
     expect(page.url().includes(pass), 'the pass left the address bar').toBe(false);
