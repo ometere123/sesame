@@ -149,7 +149,7 @@ try {
     await press(page.getByRole('link', { name: 'Go to my shelf' }));
     await rest(1_200);
     await plate('shelf');
-    await press(page.locator('#shelf-page').getByRole('link', { name: 'Reading the tide line' }).last());
+    await press(page.locator('main').getByRole('link', { name: 'Reading the tide line' }).last());
     await rest(1_000);
     await ask('read', button('Open this publication'), 'read:tide-line', page.locator('#reading-state[data-state="authorized"]'));
     await plate('read');
