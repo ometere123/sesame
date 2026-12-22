@@ -1,35 +1,35 @@
 {
  "kind": "saesame.evidence.manifest",
- "generatedAt": "2026-12-22T03:16:51.470Z",
- "commit": "7548f1cc2a78120b96a4667188a059bc6488a57c",
+ "generatedAt": "2026-12-22T03:37:43.269Z",
+ "commit": "e4a9160ee09731c12e560fe7cc4c16fb5aa998f1",
  "files": [
   {
    "name": "bypass.json",
-   "bytes": 8561,
-   "sha256": "8a1a9344d4383af175fb3f770ea6a06205c1d0baca3d0178d2c359e8e0d1b4db",
+   "bytes": 8943,
+   "sha256": "ba84ec6002841eb5ef6976d00a0cf1ea9d2ce11b40d76aab277ace7343896f1b",
    "kind": "saesame.routing.bypass",
    "status": "passed",
-   "commit": "7900f4588f7dbfe1902e57dda1bbbb0ec651d967",
+   "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
    "runUrl": null,
-   "recordedAt": "2026-12-22T01:41:50.203Z"
+   "recordedAt": "2026-12-22T03:19:41.803Z"
   },
   {
    "name": "chain.json",
    "bytes": 5185,
-   "sha256": "40c32641836faf47e03b033a56ba4fcaa58de11d82edcdb0f8137a04a9109eac",
+   "sha256": "299eb6f8b679fba0dbb934426e32d4a15269e740cc37902c4f81b352fcfa2486",
    "kind": "saesame.chain",
    "status": null,
    "commit": null,
    "runUrl": null,
-   "recordedAt": "2026-12-22T03:16:51.469Z"
+   "recordedAt": "2026-12-22T03:37:43.268Z"
   },
   {
    "name": "comparison.json",
-   "bytes": 1782,
-   "sha256": "af7f63d1157f1f174f1493f451cb5294e578ce9a2b6f0a66e7d8cfdbd7dad9c8",
+   "bytes": 1819,
+   "sha256": "8ca42d411f2e012c3e3341cce41146400e9725605dbef04a297668430270819f",
    "kind": "saesame.comparison",
    "status": null,
-   "commit": null,
+   "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
    "runUrl": null,
    "recordedAt": null
   },
@@ -66,12 +66,12 @@
   {
    "name": "external-sdk-registry.json",
    "bytes": 899,
-   "sha256": "0c476c8c1b4ef5256d3e2a0fd1643bc5065d335cff88eb133db0fafe079848a7",
+   "sha256": "758284bc1c7af370694a0b93f53ded4127f9fdd2123e07c5ffd7a4d2800adcab",
    "kind": "saesame.external-sdk",
    "status": "passed",
-   "commit": "18cdf6e4487d5fc12acef84f89ccd791cfe5ef62",
+   "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
    "runUrl": null,
-   "recordedAt": "2026-12-22T02:49:32.032Z"
+   "recordedAt": "2026-12-22T03:19:54.703Z"
   },
   {
    "name": "external-sdk.json",
@@ -115,13 +115,13 @@
   },
   {
    "name": "preflight-nym.json",
-   "bytes": 3423,
-   "sha256": "eb25d32c56bb8684d951e97be48634b97166ed065f9937391e66eb5797cbf273",
+   "bytes": 3799,
+   "sha256": "045200c99f7a7e8a3a32ad60cb9f9b666cb834d5a457e4d6b87f351a9a1d8287",
    "kind": "saesame.preflight.nym",
    "status": "passed",
-   "commit": "5bf34e4038858c491c60dd223c1ed1bfe6e3a06d",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50944201967",
-   "recordedAt": "2026-12-22T01:25:33.092Z"
+   "commit": "8cba46430780e2076eb55cb8aa32897b251ad06f",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50960600698",
+   "recordedAt": "2026-12-22T03:11:57.610Z"
   },
   {
    "name": "routing-benchmark-aborted.json",
@@ -135,23 +135,23 @@
   },
   {
    "name": "routing-benchmark.json",
-   "bytes": 77694,
-   "sha256": "625ec6206bb88f704ce5cfaaff425ac2bac73458d7f6ea320667a3a763fe2438",
+   "bytes": 77672,
+   "sha256": "1f41712a4c04cb2bf8f7afc24acfb3c5a5c2b43a1e06766ee62e72234fecdcfe",
    "kind": "saesame.routing.benchmark",
    "status": "passed",
-   "commit": "5bf34e4038858c491c60dd223c1ed1bfe6e3a06d",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50944201967",
-   "recordedAt": "2026-12-22T01:33:25.608Z"
+   "commit": "8cba46430780e2076eb55cb8aa32897b251ad06f",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50960600698",
+   "recordedAt": "2026-12-22T03:18:47.360Z"
   },
   {
    "name": "tests.json",
-   "bytes": 15239,
-   "sha256": "d6625c28df84442c8cccaa3dce76107382e6a1d14678e92bbe2cd42d7dbf27d2",
+   "bytes": 15847,
+   "sha256": "e4c4477872e4aa06abbb42833b3b3008d6cae63a17b5a401c077088fcf78b960",
    "kind": "saesame.tests",
    "status": "passed",
-   "commit": "cbe70fc330f4bb2da677ea9aa8bf373a6e35d78b",
+   "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
    "runUrl": null,
-   "recordedAt": "2026-12-22T02:01:31.274Z"
+   "recordedAt": "2026-12-22T03:17:19.757Z"
   },
   {
    "name": "worker-cpu.json",

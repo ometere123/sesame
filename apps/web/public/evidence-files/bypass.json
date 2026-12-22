@@ -1,13 +1,17 @@
 {
  "kind": "saesame.routing.bypass",
- "startedAt": "2026-12-22T01:39:56.918Z",
- "finishedAt": "2026-12-22T01:41:50.203Z",
- "commit": "7900f4588f7dbfe1902e57dda1bbbb0ec651d967",
+ "startedAt": "2026-12-22T03:17:53.754Z",
+ "finishedAt": "2026-12-22T03:19:41.803Z",
+ "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
  "status": "passed",
  "transportTests": {
-  "passed": 13,
+  "passed": 17,
   "failed": 0,
   "names": [
+   "passed: checks a new tunnel with one request before reporting it ready",
+   "passed: closes a tunnel that carries nothing and stays blocked",
+   "passed: reports a degraded tunnel after an unanswered request and recovers on the next answer",
+   "passed: refuses a probe outside the allowlist",
    "passed: blocks before the tunnel is ready and never touches platform fetch",
    "passed: stays blocked when setup fails",
    "passed: blocks when the tunnel drops mid-session",
@@ -24,7 +28,7 @@
   ]
  },
  "sourceScan": {
-  "files": 88,
+  "files": 90,
   "unexplained": [],
   "allowed": [
    {
@@ -182,7 +186,7 @@
   },
   {
    "url": "https://saesame-consumer.vercel.app/",
-   "connectSrc": "connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss:",
+   "connectSrc": "connect-src https://saesame-consumer.vercel.app/artifacts/ https://saesame-consumer.vercel.app/assets/ https://validator.nymtech.net https://*.nymtech.net wss:",
    "protectedOriginsInPolicy": [],
    "resourceHints": [],
    "vectors": [
@@ -304,7 +308,7 @@
  ],
  "navigationWithoutCapability": {
   "status": 401,
-  "body": "{\"ok\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Not authorised.\",\"retryable\":false},\"requestId\":\"cccf4fd39adb648689217803\"}"
+  "body": "{\"ok\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Not authorised.\",\"retryable\":false},\"requestId\":\"cbeba7b97bd23c4c4b2ad397\"}"
  },
  "residual": [
   "WebSocket: connect-src allows any wss: URL because Nym gateways have no fixed host names. No application or SDK code opens a socket to the service (source scan), and the service does not accept one.",

@@ -1,15 +1,15 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-22T02:01:31.274Z",
- "commit": "cbe70fc330f4bb2da677ea9aa8bf373a6e35d78b",
- "workingTreeClean": false,
+ "generatedAt": "2026-12-22T03:17:19.757Z",
+ "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
+ "workingTreeClean": true,
  "runner": "local",
  "node": "v22.24.0",
  "suites": [
   {
    "name": "unit",
    "command": "pnpm test",
-   "passed": 16,
+   "passed": 17,
    "failed": 0,
    "skipped": 0,
    "tests": [
@@ -21,6 +21,11 @@
     {
      "file": "packages/nym-transport/src/index.test.ts",
      "name": "privacyFetch fail-closed policy closes a tunnel that carries nothing and stays blocked",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "privacyFetch fail-closed policy reports a degraded tunnel after an unanswered request and recovers on the next answer",
      "status": "passed"
     },
     {
@@ -98,7 +103,7 @@
   {
    "name": "integration",
    "command": "pnpm test:integration",
-   "passed": 47,
+   "passed": 49,
    "failed": 0,
    "skipped": 0,
    "tests": [
@@ -125,6 +130,11 @@
     {
      "file": "tests/integration/demo.test.ts",
      "name": "guided demo sessions stops creating sessions before the relayer budget runs out, and limits the rate",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/demo.test.ts",
+     "name": "guided demo sessions runs several visitors’ transactions at once, in order within each gate",
      "status": "passed"
     },
     {
@@ -225,6 +235,11 @@
     {
      "file": "tests/integration/sdk.test.ts",
      "name": "SDK over a single transport seals a credential that only the passphrase opens",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sdk.test.ts",
+     "name": "SDK over a single transport seals a receipt that only the credential that made it opens",
      "status": "passed"
     },
     {
