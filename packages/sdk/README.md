@@ -98,7 +98,8 @@ const request = verifier.createRequest(gateId); // send to the member, keep a co
 await verifier.verify(presentation, { request }); // throws unless a current member made it
 ```
 
-For contracts, inherit `@saesame/sdk/solidity/SaesameGated.sol` and prove with `presentToContract`.
+For contracts, inherit `@saesame/sdk/solidity/SaesameGated.sol` (also install `@semaphore-protocol/contracts@4.14.5`,
+which it imports) and prove with `presentToContract`.
 Both check the current root on BNB testnet; neither asks the gate service.
 
 ## Content Security Policy

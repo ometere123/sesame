@@ -31,15 +31,32 @@ This runs on your server, so your server's RPC requests are its own traffic and 
 
 ## In your contract
 
-Inherit `SaesameGated` and say which gates you accept. Each member can then act once per action, checked against the current root, with no server involved.
+Inherit `SaesameGated` and say which gates you accept. Each member can then act once per action, checked against the current root, with no server involved. The Solidity sources ship in the SDK and import Semaphore's interface, so install both:
+
+```bash
+npm install @saesame/sdk @semaphore-protocol/contracts@4.14.5
+```
 
 ```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.23;
+
+import {ISemaphoreVerifier} from "@semaphore-protocol/contracts/interfaces/ISemaphoreVerifier.sol";
+import {ISaesameRegistry} from "@saesame/sdk/solidity/ISaesameRegistry.sol";
 import {SaesameGated} from "@saesame/sdk/solidity/SaesameGated.sol";
 
 contract Ballot is SaesameGated {
+    bytes32 public constant BALLOT = keccak256("my-app.ballot.v1");
+    address public immutable trustedIssuer;
+    mapping(uint8 => uint256) public tally;
+
+    constructor(ISaesameRegistry registry, ISemaphoreVerifier verifier, address issuer) SaesameGated(registry, verifier) {
+        trustedIssuer = issuer;
+    }
+
     function vote(MemberProof calldata proof, uint8 choice) external {
         _useMembership(proof, BALLOT, bytes32(uint256(choice)));
-        // count the choice
+        tally[choice] += 1;
     }
 
     function _acceptsGate(bytes32, ISaesameRegistry.Gate memory gate) internal view override returns (bool) {
