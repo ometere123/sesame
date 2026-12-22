@@ -21,7 +21,7 @@ import { admit, countIn } from './admission.ts';
 import { allowedOrigins, createGate, publishNextEpoch } from './gates.ts';
 import { PUBLICATIONS } from './library.ts';
 import { bearer, body, ok, rateLimit, type App } from './http.ts';
-import { pump, remainingBudget } from './relayer.ts';
+import { nudge, remainingBudget } from './relayer.ts';
 
 export const demo = new Hono<App>();
 
@@ -141,7 +141,7 @@ demo.post('/sessions', async (c) => {
           .bind(sessionId, input.tokenHash, gateId, actionIds[0], commitment.toString(), createdAt, expiresAt)
       ]
     );
-    c.executionCtx.waitUntil(pump(c.env).catch(() => undefined));
+    nudge(c.env, c.executionCtx);
     return ok(c, { sessionId, gateId: gate.gateId, actionId: gate.actionIds[0]!, expiresAt }, 202);
   } catch (error) {
     await release();
@@ -164,7 +164,7 @@ demo.get('/sessions/:sessionId', async (c) => {
     .all<{ kind: string; status: string; tx_hash: string | null; reason: string | null }>();
   const open = operations.results.filter((o) => o.status !== 'confirmed' && o.status !== 'rejected');
   // A waiting visitor moves the queue along; the lease makes concurrent calls harmless.
-  if (open.length) c.executionCtx.waitUntil(pump(c.env).catch(() => undefined));
+  if (open.length) nudge(c.env, c.executionCtx);
   const failed = operations.results.some((o) => o.status === 'rejected' && o.kind !== 'redeem');
   const stage = failed
     ? 'failed'
@@ -193,7 +193,7 @@ demo.post('/sessions/:sessionId/revoke', async (c) => {
     revoke: [row.commitment],
     alongside: ({ sql, operationId }) => [c.env.DB.prepare(`UPDATE demo_sessions SET revoked_at = ?3 WHERE session_id = ?2 AND ${sql}`).bind(operationId, row.session_id, now())]
   });
-  c.executionCtx.waitUntil(pump(c.env).catch(() => undefined));
+  nudge(c.env, c.executionCtx);
   return ok(c, { operationId: published.operationId, epoch: published.epoch }, 202);
 });
 

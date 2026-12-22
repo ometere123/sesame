@@ -405,10 +405,16 @@ describe('the relayer through the relay (RELAYER_RPC_ROUTE=mixnet)', () => {
 
   // Stands where the deployed relay stands, applying its real request policy to what viem sends,
   // then forwarding to the local chain. The Nym hop itself is proven on the deployed relay.
+  let held: (() => Promise<void>) | null = null;
   async function relay(request: Request): Promise<Response> {
     if (request.url !== RELAY_URL) return fetch(request.url, { method: request.method, headers: { 'content-type': 'application/json' }, body: await request.text() }) as never;
     if (request.headers.get('authorization') !== `Bearer ${RELAY_TOKEN}`) return new Response('unauthorized', { status: 401 }) as never;
     if (!up) return new Response('down', { status: 502 }) as never;
+    if (held) {
+      const hold = held;
+      held = null;
+      await hold();
+    }
     const parsed = rpcRequest.parse(await request.json());
     const policy = createPolicy({ relayer: privateKeyToAccount(relayerKey as Hex).address, contracts: { registry: chain.registry, actionGate: chain.actionGate, verifier: chain.verifier } });
     if (!(await policy.allowed(parsed))) {
@@ -426,6 +432,23 @@ describe('the relayer through the relay (RELAYER_RPC_ROUTE=mixnet)', () => {
 
   const token = hex(32);
   let operationId = '';
+
+  it('keeps its lease short and renews it while a slow call is in flight', async () => {
+    const lease = async () => (await (await db()).prepare('SELECT expires_at FROM relayer_lock WHERE id = 1').first<{ expires_at: number }>())!.expires_at;
+    let seen: { first: number; later: number; at: number } | undefined;
+    held = async () => {
+      const first = await lease();
+      const at = Math.floor(Date.now() / 1000);
+      await new Promise((r) => setTimeout(r, 17_000));
+      seen = { first, later: await lease(), at };
+    };
+    await call('POST', '/v1/redemptions', { body: await redemption(secrets[13]!, hex(32)) });
+    for (let i = 0; i < 300 && !seen; i++) await new Promise((r) => setTimeout(r, 100));
+    await drain();
+    // A pass stopped part way holds the others up for no longer than this.
+    expect(seen!.first - seen!.at).toBeLessThanOrEqual(46);
+    expect(seen!.later).toBeGreaterThan(seen!.first);
+  }, 60_000);
 
   it('waits, and sends nothing another way, while the relay is down', async () => {
     up = false;

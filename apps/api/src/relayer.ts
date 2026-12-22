@@ -330,6 +330,18 @@ async function submit(env: Env, client: PublicClient, op: OperationRow): Promise
   await client.sendRawTransaction({ serializedTransaction: raw }).catch(() => undefined);
 }
 
+/** How long a pass keeps the others out without renewing. */
+const LEASE_SECONDS = 45;
+
+/**
+ * Moves the queue along for a visitor who is waiting, on the direct route only. Work left in
+ * `waitUntil` is stopped 30 seconds after the answer, and a pass through the mixnet can take longer.
+ * There the queue, which `newOperation`'s callers wake, does this.
+ */
+export function nudge(env: Env, context: { waitUntil(work: Promise<unknown>): void }): void {
+  if (relayerRoute(env) === 'direct') context.waitUntil(pump(env).catch(() => undefined));
+}
+
 /**
  * Advances open operations: looks up a few in flight and sends the next one that is free to go.
  * Operations of one gate run strictly in order, because each depends on the one before; different
@@ -340,9 +352,13 @@ async function submit(env: Env, client: PublicClient, op: OperationRow): Promise
 export async function pump(env: Env): Promise<'idle' | 'open' | 'busy'> {
   const holder = randomHex(16);
   const at = now();
-  // Long enough for a submission through the mixnet; released as soon as this call ends.
-  const lock = await env.DB.prepare('UPDATE relayer_lock SET holder = ?1, expires_at = ?2 WHERE id = 1 AND expires_at < ?3').bind(holder, at + 180, at).run();
+  const lock = await env.DB.prepare('UPDATE relayer_lock SET holder = ?1, expires_at = ?2 WHERE id = 1 AND expires_at < ?3').bind(holder, at + LEASE_SECONDS, at).run();
   if (lock.meta.changes !== 1) return 'busy';
+  // A pass through the mixnet can outlast the lease, so it renews it while it runs. A pass that is
+  // stopped part way stops renewing, and the others wait seconds for it, not minutes.
+  const renew = setInterval(() => {
+    void env.DB.prepare('UPDATE relayer_lock SET expires_at = ?1 WHERE id = 1 AND holder = ?2').bind(now() + LEASE_SECONDS, holder).run().catch(() => undefined);
+  }, (LEASE_SECONDS * 1000) / 3);
   try {
     const inFlight = (await env.DB.prepare(`SELECT * FROM operations WHERE status IN ('submitted','reconciling') ORDER BY updated_at, seq`).all<OperationRow>()).results;
     // The oldest queued operation whose gate has nothing earlier still open.
@@ -363,6 +379,7 @@ export async function pump(env: Env): Promise<'idle' | 'open' | 'busy'> {
     const open = await env.DB.prepare(`SELECT 1 AS one FROM operations WHERE status IN ('submitted','reconciling','queued') LIMIT 1`).first();
     return open === null ? 'idle' : 'open';
   } finally {
+    clearInterval(renew);
     await env.DB.prepare('UPDATE relayer_lock SET holder = NULL, expires_at = 0 WHERE id = 1 AND holder = ?1').bind(holder).run();
   }
 }
