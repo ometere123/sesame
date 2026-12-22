@@ -1,16 +1,16 @@
 {
   "kind": "saesame.external-sdk",
   "source": "npm registry",
-  "startedAt": "2026-12-22T03:19:45.341Z",
+  "startedAt": "2026-12-22T04:15:56.086Z",
   "node": "v22.24.0",
-  "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
+  "commit": "fab775b5be1f812a1295ae70c34ffefc5b522492",
   "tarball": null,
   "steps": [
     {
       "name": "npm install, outside the repository",
-      "command": "npm install --no-audit --no-fund --save-exact @saesame/sdk@0.2.0",
+      "command": "npm install --no-audit --no-fund --save-exact @saesame/sdk@0.2.1",
       "ok": true,
-      "ms": 6827
+      "ms": 8668
     },
     {
       "name": "no private or workspace dependencies",
@@ -21,16 +21,16 @@
       "name": "type-check and build the host",
       "command": "npm run build",
       "ok": true,
-      "ms": 1893
+      "ms": 2579
     },
     {
       "name": "fail closed without a tunnel, seal and open a backup and a receipt",
       "command": "node smoke.mjs",
       "ok": true,
-      "ms": 632
+      "ms": 826
     }
   ],
   "status": "passed",
-  "installedVersion": "0.2.0",
-  "finishedAt": "2026-12-22T03:19:54.703Z"
+  "installedVersion": "0.2.1",
+  "finishedAt": "2026-12-22T04:16:08.171Z"
 }
