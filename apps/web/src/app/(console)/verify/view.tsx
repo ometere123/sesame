@@ -51,7 +51,7 @@ export function Verify() {
           </div>
           <div className="stack">
             <div className="panel stack">
-              <h3>Proof sequence</h3>
+              <h2 className="h3">Proof sequence</h2>
               <Sequence stages={STAGES} since={since || Number.MAX_SAFE_INTEGER} proving={proving} done={Boolean(live)} failed={Boolean(prove.error)} />
               <Button variant="primary" busy={prove.busy} disabled={!state.gate || !secret || state.gate.paused} onClick={() => void prove.run()}>
                 {live ? 'Prove again' : 'Prove eligibility'}

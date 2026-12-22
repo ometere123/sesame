@@ -13,7 +13,7 @@ export function Page({ crumbs, title, lead, toc, children }: { crumbs: string[];
       </article>
       {toc && toc.length > 1 && (
         <nav className="toc" aria-label="On this page">
-          <h4>On this page</h4>
+          <h2>On this page</h2>
           {toc.map((h) => (
             <a key={h.id} href={`#${h.id}`}>{h.title}</a>
           ))}

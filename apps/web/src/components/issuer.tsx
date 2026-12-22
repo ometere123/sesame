@@ -22,7 +22,7 @@ export function IssuerOnly({ children }: { children: ReactNode }) {
         </div>
       ) : (
         <form className="panel stack" style={{ maxWidth: 520 }} onSubmit={(e: FormEvent) => { e.preventDefault(); setAdminToken(value.trim()); setValue(''); }}>
-          <h3>Sign in as the issuer</h3>
+          <h2 className="h3">Sign in as the issuer</h2>
           <p className="muted small">The operator token is sent only through the mixnet, and is never stored. This deployment has one issuer; holders do not need anything on this page.</p>
           <Field label="Issuer token">
             <input type="password" value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" />

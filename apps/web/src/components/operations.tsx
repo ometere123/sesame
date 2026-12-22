@@ -10,7 +10,7 @@ const KIND: Record<string, string> = { create_gate: 'Create gate', register_acti
 export function Operations({ operations, showGate = false }: { operations: IssuerOperation[]; showGate?: boolean }) {
   if (!operations.length) return <Empty title="Nothing yet">Creating a gate or changing its members produces a transaction, listed here.</Empty>;
   return (
-    <div className="tablewrap">
+    <div className="tablewrap" tabIndex={0}>
       <table>
         <thead><tr><th>Operation</th>{showGate && <th>Gate</th>}<th>Status</th><th>Transaction</th><th>Gas (tBNB)</th></tr></thead>
         <tbody>

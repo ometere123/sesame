@@ -17,7 +17,7 @@ export function Settings() {
       </PageHead>
       <div className="stack" style={{ maxWidth: 760 }}>
         <div className="panel stack">
-          <h3>Network</h3>
+          <h2 className="h3">Network</h2>
           <dl className="kv">
             <dt>Mixnet tunnel</dt>
             <dd><Status tone={status === 'ready' ? 'ok' : status === 'failed' ? 'bad' : 'idle'}>{status}</Status></dd>
@@ -38,7 +38,7 @@ export function Settings() {
         </div>
 
         <div className="panel stack">
-          <h3>Stored in this browser</h3>
+          <h2 className="h3">Stored in this browser</h2>
           <dl className="kv">
             <dt>Encrypted credential</dt>
             <dd>{sealed ? 'Yes' : 'None'}</dd>
@@ -63,7 +63,7 @@ export function Settings() {
         </div>
 
         <div className="panel stack">
-          <h3>Recovery</h3>
+          <h2 className="h3">Recovery</h2>
           <dl className="kv">
             <dt>Tunnel will not build</dt>
             <dd>Allow outbound WebSocket connections on port 9001, then reload. Saesame will not offer a direct connection instead.</dd>

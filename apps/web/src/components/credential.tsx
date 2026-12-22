@@ -52,7 +52,7 @@ export function CredentialPanel({ allowDemo = true }: { allowDemo?: boolean }) {
         void submit.run();
       }}
     >
-      <h3>{sealed ? 'Unlock your credential' : 'Create a credential'}</h3>
+      <h2 className="h3">{sealed ? 'Unlock your credential' : 'Create a credential'}</h2>
       <p className="muted small">
         {sealed
           ? 'It is stored encrypted on this device. The passphrase never leaves your browser.'

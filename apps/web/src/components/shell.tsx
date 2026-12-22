@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Brand } from './brand';
 import { ConnectionControl, TraceDrawer } from './connection';
+import { ThemeToggle } from './theme';
 import { Button } from './ui';
 
 const GROUPS = [
@@ -23,7 +24,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
         <Brand />
         {GROUPS.map((group) => (
           <div key={group.title}>
-            <h4>{group.title}</h4>
+            <h2>{group.title}</h2>
             {group.items.map(([href, label]) => (
               <Link key={href} href={href} prefetch={false} className="item" aria-current={path === href || (href === '/issuer/gates' && path.startsWith('/issuer/gates/')) ? 'page' : undefined}>
                 {label}
@@ -34,11 +35,12 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
         <p className="small muted" style={{ marginTop: 'auto', padding: '0 10px' }}>BNB testnet only. Nothing here has monetary value.</p>
       </nav>
       <div className="main">
-        <div className="topbar">
+        <header className="topbar">
           <Button small variant="line" className="menu" onClick={() => setOpen(true)} aria-expanded={open}>Menu</Button>
           <ConnectionControl />
           <TraceDrawer />
-        </div>
+          <ThemeToggle />
+        </header>
         <main className="page">{children}</main>
       </div>
     </div>

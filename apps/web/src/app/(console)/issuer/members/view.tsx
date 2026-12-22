@@ -86,7 +86,7 @@ function Manage() {
         <>
           {message && <Notice tone="ok">{message}</Notice>}
           <div className="panel stack">
-            <h3>Invite</h3>
+            <h2 className="h3">Invite</h2>
             <p className="muted small">Send each code to one person, over a channel you trust. When they enrol, publish to admit them.</p>
             <div className="row">
               <input className="input" style={{ width: 100 }} type="number" min={1} max={50} value={count} onChange={(e) => setCount(Number(e.target.value))} aria-label="Number of invitations" />
@@ -104,7 +104,7 @@ function Manage() {
 
           <div className="panel stack">
             <div className="row row--between">
-              <h3>Group{members ? ` at epoch ${members.epoch}` : ''}</h3>
+              <h2 className="h3">Group{members ? ` at epoch ${members.epoch}` : ''}</h2>
               <Button small variant="line" busy={loadMembers.busy} onClick={() => void loadMembers.run()}>Reload from chain</Button>
             </div>
             <Failure error={loadMembers.error} />

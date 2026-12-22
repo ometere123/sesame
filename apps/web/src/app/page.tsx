@@ -90,7 +90,7 @@ export default function Landing() {
             </div>
             <p className="lead">This is the complete list of what a holder’s browser asks for, who receives it and what that recipient can learn.</p>
           </div>
-          <div className="tablewrap">
+          <div className="tablewrap" tabIndex={0}>
             <table>
               <thead><tr><th scope="col">Flow</th><th scope="col">What happens</th><th scope="col">Sent through Nym to</th><th scope="col">The recipient learns</th></tr></thead>
               <tbody>
@@ -121,7 +121,7 @@ export default function Landing() {
               <Link href="/developers/quickstart" className="textlink">Read the integration guide <span className="arrow">→</span></Link>
             </div>
           </div>
-          <pre className="code">
+          <pre tabIndex={0} className="code">
             <code>
               <span className="k">const</span>{` client = createSaesameClient({ transport, apiUrl, rpcUrl, contracts,\n  audience: location.origin, trustedIssuers, loadArtifacts });\n\n`}
               <span className="k">await</span>{` client.connect();                 `}<span className="c">{'// Nym tunnel, or nothing'}</span>{`\n`}

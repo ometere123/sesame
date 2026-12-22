@@ -58,7 +58,7 @@ export function PageHead({ eyebrow, title, children }: { eyebrow: string; title:
 export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
     <div className="empty">
-      <h3>{title}</h3>
+      <h2 className="h3">{title}</h2>
       <p>{children}</p>
       {action}
     </div>

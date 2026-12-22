@@ -8,6 +8,7 @@ import type { Access, Claim } from '@saesame/sdk';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Brand } from '@/components/brand';
+import { ThemeToggle } from '@/components/theme';
 import { ConnectionControl, TraceDrawer } from '@/components/connection';
 import { Button, ExplorerLink, Hash, Notice } from '@/components/ui';
 import { createDemo, demoStatus, revokeDemo, type DemoOperation, type DemoSession } from '@/lib/demo-session';
@@ -319,7 +320,7 @@ export function Demo() {
     read: note && (
       <figure className="demo__note">
         <figcaption>{note.title}</figcaption>
-        <pre>{note.body}</pre>
+        <pre tabIndex={0}>{note.body}</pre>
       </figure>
     ),
     prove: results.prove?.ok && (
@@ -338,6 +339,7 @@ export function Demo() {
         <div className="demo__tools">
           <ConnectionControl />
           <TraceDrawer />
+          <ThemeToggle />
         </div>
       </header>
       <main className="demo__main">

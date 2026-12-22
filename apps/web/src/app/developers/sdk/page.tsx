@@ -18,12 +18,12 @@ export default function SdkReference() {
         <section key={item.name} id={slugify(item.name)} className="endpoint">
           <h2>{item.name}</h2>
           <p>{item.doc}</p>
-          <pre className="sig"><code>{item.signature}</code></pre>
+          <pre tabIndex={0} className="sig"><code>{item.signature}</code></pre>
           {item.members?.map((member) => (
             <div key={member.name} className="member">
-              <h4><code>{member.name}</code></h4>
+              <h3 className="h4"><code>{member.name}</code></h3>
               <p>{member.doc}</p>
-              <pre className="sig"><code>{member.signature}</code></pre>
+              <pre tabIndex={0} className="sig"><code>{member.signature}</code></pre>
             </div>
           ))}
         </section>
@@ -31,11 +31,11 @@ export default function SdkReference() {
       <h2 id="other-exports">Types and helpers</h2>
       {rest.map((item) => (
         <section key={item.name} id={slugify(item.name)} className="endpoint">
-          <h3><span className="kind">{item.kind}</span> {item.name}</h3>
+          <h2 className="h3"><span className="kind">{item.kind}</span> {item.name}</h2>
           {item.doc && <p>{item.doc}</p>}
-          {item.signature !== item.name && <pre className="sig"><code>{item.signature}</code></pre>}
+          {item.signature !== item.name && <pre tabIndex={0} className="sig"><code>{item.signature}</code></pre>}
           {item.members && (
-            <div className="tablewrap">
+            <div className="tablewrap" tabIndex={0}>
               <table>
                 <thead><tr><th>Member</th><th>Type</th><th>Meaning</th></tr></thead>
                 <tbody>

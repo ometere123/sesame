@@ -20,12 +20,12 @@ export default function Contracts() {
           <h3>Functions</h3>
           {contract.functions.map((f) => (
             <div key={f.name} className="member">
-              <pre className="sig"><code>{f.signature}{f.mutability === 'view' || f.mutability === 'pure' ? ` ${f.mutability}` : ''}</code></pre>
+              <pre tabIndex={0} className="sig"><code>{f.signature}{f.mutability === 'view' || f.mutability === 'pure' ? ` ${f.mutability}` : ''}</code></pre>
               {f.doc && <p>{f.doc}</p>}
             </div>
           ))}
           <h3>Events</h3>
-          {contract.events.map((e) => <pre key={e.signature} className="sig"><code>{e.signature}</code></pre>)}
+          {contract.events.map((e) => <pre tabIndex={0} key={e.signature} className="sig"><code>{e.signature}</code></pre>)}
           <h3>Custom errors</h3>
           <p className="codes">{contract.errors.map((e) => <code key={e.signature}>{e.signature}</code>)}</p>
         </section>

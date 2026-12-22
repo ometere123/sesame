@@ -49,7 +49,7 @@ export function Explorer() {
             <Notice tone="ok" title="The served group matches the chain">
               Its bytes hash to the anchored value and rebuild the anchored root.
             </Notice>
-            <div className="tablewrap">
+            <div className="tablewrap" tabIndex={0}>
               <table>
                 <tbody>
                   <tr><th>Current members</th><td>{found.leaves - found.revoked}</td></tr>

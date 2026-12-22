@@ -54,7 +54,7 @@ export function GateSummary({ gate }: { gate: GateInfo }) {
   return (
     <div className="panel stack">
       <div className="row row--between">
-        <h3>{gate.policy.name}</h3>
+        <h2 className="h3">{gate.policy.name}</h2>
         {gate.paused ? <Status tone="bad">Paused</Status> : <Status tone="ok">Open</Status>}
       </div>
       <p className="muted">{gate.policy.issuerStatement}</p>

@@ -27,10 +27,10 @@ export function Onboarding() {
         No account, no email, no wallet. You need a passphrase and, to join a real group, an invitation from its issuer.
       </PageHead>
       <div className="stack" style={{ maxWidth: 680 }}>
-        <div className="row row--between"><h3>1 · Create your credential</h3>{secret && <Status tone="ok">Done</Status>}</div>
+        <div className="row row--between"><h2 className="h3">1 · Create your credential</h2>{secret && <Status tone="ok">Done</Status>}</div>
         <CredentialPanel />
 
-        <div className="row row--between" style={{ paddingTop: 20 }}><h3>2 · Back it up</h3></div>
+        <div className="row row--between" style={{ paddingTop: 20 }}><h2 className="h3">2 · Back it up</h2></div>
         <div className="panel stack">
           <p className="muted">The backup is the same encrypted file stored here. Without it and your passphrase, clearing this browser ends your membership.</p>
           <div className="row">
@@ -38,7 +38,7 @@ export function Onboarding() {
           </div>
         </div>
 
-        <div className="row row--between" style={{ paddingTop: 20 }}><h3>3 · Redeem your invitation</h3>{enrolled && <Status tone="busy">Waiting for the issuer to publish</Status>}</div>
+        <div className="row row--between" style={{ paddingTop: 20 }}><h2 className="h3">3 · Redeem your invitation</h2>{enrolled && <Status tone="busy">Waiting for the issuer to publish</Status>}</div>
         <RequireTunnel>
           <form className="panel stack" onSubmit={(e: FormEvent) => { e.preventDefault(); void enroll.run(); }}>
             <Field label="Invitation code" hint="Sent to you by the issuer. It works once. The issuer can link it to the commitment it enrols.">

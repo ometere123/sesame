@@ -15,7 +15,7 @@ function Health() {
   return (
     <div className="panel stack">
       <div className="row row--between">
-        <h3>Service</h3>
+        <h2 className="h3">Service</h2>
         <Button small variant="line" busy={load.busy} onClick={() => void load.run()}>{health ? 'Refresh' : 'Check'}</Button>
       </div>
       <Failure error={load.error} />

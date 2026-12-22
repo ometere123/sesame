@@ -39,7 +39,7 @@ export function Access() {
             {access.resources.map((resource) => (
               <div key={resource.id} className="panel stack">
                 <div className="row row--between">
-                  <h3>{resource.title}</h3>
+                  <h2 className="h3">{resource.title}</h2>
                   <Button small variant="primary" busy={read.busy} onClick={() => void read.run(resource.id)}>Fetch through Nym</Button>
                 </div>
                 {open?.id === resource.id && <p style={{ whiteSpace: 'pre-wrap' }}>{open.body}</p>}

@@ -20,7 +20,7 @@ export function LiveCheck() {
   return (
     <RequireTunnel>
       <div className="panel stack">
-        <h3>Live check, in this browser</h3>
+        <h2 className="h3">Live check, in this browser</h2>
         <p className="muted">
           First, try to reach the gate service directly: your browser should refuse before anything leaves. Then ask the same question through the mixnet.
         </p>

@@ -79,7 +79,7 @@ function Form() {
   return (
     <form className="stack" style={{ maxWidth: 680 }} onSubmit={(e: FormEvent) => { e.preventDefault(); void submit.run(); }}>
       <div className="panel stack">
-        <h3>Policy</h3>
+        <h2 className="h3">Policy</h2>
         <Field label="Title" hint="Must be new: the identifier is derived from it.">
           <input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={80} placeholder="Members’ research room" />
         </Field>
@@ -92,14 +92,14 @@ function Form() {
         </div>
       </div>
       <div className="panel stack">
-        <h3>Protected content</h3>
+        <h2 className="h3">Protected content</h2>
         <Field label="Title"><input value={resourceTitle} onChange={(e) => setResourceTitle(e.target.value)} maxLength={120} /></Field>
         <Field label="Text" hint="Plain text, stored privately, served only against a current proof. Leave empty for none.">
           <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={32000} />
         </Field>
       </div>
       <div className="panel stack">
-        <h3>One-use action</h3>
+        <h2 className="h3">One-use action</h2>
         <Field label="Title" hint="Leave empty for none."><input value={actionTitle} onChange={(e) => setActionTitle(e.target.value)} maxLength={40} /></Field>
         <div className="row">
           <Field label="Places"><input type="number" min={1} max={10000} value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} /></Field>
@@ -107,7 +107,7 @@ function Form() {
         </div>
       </div>
       <div className="panel stack">
-        <h3>Initial members</h3>
+        <h2 className="h3">Initial members</h2>
         <Field label="Fictional demo members to generate" hint="Their secrets are made in this browser and downloaded to you as a file.">
           <input type="number" min={0} max={100} value={demoCount} onChange={(e) => setDemoCount(Number(e.target.value))} />
         </Field>

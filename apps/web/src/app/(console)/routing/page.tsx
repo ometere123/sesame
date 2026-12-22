@@ -53,7 +53,7 @@ export default function Page() {
         <p className="small muted">This is one run with a small sample, not a latency guarantee. Addresses are masked before the file is written.</p>
 
         <h2 style={{ fontSize: '1.5rem', paddingTop: 20 }}>What is not protected</h2>
-        <div className="tablewrap">
+        <div className="tablewrap" tabIndex={0}>
           <table>
             <thead><tr><th>Connection</th><th>Goes to</th><th>What it reveals</th></tr></thead>
             <tbody>

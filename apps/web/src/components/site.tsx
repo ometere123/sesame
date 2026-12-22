@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { DEPLOYMENT } from '@/lib/deployment';
 import { Brand } from './brand';
+import { ThemeToggle } from './theme';
 
 export function SiteNav() {
   return (
@@ -14,6 +15,7 @@ export function SiteNav() {
           <Link href="/docs/security-model">Security</Link>
           <Link href="/evidence" prefetch={false}>Evidence</Link>
         </div>
+        <ThemeToggle />
         <Link href="/verify" prefetch={false} className="btn btn--primary btn--small">
           Launch app <span className="arrow">→</span>
         </Link>
@@ -30,7 +32,7 @@ export function Footer() {
         <p className="muted small" style={{ marginTop: 10, maxWidth: '34ch' }}>Privacy-preserving recurring access. A testnet release: not audited, and not for anything of value.</p>
       </div>
       <div>
-        <h4>Holders</h4>
+        <h2>Holders</h2>
         <ul>
           <li><Link href="/demo" prefetch={false}>Guided demo</Link></li>
           <li><Link href="/onboarding" prefetch={false}>Get started</Link></li>
@@ -39,7 +41,7 @@ export function Footer() {
         </ul>
       </div>
       <div>
-        <h4>Builders</h4>
+        <h2>Builders</h2>
         <ul>
           <li><Link href="/issuer" prefetch={false}>Issuer console</Link></li>
           <li><Link href="/developers">Developer portal</Link></li>
@@ -48,7 +50,7 @@ export function Footer() {
         </ul>
       </div>
       <div>
-        <h4>Verify us</h4>
+        <h2>Verify us</h2>
         <ul>
           <li><Link href="/evidence" prefetch={false}>Evidence</Link></li>
           <li><Link href="/routing" prefetch={false}>Live routing check</Link></li>

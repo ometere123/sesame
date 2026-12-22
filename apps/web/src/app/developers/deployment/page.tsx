@@ -11,7 +11,7 @@ export default function Deployment() {
   return (
     <Page crumbs={['Developers', 'Tools']} title="Deployment" lead="What is running, where, and how to check that it is what the source says.">
       <h2>Contracts on chain 97</h2>
-      <div className="tablewrap">
+      <div className="tablewrap" tabIndex={0}>
         <table>
           <thead><tr><th>Contract</th><th>Address</th><th>Deployment</th></tr></thead>
           <tbody>
@@ -27,7 +27,7 @@ export default function Deployment() {
       </div>
       <p>The sources are verified on Sourcify with an exact match.</p>
       <h2>Accounts</h2>
-      <div className="tablewrap">
+      <div className="tablewrap" tabIndex={0}>
         <table>
           <tbody>
             <tr><th>Trusted issuer</th><td><ExplorerLink kind="address" value={DEPLOYMENT.trustedIssuers[0]} /></td></tr>
@@ -36,7 +36,7 @@ export default function Deployment() {
         </table>
       </div>
       <h2>Services</h2>
-      <div className="tablewrap">
+      <div className="tablewrap" tabIndex={0}>
         <table>
           <tbody>
             <tr><th>Gate service</th><td><code>{DEPLOYMENT.apiUrl}</code></td></tr>

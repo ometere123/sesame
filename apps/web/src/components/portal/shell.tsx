@@ -134,7 +134,7 @@ export function PortalShell({ groups, index, children }: { groups: NavGroup[]; i
         <aside className="portal__side" data-open={menu} aria-label="Contents">
           {groups.map((group) => (
             <div key={group.title}>
-              <h4>{group.title}</h4>
+              <h2>{group.title}</h2>
               {group.items.map((item) => (
                 <Link key={item.href} href={item.href} aria-current={path === item.href ? 'page' : undefined}>{item.title}</Link>
               ))}

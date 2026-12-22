@@ -62,7 +62,7 @@ function Receipt({ entry }: { entry: StoredClaim }) {
   return (
     <div className="panel stack">
       <div className="row row--between">
-        <h3>{entry.actionTitle} <span className="muted small">· {entry.gateName}</span></h3>
+        <h2 className="h3">{entry.actionTitle} <span className="muted small">· {entry.gateName}</span></h2>
         <Status tone={tone}>{entry.status ?? 'not yet submitted'}</Status>
       </div>
       <dl className="kv">
@@ -161,7 +161,7 @@ export function Redeem() {
               return (
                 <div key={action.id} className="panel stack">
                   <div className="row row--between">
-                    <h3>{action.title}</h3>
+                    <h2 className="h3">{action.title}</h2>
                     {closed ? <Status tone="bad">Closed</Status> : full ? <Status tone="bad">Full</Status> : <Status tone="ok">{action.capacity - action.redeemed} of {action.capacity} left</Status>}
                   </div>
                   <p className="small muted">Closes {new Date(action.deadline * 1000).toLocaleString()}</p>
@@ -175,7 +175,7 @@ export function Redeem() {
             <Failure error={redeem.error} />
           </div>
           <div className="panel stack">
-            <h3>Sequence</h3>
+            <h2 className="h3">Sequence</h2>
             <Sequence stages={STAGES} since={since || Number.MAX_SAFE_INTEGER} proving={proving} done={done} failed={Boolean(redeem.error)} />
           </div>
         </div>

@@ -19,7 +19,7 @@ const THREATS = [
 export default function ThreatModel() {
   return (
     <Page crumbs={['Documentation', 'Security']} title="Threat model" lead="What Saesame defends against, how, and what remains. It has not been independently audited.">
-      <div className="tablewrap">
+      <div className="tablewrap" tabIndex={0}>
         <table>
           <thead><tr><th>Threat</th><th>Defence</th><th>What remains</th></tr></thead>
           <tbody>

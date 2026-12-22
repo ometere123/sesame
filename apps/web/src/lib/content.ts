@@ -70,7 +70,7 @@ export function highlight(code: string, lang: string): string {
 }
 
 export const codeBlock = (code: string, lang: string) =>
-  `<div class="codeblock"><button type="button" data-copy aria-label="Copy code">Copy</button><pre class="code"><code>${highlight(code, lang)}</code></pre></div>`;
+  `<div class="codeblock"><button type="button" data-copy aria-label="Copy code">Copy</button><pre class="code" tabindex="0"><code>${highlight(code, lang)}</code></pre></div>`;
 
 const marked = new Marked({
   renderer: {
@@ -85,7 +85,7 @@ const marked = new Marked({
 
 /** The articles are our own files; they are not user input. */
 export const render = (markdown: string) =>
-  (marked.parse(markdown, { async: false }) as string).replaceAll('<table>', '<div class="tablewrap"><table>').replaceAll('</table>', '</table></div>');
+  (marked.parse(markdown, { async: false }) as string).replaceAll('<table>', '<div class="tablewrap" tabindex="0"><table>').replaceAll('</table>', '</table></div>');
 
 const plain = (body: string) => body.replace(/```[\s\S]*?```/g, ' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[#|*`>-]+/g, ' ').replace(/\s+/g, ' ').trim();
 

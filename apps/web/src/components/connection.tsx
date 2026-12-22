@@ -30,7 +30,7 @@ export function RequireTunnel({ children }: { children: ReactNode }) {
   if (status === 'ready') return <>{children}</>;
   return (
     <div className="panel stack">
-      <h3>Connect to the Nym mixnet first</h3>
+      <h2 className="h3">Connect to the Nym mixnet first</h2>
       <p className="muted">
         This step talks to the gate service and to BNB testnet. Both are reached through a mixnet tunnel, or not at all. Building one takes a few seconds, sometimes longer; the first request after that is the slowest.
       </p>
@@ -67,7 +67,7 @@ export function TraceDrawer() {
       {open && (
         <aside className="drawer" aria-label="Protected request trace">
           <header>
-            <h4>Sent through Nym in this tab</h4>
+            <h2 className="h4">Sent through Nym in this tab</h2>
             <div className="row">
               <Button small onClick={clearTrace}>Clear</Button>
               <Button small onClick={() => setOpen(false)}>Close</Button>

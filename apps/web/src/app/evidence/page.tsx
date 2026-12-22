@@ -79,7 +79,7 @@ export default function Evidence() {
         </header>
 
         <Anchor id="coverage" weight="Network coverage · 30%" title="Every holder request, and every one that is not protected">
-          <div className="tablewrap">
+          <div className="tablewrap" tabIndex={0}>
             <table>
               <thead><tr><th>Flow</th><th>Request</th><th>Destination</th><th>What the destination learns</th></tr></thead>
               <tbody>
@@ -108,7 +108,7 @@ export default function Evidence() {
           <LatencyChart rows={(bench?.rows ?? []) as Row[]} />
           {bench && (
             <>
-              <div className="tablewrap">
+              <div className="tablewrap" tabIndex={0}>
                 <table>
                   <thead><tr><th>Request</th><th>Direct median / p95</th><th>Nym median / p95</th><th>Succeeded</th></tr></thead>
                   <tbody>
@@ -141,7 +141,7 @@ export default function Evidence() {
           <h3>Trying to get around the mixnet</h3>
           {bypass ? (
             <>
-              <div className="tablewrap">
+              <div className="tablewrap" tabIndex={0}>
                 <table>
                   <thead><tr><th>Way out of the page</th><th>Target</th>{bypass.apps.map((a) => <th key={a.url}>{new URL(a.url).host}</th>)}</tr></thead>
                   <tbody>
@@ -187,7 +187,7 @@ export default function Evidence() {
         </Anchor>
 
         <Anchor id="bnb" weight="BNB integration · 20%" title="Contracts and transactions on BNB Smart Chain testnet">
-          <div className="tablewrap">
+          <div className="tablewrap" tabIndex={0}>
             <table>
               <thead><tr><th>Contract</th><th>Address</th><th>Source</th><th>Deployed code</th></tr></thead>
               <tbody>
@@ -202,7 +202,7 @@ export default function Evidence() {
               </tbody>
             </table>
           </div>
-          <div className="tablewrap">
+          <div className="tablewrap" tabIndex={0}>
             <table>
               <thead><tr><th>Transaction</th><th>What it did</th><th>Block</th><th>Gas</th></tr></thead>
               <tbody>
@@ -226,7 +226,7 @@ export default function Evidence() {
 
         <Anchor id="acceptance" title="Acceptance matrix">
           <p className="muted">A row counts as shown only when every check named in it passed in the recorded runs.</p>
-          <div className="tablewrap">
+          <div className="tablewrap" tabIndex={0}>
             <table>
               <thead><tr><th>ID</th><th>Requirement</th><th>Result</th><th>Shown by</th></tr></thead>
               <tbody>
@@ -244,7 +244,7 @@ export default function Evidence() {
         </Anchor>
 
         <Anchor id="reproduce" title="Reproduce and download">
-          <pre className="code">{`git clone ${REPO}.git && cd ${REPO.split('/').pop()}
+          <pre tabIndex={0} className="code">{`git clone ${REPO}.git && cd ${REPO.split('/').pop()}
 pnpm install --frozen-lockfile && pnpm build
 pnpm test:report        # unit, integration and contract tests
 pnpm test:routing       # bypass test against the deployed sites
@@ -256,7 +256,7 @@ node tests/routing/bench.mjs   # direct vs Nym; needs open egress to Nym gateway
               {data.tests.suites.map((s) => `${s.command}: ${s.passed} passed, ${s.failed} failed, ${s.skipped} skipped`).join('. ')}. Recorded {day(data.tests.recordedAt)}.
             </p>
           )}
-          <div className="tablewrap">
+          <div className="tablewrap" tabIndex={0}>
             <table>
               <thead><tr><th>File</th><th>Recorded</th><th>SHA-256</th></tr></thead>
               <tbody>

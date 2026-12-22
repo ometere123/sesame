@@ -52,7 +52,7 @@ function Detail({ gateId }: { gateId: `0x${string}` }) {
       {view}
       <div className="panel stack">
         <div className="row row--between">
-          <h3>{data.policy.name}</h3>
+          <h2 className="h3">{data.policy.name}</h2>
           <Status tone={!data.chain ? 'busy' : paused ? 'bad' : 'ok'}>{!data.chain ? 'Waiting for the chain' : paused ? 'Paused' : 'Open'}</Status>
         </div>
         <dl className="kv">
@@ -97,7 +97,7 @@ function Detail({ gateId }: { gateId: `0x${string}` }) {
       {data.actions.length === 0 ? (
         <Empty title="No actions">Actions are fixed when a gate is created.</Empty>
       ) : (
-        <div className="tablewrap">
+        <div className="tablewrap" tabIndex={0}>
           <table>
             <thead><tr><th>Action</th><th>Redeemed</th><th>Closes</th></tr></thead>
             <tbody>
@@ -123,7 +123,7 @@ function Detail({ gateId }: { gateId: `0x${string}` }) {
       ))}
 
       <h2 className="subhead">Group history</h2>
-      <div className="tablewrap">
+      <div className="tablewrap" tabIndex={0}>
         <table>
           <thead><tr><th>Epoch</th><th>Leaves</th><th>Root</th><th>Final on chain</th></tr></thead>
           <tbody>
@@ -162,7 +162,7 @@ function Content({ gateId, resource, onSaved }: { gateId: `0x${string}`; resourc
   return (
     <div className="panel stack">
       <div className="row row--between">
-        <h3>{resource.title}</h3>
+        <h2 className="h3">{resource.title}</h2>
         {resource.sha256 && <span className="small muted">current text <Hash value={resource.sha256} head={8} tail={6} /></span>}
       </div>
       <p className="small muted">Readable from {resource.audiences.join(', ')}. Title and audiences are part of the policy anchored on chain and cannot change; the text can.</p>

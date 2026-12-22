@@ -11,7 +11,7 @@ export default function Errors() {
       {(['Service', 'SDK', 'Transport'] as const).map((origin) => (
         <section key={origin}>
           <h2>{origin}</h2>
-          <div className="tablewrap">
+          <div className="tablewrap" tabIndex={0}>
             <table>
               <thead><tr><th>Code</th><th>HTTP</th><th>Retry</th><th>Meaning</th></tr></thead>
               <tbody>

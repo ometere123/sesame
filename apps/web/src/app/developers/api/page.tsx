@@ -26,7 +26,7 @@ function typeOf(s: Schema): string {
 function Fields({ schema }: { schema: Schema }) {
   const required = new Set(schema.required ?? []);
   return (
-    <div className="tablewrap">
+    <div className="tablewrap" tabIndex={0}>
       <table>
         <thead><tr><th>Field</th><th>Type</th><th>Required</th></tr></thead>
         <tbody>

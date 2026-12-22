@@ -30,7 +30,7 @@ function List() {
       {data?.map((gate) => (
         <div key={gate.gate_id} className="panel stack">
           <div className="row row--between">
-            <h3>{gate.name}</h3>
+            <h2 className="h3">{gate.name}</h2>
             <Hash value={gate.gate_id} />
           </div>
           <p className="muted small">
