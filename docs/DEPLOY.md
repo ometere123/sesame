@@ -38,12 +38,19 @@ Use a long random token (at least 32 bytes). `read -rs` keeps it out of shell hi
 
 ## Applications (Vercel)
 
-Two projects from this repository:
+Two projects:
 
-| Project | Root directory | Notes |
-| --- | --- | --- |
-| saesame | `apps/web` | Next.js; public values are in `apps/web/src/lib/deployment.ts` |
-| saesame-consumer | `examples/external-host` | Vite; its policy is in `vercel.json` |
+| Project | Source | Root directory | Notes |
+| --- | --- | --- | --- |
+| saesame | this repository | `apps/web` | Next.js; public values are in `apps/web/src/lib/deployment.ts` |
+| saesame-consumer | [`saesame-field-library`](https://github.com/ometere123/saesame-field-library) | repository root | Field Library, Vite; its policy is in `vercel.json` |
+
+Field Library is maintained here, in `examples/external-host`, and published to its own repository. To release a change, export into a clone of that repository, check it, commit and push, then deploy that commit:
+
+```bash
+node scripts/export-consumer.mjs ../saesame-field-library
+cd ../saesame-field-library && npm install && npm run build
+```
 
 **Pushing does not deploy.** Both projects set `git.deploymentEnabled: false`, because the account's daily deployment limit is shared with other projects. Check the change locally first, then deploy only what needs to go live.
 
