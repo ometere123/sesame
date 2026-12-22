@@ -1,5 +1,5 @@
 /**
- * Issuer administration for the synthetic pilot. Guarded by a single admin token whose SHA-256 is
+ * Issuer administration for the synthetic testnet data. Guarded by a single admin token whose SHA-256 is
  * the ADMIN_AUTH_SECRET. These routes hold commitments only, never identities.
  */
 import { Hono } from 'hono';

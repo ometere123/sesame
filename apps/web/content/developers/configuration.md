@@ -35,7 +35,7 @@ summary: Every setting of the client, the transport and a self-hosted service.
 
 There is no option that enables a direct connection. Only GET and POST are sent, redirects are refused, and the headers `cookie`, `referer`, `origin` and `x-forwarded-for` cannot be set.
 
-## The testnet pilot
+## The testnet deployment
 
 | Setting | Value |
 | --- | --- |

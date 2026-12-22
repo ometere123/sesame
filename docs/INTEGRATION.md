@@ -30,4 +30,4 @@ It is run by the same team. No third party has integrated the SDK yet.
 
 ## Using your own origin
 
-Gate policies list the origins that may request access, and the service allows only those in `APP_ALLOWED_ORIGINS`. The hosted pilot allows the two applications above. For another origin, deploy your own service ([Deployment](DEPLOY.md)).
+Gate policies list the origins that may request access, and the service allows only those in `APP_ALLOWED_ORIGINS`. The hosted service allows the two applications above. For another origin, deploy your own service ([Deployment](DEPLOY.md)).

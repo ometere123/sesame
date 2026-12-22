@@ -41,7 +41,7 @@ Today an app commonly asks members to connect a wallet or upload credentials, re
 - **Semaphore / anonymous-group proofs:** membership proofs and nullifiers are existing primitives, not our invention. We integrate them, record exact version and audit status, and never describe existing math as new.
 - **Nym mix-fetch / anon-rpc:** established transport SDK/worker. Our contribution is *an end-to-end product policy and authorization adapter*, not a new mixnet.
 - **VeilPass and related private token gates:** prove there is existing wallet-private eligibility competition; our narrower distinction is network-flow coverage, BNB chain anchoring and an evidence-grade policy/verification SDK.
-- **WalletConnect / token gates / SIWE:** easy integration and good adoption but often stable-wallet identifiers; the right question is what customers pay extra to avoid.
+- **WalletConnect / token gates / SIWE:** easy integration and good adoption but often stable-wallet identifiers.
 
 **Competitive acceptance:** run side-by-side: conventional wallet gate, locally verified cached status list, and Saesame. Record payload identifiers, contacted hosts, visible client IPs, linkability at verifier, setup time, steady-state latency and user steps. An improvement must be demonstrated, not assumed.
 
@@ -248,7 +248,7 @@ interface IActionGate {
 - 1:15–1:50: claim one onchain workshop ticket without holder wallet transaction, show relayer tx and action state; duplicate denied. Confirm scope remains constant after root rotation.
 - 1:50–2:15: revoke another credential, fail stale and revoked proof; existing grant rejected at cutover; valid member still reads.
 - 2:15–2:45: tunnel teardown blocks content and claim; routing evidence including F1/F4/F5 baseline, masked IP comparison and injected bypass. Show reproducible report.
-- 2:45–3:00: SDK install evidence, customer workflow, clear limits and repo/demo links. External pilot claims only if obtained.
+- 2:45–3:00: SDK install evidence, clear limits and repo/demo links.
 Use confirmed prerecords for slow transactions, disclose cut points and provide uninterrupted raw testnet reproducibility. No mocked result is represented as live evidence.
 
 ## 14. Acceptance tests and measurable quality gates
@@ -279,7 +279,7 @@ Use confirmed prerecords for slow transactions, disclose cut points and provide 
 | CR-23 | Stolen expired/wrong audience/stale epoch capability | reject; current epoch after cutover required |
 | CR-24 | Relayer timeout and competing attempts | reconcile existing operation, no extra ticket or duplicate payout |
 | CR-25 | Fresh evidence verification | manifest hashes, counts and timings independently reconstruct; no raw IP or credentials |
-| CR-26 | Open action identity re-enrollment | disallow replacement in pilot or disclose scope limitation |
+| CR-26 | Open action identity re-enrollment | disallow replacement or disclose scope limitation |
 
 **Benchmark targets are hypotheses, not observed data:** browser UI interaction <100 ms for local stages; proof generation <10 s on a typical dev machine; post-tunnel proof-submit p95 <15 s (to verify empirically); successful requests >=95% in controlled runs; 0 direct protected requests in failure tests; all F1–F6 inventory, at least 3 real flow classes benchmarked, 30 direct and 30 Nym runs each; per-tenant resource limit to protect backend. If network limitations make latency target unrealistic, publish the observed value, revise UX, and do not conceal it.
 
@@ -316,7 +316,6 @@ saesame/
   docs/DEPLOY.md
   docs/LIMITATIONS.md
   docs/EVIDENCE.md
-  docs/COMMERCIAL.md
   deployments/              env templates and deployment manifests
   .github/workflows/        typecheck, tests, contracts, security
 ```
@@ -324,7 +323,7 @@ saesame/
 
 ### Independent SDK installation (required)
 Package the holder SDK as @saesame/sdk (proposed namespace, use a local packed tarball until ownership is verified). Expose createSaesameClient(config), connect(), getPolicy(gate), proveAccess(gate), fetchResource(id, capability), claimTicket(action), getRedemptionStatus(id), disconnect(); these are proposed typed application APIs, not Nym exports. Route all protected calls through the SDK transport; never give the host a naked bearer token or a witness. Return typed status/error and minimal rendered resource data; keep session credential and proof secret inside the client, with host trust clearly disclosed (host JS can read browser memory; it must be trusted). For a stronger boundary later, isolate holder operations in a distinct origin with carefully constrained message interface.
-Required acceptance: export package tarball, install in a minimal separate Vercel-hosted app with its own origin/repository and no monorepo aliases, shared database or private imports. Configure issuer/gate/audience/API allowlist; no access to private keys. Show two host apps with distinct scopes, resource authorization and direct-injection/tunnel-down tests. Record clean install commands, lockfile and deployed URLs, exact errors and setup time; ask an external developer to reproduce from README. A developer-controlled host verifies portability; a genuinely independent adopter is distinct and must never be misrepresented. Publish adoption metrics from real usage only.
+Required acceptance: export package tarball, install in a minimal separate Vercel-hosted app with its own origin/repository and no monorepo aliases, shared database or private imports. Configure issuer/gate/audience/API allowlist; no access to private keys. Show two host apps with distinct scopes, resource authorization and direct-injection/tunnel-down tests. Record clean install commands, lockfile and deployed URLs, exact errors and setup time. A developer-controlled host verifies portability.
 
 ## 16. Cloud environment: Claude Code + GitHub + Vercel + Cloudflare
 
@@ -416,31 +415,21 @@ P0: deployed Worker verifies real valid/invalid/stale proofs through BSC eth_cal
 - Semaphore verifier interface: https://github.com/semaphore-protocol/semaphore/blob/main/packages/contracts/contracts/interfaces/ISemaphoreVerifier.sol
 
 ## 17. Seven-day build plan (preparation sprint, ambitious)
-- Day 1: actual Nym browser RPC and API transport, CSP/leak preflight; pin proof stack; deploy or simulate verified Semaphore v4 verifier on BSC-compatible local chain and estimate gas; recruit external integrator immediately.
+- Day 1: actual Nym browser RPC and API transport, CSP/leak preflight; pin proof stack; deploy or simulate verified Semaphore v4 verifier on BSC-compatible local chain and estimate gas.
 - Day 2: implement GateRegistry, ActionGate, stable scope/message test vectors and old-root/rotation invariants; seed whole-group snapshot.
 - Day 3: local witness/proof, challenge verification, scoped grant and actual protected content. Implement mixed-path proof and content in the generic shell.
 - Day 4: deploy testnet verifier and contracts after owner authorization, implement bounded relayer and ticket redemption with confirmation/reorg recovery. Run double-use across epochs.
-- Day 5: Nym all protected paths, strict CSP and actual snapshot/content leak tests. Package SDK and integrate in separately hosted independent app; run external reviewer clean install if available.
+- Day 5: Nym all protected paths, strict CSP and actual snapshot/content leak tests. Package SDK and integrate in separately hosted independent app.
 - Day 6: reproduce 30 x routes x selected flows target, verify direct/mix IP and bypass, publish redacted artifacts and latency, hostile/revocation/retry matrix.
 - Day 7: review demo, deployment, documentation, public repo, website, X and video. Record only implemented results. If required integration or tests remain blocked, mark the submission incomplete; do not claim full scope.
-**Scope protection:** defer money/asset redemption, VC interoperability, mobile, dashboards beyond basic issuer/evidence operations and custom cryptography. Independent third-party production adoption is a stretch outcome, not a blocker to proving SDK independence with a separate host. Start external outreach on day one.
-
-## 18. Commercial model and pilots
-**ICP #1:** BNB DAO/community portal with >500 active members and recurring access; business buyer = treasury manager/product lead; pain = wallet-tracking concerns and gate operator support overhead.
-**ICP #2:** Web3 developer platform with recurring gated APIs; buyer = CTO/developer relations; pain = identity tracking and shared credential abuse.
-**ICP #3:** Membership/compliance middleware requiring privacy-sensitive status checks, but must prove added utility beyond W3C caching, not claim official identity verification.
-
-**Pilot design:** recruit 3 ecosystem teams, ask for their current gate stack and actual monthly verification volume, willingness to install SDK, budget owner, current privacy leakage and user impact. Offer time-limited no-cost integration with opt-in measurements. No invented LOIs.
-**Pricing hypothesis (test, not commitment):** free developer tier up to modest verification volume; $49-$199 per tenant/month for dashboard, SLAs and SDK integrations, higher enterprise pricing for audit/deployment/support; do not charge per needless network call. Estimate per verification Nym latency + infrastructure cost and compare with standard status-list baseline.
-**Adoption gate:** >=2 external teams run the embed SDK; >=1 offers a paid pilot or signs design-partner terms; >=90% holder completion in a supervised sample; proof of measurable incremental privacy not merely 'Nym installed'.
-**North-star metric:** monthly privacy-protected successful access sessions in external applications, not page views or total issued credentials. Guardrail: no routing bypasses and reasonable p95, disclosed.
+**Scope protection:** defer money/asset redemption, VC interoperability, mobile, dashboards beyond basic issuer/evidence operations and custom cryptography.
 
 ## 19. Deployment evidence, judging and definition of done
 **HackQuest Nym rubric:** traffic coverage 30%; routing report 25%; end-to-end BNB flow 25%; BNB integration 20%. Mandatory report: outbound inventory, direct vs Nym source IP, bypass test, >=3 real flow latency comparisons. Out of scope per hackathon: grid trading, MEV-sensitive swaps, bulk uploads, B402 facilitator traffic, onchain address privacy.
 
 **Submission:** real code repository; public deployed app website; X introduction post; video pitch; tracked onchain transactions, routing report and limitations linked in repo. Deadline currently Jan 15, 2027 as displayed on official event page; timezone on submission UI must be rechecked immediately before submitting.
 
-**Ship gate (product requirements):** clean clone; verified BNB root AND one-use action transactions; valid member and revoked/nonmember differentiated; stable nullifier across root rotation; whole-group snapshot with no holder lookup; actual protected content access and redemption via Nym; strict F1–F6 coverage, at least three real direct/mix latency comparisons, reproducible masked-IP/bypass evidence and separate-origin SDK installation; tested failure and recovery. A real third-party integration is stronger commercial evidence and pursued early, but a truly independent package-only host is the minimum. A failed gate is incomplete, even if a narrower hackathon demo can still be submitted. No invented evidence.
+**Ship gate (product requirements):** clean clone; verified BNB root AND one-use action transactions; valid member and revoked/nonmember differentiated; stable nullifier across root rotation; whole-group snapshot with no holder lookup; actual protected content access and redemption via Nym; strict F1–F6 coverage, at least three real direct/mix latency comparisons, reproducible masked-IP/bypass evidence and separate-origin SDK installation; tested failure and recovery. A truly independent package-only host is the minimum. A failed gate is incomplete, even if a narrower hackathon demo can still be submitted. No invented evidence.
 **Rubric mapping:** 30% network coverage maps to F1–F6 and complete outbound inventory. 25% routing report maps to source-IP comparison, per-flow measurements, bypass tests and reproducibility. 25% end-to-end BNB maps to registry and verified one-use ActionGate with revoke/replay/rotation demonstration. 20% stack integration maps to actual BSC contracts, verifier, RPC, receipt and SDK integration. No numerical winning score is assigned. Onchain address privacy is expressly outside this track; action's value is authorization and BNB enforcement, while Nym protects request routes.
 
 ## 20. Critical decision log and unresolved research
@@ -452,8 +441,7 @@ P0: deployed Worker verifies real valid/invalid/stale proofs through BSC eth_cal
 | W3C interoperability | optional | chosen VC cryptosuite/status list compliance tests |
 | Network privacy | verified at tool/doc capability level | actual browser Nym routing and traces in this app |
 | Cloud runtime | Vercel + Cloudflare + Claude Code; Render backend only by approval | account and network compatibility tests |
-| User data | fictional pilot | privacy notice and actual retention policy |
-| Commercial demand | unvalidated | 3 real interviews and installed partner SDK |
+| User data | fictional practice data | privacy notice and actual retention policy |
 | Production assurance | none | external audits and operating procedures |
 
 ## 21. Public primary references (URLs; accessed 21 Dec 2026)

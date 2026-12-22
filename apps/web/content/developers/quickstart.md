@@ -24,7 +24,7 @@ Copy `semaphore-10.wasm` and `semaphore-10.zkey` from the package's `artifacts/`
 
 ## Get your origin allowed
 
-A grant is bound to an origin. The gate's policy must list yours, and the service must allow it. On the hosted pilot, only the Saesame application and its example application are allowed, so to use your own origin you [deploy your own service](https://github.com/ometere123/sesame).
+A grant is bound to an origin. The gate's policy must list yours, and the service must allow it. On the hosted service, only the Saesame application and its example application are allowed, so to use your own origin you [deploy your own service](https://github.com/ometere123/sesame).
 
 ## Next
 

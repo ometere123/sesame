@@ -6,7 +6,7 @@ summary: Create a gate, admit members, publish, revoke and pause.
 ---
 The issuer console at [/issuer](/issuer) manages gates. It needs the administration token of the deployment, which is held in memory for the tab and never stored.
 
-> This deployment is a single-issuer pilot: one signing key, one administration token. Running your own issuer means deploying your own service. The contracts already separate gates by issuer address.
+> This is a single-issuer testnet deployment: one signing key, one administration token. Running your own issuer means deploying your own service. The contracts already separate gates by issuer address.
 
 ## Create a gate
 

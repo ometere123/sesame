@@ -32,7 +32,7 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 - BNB testnet only. No independent audit of the contracts or the service.
 - No third party has integrated the SDK yet; the separate consumer application is first-party, and its server accepts the visitor's own practice gate.
 - Groups are limited to 1,024 members.
-- Only the two published applications are allowed origins on the hosted pilot.
+- Only the two published applications are allowed origins on the hosted service.
 - One issuer key and one administration token per deployment; no roles or multi-tenancy.
 - The frontend host is trusted to serve the code you run.
 - Contract source is verified on Sourcify. Whether BscScan shows it on its own source tab has not been checked.

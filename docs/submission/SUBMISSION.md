@@ -93,23 +93,18 @@ A wallet gate and a signed credential with a status list are simpler and faster,
 - Known limitations: https://github.com/ometere123/sesame/blob/main/docs/LIMITATIONS.md
 - Reproduction steps: https://github.com/ometere123/sesame/blob/main/docs/EVIDENCE.md
 
-## Roadmap
+## Not built
 
-Nothing below is built.
-
-1. Independent security review of the contracts, the service and the transport boundary.
-2. An outside integrator, and interviews to test whether unlinkable membership is worth its delay to anyone.
-3. Workers Paid, then sharded relayer keys, so chain writes are not serialised through one account.
-4. Live journeys on physical phones and in other browsers.
-5. Issuer roles and several issuers per deployment; expiry per member.
-6. Mainnet only after 1, with a funding model for relayed gas.
+1. An independent security review of the contracts, the service and the transport boundary.
+2. Sharded relayer keys, so chain writes are not serialised through one account.
+3. Journeys on physical phones and in browsers other than Chromium.
+4. Issuer roles, several issuers per deployment, and expiry per member.
 
 ## Still needed from the owner
 
 - A narrated video following `DEMO_SCRIPT.md`. An unnarrated recording of Field Library on the live site, about two minutes, is kept with `e2e-library` run 51030432974.
 - Posting the introduction below, and adding its link.
 - A check of the deadline and time zone on the submission page.
-- A name and trademark check for "Saesame".
 
 ## Draft introduction post for X
 

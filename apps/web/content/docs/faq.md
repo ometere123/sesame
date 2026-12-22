@@ -30,4 +30,4 @@ No. It is a testnet release without an independent audit.
 
 ## Can I use it with my own gate?
 
-The hosted service is a single-issuer pilot. The source is MIT licensed and the contracts are multi-issuer, so you can deploy your own.
+The hosted service is a single-issuer testnet deployment. The source is MIT licensed and the contracts are multi-issuer, so you can deploy your own.

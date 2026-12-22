@@ -89,7 +89,6 @@ evidence/public     Machine-readable results with a SHA-256 manifest
 - [Deployment](docs/DEPLOY.md)
 - [Limitations](docs/LIMITATIONS.md)
 - [What was built](docs/CREATED_EVIDENCE.md)
-- [Commercial model](docs/COMMERCIAL.md)
 - [Acceptance reconciliation, criterion by criterion](docs/ACCEPTANCE.md)
 - [Status report: what is verified and what is not](REPORT.md)
 

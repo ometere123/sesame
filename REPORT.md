@@ -44,7 +44,7 @@ invitation enrolment and membership publication. Findings, tests and what is not
 
 - **Not submitted.** No narrated video and no introduction post. Unnarrated recordings from the live
   sites are kept with the `e2e-library` (run 51030432974) and `e2e-live` workflow runs.
-- **No outside user.** No third-party integration, pilot or interview. Commercial demand is unvalidated.
+- **One integrator, ours.** Field Library is written by the Saesame authors; no one else has integrated the SDK.
 - **No security audit.**
 - **Workers Free plan.** Some routes use more than its 10 ms of CPU. None of 300 measured requests
   failed, but sustained load could be stopped with error 1102. Workers Paid starts at US$5 a month.
