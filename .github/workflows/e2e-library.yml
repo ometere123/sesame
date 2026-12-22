@@ -1,0 +1,59 @@
+name: e2e-library
+
+# Drives the deployed Field Library over the real Nym mixnet, the public way in or a reviewer's.
+# No repository secrets. For the reviewer run, the runner makes its own single-use pass and
+# publishes only its SHA-256, as an artifact name; whoever holds the Cloudflare account registers
+# that hash, and the pass itself never leaves the runner.
+on:
+  workflow_dispatch:
+    inputs:
+      reviewer:
+        description: Come in with a reviewer pass (register the published hash while it waits)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Make a pass and take its hash
+        if: inputs.reviewer
+        run: |
+          node -e '
+            const { randomBytes, createHash } = require("node:crypto");
+            const { writeFileSync, appendFileSync } = require("node:fs");
+            const pass = randomBytes(32).toString("base64url");
+            console.log(`::add-mask::${pass}`);
+            writeFileSync(`${process.env.RUNNER_TEMP}/pass`, pass, { mode: 0o600 });
+            const hash = createHash("sha256").update(pass).digest("hex");
+            writeFileSync(`${process.env.RUNNER_TEMP}/pass-hash`, `${hash}\n`);
+            appendFileSync(process.env.GITHUB_ENV, `PASS_HASH=${hash}\nREVIEWER_PASS_FILE=${process.env.RUNNER_TEMP}/pass\n`);
+          '
+      - name: Publish the hash of the pass
+        if: inputs.reviewer
+        uses: actions/upload-artifact@v4
+        with:
+          name: pass-hash-${{ env.PASS_HASH }}
+          path: ${{ runner.temp }}/pass-hash
+          retention-days: 1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec tsx tests/e2e/consumer.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-library
+          path: |
+            evidence/public/e2e-consumer.json
+            evidence/public/e2e-reviewer.json
+            evidence/private/e2e
