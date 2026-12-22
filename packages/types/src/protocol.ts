@@ -114,3 +114,39 @@ export function redeemMessage(c: RedeemContext): bigint {
     )
   );
 }
+
+/** Proofs a contract checks for itself (SaesameGated). Fixed by the Solidity encodings. */
+const CONTRACT_SCOPE = tag('CONTRACT_SCOPE');
+const CONTRACT_MESSAGE = tag('CONTRACT_MESSAGE');
+
+export interface ContractActionContext {
+  chainId: number;
+  /** The contract that will check the proof. */
+  contract: Address;
+  gateId: Hex;
+  /** Names the action. One member acts once per context. */
+  context: Hex;
+}
+
+/** Stable for a member, contract, gate and context: the contract spends it once. */
+export function contractScope(c: ContractActionContext): bigint {
+  return BigInt(
+    keccak256(
+      encodeAbiParameters(
+        [{ type: 'bytes32' }, { type: 'bytes32' }, { type: 'uint256' }, { type: 'address' }, { type: 'bytes32' }, { type: 'bytes32' }],
+        [PROTOCOL, CONTRACT_SCOPE, BigInt(c.chainId), c.contract, c.gateId, c.context]
+      )
+    )
+  );
+}
+
+export function contractMessage(c: ContractActionContext & { epoch: number; root: bigint; payload: Hex }): bigint {
+  return BigInt(
+    keccak256(
+      encodeAbiParameters(
+        [{ type: 'bytes32' }, { type: 'bytes32' }, { type: 'uint256' }, { type: 'address' }, { type: 'bytes32' }, { type: 'bytes32' }, { type: 'uint64' }, { type: 'uint256' }, { type: 'bytes32' }],
+        [PROTOCOL, CONTRACT_MESSAGE, BigInt(c.chainId), c.contract, c.gateId, c.context, BigInt(c.epoch), c.root, c.payload]
+      )
+    )
+  );
+}

@@ -42,7 +42,7 @@ export async function startChain(port: number, extraArgs: string[] = []) {
   const registry = await deploy(gateRegistryAbi, gateRegistryBytecode);
   const actionGate = await deploy(actionGateAbi, actionGateBytecode, [registry, verifier]);
 
-  return { url, chain, publicClient, wallet, account, verifier, registry, actionGate, stop: () => process_.kill() };
+  return { url, chain, publicClient, wallet, account, verifier, registry, actionGate, deploy, stop: () => process_.kill() };
 }
 
 export type LocalChain = Awaited<ReturnType<typeof startChain>>;

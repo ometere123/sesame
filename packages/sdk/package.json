@@ -1,6 +1,6 @@
 {
   "name": "@saesame/sdk",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Saesame: prove eligibility to a gate without revealing which member you are, over the Nym mixnet.",
   "license": "MIT",
   "homepage": "https://saesame.vercel.app/developers",
@@ -20,6 +20,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./verify": {
+      "types": "./dist/verify.d.ts",
+      "default": "./dist/verify.js"
     }
   },
   "files": [

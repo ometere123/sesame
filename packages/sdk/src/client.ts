@@ -7,12 +7,14 @@ import { actionGateAbi, gateRegistryAbi } from '@saesame/contracts';
 import { TransportError, type PrivacyTransport } from '@saesame/nym-transport';
 import { ARTIFACT_SHA256, buildGroup, commitmentOf, proveMembership, verifySnapshot, ProofError } from '@saesame/proofs';
 import {
-  CHAIN_ID, documentHash, LOGIN_PROTOCOL, loginMessage, loginScope, policySchema, redeemMessage, redeemScope,
+  CHAIN_ID, contractMessage, contractScope, documentHash, LOGIN_PROTOCOL, loginMessage, loginScope, policySchema, redeemMessage, redeemScope,
   type ChallengeView, type GrantView, type Policy, type RedemptionView, type ResourceView
 } from '@saesame/types';
-import { createPublicClient, custom, keccak256, type Address, type Hex } from 'viem';
+import { createPublicClient, keccak256, type Address, type Hex, type PublicClient } from 'viem';
 import { SaesameError } from './errors.ts';
 import { apiCaller, step, type StepListener } from './http.ts';
+import { nymRpcTransport } from './nym-rpc.ts';
+import type { MembershipRequest, Presentation } from './verify.ts';
 
 /** The Semaphore circuit files. Their hashes are checked before use. */
 export interface ProofArtifactBytes {
@@ -78,6 +80,14 @@ export interface ServiceHealth {
   jobs: Array<{ name: string; last_success: number | null; runs: number }>;
 }
 
+/** A proof for a contract built on SaesameGated, in the shape of its MemberProof struct. */
+export interface ContractProof {
+  gateId: Hex;
+  epoch: number;
+  nullifier: string;
+  points: string[];
+}
+
 /** A verified, short-lived grant. */
 export interface Access {
   /** The gate this grant is for. */
@@ -130,25 +140,8 @@ export function createSaesameClient(config: ClientConfig) {
   const { transport, onStep } = config;
   const api = apiCaller(transport, config.apiUrl);
   const trusted = new Set(config.trustedIssuers.map((a) => a.toLowerCase()));
-  let rpcId = 0;
 
-  const rpc = createPublicClient({
-    transport: custom(
-      {
-        async request({ method, params }: { method: string; params?: unknown }) {
-          const response = await transport.privacyFetch(config.rpcUrl, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ jsonrpc: '2.0', id: ++rpcId, method, params: params ?? [] })
-          });
-          const reply = (await response.json()) as { result?: unknown; error?: { code: number; message: string; data?: unknown } };
-          if (reply.error) throw Object.assign(new Error(reply.error.message), reply.error);
-          return reply.result;
-        }
-      },
-      { retryCount: 0 }
-    )
-  });
+  const rpc = createPublicClient({ transport: nymRpcTransport(transport, config.rpcUrl) });
 
   let chainChecked = false;
   async function chainRead<T>(label: string, work: () => Promise<T>): Promise<T> {
@@ -264,6 +257,40 @@ export function createSaesameClient(config: ClientConfig) {
       api.call<GrantView>('/v1/verify', { body: { gateId: input.gateId, challengeId: issued.challengeId, nonce: issued.nonce, holderNonce, audience: config.audience, proof } })
     );
     return { gateId: input.gateId, capability: grant.capability, expiresAt: grant.expiresAt, resources: grant.resources };
+  }
+
+  /**
+   * Proves membership to an application that checks it itself with `@saesame/sdk/verify`; the
+   * service is not asked. Pass the request that application issued. Without one, the client makes
+   * its own, valid for two minutes, which only a verifier that accepts that will take.
+   */
+  async function presentMembership(input: { gateId: Hex; secret: Uint8Array; request?: MembershipRequest; onProving?: () => void }): Promise<Presentation> {
+    const request = input.request ?? { gateId: input.gateId, challengeId: randomHex(32), nonce: randomHex(32), audience: config.audience, expiresAt: Math.floor(Date.now() / 1000) + 120 };
+    // A request for another origin would let one application collect proofs that pass at another.
+    if (request.gateId !== input.gateId || request.audience !== config.audience) throw new SaesameError('FORBIDDEN', 'The request is for another application or gate.');
+    if (request.expiresAt <= Math.floor(Date.now() / 1000)) throw new SaesameError('INVALID_CHALLENGE');
+    const gate = await readGate(input.gateId);
+    if (gate.paused) throw new SaesameError('GATE_PAUSED');
+    const { group } = await readGroup(gate);
+    const holderNonce = randomHex(32);
+    const context = { holderNonce, chainId: CHAIN_ID, registry: config.contracts.registry, gateId: input.gateId, epoch: gate.epoch, root: gate.root, challengeId: request.challengeId, nonce: request.nonce, audience: request.audience, expiresAt: request.expiresAt };
+    input.onProving?.();
+    const proof = await prove(input.secret, group, loginScope(context), loginMessage(context));
+    return { ...request, epoch: gate.epoch, holderNonce, nullifier: proof.nullifier, points: [...proof.points] };
+  }
+
+  /**
+   * Proves membership to a contract built on SaesameGated. `context` names the action and
+   * `payload` is what you are choosing: whoever sends the transaction can change neither.
+   */
+  async function presentToContract(input: { gateId: Hex; secret: Uint8Array; contract: Address; context: Hex; payload: Hex; onProving?: () => void }): Promise<ContractProof> {
+    const gate = await readGate(input.gateId);
+    if (gate.paused) throw new SaesameError('GATE_PAUSED');
+    const { group } = await readGroup(gate);
+    const at = { chainId: CHAIN_ID, contract: input.contract, gateId: input.gateId, context: input.context };
+    input.onProving?.();
+    const proof = await prove(input.secret, group, contractScope(at), contractMessage({ ...at, epoch: gate.epoch, root: gate.root, payload: input.payload }));
+    return { gateId: input.gateId, epoch: gate.epoch, nullifier: proof.nullifier, points: [...proof.points] };
   }
 
   /** Returns plain text. Render it as text, never as markup. */
@@ -394,6 +421,10 @@ export function createSaesameClient(config: ClientConfig) {
     readGroup,
     readAction,
     proveAccess,
+    presentMembership,
+    presentToContract,
+    /** A viem public client whose every request goes through the tunnel. */
+    chain: rpc as PublicClient,
     fetchResource,
     prepareClaim,
     submitClaim,
