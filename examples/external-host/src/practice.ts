@@ -3,7 +3,7 @@
  * application, the service can also create a throwaway gate containing the visitor and nineteen
  * fictional members. These three calls are that facility, sent through the same strict transport.
  */
-import type { PrivacyTransport } from '@saesame/sdk';
+import { withAdmission, type PrivacyTransport } from '@saesame/sdk';
 import { API } from './config.js';
 
 export interface PracticeSession {
@@ -17,7 +17,6 @@ export type PracticeStage = 'creating' | 'ready' | 'revoking' | 'revoked' | 'fai
 
 /** Repeats a request with proof of work when the service is busy or asks for it. */
 async function call<T>(transport: PrivacyTransport, path: string, init: { token?: string; body?: unknown } = {}): Promise<T> {
-  const { withAdmission } = await import('@saesame/sdk');
   return withAdmission((work) => once<T>(transport, path, work ? { ...init, body: { ...(init.body as object), work } } : init));
 }
 

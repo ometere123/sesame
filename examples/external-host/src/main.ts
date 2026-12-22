@@ -64,6 +64,8 @@ interface Membership {
 }
 
 const STORE = 'field-library.practice.v1';
+/** The secret and token of a practice membership being created. */
+const PENDING = `${STORE}.pending`;
 const hex = (bytes: Uint8Array) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 const unhex = (value: string) => Uint8Array.from(value.match(/../g) ?? [], (b) => parseInt(b, 16));
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -221,12 +223,17 @@ $('connect').addEventListener('click', () =>
 $('join').addEventListener('click', () =>
   void run('membership', 'Creating your membership…', async () => {
     if (!membership) {
-      const secret = newHolderSecret();
-      const token = hex(crypto.getRandomValues(new Uint8Array(32)));
+      // Kept until the service answers: a repeated request with the same values returns the same gate.
+      const pending = window.sessionStorage.getItem(PENDING);
+      const made = pending ? (JSON.parse(pending) as { secret: string; token: string }) : { secret: hex(newHolderSecret()), token: hex(crypto.getRandomValues(new Uint8Array(32))) };
+      window.sessionStorage.setItem(PENDING, JSON.stringify(made));
+      const secret = unhex(made.secret);
+      const token = made.token;
       const tokenHash = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))));
       const session = await startPractice(transport, commitmentOf(secret).toString(), tokenHash);
       membership = { secret, gateId: session.gateId, practice: { ...session, token } };
       remember();
+      window.sessionStorage.removeItem(PENDING);
     }
     await waitFor('ready', 'membership', 'Waiting for BNB testnet to finalize your gate');
     membership.ready = true;
