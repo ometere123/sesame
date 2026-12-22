@@ -46,6 +46,7 @@ const client = createSaesameClient({
   loadArtifacts: async () => ({ wasm: await file('/semaphore-10.wasm'), zkey: await file('/semaphore-10.zkey') })
 });
 
+client.prepare(); // when the page loads: asking your host for the circuit later would time the proof
 await client.connect(); // builds the Nym tunnel
 const secret = await openCredential(backupFileText, passphrase);
 const access = await client.proveAccess({ gateId, secret });
@@ -60,6 +61,7 @@ async function file(path: string) {
 
 | Call | Does |
 | --- | --- |
+| `prepare()` | Fetches and checks the circuit files ahead of any proof |
 | `connect()` / `disconnect()` | Opens or closes the Nym tunnel |
 | `readGate(gateId)` / `getPolicy(gateId)` | Root and hashes from the chain; policy checked against them |
 | `proveAccess({ gateId, secret })` | Local membership proof with fresh randomness of your own, exchanged for a five-minute grant |
@@ -68,6 +70,9 @@ async function file(path: string) {
 | `prepareClaim(...)` / `submitClaim(claim)` | The same in two steps, so the claim can be saved first |
 | `getRedemptionStatus(claim)` / `isTicketOnChain(claim)` | Status, and independent confirmation |
 | `enroll({ invite, secret })` | Joins a group with an invitation |
+| `presentMembership(...)` | A proof your own server checks with `@saesame/sdk/verify` |
+| `presentToContract(...)` | A proof for a contract built on `SaesameGated` |
+| `nymRpcTransport(transport, rpcUrl)` | A viem transport through the mixnet, with `client.chain` ready made |
 | `sealCredential(secret, passphrase)` / `openCredential` | Encrypted credential backup |
 | `sealRecord(secret, value)` / `openRecord` | Encrypts claims and ticket secrets kept between visits |
 | `client.status` | `idle`, `connecting`, `ready`, `degraded`, `failed` or `closed` |
@@ -76,6 +81,25 @@ A `closed` tunnel cannot be rebuilt in the same page: reload to get another gate
 
 Errors are `SaesameError` or `TransportError`, each with a stable `code`. Every failure means nothing
 was granted. There is no fallback to a direct request.
+
+## Verify without the service
+
+```ts
+import { createSaesameVerifier } from '@saesame/sdk/verify';
+
+const verifier = createSaesameVerifier({
+  rpcUrl: RPC,
+  contracts: { registry: '0x74055543c6feb299eec7a2c9e730eddf72d7eba8', verifier: '0x00e1e9621b390e9c72262f83546c021af9eb525d' },
+  audience: 'https://your-app.example',
+  trustedIssuers: [ISSUER]
+});
+const request = verifier.createRequest(gateId); // send to the member, keep a copy
+// in the member's browser: await client.presentMembership({ gateId, secret, request })
+await verifier.verify(presentation, { request }); // throws unless a current member made it
+```
+
+For contracts, inherit `@saesame/sdk/solidity/SaesameGated.sol` and prove with `presentToContract`.
+Both check the current root on BNB testnet; neither asks the gate service.
 
 ## Content Security Policy
 

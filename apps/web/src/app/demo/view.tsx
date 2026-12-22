@@ -91,7 +91,8 @@ function load(): Saved | null {
 }
 
 export function Demo() {
-  const { status, tunnelUp, connect, connectError, connectMs, disconnect, withClient, protectedCall, trace } = useRuntime();
+  const { status, tunnelUp, connect, connectError, connectMs, disconnect, withClient, protectedCall, trace, prepare } = useRuntime();
+  useEffect(prepare, [prepare]);
   const [saved, setSaved] = useState<Saved | null>(null);
   const [results, setResults] = useState<Partial<Record<StepId, Result>>>({});
   const [running, setRunning] = useState<{ id: StepId; since: number; note: string } | null>(null);

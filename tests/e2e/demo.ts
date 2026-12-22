@@ -37,7 +37,15 @@ const report = {
   session: null as unknown,
   /** Tunnels built before one carried traffic. A visitor reloads; so does this. */
   tunnelAttempts: 1,
-  wire: { responsesFromProtectedOrigins: 0, websockets: [] as string[], pageErrors: [] as string[] }
+  wire: {
+    responsesFromProtectedOrigins: 0,
+    websockets: [] as string[],
+    pageErrors: [] as string[],
+    /** The circuit files must be asked for as the page opens, never while a member acts. */
+    circuitRequestsDuringSteps: 0,
+    /** Paths the site's host was asked for between the first step and the last. */
+    siteRequestsDuringSteps: [] as string[]
+  }
 };
 
 const browser = await chromium.launch();
@@ -51,6 +59,13 @@ const page = await context.newPage();
 context.on('response', (r) => {
   if (PROTECTED.includes(new URL(r.url()).origin)) report.wire.responsesFromProtectedOrigins += 1;
 });
+let stepping = false;
+context.on('request', (r) => {
+  const url = new URL(r.url());
+  if (!stepping || url.origin !== new URL(base).origin) return;
+  if (url.pathname.startsWith('/artifacts/')) report.wire.circuitRequestsDuringSteps += 1;
+  report.wire.siteRequestsDuringSteps.push(url.pathname);
+});
 page.on('websocket', (w) => {
   const origin = new URL(w.url()).origin;
   if (!report.wire.websockets.includes(origin)) report.wire.websockets.push(origin);
@@ -60,6 +75,7 @@ page.on('pageerror', (e) => report.wire.pageErrors.push(e.message.slice(0, 300))
 try {
   await page.goto(`${base}/demo`, { waitUntil: 'networkidle' });
   const runAll = () => page.getByRole('button', { name: 'Run every step for me' }).click({ timeout: 60_000 });
+  stepping = true;
   if (AUTO) await runAll();
   for (const id of STEPS) {
     const row = page.locator(`#step-${id}`);
@@ -82,11 +98,13 @@ try {
     if (state !== 'ok') throw new Error(`${id}: ${text}`);
     if (RECORD) await page.waitForTimeout(3_500);
   }
+  stepping = false;
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download report' }).click();
   report.session = JSON.parse(readFileSync(await (await download).path(), 'utf8'));
   await page.screenshot({ path: `${SHOTS}/${name}-final.png`, fullPage: true });
-  report.status = report.wire.responsesFromProtectedOrigins === 0 && report.wire.pageErrors.length === 0 ? 'passed' : 'failed';
+  const { responsesFromProtectedOrigins, circuitRequestsDuringSteps, pageErrors } = report.wire;
+  report.status = responsesFromProtectedOrigins === 0 && circuitRequestsDuringSteps === 0 && pageErrors.length === 0 ? 'passed' : 'failed';
 } catch (error) {
   report.error = String((error as Error).message).slice(0, 600);
   await page.screenshot({ path: `${SHOTS}/${name}-failed.png`, fullPage: true }).catch(() => {});

@@ -405,12 +405,29 @@ export function createSaesameClient(config: ClientConfig) {
     return submitClaim(claim);
   }
 
+  /**
+   * Fetches and checks the circuit files before they are needed. Call it when the page loads. They
+   * come from your own host, not through the tunnel: fetched at the moment of proving, the request
+   * would tell that host when, and from which address, a proof was about to be made.
+   */
+  const prepare = async (): Promise<void> => {
+    await loadCircuit();
+  };
+
   return {
     getPolicy,
     claimTicket,
+    prepare,
     getServiceHealth,
-    /** Builds the Nym tunnel. Every other call fails until this resolves. */
-    connect: () => transport.connect(),
+    /**
+     * Builds the Nym tunnel. Every other call fails until this resolves. It also starts `prepare`
+     * if the application has not, so the circuit files are never first asked for while proving.
+     */
+    connect: () => {
+      // A failure here is reported by the proof that needs the files, which tries again.
+      loadCircuit().catch(() => {});
+      return transport.connect();
+    },
     /** Closes the tunnel for good. */
     disconnect: () => transport.disconnect(),
     /** Tunnel state: idle, connecting, ready, failed or closed. */

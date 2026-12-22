@@ -13,7 +13,9 @@ const THREATS = [
   ['The relayer alters a redemption', 'The proof binds ticket commitment, action, gate and chain.', 'The relayer can delay or refuse to submit.'],
   ['The verifier censors or lies about verification', 'Redemptions are checked by the contract; you can confirm your ticket from chain state.', 'Login is enforced by the service and is not recorded on chain.'],
   ['The frontend host serves altered code', 'Source is public and the circuit hashes are pinned in the SDK.', 'You trust the host for the page you load. This is the largest remaining assumption.'],
-  ['The device is lost or compromised', 'The secret is encrypted at rest with your passphrase.', 'Redemption receipts are stored unencrypted. A compromised browser defeats all of it.']
+  ['The site’s host and the service compare notes on timing', 'The circuit files are asked for as a page opens, not when a proof is made, and nothing else a member does asks the site for anything that names a gate or action.', 'The host knows who opened the site and when. A member who acts seconds later, at a quiet hour, stands out.'],
+  ['The service ties a login to a claim', 'Every login has a new nullifier and no account or cookie exists.', 'Actions in one visit share a mixnet exit and happen close together. Reload between them to separate them.'],
+  ['The device is lost or compromised', 'The secret and the redemption receipts are encrypted under your passphrase.', 'While unlocked, code running in the page can read them. A compromised browser defeats all of it.']
 ] as const;
 
 export default function ThreatModel() {

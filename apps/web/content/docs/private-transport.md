@@ -27,12 +27,23 @@ Holder requests that could reveal who is interested in a gate go through the [Ny
 
 | Connection | What it reveals |
 | --- | --- |
-| Loading this website and its circuit files (Vercel) | Your IP address and which page you opened. Gate identifiers stay after the `#` and are not sent. |
+| Loading this website and its circuit files (Vercel) | Your IP address and which page you opened. Gate identifiers stay after the `#` and are not sent. The circuit files are asked for as the page opens, not when you prove, so the request does not mark that moment. |
 | Nym topology lookup (Nym validator) | Your IP address, and that you are about to use Nym |
 | The connection to your Nym entry gateway | Your IP address, to that gateway and your network provider |
 | Block explorer links you open | Your IP address and what you looked up |
 
 A global observer able to watch both ends of the mixnet is out of scope.
+
+## The relayer's transactions
+
+The service's relayer also reaches the chain through Nym. The Cloudflare Worker cannot open a mixnet tunnel, so it hands each call to a small relay that does: simulate, estimate, broadcast, receipt and finality. If the relay or the tunnel is down, the operation waits; it is never sent another way. The relay accepts only this relayer's calls to these contracts, and each redemption status says which route was used.
+
+What this does and does not hide:
+
+- The chain node does not see the service's server address. The relayer's chain address is public in any case.
+- The request from the Worker to the relay is ordinary HTTPS, so the relay's host sees the calls and signed transactions, which are public once sent.
+- The Worker's own reads used to decide access go directly to the node. No member's address is part of them.
+- A dishonest relay could misreport an operation's progress. It cannot grant access, and you can confirm a ticket from the chain yourself.
 
 ## Checking a new tunnel
 

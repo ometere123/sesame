@@ -14,6 +14,10 @@ Saesame reduces what is revealed. It does not make you invisible.
 
 If you enrol and log in immediately, or are the only member active at an hour, timing narrows the set. Redemption times are public on chain.
 
+## One visit, one exit
+
+One tunnel serves a whole visit, so your login, your reading and a claim made in the same visit reach the service from the same mixnet exit, close together. The service can tell they came from one visit, and the claim's nullifier is public on chain. It still does not learn which member or which address that visit was. Reload between actions if they should not be tied to each other.
+
 ## The issuer
 
 The issuer knows who received each invitation and therefore which commitment is yours. A proof does not tell them which commitment acted, but an issuer who publishes a tiny or per-person group can find out. An issuer can also admit the same person twice, or refuse someone.

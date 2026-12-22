@@ -4,6 +4,14 @@ group: Help
 order: 43
 summary: What changed in each release.
 ---
+## 0.4.0 — testnet
+
+- The circuit files are fetched when a page opens (`client.prepare()`), not while proving. Before, the request to the site's host marked the moment a member was about to prove.
+- Verify without the service: `@saesame/sdk/verify` for servers, and `SaesameGated` for contracts, with a deployed example.
+- `nymRpcTransport` puts any viem client on the mixnet.
+- The relayer's chain calls now go through Nym, and a redemption status says which route was used.
+- A member can keep their library card on their device, and demo sessions last seven days.
+
 ## 0.3.0 — testnet, security release
 
 - Login proofs include randomness chosen by your browser. Before, a service that repeated a challenge could link two logins of one member. Older clients are refused.

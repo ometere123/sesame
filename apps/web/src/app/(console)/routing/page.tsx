@@ -9,7 +9,7 @@ const range = (values: number[]) => `${(Math.min(...values) / 1000).toFixed(2)}â
 
 const UNPROTECTED = [
   ['This website: HTML, scripts, fonts', 'Vercel', 'Your IP address and which page you opened. Gate identifiers stay after the # and are not sent.'],
-  ['Proving circuit files', 'Vercel', 'That someone loaded the circuit. It is identical for everyone.'],
+  ['Proving circuit files', 'Vercel', 'That a page able to prove was opened. They are identical for everyone and asked for as the page opens, not when you prove.'],
   ['Nym topology lookup', 'Nym validator', 'Your IP address, and that you are about to use Nym.'],
   ['Entry gateway connection', 'A Nym gateway', 'Your IP address and traffic volume, not the destination.'],
   ['Block explorer links', 'BscScan', 'An ordinary visit, if you choose to open one.'],

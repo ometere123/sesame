@@ -2251,6 +2251,11 @@
           "doc": "Prepares and submits one redemption. `onPrepared` must persist the claim: it holds the ticket secret, and submitting the same claim again is the only safe retry."
         },
         {
+          "name": "prepare",
+          "signature": "(): Promise<void>",
+          "doc": "Fetches and checks the circuit files before they are needed. Call it when the page loads. They come from your own host, not through the tunnel: fetched at the moment of proving, the request would tell that host when, and from which address, a proof was about to be made."
+        },
+        {
           "name": "getServiceHealth",
           "signature": "(): Promise<ServiceHealth>",
           "doc": "Public service status, fetched through the same tunnel. Informational only, never an authority."
@@ -2258,7 +2263,7 @@
         {
           "name": "connect",
           "signature": "(): Promise<void>",
-          "doc": "Builds the Nym tunnel. Every other call fails until this resolves."
+          "doc": "Builds the Nym tunnel. Every other call fails until this resolves. It also starts `prepare` if the application has not, so the circuit files are never first asked for while proving."
         },
         {
           "name": "disconnect",
@@ -3056,6 +3061,11 @@
           "doc": "Prepares and submits one redemption. `onPrepared` must persist the claim: it holds the ticket secret, and submitting the same claim again is the only safe retry."
         },
         {
+          "name": "prepare",
+          "signature": "(): Promise<void>",
+          "doc": "Fetches and checks the circuit files before they are needed. Call it when the page loads. They come from your own host, not through the tunnel: fetched at the moment of proving, the request would tell that host when, and from which address, a proof was about to be made."
+        },
+        {
           "name": "getServiceHealth",
           "signature": "(): Promise<ServiceHealth>",
           "doc": "Public service status, fetched through the same tunnel. Informational only, never an authority."
@@ -3063,7 +3073,7 @@
         {
           "name": "connect",
           "signature": "(): Promise<void>",
-          "doc": "Builds the Nym tunnel. Every other call fails until this resolves."
+          "doc": "Builds the Nym tunnel. Every other call fails until this resolves. It also starts `prepare` if the application has not, so the circuit files are never first asked for while proving."
         },
         {
           "name": "disconnect",

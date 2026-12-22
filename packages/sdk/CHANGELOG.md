@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0
+
+- `client.prepare()` fetches and checks the circuit files ahead of time, and `connect()` starts it. Before,
+  they were first asked for while proving, so the host of your application could time a member's proof.
+  Call `prepare()` when a page that can prove loads.
+- `@saesame/sdk/verify`: `createSaesameVerifier` checks a `client.presentMembership` proof against BNB
+  testnet without calling the gate service.
+- `client.presentToContract` and `@saesame/sdk/solidity/SaesameGated.sol`: let members act once each on
+  your own contract.
+- `nymRpcTransport`: a viem transport over the strict Nym transport, with no fallback. `client.chain` is
+  a viem public client that uses it.
+- The circuit files and Solidity sources are exported as `./artifacts/*` and `./solidity/*`.
+- Nothing is removed. Upgrading needs no code change.
+
 ## 0.3.0 (security release)
 
 **Versions 0.2.1 and earlier let a service link a member's logins. Upgrade.** The login scope was built

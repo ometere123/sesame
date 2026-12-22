@@ -150,6 +150,23 @@ describe('SDK over a single transport', () => {
     expect(sent[1]!.proof.nullifier).not.toBe(sent[0]!.proof.nullifier);
   });
 
+  it('asks its own host for the circuit before any proof, never while proving', async () => {
+    let asked = 0;
+    const load = async () => (asked++, artifacts);
+    const early = newClient({ loadArtifacts: load });
+    await early.prepare();
+    expect(asked).toBe(1);
+    await early.connect();
+    await early.proveAccess({ gateId, secret: members[0]! });
+    expect(asked).toBe(1);
+    // An application that never calls prepare still asks at connection, not at the proof.
+    const late = newClient({ loadArtifacts: load });
+    await late.connect();
+    expect(asked).toBe(2);
+    await late.proveAccess({ gateId, secret: members[0]! });
+    expect(asked).toBe(2);
+  });
+
   it('refuses an issuer it was not told to trust, and a tampered circuit', async () => {
     const stranger = newClient({ trustedIssuers: [`0x${'22'.repeat(20)}`] });
     await stranger.connect();

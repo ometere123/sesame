@@ -185,6 +185,16 @@ function useRuntimeValue() {
     setStatus('closed');
   }, []);
 
+  /**
+   * Fetches the circuit files as a page that can prove opens, so that asking the site for them does
+   * not say when a member proves.
+   */
+  const prepare = useCallback(() => {
+    void load()
+      .then(({ client }) => client.prepare())
+      .catch(() => {});
+  }, [load]);
+
   /** Runs one protected operation and keeps the shown tunnel state truthful afterwards. */
   const withClient = useCallback(
     async <T,>(work: (client: SaesameClient) => Promise<T>): Promise<T> => {
@@ -296,7 +306,7 @@ function useRuntimeValue() {
 
   return {
     status, tunnelUp: status === 'ready' || status === 'degraded', connectingSince, connectMs, connectError, connect, disconnect, reconnect, reconnecting, checking,
-    withClient, withIssuer, protectedCall,
+    withClient, withIssuer, protectedCall, prepare,
     trace, clearTrace: () => setTrace([]),
     hydrated, secret, sealed, credential,
     access, setAccess,

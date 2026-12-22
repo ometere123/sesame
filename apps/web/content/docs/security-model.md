@@ -11,6 +11,7 @@ summary: Trust assumptions and the invariants the system enforces.
 | Issuer | Deciding eligibility honestly | Learning which member acted |
 | Gate service | Availability, and enforcing login access | The root, the policy, or your identity |
 | Relayer | Submitting in reasonable time | Changing what you redeem |
+| Mixnet relay | Carrying the relayer's chain calls | Deciding access, or changing a signed transaction |
 | BNB testnet validators | Finality and contract execution | Privacy: chain data is public |
 | The web host | Serving the published application code | Protected data |
 

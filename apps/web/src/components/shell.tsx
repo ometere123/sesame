@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
+import { useRuntime } from '@/lib/runtime';
 import { Brand } from './brand';
 import { ConnectionControl, TraceDrawer } from './connection';
 import { ThemeToggle } from './theme';
@@ -17,6 +18,8 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
+  const { prepare } = useRuntime();
+  useEffect(prepare, [prepare]);
   return (
     <div className="console">
       {open && <div className="scrim" onClick={() => setOpen(false)} aria-hidden="true" />}
