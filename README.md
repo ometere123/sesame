@@ -77,6 +77,7 @@ evidence/public     Machine-readable results with a SHA-256 manifest
 - [Limitations](docs/LIMITATIONS.md)
 - [What was built](docs/CREATED_EVIDENCE.md)
 - [Commercial model](docs/COMMERCIAL.md)
+- [Status report: what is verified and what is not](REPORT.md)
 
 ## License
 

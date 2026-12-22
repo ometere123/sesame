@@ -2,102 +2,101 @@
   "kind": "saesame.e2e.live",
   "base": "https://saesame.vercel.app",
   "runner": "github-actions",
-  "commit": "cbe70fc330f4bb2da677ea9aa8bf373a6e35d78b",
-  "runUrl": "https://github.com/ometere123/sesame/actions/runs/50948999419",
+  "commit": "a500c2bcd492a11c4fee2a48e85d853405bda0db",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/50951770975",
   "gateId": "0x42fa56057ff37324220663b989a683ac67d5a6ecaf2e507a2047285b436ae634",
   "expectRevoked": false,
-  "startedAt": "2026-12-22T01:55:46.650Z",
-  "finishedAt": "2026-12-22T01:57:20.188Z",
+  "startedAt": "2026-12-22T02:13:24.041Z",
+  "finishedAt": "2026-12-22T02:14:46.690Z",
   "status": "passed",
   "error": null,
   "steps": [
     {
       "name": "open verify page",
       "ok": true,
-      "ms": 1320
+      "ms": 1547
     },
     {
       "name": "build nym tunnel",
       "ok": true,
-      "ms": 6956
+      "ms": 16434
     },
     {
       "name": "read gate from chain and service",
       "ok": true,
-      "ms": 18383
+      "ms": 12853
     },
     {
       "name": "prove membership with demo member",
       "ok": true,
-      "ms": 7889
+      "ms": 7368
     },
     {
       "name": "fetch protected content",
       "ok": true,
-      "ms": 2142
+      "ms": 1630
     },
     {
       "name": "redeem a one-use ticket",
       "ok": true,
-      "ms": 32081,
-      "detail": "confirmed https://testnet.bscscan.com/tx/0x009ce8fe9131224a8c76c44b55d33af671c2eea19bfa7153cde50dbe225dc557"
+      "ms": 21517,
+      "detail": "confirmed https://testnet.bscscan.com/tx/0x8cb3026ae25ee38601c1e4215a13a558bbe8e9b085ada1262fb9e914475c9d8c"
     },
     {
       "name": "second redemption is refused",
       "ok": true,
-      "ms": 9855
+      "ms": 8335
     },
     {
       "name": "revocable member still has access",
       "ok": true,
-      "ms": 11549
+      "ms": 11069
     },
     {
       "name": "live routing check",
       "ok": true,
-      "ms": 1030
+      "ms": 1013
     }
   ],
   "trace": [
-    "F1 Read gate root from BNB testnet 12.46s",
-    "F2 Fetch gate policy 5.70s",
-    "F1 Read gate root from BNB testnet 1.47s",
-    "F2 Fetch gate policy 1.01s",
-    "F2 Request a one-time challenge 1.02s",
-    "F3 Download the whole group snapshot 0.88s",
-    "F4 Verify the proof 2.03s",
-    "F5 Fetch protected content 1.36s",
-    "F1 Read gate root from BNB testnet 1.53s",
-    "F2 Fetch gate policy 1.10s",
-    "F1 Read action state from BNB testnet 0.72s",
+    "F1 Read gate root from BNB testnet 11.90s",
+    "F2 Fetch gate policy 0.64s",
     "F1 Read gate root from BNB testnet 1.65s",
-    "F2 Fetch gate policy 1.05s",
-    "F1 Read action state from BNB testnet 0.73s",
-    "F3 Download the whole group snapshot 0.86s",
-    "F6 Submit the redemption 2.48s",
-    "F6 Check redemption status 0.62s",
-    "F6 Check redemption status 0.59s",
-    "F1 Confirm the ticket on BNB testnet 0.50s",
-    "F1 Read action state from BNB testnet 0.73s",
-    "F1 Read gate root from BNB testnet 3.98s",
-    "F2 Fetch gate policy 1.13s",
-    "F1 Read action state from BNB testnet 0.92s",
-    "F3 Download the whole group snapshot 1.05s",
-    "F6 Submit the redemption NULLIFIER_USED 1.73s",
-    "F1 Read gate root from BNB testnet 1.60s",
-    "F2 Fetch gate policy 0.99s",
-    "F1 Read gate root from BNB testnet 1.58s",
-    "F2 Fetch gate policy 1.27s",
-    "F2 Request a one-time challenge 0.98s",
-    "F3 Download the whole group snapshot 1.09s",
-    "F4 Verify the proof 1.66s",
-    "F2 Read service health 0.59s"
+    "F2 Fetch gate policy 0.84s",
+    "F2 Request a one-time challenge 0.87s",
+    "F3 Download the whole group snapshot 0.85s",
+    "F4 Verify the proof 1.96s",
+    "F5 Fetch protected content 1.05s",
+    "F1 Read gate root from BNB testnet 1.35s",
+    "F2 Fetch gate policy 0.67s",
+    "F1 Read action state from BNB testnet 0.72s",
+    "F1 Read gate root from BNB testnet 1.23s",
+    "F2 Fetch gate policy 0.86s",
+    "F1 Read action state from BNB testnet 0.72s",
+    "F3 Download the whole group snapshot 1.01s",
+    "F6 Submit the redemption 1.84s",
+    "F6 Check redemption status 0.79s",
+    "F1 Confirm the ticket on BNB testnet 0.52s",
+    "F1 Read action state from BNB testnet 0.86s",
+    "F1 Read gate root from BNB testnet 3.56s",
+    "F2 Fetch gate policy 0.80s",
+    "F1 Read action state from BNB testnet 0.62s",
+    "F3 Download the whole group snapshot 0.93s",
+    "F6 Submit the redemption NULLIFIER_USED 1.64s",
+    "F1 Read gate root from BNB testnet 1.83s",
+    "F2 Fetch gate policy 0.83s",
+    "F1 Read gate root from BNB testnet 1.61s",
+    "F2 Fetch gate policy 0.84s",
+    "F2 Request a one-time challenge 1.00s",
+    "F3 Download the whole group snapshot 1.03s",
+    "F4 Verify the proof 1.69s",
+    "F2 Read service health 0.58s"
   ],
   "wire": {
     "responsesFromProtectedOrigins": 0,
     "refusedDirectAttempts": [],
     "websockets": [
-      "wss://bobcat.jeffrichards.io:9001"
+      "wss://exit-node.finland-10.nym.cat:9001"
     ],
     "pageErrors": [],
     "cspViolations": [
