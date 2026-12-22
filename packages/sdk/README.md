@@ -1,0 +1,86 @@
+# @saesame/sdk
+
+Private, recurring access for web applications: a holder proves membership of an issuer-approved
+group with a zero-knowledge proof made in the browser, and every protected request goes through the
+[Nym](https://nym.com) mixnet or is not made at all. Membership roots and one-use redemptions live on
+**BNB Smart Chain testnet (chain 97)**.
+
+> Testnet release. Not independently audited. Do not use it to protect anything of value.
+
+## Install
+
+```bash
+npm install @saesame/sdk
+```
+
+It runs in a browser: the transport uses WebAssembly and a worker.
+
+## Host the circuit files
+
+Copy `node_modules/@saesame/sdk/artifacts/semaphore-10.{wasm,zkey}` to your static hosting. Their
+SHA-256 hashes are pinned in the package and checked before use.
+
+## Use
+
+```ts
+import { createPrivacyTransport, createSaesameClient, openCredential } from '@saesame/sdk';
+
+const API = 'https://saesame-api.delealufejoel.workers.dev';
+const RPC = 'https://bsc-testnet-rpc.publicnode.com';
+
+const client = createSaesameClient({
+  transport: createPrivacyTransport({ allowedOrigins: [API, RPC] }),
+  apiUrl: API,
+  rpcUrl: RPC,
+  contracts: {
+    registry: '0x74055543c6feb299eec7a2c9e730eddf72d7eba8',
+    actionGate: '0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1'
+  },
+  audience: location.origin, // must be listed in the gate policy
+  trustedIssuers: ['0xC27F0982e0F170412BCE0884D08012bf6b5a05F0'],
+  loadArtifacts: async () => ({ wasm: await file('/semaphore-10.wasm'), zkey: await file('/semaphore-10.zkey') })
+});
+
+await client.connect(); // builds the Nym tunnel
+const secret = await openCredential(backupFileText, passphrase);
+const access = await client.proveAccess({ gateId, secret });
+const page = await client.fetchResource(access, access.resources[0].id); // plain text
+
+async function file(path: string) {
+  return new Uint8Array(await (await fetch(path)).arrayBuffer()); // your own public static file
+}
+```
+
+## API
+
+| Call | Does |
+| --- | --- |
+| `connect()` / `disconnect()` | Opens or closes the Nym tunnel |
+| `readGate(gateId)` / `getPolicy(gateId)` | Root and hashes from the chain; policy checked against them |
+| `proveAccess({ gateId, secret })` | Local membership proof, exchanged for a five-minute grant |
+| `fetchResource(access, id)` | Reads protected content |
+| `claimTicket({ gateId, actionId, secret, onPrepared })` | One-use redemption through the relayer |
+| `getRedemptionStatus(claim)` / `isTicketOnChain(claim)` | Status, and independent confirmation |
+| `enroll({ invite, secret })` | Joins a group with an invitation |
+
+Errors are `SaesameError` or `TransportError`, each with a stable `code`. Every failure means nothing
+was granted. There is no fallback to a direct request.
+
+## Content Security Policy
+
+Leave your service and RPC out of `connect-src`, so the browser refuses a direct request even if code
+tries one:
+
+```
+connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss:;
+worker-src 'self' blob:;
+script-src 'self' 'wasm-unsafe-eval';
+```
+
+## What is not protected
+
+Loading your site and these files, the Nym topology lookup and the connection to the Nym entry
+gateway reveal the user's IP address to those parties. Small groups and timing can narrow who acted.
+
+Full documentation: <https://saesame.vercel.app/developers> · Source:
+<https://github.com/ometere123/sesame> · MIT licence.

@@ -1,0 +1,18 @@
+{
+  "name": "saesame-consumer-example",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node copy-artifacts.mjs && vite",
+    "build": "node copy-artifacts.mjs && tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@saesame/sdk": "0.1.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "8.4.5"
+  }
+}

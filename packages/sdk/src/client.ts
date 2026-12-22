@@ -355,7 +355,28 @@ export function createSaesameClient(config: ClientConfig) {
   /** Public service status, fetched through the same tunnel. Informational only, never an authority. */
   const getServiceHealth = () => step(onStep, 'F2', 'Read service health', () => api.call<ServiceHealth>('/v1/health'));
 
+  /** The gate policy, checked against the hash anchored on chain. */
+  const getPolicy = async (gateId: Hex) => (await readGate(gateId)).policy;
+
+  /**
+   * Prepares and submits one redemption. `onPrepared` must persist the claim: it holds the ticket
+   * secret, and submitting the same claim again is the only safe retry.
+   */
+  async function claimTicket(input: {
+    gateId: Hex;
+    actionId: Hex;
+    secret: Uint8Array;
+    onPrepared: (claim: Claim) => void | Promise<void>;
+    onProving?: () => void;
+  }) {
+    const claim = await prepareClaim(input);
+    await input.onPrepared(claim);
+    return submitClaim(claim);
+  }
+
   return {
+    getPolicy,
+    claimTicket,
     getServiceHealth,
     /** Builds the Nym tunnel. Every other call fails until this resolves. */
     connect: () => transport.connect(),

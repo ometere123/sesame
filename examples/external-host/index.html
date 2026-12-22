@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Field Library — an example host application</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header>
+      <strong>Field Library</strong>
+      <span>An example application that integrates <code>@saesame/sdk</code>. It has its own origin and shares no code with Saesame.</span>
+    </header>
+    <main>
+      <h1>Members read here.<br />Nobody has to say who they are.</h1>
+
+      <section aria-labelledby="s1">
+        <h2 id="s1">1. Connect</h2>
+        <p>Every protected request goes through the Nym mixnet, or it is not made.</p>
+        <p><button id="connect">Connect to Nym</button> <output id="tunnel">Not connected</output></p>
+      </section>
+
+      <section aria-labelledby="s2">
+        <h2 id="s2">2. Choose a credential</h2>
+        <p>Use a public, fictional demo member, or restore your own Saesame backup file.</p>
+        <p><button id="demo">Use demo member</button></p>
+        <details>
+          <summary>Restore a backup file</summary>
+          <p><label>Backup file <input id="file" type="file" accept="application/json" /></label></p>
+          <p><label>Passphrase <input id="passphrase" type="password" autocomplete="off" /></label></p>
+          <p><button id="restore">Restore</button></p>
+        </details>
+        <p><output id="credential">No credential</output></p>
+      </section>
+
+      <section aria-labelledby="s3">
+        <h2 id="s3">3. Open the library</h2>
+        <p><label>Gate <input id="gate" spellcheck="false" autocomplete="off" /></label></p>
+        <p><button id="open" disabled>Prove membership and read</button></p>
+        <p><output id="status" role="status"></output></p>
+        <article id="content" hidden>
+          <h3 id="title"></h3>
+          <pre id="body"></pre>
+        </article>
+      </section>
+
+      <section aria-labelledby="s4">
+        <h2 id="s4">Check the guarantees</h2>
+        <p>
+          <button id="direct">Try a direct request</button>
+          <button id="disconnect" disabled>Disconnect Nym, then retry</button>
+        </p>
+        <p><output id="check"></output></p>
+        <h3>Protected steps</h3>
+        <ol id="steps"></ol>
+      </section>
+    </main>
+    <footer>BNB testnet only. Demo members are fictional. <a href="https://saesame.vercel.app/developers/quickstart" rel="noreferrer">How this was built</a></footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1794,6 +1794,16 @@
       "doc": "Creates a holder client. Every failure throws and grants nothing.",
       "members": [
         {
+          "name": "getPolicy",
+          "signature": "(gateId: Hex): Promise<{ v: 1; gateId: `0x${string}`; name: string; audiences: string[]; resources: { id: string; title: string; audiences: string[]; }[]; actions: { id: `0x${string}`; title: string; }[]; issuerStatement: string; }>",
+          "doc": "The gate policy, checked against the hash anchored on chain."
+        },
+        {
+          "name": "claimTicket",
+          "signature": "(input: { gateId: Hex; actionId: Hex; secret: Uint8Array; onPrepared: (claim: Claim) => void | Promise<void>; onProving?: () => void; }): Promise<Claim & { operationId: string; status: RedemptionView[\"status\"]; }>",
+          "doc": "Prepares and submits one redemption. `onPrepared` must persist the claim: it holds the ticket secret, and submitting the same claim again is the only safe retry."
+        },
+        {
           "name": "getServiceHealth",
           "signature": "(): Promise<ServiceHealth>",
           "doc": "Public service status, fetched through the same tunnel. Informational only, never an authority."
@@ -2366,6 +2376,16 @@
       "doc": "The holder client returned by createSaesameClient.",
       "members": [
         {
+          "name": "getPolicy",
+          "signature": "(gateId: Hex): Promise<{ v: 1; gateId: `0x${string}`; name: string; audiences: string[]; resources: { id: string; title: string; audiences: string[]; }[]; actions: { id: `0x${string}`; title: string; }[]; issuerStatement: string; }>",
+          "doc": "The gate policy, checked against the hash anchored on chain."
+        },
+        {
+          "name": "claimTicket",
+          "signature": "(input: { gateId: Hex; actionId: Hex; secret: Uint8Array; onPrepared: (claim: Claim) => void | Promise<void>; onProving?: () => void; }): Promise<Claim & { operationId: string; status: RedemptionView[\"status\"]; }>",
+          "doc": "Prepares and submits one redemption. `onPrepared` must persist the claim: it holds the ticket secret, and submitting the same claim again is the only safe retry."
+        },
+        {
           "name": "getServiceHealth",
           "signature": "(): Promise<ServiceHealth>",
           "doc": "Public service status, fetched through the same tunnel. Informational only, never an authority."
@@ -2616,7 +2636,7 @@
       "members": [
         {
           "name": "type",
-          "signature": "\"connecting\" | \"ready\" | \"failed\" | \"closed\" | \"error\" | \"request\" | \"response\"",
+          "signature": "\"error\" | \"connecting\" | \"ready\" | \"failed\" | \"closed\" | \"request\" | \"response\"",
           "doc": "connecting, ready, failed, request, response, error or closed."
         },
         {
