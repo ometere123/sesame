@@ -64,15 +64,23 @@ const call = (name, ...args) =>
   page.evaluate(([n, a]) => window.probe[n](...a), [name, args]);
 
 try {
-  await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  await page.waitForFunction(() => window.probe, null, { timeout: 60_000 });
+  // A gateway can come up and then carry nothing. A visitor reloads and tries another, and so does
+  // this: the tunnel cannot be rebuilt within one page. Every attempt is recorded.
+  let connected;
+  report.tunnelAttempts = [];
+  for (let attempt = 1; attempt <= 3 && !connected?.ok; attempt++) {
+    phase = 'load';
+    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    await page.waitForFunction(() => window.probe, null, { timeout: 60_000 });
 
-  phase = 'blocked-before-connect';
-  report.blockedBeforeConnect = await call('blockedBeforeConnect');
+    phase = 'blocked-before-connect';
+    report.blockedBeforeConnect = await call('blockedBeforeConnect');
 
-  phase = 'connect';
-  const connected = await call('connect');
-  report.coldTunnelSetup = { ok: connected.ok, ms: Math.round(connected.ms), error: connected.error };
+    phase = 'connect';
+    connected = await call('connect');
+    report.tunnelAttempts.push({ ok: connected.ok, ms: Math.round(connected.ms), error: connected.error });
+  }
+  report.coldTunnelSetup = report.tunnelAttempts.at(-1);
   if (!connected.ok) throw new Error(`tunnel setup failed: ${connected.error}`);
 
   phase = 'mix';
