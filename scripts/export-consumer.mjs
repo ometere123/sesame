@@ -1,0 +1,53 @@
+// node scripts/export-consumer.mjs <directory>: writes the reference consumer as a standalone
+// repository, with its own lock file, checks and live journey. Nothing from the monorepo is linked.
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const target = process.argv[2] && resolve(process.argv[2]);
+if (!target) throw new Error('usage: node scripts/export-consumer.mjs <directory>');
+const source = 'examples/external-host';
+
+mkdirSync(`${target}/test`, { recursive: true });
+mkdirSync(`${target}/.github/workflows`, { recursive: true });
+for (const name of ['index.html', 'vite.config.ts', 'tsconfig.json', 'vercel.json', 'copy-artifacts.mjs', '.gitignore', 'package-lock.json', 'src', 'api']) {
+  cpSync(`${source}/${name}`, `${target}/${name}`, { recursive: true });
+}
+cpSync('LICENSE', `${target}/LICENSE`);
+
+const pkg = JSON.parse(readFileSync(`${source}/package.json`, 'utf8'));
+pkg.scripts['test:e2e'] = 'tsx test/journey.ts';
+Object.assign(pkg.devDependencies, { '@playwright/test': '1.63.0', tsx: '4.23.16' });
+writeFileSync(`${target}/package.json`, `${JSON.stringify(pkg, null, 2)}\n`);
+
+const journey = readFileSync('tests/e2e/consumer.ts', 'utf8')
+  .replace('tsx tests/e2e/consumer.ts', 'npm run test:e2e')
+  .replaceAll("'evidence/private/e2e'", "'test-results'")
+  .replace("mkdirSync('evidence/public', { recursive: true });\n", '')
+  .replace("'evidence/public/e2e-consumer.json'", "'test-results/report.json'");
+writeFileSync(`${target}/test/journey.ts`, journey);
+writeFileSync(`${target}/.gitignore`, `${readFileSync(`${source}/.gitignore`, 'utf8')}test-results/\n`);
+
+const readme = readFileSync(`${source}/README.md`, 'utf8')
+  .replace('nothing else from the Saesame repository', 'nothing else from the [Saesame repository](https://github.com/ometere123/sesame)')
+  .replace(
+    '```bash\nnpm install\nnpm run build\n```',
+    '```bash\nnpm install\nnpm run build\n```\n\n`npm run test:e2e` plays every step against the deployed application over the real Nym mixnet\n(set `E2E_CONSUMER` for another address). It needs a network that can reach Nym gateways; the\n`journey` workflow runs it on GitHub.'
+  );
+writeFileSync(`${target}/README.md`, readme);
+
+const setup = `      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+`;
+writeFileSync(
+  `${target}/.github/workflows/ci.yml`,
+  `name: ci\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n${setup}      - run: npm run build\n`
+);
+writeFileSync(
+  `${target}/.github/workflows/journey.yml`,
+  `name: journey\n# The deployed application, every step, over the real Nym mixnet. No secrets.\non:\n  workflow_dispatch:\npermissions:\n  contents: read\njobs:\n  journey:\n    runs-on: ubuntu-latest\n    timeout-minutes: 30\n    steps:\n${setup}      - run: npx playwright install --with-deps chromium\n      - run: npm run test:e2e\n      - uses: actions/upload-artifact@v4\n        if: always()\n        with:\n          name: journey\n          path: test-results\n`
+);
+console.log(`exported to ${target}; run npm install there once to add the test tools to the lock file`);
