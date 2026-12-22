@@ -20,5 +20,6 @@ evidence/private/
 test-results/
 playwright-report/
 packages/sdk/artifacts/
+packages/sdk/solidity/
 apps/web/next-env.d.ts
 apps/web/src/lib/content.generated.json
