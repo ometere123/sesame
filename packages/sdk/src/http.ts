@@ -1,5 +1,6 @@
 import { TransportError, type PrivacyTransport } from '@saesame/nym-transport';
 import type { Envelope } from '@saesame/types';
+import { withAdmission } from './admission.ts';
 import { SaesameError } from './errors.ts';
 
 /** The six protected flows: chain reads, policy and challenge, snapshot, verification, content, redemption. */
@@ -48,6 +49,10 @@ export function apiCaller(transport: PrivacyTransport, apiUrl: string) {
   }
 
   async function call<T>(path: string, init: { body?: unknown; token?: string | undefined } = {}): Promise<T> {
+    return withAdmission((work) => once<T>(path, work ? { ...init, body: { ...(init.body as object), work } } : init));
+  }
+
+  async function once<T>(path: string, init: { body?: unknown; token?: string | undefined }): Promise<T> {
     const response = await send(path, init);
     let envelope: Envelope<T>;
     try {
@@ -55,7 +60,7 @@ export function apiCaller(transport: PrivacyTransport, apiUrl: string) {
     } catch (cause) {
       throw new SaesameError('INTERNAL', `Unreadable response (${response.status}).`, { cause });
     }
-    if (!envelope.ok || envelope.data === undefined) throw new SaesameError(envelope.error?.code ?? 'INTERNAL');
+    if (!envelope.ok || envelope.data === undefined) throw new SaesameError(envelope.error?.code ?? 'INTERNAL', undefined, { admission: envelope.error?.admission });
     return envelope.data;
   }
 

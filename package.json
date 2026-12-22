@@ -14,7 +14,7 @@
     "contracts:build": "pnpm --filter @saesame/contracts build",
     "build": "pnpm contracts:build && pnpm -r --if-present run build",
     "test:integration": "vitest run --config tests/integration/vitest.config.ts",
-    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts --trace off",
+    "test:e2e": "tsx tests/e2e/demo.ts && tsx tests/e2e/consumer.ts && tsx tests/e2e/live.ts",
     "test:routing": "node tests/routing/run.mjs",
     "test:external-sdk": "node scripts/test-external-sdk.mjs",
     "evidence:collect": "node scripts/evidence-collect.mjs",

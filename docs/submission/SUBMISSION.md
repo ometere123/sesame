@@ -10,6 +10,10 @@ Saesame. Prove access. Conceal the trail.
 
 Verify eligibility without exposing identity: zero-knowledge membership anchored on BNB testnet, with every protected request over the Nym mixnet.
 
+## Lead use case
+
+Privacy-preserving access to member-only community resources and benefits without revealing which eligible member is requesting access: protected reading, a benefit each member can claim once, removal of a member, and an integration path for the community's own site. The demonstration groups are fictional.
+
 ## Description
 
 Token gates learn a wallet, an address and every visit. Saesame checks only that someone is in the eligible group.
@@ -23,6 +27,18 @@ It ships as an application, an issuer console, a published SDK ([`@saesame/sdk`]
 Without Nym, the gate service and the chain node see the member's address at the moment they prove membership. Here all six holder requests leave from a mixnet exit or are not sent, and the page's security policy has no direct route to switch to.
 
 Without BNB Smart Chain, the group and the spent tickets would live in the operator's database, where one member could be shown a different group or a ticket quietly reused. Here every holder checks the same finalized root, a verifier contract checks the proof, and ActionGate refuses a second redemption.
+
+## A judge's path
+
+Open the demo link (a reviewer pass, if given, uses reserved capacity), connect, and run the eleven steps: join a fictional community of twenty, prove membership, read, claim once, be refused a second time, refuse an outsider, remove yourself, and watch the old access stop. Nothing needs a wallet or an account.
+
+## What each part contributes, and what is outside the model
+
+Semaphore proves membership without naming the member. BNB testnet holds the one group root everyone checks and refuses a second claim. Nym keeps the member's address away from the service and the chain node. Outside the threat model: the web host that serves the code, a global network observer, small groups, the issuer's own knowledge of whom it admitted, and a compromised browser.
+
+## Integration
+
+`npm install @saesame/sdk` (0.3.0 or later), copy two circuit files, call `proveAccess`, verify the grant on your server. The reference consumer does exactly this on its own origin.
 
 ## Against what gates use today
 

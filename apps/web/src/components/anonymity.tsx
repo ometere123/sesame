@@ -10,8 +10,9 @@ const DEVICE = [
 
 const WIRE = [
   ['merkleTreeRoot', 'The group’s public root, as on chain'],
-  ['scope · message', 'This challenge, this site, this epoch'],
-  ['nullifier', 'Different for every login challenge'],
+  ['scope · message', 'This challenge, this site, this epoch, and randomness your browser chose'],
+  ['holderNonce', 'Fresh random bytes, new for every proof'],
+  ['nullifier', 'Different for every proof, whatever the service sends'],
   ['points', 'The proof itself'],
   ['merkleTreeDepth', 'A fixed circuit parameter']
 ] as const;

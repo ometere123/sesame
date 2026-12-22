@@ -35,3 +35,4 @@ Privacy mode: strict. No frontend fallback. No Nym fallback. No mainnet deployme
 2. For later SDK releases from GitHub, add an `NPM_TOKEN` repository secret (version 0.2.1 is already published).
 3. Decide on Workers Paid (from US$5 a month) before judging: the account is on Free and some requests exceed its CPU figure.
 4. Record the video, post the introduction and submit, following `docs/submission/`.
+5. Just before judging, make reviewer passes and put a link in the private part of the submission form: `CLOUDFLARE_ACCOUNT_ID=ee6e81060aab737063fa178982e86d4f node scripts/judge-pass.mjs --count 5 --hours 720`. Do not post them publicly.

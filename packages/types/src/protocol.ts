@@ -16,8 +16,14 @@ export const CAPABILITY_TTL_SECONDS = 300;
 
 const tag = (value: string): Hex => keccak256(toBytes(value));
 export const PROTOCOL = tag('SAESAME_V1');
-const LOGIN_SCOPE = tag('LOGIN_SCOPE');
-const LOGIN_MESSAGE = tag('LOGIN_MESSAGE');
+// V2 adds the holder's own randomness. Redemption tags are fixed by the deployed contracts.
+const LOGIN_SCOPE = tag('LOGIN_SCOPE_V2');
+const LOGIN_MESSAGE = tag('LOGIN_MESSAGE_V2');
+/**
+ * Version of the login encoding, sent with every challenge request. Version 1 took all of the scope
+ * from the server, so a server repeating a nonce could link one member's logins. It is refused.
+ */
+export const LOGIN_PROTOCOL = 2;
 const REDEEM_SCOPE = tag('REDEEM_SCOPE');
 const REDEEM_MESSAGE = tag('REDEEM_MESSAGE');
 
@@ -40,17 +46,25 @@ export interface LoginContext {
   root: bigint;
   challengeId: Hex;
   nonce: Hex;
+  /**
+   * 256 random bits chosen by the holder's own client for this one proof, never by the server. It
+   * makes the login scope, and so the nullifier, new every time.
+   */
+  holderNonce: Hex;
   audience: string;
   expiresAt: number;
 }
 
-/** Fresh per challenge, so login nullifiers cannot be used as a stable identifier. */
+/**
+ * New for every proof, whatever the server sends, so login nullifiers cannot be used as a stable
+ * identifier. The server's nonce gives it freshness; the holder's gives it unlinkability.
+ */
 export function loginScope(c: LoginContext): bigint {
   return BigInt(
     keccak256(
       encodeAbiParameters(
-        [{ type: 'bytes32' }, { type: 'bytes32' }, { type: 'uint256' }, { type: 'address' }, { type: 'bytes32' }, { type: 'uint64' }, { type: 'bytes32' }, { type: 'bytes32' }],
-        [PROTOCOL, LOGIN_SCOPE, BigInt(c.chainId), c.registry, c.gateId, BigInt(c.epoch), c.nonce, audienceHash(c.audience)]
+        [{ type: 'bytes32' }, { type: 'bytes32' }, { type: 'uint256' }, { type: 'address' }, { type: 'bytes32' }, { type: 'uint64' }, { type: 'bytes32' }, { type: 'bytes32' }, { type: 'bytes32' }],
+        [PROTOCOL, LOGIN_SCOPE, BigInt(c.chainId), c.registry, c.gateId, BigInt(c.epoch), c.nonce, c.holderNonce, audienceHash(c.audience)]
       )
     )
   );
@@ -60,8 +74,8 @@ export function loginMessage(c: LoginContext): bigint {
   return BigInt(
     keccak256(
       encodeAbiParameters(
-        [{ type: 'bytes32' }, { type: 'bytes32' }, { type: 'uint256' }, { type: 'address' }, { type: 'bytes32' }, { type: 'uint64' }, { type: 'uint256' }, { type: 'bytes32' }, { type: 'bytes32' }, { type: 'uint64' }],
-        [PROTOCOL, LOGIN_MESSAGE, BigInt(c.chainId), c.registry, c.gateId, BigInt(c.epoch), c.root, c.challengeId, audienceHash(c.audience), BigInt(c.expiresAt)]
+        [{ type: 'bytes32' }, { type: 'bytes32' }, { type: 'uint256' }, { type: 'address' }, { type: 'bytes32' }, { type: 'uint64' }, { type: 'uint256' }, { type: 'bytes32' }, { type: 'bytes32' }, { type: 'bytes32' }, { type: 'uint64' }],
+        [PROTOCOL, LOGIN_MESSAGE, BigInt(c.chainId), c.registry, c.gateId, BigInt(c.epoch), c.root, c.challengeId, c.holderNonce, audienceHash(c.audience), BigInt(c.expiresAt)]
       )
     )
   );

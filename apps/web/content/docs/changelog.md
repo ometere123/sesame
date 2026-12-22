@@ -4,6 +4,13 @@ group: Help
 order: 43
 summary: What changed in each release.
 ---
+## 0.3.0 — testnet, security release
+
+- Login proofs include randomness chosen by your browser. Before, a service that repeated a challenge could link two logins of one member. Older clients are refused.
+- Contested routes ask for proof of work when busy, so a flood cannot take every place for free. The public demo and reviewer passes have separate capacity.
+- An invitation is used up only if the member is actually added.
+- Two membership changes at once can no longer leave the database, the group file and the chain disagreeing: one is refused and changes nothing.
+
 ## 0.2.1 — testnet
 
 - Every page load uses a new Nym identity and gateway. A reload now really can reach a different gateway, and visits are not linked at the entry gateway.

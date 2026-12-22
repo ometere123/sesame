@@ -2,6 +2,8 @@ import { z } from 'zod';
 import type { Address, Hex } from 'viem';
 
 export const bytes32 = z.string().regex(/^0x[0-9a-f]{64}$/) as unknown as z.ZodType<Hex>;
+/** Randomness from a holder. All zeros means a broken client, not a random value. */
+export const holderNonce = bytes32.refine((value) => !/^0x0{64}$/.test(value), 'not random') as unknown as z.ZodType<Hex>;
 export const address = z.string().regex(/^0x[0-9a-fA-F]{40}$/) as unknown as z.ZodType<Address>;
 /** A field element as a decimal string. */
 export const decimal = z.string().regex(/^(0|[1-9][0-9]{0,77})$/);

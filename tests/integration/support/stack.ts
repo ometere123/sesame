@@ -1,11 +1,12 @@
 // The real Worker bundle on Miniflare (D1, R2, Queues) wired to real contracts on a local chain.
 import { createHash, randomBytes } from 'node:crypto';
+import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { exportJWK, generateKeyPair } from 'jose';
 import { Miniflare, convertV4MiniflareOptions, type V4MiniflareOptions } from 'miniflare';
-import { keccak256, parseEther, type Hex } from 'viem';
+import { keccak256, parseEther, toFunctionSelector, type Hex } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import type { Envelope } from '../../../packages/types/src/index.ts';
 import { startChain, stopSnarkWorkers } from './chain.ts';
@@ -17,6 +18,49 @@ export const API = 'https://api.saesame.test';
 export const hex = (n: number) => randomBytes(n).toString('hex');
 export const sha256 = (v: string) => createHash('sha256').update(v).digest('hex');
 
+/**
+ * Sits between the Worker and anvil so a test can pause chosen reads. Publication reads the gate
+ * from the chain between checking for a pending update and writing one, so pausing that read lets a
+ * test fix the order of two requests instead of hoping for a race.
+ */
+async function startRpcProxy(target: string) {
+  const GET_GATE = toFunctionSelector('getGate(bytes32)').slice(2);
+  const held: Array<() => void> = [];
+  let holding = false;
+  const server = createServer((request, response) => {
+    let body = '';
+    request.on('data', (chunk) => (body += chunk));
+    request.on('end', async () => {
+      if (holding && body.includes(GET_GATE)) await new Promise<void>((release) => held.push(release));
+      const reply = await fetch(target, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+      response.writeHead(reply.status, { 'content-type': 'application/json' });
+      response.end(await reply.text());
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as { port: number };
+  return {
+    url: `http://127.0.0.1:${port}`,
+    /** From now on every getGate read waits until released. */
+    hold: () => void (holding = true),
+    /** Resolves once this many reads are waiting. */
+    async waiting(count: number) {
+      for (let i = 0; held.length < count; i++) {
+        if (i > 500) throw new Error(`only ${held.length} of ${count} reads arrived`);
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+    },
+    /** Lets the oldest waiting read through. */
+    releaseOne: () => held.shift()?.(),
+    /** Stops pausing and lets everything through. */
+    releaseAll() {
+      holding = false;
+      for (const release of held.splice(0)) release();
+    },
+    close: () => new Promise<void>((resolve) => void server.close(() => resolve()))
+  };
+}
+
 export async function startStack(port: number) {
   const adminToken = hex(32);
   const schedulerToken = hex(32);
@@ -26,6 +70,7 @@ export async function startStack(port: number) {
   const chain = await startChain(port, ['--slots-in-an-epoch', '1']);
   await chain.publicClient.request({ method: 'anvil_setBalance' as never, params: [privateKeyToAccount(relayerKey).address, `0x${parseEther('5').toString(16)}`] as never });
 
+  const rpcProxy = await startRpcProxy(chain.url);
   const bundle = await build({
     entryPoints: [`${root}/apps/api/src/index.ts`],
     bundle: true,
@@ -47,7 +92,7 @@ export async function startStack(port: number) {
     queueProducers: { JOBS: 'saesame-jobs' },
     queueConsumers: { 'saesame-jobs': { maxBatchSize: 10, maxBatchTimeout: 1 } },
     bindings: {
-      BSC_TESTNET_RPC_URL: chain.url,
+      BSC_TESTNET_RPC_URL: rpcProxy.url,
       GATE_REGISTRY_ADDRESS: chain.registry,
       ACTION_GATE_ADDRESS: chain.actionGate,
       SEMAPHORE_VERIFIER_ADDRESS: chain.verifier,
@@ -110,11 +155,12 @@ export async function startStack(port: number) {
 
   async function stop(): Promise<void> {
     await mf.dispose();
+    await rpcProxy.close();
     chain.stop();
     await stopSnarkWorkers();
   }
 
-  return { chain, mf, options, db, call, drain, stop, adminToken, schedulerToken, relayerKey, issuerKey };
+  return { chain, rpcProxy, mf, options, db, call, drain, stop, adminToken, schedulerToken, relayerKey, issuerKey };
 }
 
 export type Stack = Awaited<ReturnType<typeof startStack>>;

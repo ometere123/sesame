@@ -8,8 +8,8 @@ import { Group } from '@semaphore-protocol/group';
 import type { Hex } from 'viem';
 import { bytes32, createGateRequest, decimal, MAX_MEMBERS, updateResourceRequest, type Policy } from '@saesame/types';
 import { actionState, finalizedGate, rpc } from './chain.ts';
-import { ApiError, now, randomToken, sameDigest, sha256Hex } from './env.ts';
-import { assertNoPendingUpdate, audit, createGate, publishNextEpoch } from './gates.ts';
+import { ApiError, now, randomHex, randomToken, sameDigest, sha256Hex } from './env.ts';
+import { audit, createGate, publishNextEpoch } from './gates.ts';
 import { bearer, body, ok, type App } from './http.ts';
 import { createOperation } from './relayer.ts';
 
@@ -108,10 +108,11 @@ issuer.post('/gates/:gateId/resources/:resourceId', async (c) => {
   if (!row) throw new ApiError('NOT_FOUND');
   const sha256 = await sha256Hex(input.body);
   // A new object first, then one row change: a reader sees the old text or the new, never a mix.
-  const objectKey = `content/${gateId}/${c.req.param('resourceId')}-${sha256.slice(0, 16)}`;
+  // Each write gets its own name, so removing the replaced one cannot remove another edit's file.
+  const objectKey = `content/${gateId}/${c.req.param('resourceId')}-${randomHex(16).slice(2)}`;
   await c.env.CONTENT.put(objectKey, input.body);
   await c.env.DB.prepare('UPDATE resources SET object_key = ?2, sha256 = ?3 WHERE resource_id = ?1').bind(key, objectKey, sha256).run();
-  if (row.object_key !== objectKey) await c.env.CONTENT.delete(row.object_key);
+  await c.env.CONTENT.delete(row.object_key);
   await audit(c.env, 'resource.update', gateId, c.req.param('resourceId'));
   return ok(c, { sha256 });
 });
@@ -142,25 +143,30 @@ issuer.post('/invites', async (c) => {
   return ok(c, { invites }, 201);
 });
 
+/**
+ * Single-use passes into the demo capacity reserved for reviewers. Each is shown once, here; only
+ * its hash is stored. It admits one practice session and nothing else.
+ */
+issuer.post('/demo-passes', async (c) => {
+  const input = await body(c, z.strictObject({ count: z.number().int().min(1).max(50), ttlHours: z.number().int().min(1).max(720) }));
+  const expiresAt = now() + input.ttlHours * 3600;
+  const passes = Array.from({ length: input.count }, () => randomToken());
+  const hashes = await Promise.all(passes.map((p) => sha256Hex(p)));
+  await c.env.DB.batch(hashes.map((hash) => c.env.DB.prepare('INSERT INTO demo_passes (pass_hash, expires_at) VALUES (?1, ?2)').bind(hash, expiresAt)));
+  await audit(c.env, 'demo.passes', '', `${input.count}`);
+  return ok(c, { passes, expiresAt }, 201);
+});
+
 /** Publishes enrolments made since the last epoch. */
 issuer.post('/publish', async (c) => {
   const input = await body(c, z.strictObject({ gateId: bytes32 }));
   return ok(c, await publishNextEpoch(c.env, input.gateId, 'gate.publish'), 202);
 });
 
+/** All or nothing: members are marked revoked only together with the root that removes them. */
 issuer.post('/revocations', async (c) => {
   const input = await body(c, z.strictObject({ gateId: bytes32, commitments: z.array(decimal).min(1).max(100) }));
-  await assertNoPendingUpdate(c.env, input.gateId);
-  const epoch = (await finalizedGate(c.env, rpc(c.env), input.gateId)).epoch + 1;
-  let revoked = 0;
-  for (const commitment of input.commitments) {
-    const result = await c.env.DB.prepare('UPDATE issuer_members SET revoked_epoch = ?3 WHERE gate_id = ?1 AND commitment = ?2 AND revoked_epoch IS NULL')
-      .bind(input.gateId, commitment, epoch)
-      .run();
-    revoked += result.meta.changes;
-  }
-  if (!revoked) throw new ApiError('NOT_FOUND');
-  return ok(c, await publishNextEpoch(c.env, input.gateId, 'member.revoke'), 202);
+  return ok(c, await publishNextEpoch(c.env, input.gateId, 'member.revoke', { revoke: input.commitments }), 202);
 });
 
 issuer.post('/pause', async (c) => {

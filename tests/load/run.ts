@@ -13,7 +13,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import {
-  createPrivacyTransport, createSaesameClient, newHolderSecret, commitmentOf,
+  createPrivacyTransport, createSaesameClient, newHolderSecret, commitmentOf, withAdmission,
   type Access, type Claim, type MixDriver
 } from '../../packages/sdk/src/index.ts';
 
@@ -46,21 +46,24 @@ async function visitor(index: number) {
   });
   await client.connect();
 
-  async function api<T>(path: string, init: { token?: string; body?: unknown } = {}): Promise<T> {
+  const api = <T>(path: string, init: { token?: string; body?: unknown } = {}): Promise<T> =>
+    withAdmission((work) => once<T>(path, work ? { ...init, body: { ...(init.body as object), work } } : init));
+
+  async function once<T>(path: string, init: { token?: string; body?: unknown }): Promise<T> {
     const response = await transport.privacyFetch(`${API}${path}`, {
       method: init.body === undefined ? 'GET' : 'POST',
       headers: { ...(init.token ? { authorization: `Bearer ${init.token}` } : {}), ...(init.body === undefined ? {} : { 'content-type': 'application/json' }) },
       ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) })
     });
     const text = await response.text();
-    let reply: { ok: boolean; data?: T; error?: { code: string } };
+    let reply: { ok: boolean; data?: T; error?: { code: string; admission?: unknown } };
     try {
       reply = JSON.parse(text);
     } catch {
       // A platform error page, such as the CPU limit, is not the service's envelope.
       throw Object.assign(new Error(`HTTP ${response.status}`), { code: `HTTP_${response.status}_${/1102/.test(text) ? '1102' : 'NOT_JSON'}` });
     }
-    if (!reply.ok) throw Object.assign(new Error(reply.error!.code), { code: reply.error!.code });
+    if (!reply.ok) throw Object.assign(new Error(reply.error!.code), { code: reply.error!.code, admission: reply.error!.admission });
     return reply.data!;
   }
 

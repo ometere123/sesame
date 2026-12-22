@@ -239,12 +239,36 @@
       "purpose": {
         "type": "string",
         "const": "login"
+      },
+      "protocol": {
+        "type": "number",
+        "const": 2
+      },
+      "work": {
+        "type": "object",
+        "properties": {
+          "window": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nonce": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{1,48}$"
+          }
+        },
+        "required": [
+          "window",
+          "nonce"
+        ],
+        "additionalProperties": false
       }
     },
     "required": [
       "gateId",
       "audience",
-      "purpose"
+      "purpose",
+      "protocol"
     ],
     "additionalProperties": false
   },
@@ -261,6 +285,10 @@
         "pattern": "^0x[0-9a-f]{64}$"
       },
       "nonce": {
+        "type": "string",
+        "pattern": "^0x[0-9a-f]{64}$"
+      },
+      "holderNonce": {
         "type": "string",
         "pattern": "^0x[0-9a-f]{64}$"
       },
@@ -347,6 +375,7 @@
       "gateId",
       "challengeId",
       "nonce",
+      "holderNonce",
       "audience",
       "proof"
     ],
@@ -420,6 +449,25 @@
       "statusHash": {
         "type": "string",
         "pattern": "^[0-9a-f]{64}$"
+      },
+      "work": {
+        "type": "object",
+        "properties": {
+          "window": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nonce": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{1,48}$"
+          }
+        },
+        "required": [
+          "window",
+          "nonce"
+        ],
+        "additionalProperties": false
       }
     },
     "required": [

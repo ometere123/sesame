@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@saesame/types';
+import type { AdmissionPuzzle, ErrorCode } from '@saesame/types';
 
 export interface Env {
   DB: D1Database;
@@ -34,7 +34,7 @@ export interface JobMessage {
 }
 
 export class ApiError extends Error {
-  constructor(readonly code: ErrorCode) {
+  constructor(readonly code: ErrorCode, readonly admission?: AdmissionPuzzle) {
     super(code);
   }
 }

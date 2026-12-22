@@ -42,7 +42,7 @@ under `evidence/public/`; the criterion-by-criterion result is in [docs/ACCEPTAN
 - **Issuer console on the deployed site.** Its operations are tested through the SDK against the real
   Worker and contracts locally, and the deployed console is checked to refuse a wrong token. No
   automated journey signs in to it, because no operator token exists until the owner sets one.
-- **Demo limits are shared.** 60 sessions an hour and 250 a day across all visitors.
+- **Demo limits are shared.** 60 public sessions an hour and 200 a day across all visitors, behind a proof of work; reviewer passes use a separate reserve.
 - **Order of work.** The plan asked for a preflight before implementation; `docs/PREFLIGHT.md` records
   the checks but was written afterwards.
 - **Plan differences** (Node 22, external scheduler, no Supabase or Render fallback, issuer signs chain

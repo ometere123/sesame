@@ -1,6 +1,8 @@
 /** Wire contract of the Worker API. Request objects are strict: unknown fields are rejected. */
 import { z } from 'zod';
-import { address, bytes32, decimal, commitment, fieldElement } from './primitives.ts';
+import { admissionWork } from './admission.ts';
+import { address, bytes32, decimal, commitment, fieldElement, holderNonce } from './primitives.ts';
+import { LOGIN_PROTOCOL } from './protocol.ts';
 
 /** Service error codes with HTTP status, whether a retry can help, and a message. */
 export const ERRORS = {
@@ -24,6 +26,11 @@ export const ERRORS = {
   BUDGET_EXHAUSTED: [503, false, 'The relayer reached its testnet gas budget.'],
   INVITE_INVALID: [403, false, 'The invitation is unknown or already used.'],
   RATE_LIMITED: [429, true, 'Too many requests. Try again shortly.'],
+  ADMISSION_REQUIRED: [429, true, 'The service is busy. It accepts this request with a short proof of work.'],
+  CLIENT_UPGRADE_REQUIRED: [426, false, 'This client uses an outdated login protocol that lets a server link your logins. Upgrade to @saesame/sdk 0.3.0 or later.'],
+  ALREADY_ENROLLED: [409, false, 'This credential is already in the group.'],
+  GATE_FULL: [409, false, 'This group is full.'],
+  PASS_INVALID: [403, false, 'This access pass is unknown, used or expired.'],
   UPDATE_IN_PROGRESS: [409, true, 'A membership update is already waiting for the chain.'],
   CHAIN_UNAVAILABLE: [503, true, 'BNB testnet could not be read. Access stays closed.'],
   NOT_CONFIGURED: [503, false, 'The service is not fully configured.'],
@@ -36,7 +43,7 @@ export type ErrorCode = keyof typeof ERRORS;
 export interface Envelope<T> {
   ok: boolean;
   data?: T;
-  error?: { code: ErrorCode; message: string; retryable: boolean };
+  error?: { code: ErrorCode; message: string; retryable: boolean; admission?: { scope: string; window: number; bits: number } };
   requestId: string;
 }
 
@@ -45,15 +52,15 @@ export const points = z.tuple([decimal, decimal, decimal, decimal, decimal, deci
 export const proofSchema = z.strictObject({
   merkleTreeDepth: z.literal(10),
   merkleTreeRoot: decimal,
-  nullifier: decimal,
+  nullifier: fieldElement,
   message: decimal,
   scope: decimal,
   points
 });
 export type MembershipProof = z.infer<typeof proofSchema>;
 
-export const challengeRequest = z.strictObject({ gateId: bytes32, audience: z.url(), purpose: z.literal('login') });
-export const verifyRequest = z.strictObject({ gateId: bytes32, challengeId: bytes32, nonce: bytes32, audience: z.url(), proof: proofSchema });
+export const challengeRequest = z.strictObject({ gateId: bytes32, audience: z.url(), purpose: z.literal('login'), protocol: z.literal(LOGIN_PROTOCOL), work: admissionWork.optional() });
+export const verifyRequest = z.strictObject({ gateId: bytes32, challengeId: bytes32, nonce: bytes32, holderNonce, audience: z.url(), proof: proofSchema });
 export const redemptionRequest = z.strictObject({
   gateId: bytes32,
   actionId: bytes32,
@@ -62,7 +69,8 @@ export const redemptionRequest = z.strictObject({
   ticketCommitment: bytes32,
   points,
   /** Hex SHA-256 of a status token the client generates and keeps. */
-  statusHash: z.string().regex(/^[0-9a-f]{64}$/)
+  statusHash: z.string().regex(/^[0-9a-f]{64}$/),
+  work: admissionWork.optional()
 });
 export const enrollmentRequest = z.strictObject({ invite: z.string().regex(/^[A-Za-z0-9_-]{43}$/), commitment });
 

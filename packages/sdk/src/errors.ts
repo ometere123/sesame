@@ -1,4 +1,4 @@
-import { ERRORS, type ErrorCode } from '@saesame/types';
+import { ERRORS, type AdmissionPuzzle, type ErrorCode } from '@saesame/types';
 
 /** Service error codes plus the checks the client makes itself. */
 export type ClientErrorCode =
@@ -14,11 +14,14 @@ export type ClientErrorCode =
 export class SaesameError extends Error {
   readonly code: ClientErrorCode;
   readonly retryable: boolean;
-  constructor(code: ClientErrorCode, message?: string, options?: { cause?: unknown }) {
+  /** Set on ADMISSION_REQUIRED: the work the service asks for. See withAdmission. */
+  readonly admission?: AdmissionPuzzle;
+  constructor(code: ClientErrorCode, message?: string, options?: { cause?: unknown; admission?: AdmissionPuzzle | undefined }) {
     const known = ERRORS[code as ErrorCode] as readonly [number, boolean, string] | undefined;
     super(message ?? known?.[2] ?? code, options);
     this.name = 'SaesameError';
     this.code = code;
     this.retryable = known?.[1] ?? false;
+    if (options?.admission) this.admission = options.admission;
   }
 }

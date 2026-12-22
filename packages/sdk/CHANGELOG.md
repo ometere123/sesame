@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0 (security release)
+
+**Versions 0.2.1 and earlier let a service link a member's logins. Upgrade.** The login scope was built
+only from values the service chose, so a service that issued the same challenge twice received the same
+nullifier and learned that both logins came from one member. Redemptions were never affected by this,
+and their one-use rule is unchanged.
+
+- Every login proof now includes 32 random bytes chosen by the holder's client, bound into the proof's
+  scope and message (login protocol 2). The service cannot set or repeat them.
+- Breaking: the service requires protocol 2. Older clients are told `CLIENT_UPGRADE_REQUIRED`.
+- Breaking for direct users of the protocol types: `LoginContext` has a new `holderNonce` field.
+- A busy service can ask for proof of work (`ADMISSION_REQUIRED`). The client does it and repeats the
+  request by itself; `withAdmission` does the same for requests you send yourself.
+- New error codes: `CLIENT_UPGRADE_REQUIRED`, `ADMISSION_REQUIRED`, `ALREADY_ENROLLED`, `GATE_FULL`, `PASS_INVALID`.
+
+Upgrading: change the version. Code that only calls the client methods needs no other change.
+
 ## 0.2.1
 
 - A new Nym identity for every page load, with earlier stores deleted. Before, the browser kept one identity and gateway: an entry gateway could link visits, and a gateway that carried nothing was chosen again after every reload.

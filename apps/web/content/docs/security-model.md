@@ -19,10 +19,12 @@ The web host is the largest remaining assumption: you run the code it sends.
 ## Invariants
 
 - A proof is accepted only against the **current finalized root** of the gate, with chain identity and contract bytecode checked. If the chain cannot be read, access stays closed.
-- A login challenge is consumed **at most once**, atomically.
+- A login challenge is consumed **at most once**, atomically, and can be tried at most three times.
+- Two logins never share a nullifier, unless the holder's own software repeats its randomness.
+- A membership update is written whole or not at all, and only one per gate is pending at a time.
 - An access grant names no person, is bound to one application origin, lasts five minutes and is rechecked against the current epoch on every read.
 - A credential redeems an action **at most once**, enforced by the contract, across root changes.
-- One relayer transaction is in flight at a time; signed bytes are stored before broadcast.
+- One relayer transaction is in flight per gate; signed bytes are stored before broadcast.
 - No protected holder request leaves except through the Nym transport.
 
 ## Data the service keeps

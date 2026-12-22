@@ -38,6 +38,23 @@ interface Saved {
 }
 
 const STORE = 'saesame.demo.v1';
+/** The secret and token of a session being created, so a retry asks for the same one. */
+const PENDING = 'saesame.demo.pending';
+/** A reviewer's pass, kept for this tab until the service has used it. */
+const PASS = 'saesame.demo.pass';
+
+/**
+ * A pass arrives in the link's fragment, which browsers never send to a server. It is moved out of
+ * the address bar at once, and travels only inside the request that uses it, through the mixnet.
+ */
+function takePass(): boolean {
+  const found = /^#pass=([A-Za-z0-9_-]{43})$/.exec(window.location.hash);
+  if (found) {
+    window.sessionStorage.setItem(PASS, found[1]!);
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+  return window.sessionStorage.getItem(PASS) !== null;
+}
 const hex = (bytes: Uint8Array) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 const unhex = (value: string) => Uint8Array.from(value.match(/../g) ?? [], (b) => parseInt(b, 16));
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -79,6 +96,7 @@ export function Demo() {
   const [running, setRunning] = useState<{ id: StepId; since: number; note: string } | null>(null);
   const [operations, setOperations] = useState<DemoOperation[]>([]);
   const [note, setNote] = useState<{ title: string; body: string } | null>(null);
+  const [reviewer, setReviewer] = useState(false);
   const savedRef = useRef<Saved | null>(null);
   const access = useRef<Access | null>(null);
 
@@ -90,6 +108,7 @@ export function Demo() {
   }, []);
 
   useEffect(() => {
+    setReviewer(takePass());
     const restored = load();
     if (restored) {
       persist(restored);
@@ -165,10 +184,24 @@ export function Demo() {
       let current = savedRef.current;
       if (!current) {
         const sdk = await import('@saesame/sdk');
-        const secret = sdk.newHolderSecret();
-        const token = hex(crypto.getRandomValues(new Uint8Array(32)));
+        const pending = window.sessionStorage.getItem(PENDING);
+        const made = pending ? (JSON.parse(pending) as { secret: string; token: string }) : { secret: hex(sdk.newHolderSecret()), token: hex(crypto.getRandomValues(new Uint8Array(32))) };
+        window.sessionStorage.setItem(PENDING, JSON.stringify(made));
+        const secret = unhex(made.secret);
+        const token = made.token;
         const tokenHash = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))));
-        const session = await protectedCall('F2', 'Start a demo session', (t) => createDemo(t, sdk.commitmentOf(secret).toString(), tokenHash));
+        const pass = window.sessionStorage.getItem(PASS);
+        const forget = () => {
+          window.sessionStorage.removeItem(PASS);
+          setReviewer(false);
+        };
+        const session = await protectedCall('F2', 'Start a demo session', (t) => createDemo(t, sdk.commitmentOf(secret).toString(), tokenHash, pass)).catch((error) => {
+          // A pass that cannot work is dropped, so the next attempt uses the public demo.
+          if (codeOf(error) === 'PASS_INVALID') forget();
+          throw error;
+        });
+        forget();
+        window.sessionStorage.removeItem(PENDING);
         const earlier = results.connect ? { connect: results.connect } : {};
         current = { secret: hex(secret), token, session, results: earlier };
         persist(current);
@@ -280,6 +313,7 @@ export function Demo() {
 
   function restart() {
     persist(null);
+    window.sessionStorage.removeItem(PENDING);
     access.current = null;
     setNote(null);
     setOperations([]);
@@ -325,7 +359,7 @@ export function Demo() {
     ),
     prove: results.prove?.ok && (
       <dl className="demo__seen">
-        <div><dt>The service received</dt><dd>a proof, a one-time challenge, the group root and a value that differs every time</dd></div>
+        <div><dt>The service received</dt><dd>a proof, a one-time challenge, the group root and a nullifier that is new every time, because your browser adds randomness of its own</dd></div>
         <div><dt>It did not receive</dt><dd>your secret, your place in the group, a wallet address or a name</dd></div>
       </dl>
     )
@@ -395,7 +429,7 @@ export function Demo() {
                   <dd>{new Date(saved.session.expiresAt * 1000).toLocaleTimeString()}</dd>
                 </dl>
               ) : (
-                <p className="small muted">Nothing yet. Your credential will exist only in this tab.</p>
+                <p className="small muted">Nothing yet. Your credential will exist only in this tab.{reviewer && ' A reviewer pass is ready, so your gate uses reserved capacity.'}</p>
               )}
               {operations.length > 0 && (
                 <ul className="demo__ops">

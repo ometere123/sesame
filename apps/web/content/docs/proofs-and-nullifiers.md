@@ -13,7 +13,9 @@ A proof shows: *I know a secret whose commitment is a leaf of the tree with this
 
 ## Login
 
-Scope and message are hashes over the chain, registry, gate, epoch, root, challenge identifier, nonce, audience and expiry. Because each challenge is new, **each login has a new nullifier**: two logins by the same person cannot be linked through the proof.
+The scope is a hash over the chain, registry, gate, epoch, the service's challenge nonce, 32 random bytes chosen by your browser, and the audience. The message also binds the root, challenge identifier and expiry. Because your browser picks new random bytes for every proof, **each login has a new nullifier**, whatever the service sends: two logins by the same person cannot be linked through the proof.
+
+The random part matters. Releases 0.2.1 and earlier built the scope from the service's values only, so a service that repeated a challenge could link two logins. Those versions are refused now.
 
 The service recomputes both values itself, so a proof cannot be moved to another gate, application or challenge. It then calls the verifier contract and consumes the challenge in one atomic update, so a proof cannot be replayed.
 

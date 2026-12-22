@@ -15,7 +15,13 @@ export interface PracticeSession {
 
 export type PracticeStage = 'creating' | 'ready' | 'revoking' | 'revoked' | 'failed';
 
+/** Repeats a request with proof of work when the service is busy or asks for it. */
 async function call<T>(transport: PrivacyTransport, path: string, init: { token?: string; body?: unknown } = {}): Promise<T> {
+  const { withAdmission } = await import('@saesame/sdk');
+  return withAdmission((work) => once<T>(transport, path, work ? { ...init, body: { ...(init.body as object), work } } : init));
+}
+
+async function once<T>(transport: PrivacyTransport, path: string, init: { token?: string; body?: unknown }): Promise<T> {
   const headers: Record<string, string> = {};
   if (init.token) headers.authorization = `Bearer ${init.token}`;
   if (init.body !== undefined) headers['content-type'] = 'application/json';
@@ -24,9 +30,9 @@ async function call<T>(transport: PrivacyTransport, path: string, init: { token?
     headers,
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) })
   });
-  const reply = (await response.json()) as { ok: boolean; data?: T; error?: { code: string; message: string } };
+  const reply = (await response.json()) as { ok: boolean; data?: T; error?: { code: string; message: string; admission?: unknown } };
   if (!reply.ok || reply.data === undefined) {
-    throw Object.assign(new Error(reply.error?.message ?? 'The request failed.'), { code: reply.error?.code ?? 'INTERNAL' });
+    throw Object.assign(new Error(reply.error?.message ?? 'The request failed.'), { code: reply.error?.code ?? 'INTERNAL', admission: reply.error?.admission });
   }
   return reply.data;
 }

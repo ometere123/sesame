@@ -5,6 +5,9 @@ group with a zero-knowledge proof made in the browser, and every protected reque
 [Nym](https://nym.com) mixnet or is not made at all. Membership roots and one-use redemptions live on
 **BNB Smart Chain testnet (chain 97)**.
 
+> **Security: use 0.3.0 or later.** Versions 0.2.1 and earlier let a service link a member's logins by
+> repeating a challenge. Since 0.3.0 your client adds its own randomness to every proof. See the changelog.
+
 > Testnet release. Not independently audited. Do not use it to protect anything of value.
 
 ## Install
@@ -59,7 +62,7 @@ async function file(path: string) {
 | --- | --- |
 | `connect()` / `disconnect()` | Opens or closes the Nym tunnel |
 | `readGate(gateId)` / `getPolicy(gateId)` | Root and hashes from the chain; policy checked against them |
-| `proveAccess({ gateId, secret })` | Local membership proof, exchanged for a five-minute grant |
+| `proveAccess({ gateId, secret })` | Local membership proof with fresh randomness of your own, exchanged for a five-minute grant |
 | `fetchResource(access, id)` | Reads protected content |
 | `claimTicket({ gateId, actionId, secret, onPrepared })` | One-use redemption through the relayer |
 | `prepareClaim(...)` / `submitClaim(claim)` | The same in two steps, so the claim can be saved first |

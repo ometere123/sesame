@@ -12,7 +12,7 @@ import { z } from 'zod';
 import { actionGateAbi, gateRegistryAbi } from '../packages/contracts/generated/index.ts';
 import {
   challengeRequest, createGateRequest, enrollmentRequest, ERRORS, redemptionRequest, updateResourceRequest, verifyRequest,
-  bytes32, decimal, policySchema, proofSchema, snapshotSchema
+  admissionWork, bytes32, decimal, policySchema, proofSchema, snapshotSchema
 } from '../packages/types/src/index.ts';
 
 const root = new URL('../', import.meta.url);
@@ -49,17 +49,17 @@ const endpoints: Endpoint[] = [
   },
   {
     id: 'create-challenge', group: 'Holder', method: 'POST', path: '/v1/challenges', title: 'Request a login challenge', flow: 'F2', auth: 'none',
-    description: 'Issues a single-use challenge bound to a gate, your origin, the current epoch and policy. It expires after three minutes. The audience must be listed in the gate policy and allowed by the service.',
+    description: 'Issues a single-use challenge bound to a gate, your origin, the current epoch and policy. It expires after three minutes. The audience must be listed in the gate policy and allowed by the service. `protocol` must be 2: your client adds 32 random bytes of its own to every proof. When a gate is busy the answer is ADMISSION_REQUIRED with a puzzle; solve it and send `work`.',
     request: challengeRequest,
     response: '{ challengeId, nonce, expiresAt, epoch }',
-    errors: ['INVALID_REQUEST', 'NOT_FOUND', 'FORBIDDEN', 'GATE_PAUSED', 'POLICY_CHANGED', 'RATE_LIMITED', 'CHAIN_UNAVAILABLE']
+    errors: ['INVALID_REQUEST', 'CLIENT_UPGRADE_REQUIRED', 'NOT_FOUND', 'FORBIDDEN', 'ADMISSION_REQUIRED', 'RATE_LIMITED', 'GATE_PAUSED', 'POLICY_CHANGED', 'CHAIN_UNAVAILABLE']
   },
   {
     id: 'verify', group: 'Holder', method: 'POST', path: '/v1/verify', title: 'Verify a membership proof', flow: 'F4', auth: 'none',
-    description: 'Recomputes the expected scope and message from server and chain state, calls the verifier contract at the finalized block, consumes the challenge atomically and returns an access grant that names no one.',
+    description: 'Recomputes the expected scope and message from server state, chain state and your `holderNonce`, calls the verifier contract at the finalized block, consumes the challenge atomically and returns an access grant that names no one. Choose a new `holderNonce` for every proof. A challenge accepts three attempts.',
     request: verifyRequest,
     response: '{ capability, expiresAt, resources: [{ id, title }] }',
-    errors: ['INVALID_REQUEST', 'INVALID_CHALLENGE', 'CHALLENGE_USED', 'STALE_ROOT', 'POLICY_CHANGED', 'BAD_PROOF', 'FORBIDDEN', 'GATE_PAUSED', 'RATE_LIMITED', 'CHAIN_UNAVAILABLE']
+    errors: ['INVALID_REQUEST', 'CLIENT_UPGRADE_REQUIRED', 'INVALID_CHALLENGE', 'CHALLENGE_USED', 'STALE_ROOT', 'POLICY_CHANGED', 'BAD_PROOF', 'FORBIDDEN', 'GATE_PAUSED', 'CHAIN_UNAVAILABLE']
   },
   {
     id: 'get-resource', group: 'Holder', method: 'GET', path: '/v1/resources/:resourceId', title: 'Read protected content', flow: 'F5', auth: 'capability',
@@ -72,7 +72,7 @@ const endpoints: Endpoint[] = [
     description: 'Checks the proof with the verifier contract, then queues one relayed transaction. Repeating the same request returns the same operation and never a second transaction. Keep the status token; send only its SHA-256.',
     request: redemptionRequest,
     response: '202 { operationId, status: "queued" }, or 200 with the existing operation',
-    errors: ['INVALID_REQUEST', 'NOT_FOUND', 'NULLIFIER_USED', 'GATE_PAUSED', 'STALE_ROOT', 'ACTION_CLOSED', 'CAPACITY_REACHED', 'BAD_PROOF', 'RATE_LIMITED', 'CHAIN_UNAVAILABLE']
+    errors: ['INVALID_REQUEST', 'NOT_FOUND', 'NULLIFIER_USED', 'GATE_PAUSED', 'STALE_ROOT', 'ACTION_CLOSED', 'CAPACITY_REACHED', 'BAD_PROOF', 'ADMISSION_REQUIRED', 'RATE_LIMITED', 'CHAIN_UNAVAILABLE']
   },
   {
     id: 'get-redemption', group: 'Holder', method: 'GET', path: '/v1/redemptions/:operationId', title: 'Check a redemption', flow: 'F6', auth: 'status-token',
@@ -82,10 +82,10 @@ const endpoints: Endpoint[] = [
   },
   {
     id: 'enroll', group: 'Holder', method: 'POST', path: '/v1/enrollments', title: 'Enrol with an invitation', flow: 'F2', auth: 'none',
-    description: 'Exchanges a single-use invitation for a place in the next epoch. This tells the issuer that whoever received the invitation now holds this commitment. Access starts after the issuer publishes.',
+    description: 'Exchanges a single-use invitation for a place in the next epoch. This tells the issuer that whoever received the invitation now holds this commitment. Access starts after the issuer publishes. The invitation is used up only if the member is added, and repeating the same request succeeds without adding anyone twice.',
     request: enrollmentRequest,
     response: '201 { gateId, status: "awaiting-issuer-publication" }',
-    errors: ['INVALID_REQUEST', 'INVITE_INVALID', 'RATE_LIMITED']
+    errors: ['INVALID_REQUEST', 'INVITE_INVALID', 'ALREADY_ENROLLED', 'GATE_FULL', 'RATE_LIMITED']
   },
   {
     id: 'issuer-create-gate', group: 'Issuer', method: 'POST', path: '/v1/issuer/gates', title: 'Create a gate', flow: null, auth: 'admin',
@@ -133,6 +133,13 @@ const endpoints: Endpoint[] = [
     errors: ['UNAUTHORIZED', 'INVALID_REQUEST']
   },
   {
+    id: 'issuer-demo-passes', group: 'Issuer', method: 'POST', path: '/v1/issuer/demo-passes', title: 'Create reviewer passes', flow: null, auth: 'admin',
+    description: 'Single-use passes into the demo capacity reserved for reviewers, valid for up to 30 days. Only their hashes are stored. Give one as `https://<app>/demo#pass=<pass>`: the fragment is never sent to the web host.',
+    request: z.strictObject({ count: z.number().int().min(1).max(50), ttlHours: z.number().int().min(1).max(720) }),
+    response: '201 { passes: string[], expiresAt }',
+    errors: ['UNAUTHORIZED', 'INVALID_REQUEST']
+  },
+  {
     id: 'issuer-publish', group: 'Issuer', method: 'POST', path: '/v1/issuer/publish', title: 'Publish new members', flow: null, auth: 'admin',
     description: 'Builds the next group from current membership and queues the root update. One update may be pending per gate.',
     request: z.strictObject({ gateId: bytes32 }),
@@ -141,7 +148,7 @@ const endpoints: Endpoint[] = [
   },
   {
     id: 'issuer-revoke', group: 'Issuer', method: 'POST', path: '/v1/issuer/revocations', title: 'Revoke members', flow: null, auth: 'admin',
-    description: 'Replaces the leaves of the given commitments with zero and publishes the next epoch. Older proofs and grants stop working when the update is final.',
+    description: 'Replaces the leaves of the given commitments with zero and publishes the next epoch. Members are marked revoked only together with the queued update: a refused request changes nothing. Older proofs and grants stop working when the update is final.',
     request: z.strictObject({ gateId: bytes32, commitments: z.array(decimal).min(1).max(100) }),
     response: '202 { epoch, root, operationId }',
     errors: ['UNAUTHORIZED', 'INVALID_REQUEST', 'NOT_FOUND', 'UPDATE_IN_PROGRESS', 'CHAIN_UNAVAILABLE']
@@ -155,10 +162,10 @@ const endpoints: Endpoint[] = [
   },
   {
     id: 'demo-create', group: 'Demo', method: 'POST', path: '/v1/demo/sessions', title: 'Start a demo session', flow: 'F2', auth: 'none',
-    description: 'Creates a gate for one guided demo: the commitment you send, placed among 19 fictional members, with one protected note and one practice ticket. Keep the session token and send only its SHA-256. Limited globally per minute and per day, and refused when the relayer budget is low.',
-    request: z.strictObject({ commitment: decimal, tokenHash: z.string().regex(/^[0-9a-f]{64}$/) }),
+    description: 'Creates a gate for one guided demo: the commitment you send, placed among 19 fictional members, with one protected note and one practice ticket. Keep the session token and send only its SHA-256. Without a `pass` it uses the public lane: it asks for proof of work, is limited per minute, hour and day, and leaves part of the relayer budget untouched. With a reviewer `pass` it uses the reserved lane, which the public one cannot use up.',
+    request: z.strictObject({ commitment: decimal, tokenHash: z.string().regex(/^[0-9a-f]{64}$/), work: admissionWork.optional(), pass: z.string().regex(/^[A-Za-z0-9_-]{43}$/).optional() }),
     response: '202 { sessionId, gateId, actionId, expiresAt }',
-    errors: ['INVALID_REQUEST', 'RATE_LIMITED', 'BUDGET_EXHAUSTED', 'NOT_CONFIGURED']
+    errors: ['INVALID_REQUEST', 'ADMISSION_REQUIRED', 'RATE_LIMITED', 'PASS_INVALID', 'BUDGET_EXHAUSTED', 'NOT_CONFIGURED']
   },
   {
     id: 'demo-status', group: 'Demo', method: 'GET', path: '/v1/demo/sessions/:sessionId', title: 'Check a demo session', flow: 'F2', auth: 'session',

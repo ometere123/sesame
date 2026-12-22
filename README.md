@@ -2,7 +2,7 @@
 
 **Prove access. Conceal the trail.**
 
-Saesame lets a service check that someone is an eligible member without learning which member. The holder's browser builds a zero-knowledge membership proof, the eligible group is anchored on BNB Smart Chain testnet, and every protected request goes through the Nym mixnet or is not sent.
+**Privacy-preserving access to member-only community resources and benefits, without revealing which eligible member is asking.** Saesame lets a service check that someone is eligible without learning who. The holder's browser builds a zero-knowledge membership proof, the eligible group is anchored on BNB Smart Chain testnet, and every protected request goes through the Nym mixnet or is not sent.
 
 | | |
 | --- | --- |
@@ -14,9 +14,11 @@ Saesame lets a service check that someone is an eligible member without learning
 | SDK on npm | https://www.npmjs.com/package/@saesame/sdk |
 | Gate service | https://saesame-api.delealufejoel.workers.dev/v1/health |
 
-Testnet only. Not independently audited. Read [limitations](docs/LIMITATIONS.md) before relying on any of it.
+Testnet only. Not independently audited. SDK 0.2.1 and earlier had a login-linkability flaw, fixed in 0.3.0 ([security review](docs/SECURITY_REVIEW.md)). Read [limitations](docs/LIMITATIONS.md) before relying on any of it.
 
 ## What it is
+
+The lead use case is a community: members read protected resources and claim a benefit once each, the organiser can remove a member, and nobody, the organiser's server included, is told which member is at the door. The demo and consumer groups are fictional; no community or company uses it yet.
 
 - **App**: holder onboarding, credential backup and recovery, proofs, protected content, one-use redemption.
 - **Issuer console**: create gates, invite, publish, revoke, pause, edit protected content, watch transactions.
@@ -76,6 +78,7 @@ evidence/public     Machine-readable results with a SHA-256 manifest
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Threat model](docs/THREAT_MODEL.md)
+- [Security review and fixes](docs/SECURITY_REVIEW.md)
 - [Integration](docs/INTEGRATION.md)
 - [Routing report](docs/ROUTING_REPORT.md)
 - [Comparison with a wallet gate and a status list](docs/COMPARISON.md)

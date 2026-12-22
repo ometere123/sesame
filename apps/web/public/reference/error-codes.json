@@ -140,6 +140,41 @@
     "message": "Too many requests. Try again shortly."
   },
   {
+    "code": "ADMISSION_REQUIRED",
+    "origin": "Service",
+    "status": 429,
+    "retryable": true,
+    "message": "The service is busy. It accepts this request with a short proof of work."
+  },
+  {
+    "code": "CLIENT_UPGRADE_REQUIRED",
+    "origin": "Service",
+    "status": 426,
+    "retryable": false,
+    "message": "This client uses an outdated login protocol that lets a server link your logins. Upgrade to @saesame/sdk 0.3.0 or later."
+  },
+  {
+    "code": "ALREADY_ENROLLED",
+    "origin": "Service",
+    "status": 409,
+    "retryable": false,
+    "message": "This credential is already in the group."
+  },
+  {
+    "code": "GATE_FULL",
+    "origin": "Service",
+    "status": 409,
+    "retryable": false,
+    "message": "This group is full."
+  },
+  {
+    "code": "PASS_INVALID",
+    "origin": "Service",
+    "status": 403,
+    "retryable": false,
+    "message": "This access pass is unknown, used or expired."
+  },
+  {
     "code": "UPDATE_IN_PROGRESS",
     "origin": "Service",
     "status": 409,

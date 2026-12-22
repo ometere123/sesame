@@ -4,15 +4,21 @@
  * separate on chain, so nothing one visitor does can change what another sees.
  *
  * These routes need no admin token, so they can do very little: create a gate from the fixed
- * template below, report on it, and remove the caller's own member from it. Creation is limited
- * globally (never by IP address) and stops before the relayer budget runs out.
+ * template below, report on it, and remove the caller's own member from it.
+ *
+ * Creation costs gas, and visitors are anonymous, so it is admitted in two separate lanes. The
+ * public lane asks for proof of work and has its own limits, which anyone can use up. The reserved
+ * lane takes a single-use pass the operator hands to reviewers, has its own count and its own part
+ * of the relayer budget, and nothing done in the public lane consumes either. Neither looks at an
+ * IP address or a browser.
  */
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { commitment as memberCommitment, MAX_MEMBERS } from '@saesame/types';
+import { admissionWork, commitment as memberCommitment, MAX_MEMBERS, type AdmissionWork } from '@saesame/types';
 import type { Hex } from 'viem';
 import { ApiError, now, randomHex, sameDigest, sha256Hex, type Env } from './env.ts';
-import { allowedOrigins, assertNoPendingUpdate, createGate, publishNextEpoch } from './gates.ts';
+import { admit, countIn } from './admission.ts';
+import { allowedOrigins, createGate, publishNextEpoch } from './gates.ts';
 import { bearer, body, ok, rateLimit, type App } from './http.ts';
 import { pump, remainingBudget } from './relayer.ts';
 
@@ -21,15 +27,19 @@ export const demo = new Hono<App>();
 /** Fictional members around the visitor, so the group is not a group of one. */
 const FICTIONAL_MEMBERS = 19;
 export const SESSION_SECONDS = 2 * 3600;
-// Never by IP address. The hourly limit means a burst can only hold newcomers up until the hour ends.
-const PER_MINUTE = 10;
-const PER_HOUR = 60;
-// Kept within the free daily allowance for queue operations as well as the relayer budget.
-const PER_DAY = 250;
+// The public lane. The hourly limit means a burst holds newcomers up only until the hour ends.
+export const PUBLIC_PER_MINUTE = 10;
+export const PUBLIC_PER_HOUR = 60;
+// With the reserved lane, within the free daily allowance for queue operations.
+export const PUBLIC_PER_DAY = 200;
+export const RESERVED_PER_DAY = 100;
+export const PUBLIC_WORK_BITS = 19;
 /** Generous upper bound for one session's transactions at testnet gas prices. */
 const SESSION_GAS_WEI = 200_000_000_000_000n;
 /** Budget that anonymous demo sessions can never use, so members' gates keep working. */
 const DEMO_RESERVE_WEI = 5_000_000_000_000_000n;
+/** Further budget the public lane can never use: about thirty reserved sessions. */
+const PASS_RESERVE_WEI = 30n * SESSION_GAS_WEI;
 
 const NOTES = `Field notes for members
 
@@ -41,7 +51,12 @@ It reached the service through the Nym mixnet, so the address it came from is a 
 
 This gate exists for your demo session only. Its members are fictional, and nothing here has any value.`;
 
-const sessionRequest = z.strictObject({ commitment: memberCommitment, tokenHash: z.string().regex(/^[0-9a-f]{64}$/) });
+const sessionRequest = z.strictObject({
+  commitment: memberCommitment,
+  tokenHash: z.string().regex(/^[0-9a-f]{64}$/),
+  work: admissionWork.optional(),
+  pass: z.string().regex(/^[A-Za-z0-9_-]{43}$/).optional()
+});
 
 interface Session {
   session_id: string;
@@ -64,45 +79,69 @@ function shuffle<T>(values: T[]): T[] {
   return values;
 }
 
-async function windowLimit(env: Env, key: string, seconds: number, limit: number): Promise<void> {
-  const window = Math.floor(now() / seconds);
-  const row = await env.DB.prepare(
-    `INSERT INTO rate_counters (bucket, count, expires_at) VALUES (?1, 1, ?2)
-     ON CONFLICT (bucket) DO UPDATE SET count = count + 1 RETURNING count`
-  )
-    .bind(`${key}:${window}`, (window + 1) * seconds)
-    .first<{ count: number }>();
-  if ((row?.count ?? 0) > limit) throw new ApiError('RATE_LIMITED');
+/** Takes a place in one lane, or throws. Returns how to give a reserved place back. */
+async function claimPlace(env: Env, pass: string | undefined, work: AdmissionWork | undefined): Promise<() => Promise<unknown>> {
+  if (pass === undefined) {
+    await admit(env, 'demo', { free: 0, paid: PUBLIC_PER_MINUTE, bits: PUBLIC_WORK_BITS }, work);
+    if ((await countIn(env, 'demo-hour', 3_600)) > PUBLIC_PER_HOUR) throw new ApiError('RATE_LIMITED');
+    if ((await countIn(env, 'demo-day', 86_400)) > PUBLIC_PER_DAY) throw new ApiError('RATE_LIMITED');
+    if ((await remainingBudget(env)) < DEMO_RESERVE_WEI + PASS_RESERVE_WEI + SESSION_GAS_WEI) throw new ApiError('BUDGET_EXHAUSTED');
+    return async () => {};
+  }
+  const hash = await sha256Hex(pass);
+  const at = now();
+  // One request wins a pass, however many arrive with it.
+  const claimed = await env.DB.prepare('UPDATE demo_passes SET used_at = ?2 WHERE pass_hash = ?1 AND used_at IS NULL AND expires_at > ?2').bind(hash, at).run();
+  if (claimed.meta.changes !== 1) throw new ApiError('PASS_INVALID');
+  const release = () => env.DB.prepare('UPDATE demo_passes SET used_at = NULL WHERE pass_hash = ?1 AND used_at = ?2').bind(hash, at).run();
+  try {
+    if ((await countIn(env, 'demo-reserved', 86_400)) > RESERVED_PER_DAY) throw new ApiError('RATE_LIMITED');
+    if ((await remainingBudget(env)) < DEMO_RESERVE_WEI + SESSION_GAS_WEI) throw new ApiError('BUDGET_EXHAUSTED');
+  } catch (error) {
+    await release();
+    throw error;
+  }
+  return release;
 }
 
 demo.post('/sessions', async (c) => {
   const input = await body(c, sessionRequest);
   const commitment = BigInt(input.commitment);
-  await rateLimit(c.env, 'demo', PER_MINUTE);
-  await windowLimit(c.env, 'demo-hour', 3_600, PER_HOUR);
-  await windowLimit(c.env, 'demo-day', 86_400, PER_DAY);
-  if ((await remainingBudget(c.env)) < DEMO_RESERVE_WEI + SESSION_GAS_WEI) throw new ApiError('BUDGET_EXHAUSTED');
+  // Repeating a request whose answer was lost returns that session, and takes no new place or pass.
+  const existing = await c.env.DB.prepare('SELECT session_id, gate_id, action_id, expires_at FROM demo_sessions WHERE token_hash = ?1 AND commitment = ?2 AND expires_at > ?3')
+    .bind(input.tokenHash, commitment.toString(), now())
+    .first<{ session_id: string; gate_id: string; action_id: string; expires_at: number }>();
+  if (existing) return ok(c, { sessionId: existing.session_id, gateId: existing.gate_id, actionId: existing.action_id, expiresAt: existing.expires_at }, 202);
+  const release = await claimPlace(c.env, input.pass, input.work);
 
   const sessionId = randomHex(16).slice(2);
   const audiences = allowedOrigins(c.env);
   const createdAt = now();
-  const gate = await createGate(c.env, {
-    name: `demo-${sessionId}`,
-    title: 'Practice room',
-    issuerStatement: 'A practice gate for one demo session. Every member is fictional.',
-    audiences,
-    members: shuffle([commitment, ...Array.from({ length: Math.min(FICTIONAL_MEMBERS, MAX_MEMBERS - 1) }, fictionalMember)]),
-    resources: [{ id: 'field-notes', title: 'Field notes for members', body: NOTES, audiences }],
-    actions: [{ name: `practice-ticket-${sessionId}`, title: 'Practice ticket', deadline: createdAt + 7 * 86_400, capacity: 3 }]
-  });
   const expiresAt = createdAt + SESSION_SECONDS;
-  await c.env.DB.prepare(
-    'INSERT INTO demo_sessions (session_id, token_hash, gate_id, action_id, commitment, created_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)'
-  )
-    .bind(sessionId, input.tokenHash, gate.gateId, gate.actionIds[0], commitment.toString(), createdAt, expiresAt)
-    .run();
-  c.executionCtx.waitUntil(pump(c.env).catch(() => undefined));
-  return ok(c, { sessionId, gateId: gate.gateId, actionId: gate.actionIds[0]!, expiresAt }, 202);
+  try {
+    const gate = await createGate(
+      c.env,
+      {
+        name: `demo-${sessionId}`,
+        title: 'Practice room',
+        issuerStatement: 'A practice gate for one demo session. Every member is fictional.',
+        audiences,
+        members: shuffle([commitment, ...Array.from({ length: Math.min(FICTIONAL_MEMBERS, MAX_MEMBERS - 1) }, fictionalMember)]),
+        resources: [{ id: 'field-notes', title: 'Field notes for members', body: NOTES, audiences }],
+        actions: [{ name: `practice-ticket-${sessionId}`, title: 'Practice ticket', deadline: createdAt + 7 * 86_400, capacity: 3 }]
+      },
+      // With the gate, so a session never exists without its gate or the reverse.
+      ({ gateId, actionIds }) => [
+        c.env.DB.prepare('INSERT INTO demo_sessions (session_id, token_hash, gate_id, action_id, commitment, created_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
+          .bind(sessionId, input.tokenHash, gateId, actionIds[0], commitment.toString(), createdAt, expiresAt)
+      ]
+    );
+    c.executionCtx.waitUntil(pump(c.env).catch(() => undefined));
+    return ok(c, { sessionId, gateId: gate.gateId, actionId: gate.actionIds[0]!, expiresAt }, 202);
+  } catch (error) {
+    await release();
+    throw error;
+  }
 });
 
 async function session(env: Env, id: string, token: string): Promise<Session> {
@@ -113,7 +152,8 @@ async function session(env: Env, id: string, token: string): Promise<Session> {
 
 demo.get('/sessions/:sessionId', async (c) => {
   const row = await session(c.env, c.req.param('sessionId'), bearer(c));
-  await rateLimit(c.env, 'demo-status', 600);
+  // Per session, so one visitor polling hard cannot stop another from seeing their own progress.
+  await rateLimit(c.env, `demo-status:${row.session_id}`, 90);
   const operations = await c.env.DB.prepare('SELECT kind, status, tx_hash, reason FROM operations WHERE gate_id = ?1 ORDER BY seq')
     .bind(row.gate_id)
     .all<{ kind: string; status: string; tx_hash: string | null; reason: string | null }>();
@@ -144,21 +184,12 @@ demo.get('/sessions/:sessionId', async (c) => {
 demo.post('/sessions/:sessionId/revoke', async (c) => {
   const row = await session(c.env, c.req.param('sessionId'), bearer(c));
   if (row.revoked_at !== null) throw new ApiError('NOT_FOUND');
-  await assertNoPendingUpdate(c.env, row.gate_id);
-  const claim = await c.env.DB.prepare('UPDATE demo_sessions SET revoked_at = ?2 WHERE session_id = ?1 AND revoked_at IS NULL').bind(row.session_id, now()).run();
-  if (claim.meta.changes !== 1) throw new ApiError('UPDATE_IN_PROGRESS');
-  try {
-    await c.env.DB.prepare('UPDATE issuer_members SET revoked_epoch = 2 WHERE gate_id = ?1 AND commitment = ?2').bind(row.gate_id, row.commitment).run();
-    const published = await publishNextEpoch(c.env, row.gate_id, 'member.revoke');
-    c.executionCtx.waitUntil(pump(c.env).catch(() => undefined));
-    return ok(c, { operationId: published.operationId, epoch: published.epoch }, 202);
-  } catch (error) {
-    await c.env.DB.batch([
-      c.env.DB.prepare('UPDATE demo_sessions SET revoked_at = NULL WHERE session_id = ?1').bind(row.session_id),
-      c.env.DB.prepare('UPDATE issuer_members SET revoked_epoch = NULL WHERE gate_id = ?1 AND commitment = ?2').bind(row.gate_id, row.commitment)
-    ]);
-    throw error;
-  }
+  const published = await publishNextEpoch(c.env, row.gate_id, 'member.revoke', {
+    revoke: [row.commitment],
+    alongside: ({ sql, operationId }) => [c.env.DB.prepare(`UPDATE demo_sessions SET revoked_at = ?3 WHERE session_id = ?2 AND ${sql}`).bind(operationId, row.session_id, now())]
+  });
+  c.executionCtx.waitUntil(pump(c.env).catch(() => undefined));
+  return ok(c, { operationId: published.operationId, epoch: published.epoch }, 202);
 });
 
 /** A week after expiry the off-chain copy goes. What happened on chain stays there. */
@@ -167,9 +198,10 @@ export async function purgeDemoSessions(env: Env): Promise<number> {
     .bind(now() - 7 * 86_400)
     .all<{ session_id: string; gate_id: string }>();
   for (const { session_id, gate_id } of rows.results) {
-    const snapshots = await env.DB.prepare('SELECT object_key FROM epochs WHERE gate_id = ?1').bind(gate_id).all<{ object_key: string }>();
-    const keys = [...snapshots.results.map((s) => s.object_key), `content/${gate_id}/field-notes`];
-    await env.CONTENT.delete(keys);
+    const stored = await env.DB.prepare('SELECT object_key FROM epochs WHERE gate_id = ?1 UNION ALL SELECT object_key FROM resources WHERE gate_id = ?1')
+      .bind(gate_id)
+      .all<{ object_key: string }>();
+    await env.CONTENT.delete(stored.results.map((s) => s.object_key));
     await env.DB.batch(
       ['resources', 'issuer_members', 'epochs', 'gate_health', 'gates']
         .map((table) => env.DB.prepare(`DELETE FROM ${table} WHERE gate_id = ?1`).bind(gate_id))

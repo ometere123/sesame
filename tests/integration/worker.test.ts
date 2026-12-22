@@ -42,17 +42,23 @@ async function snapshot(gate: GateView) {
 }
 
 async function challenge(audience = APP) {
-  return call<ChallengeView>('POST', '/v1/challenges', { body: { gateId, audience, purpose: 'login' } });
+  return call<ChallengeView>('POST', '/v1/challenges', { body: { gateId, audience, purpose: 'login', protocol: 2 } });
 }
+
+/** The holder randomness each proof was built with, found again by the proof's message. */
+const holderNonces = new Map<string, Hex>();
 
 async function loginProof(secret: Uint8Array, issued: ChallengeView, audience = APP) {
   const gate = await gateView();
   const { group } = await snapshot(gate);
-  const context = { chainId: 97, registry: chain.registry, gateId, epoch: gate.epoch, root: group.root, challengeId: issued.challengeId, nonce: issued.nonce, audience, expiresAt: issued.expiresAt };
-  return proveMembership({ secret, group, scope: loginScope(context), message: loginMessage(context), artifacts: ARTIFACTS });
+  const holderNonce: Hex = `0x${hex(32)}`;
+  const context = { chainId: 97, registry: chain.registry, gateId, epoch: gate.epoch, root: group.root, challengeId: issued.challengeId, nonce: issued.nonce, holderNonce, audience, expiresAt: issued.expiresAt };
+  const proof = await proveMembership({ secret, group, scope: loginScope(context), message: loginMessage(context), artifacts: ARTIFACTS });
+  holderNonces.set(proof.message, holderNonce);
+  return proof;
 }
 
-const verifyBody = (issued: ChallengeView, proof: MembershipProof, audience = APP) => ({ gateId, challengeId: issued.challengeId, nonce: issued.nonce, audience, proof });
+const verifyBody = (issued: ChallengeView, proof: MembershipProof, audience = APP) => ({ gateId, challengeId: issued.challengeId, nonce: issued.nonce, holderNonce: holderNonces.get(proof.message)!, audience, proof });
 
 async function login(secret: Uint8Array, audience = APP) {
   const issued = (await challenge(audience)).data;
@@ -282,7 +288,9 @@ describe('Worker lifecycle', () => {
       expect((await call('POST', '/v1/enrollments', { body: { invite, commitment: bad } })).code).toBe('INVALID_REQUEST');
     }
     expect((await call('POST', '/v1/enrollments', { body: { invite, commitment } })).status).toBe(201);
-    expect((await call('POST', '/v1/enrollments', { body: { invite, commitment } })).code).toBe('INVITE_INVALID');
+    // Repeating the same request (a lost answer) succeeds and changes nothing; another credential is refused.
+    expect((await call('POST', '/v1/enrollments', { body: { invite, commitment } })).status).toBe(201);
+    expect((await call('POST', '/v1/enrollments', { body: { invite, commitment: commitmentOf(newHolderSecret()).toString() } })).code).toBe('INVITE_INVALID');
     await expect(loginProof(secret, (await challenge()).data)).rejects.toBeInstanceOf(ProofError);
     expect((await admin('POST', '/publish', { gateId })).status).toBe(202);
     await drain();

@@ -16,5 +16,16 @@
   "devDependencies": {
     "typescript": "5.9.3",
     "vite": "8.4.5"
+  },
+  "overrides": {
+    "ethers": {
+      "ws": "8.23.1"
+    },
+    "jsonpath": {
+      "underscore": "1.13.8"
+    },
+    "circom_tester": {
+      "snarkjs": "0.7.5"
+    }
   }
 }

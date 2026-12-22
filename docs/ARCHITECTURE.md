@@ -37,8 +37,8 @@ Static application ◄── Vercel (not a protected path)
 1. The holder reads root, epoch, policy hash and snapshot hash from the registry at a finalized block (F1).
 2. It fetches the policy, checks its hash, and asks for a one-time challenge (F2).
 3. It downloads the whole group, checks hash and root, and finds its own commitment locally (F3).
-4. It builds a proof scoped to this challenge.
-5. The service rebuilds the public values from its own state and the chain, calls the verifier with `eth_call`, then consumes the challenge atomically (F4).
+4. It chooses 32 random bytes and builds a proof scoped to this challenge and those bytes. Because the service cannot set them, it cannot make two logins produce the same nullifier.
+5. The service rebuilds the public values from its own state, the chain and the holder's bytes, calls the verifier with `eth_call`, then consumes the challenge atomically (F4).
 6. The holder reads content with a five-minute grant; the service re-reads epoch and pause state first (F5).
 
 ## Redemption
@@ -50,7 +50,15 @@ Static application ◄── Vercel (not a protected path)
 5. The operation is confirmed when the receipt is final; the stored proof is deleted.
 6. The holder reads `ticketOf` itself.
 
-A unique index in D1 and the contract's nullifier record each prevent a second redemption independently.
+A unique index in D1 and the contract's nullifier record each prevent a second redemption independently. The redemption scope deliberately has no random part: it must be the same every time.
+
+## Membership updates
+
+Creating a gate, revoking members and publishing enrolments each read one view of the gate, then write the snapshot file, the epoch row, the member changes and the queued transaction in one D1 transaction that applies only if no other update was queued in between. A unique index allows one pending update per gate, and an epoch marked as anchored cannot be rewritten. A refused caller sees `UPDATE_IN_PROGRESS` and nothing has changed.
+
+## Admission
+
+Anonymous routes cannot be limited per person. Each contested resource has a small free allowance per minute and a larger one for requests that carry a proof of work; invalid requests are refused before either is counted. A challenge can be tried three times. The public demo and the reserved reviewer passes have separate counts and budget.
 
 ## Data kept
 

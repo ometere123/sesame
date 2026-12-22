@@ -114,7 +114,7 @@ afterAll(async () => {
 describe('login proofs verified by eth_call', () => {
   const context = (nonceByte: string): LoginContext => ({
     chainId: 97, registry: chain.registry, gateId, epoch, root: buildGroup(members).root,
-    challengeId: `0x${'aa'.repeat(32)}`, nonce: `0x${nonceByte.repeat(32)}`, audience: 'https://app.example', expiresAt: 2_000_000_000
+    challengeId: `0x${'aa'.repeat(32)}`, nonce: `0x${nonceByte.repeat(32)}`, holderNonce: `0x${'cc'.repeat(32)}`, audience: 'https://app.example', expiresAt: 2_000_000_000
   });
   const prove = (c: LoginContext, secret: Uint8Array) =>
     proveMembership({ secret, group: buildGroup(members), scope: loginScope(c), message: loginMessage(c), artifacts: ARTIFACTS });
@@ -127,6 +127,21 @@ describe('login proofs verified by eth_call', () => {
     expect(await verifyLogin(first, a)).toBe(true);
     expect(await verifyLogin(second, b)).toBe(true);
     expect(a.nullifier).not.toBe(b.nullifier);
+  });
+
+  it('keeps logins unlinkable even when the server repeats every value it chooses', async () => {
+    // The same challenge in every field the server controls; only the holder's randomness differs.
+    const first: LoginContext = { ...context('01'), holderNonce: `0x${'d1'.repeat(32)}` };
+    const second: LoginContext = { ...context('01'), holderNonce: `0x${'d2'.repeat(32)}` };
+    const a = await prove(first, secrets[0]!);
+    const b = await prove(second, secrets[0]!);
+    expect(await verifyLogin(first, a)).toBe(true);
+    expect(await verifyLogin(second, b)).toBe(true);
+    expect(loginScope(first)).not.toBe(loginScope(second));
+    expect(a.nullifier).not.toBe(b.nullifier);
+    // Altering the randomness after proving breaks the proof.
+    expect(await verifyLogin(second, a)).toBe(false);
+    expect(await verifyLogin({ ...first, holderNonce: `0x${'d3'.repeat(32)}` }, a)).toBe(false);
   });
 
   it('rejects tampered points and any change to the bound context', async () => {

@@ -1,5 +1,13 @@
 # Limitations
 
+## Security advisory: login linkability in releases before protocol 2
+
+`@saesame/sdk` 0.1.0 to 0.2.1, and the hosted service before this change, built the login scope only from
+values the service chose. A service that repeated a challenge received the same nullifier twice and could
+link those logins to one member. It could not learn which member from that, redemptions were not affected,
+and there is no evidence the hosted service ever did it: it generates a random nonce per challenge. Upgrade
+to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
+
 ## Privacy
 
 - Anonymity is only as large as the group. Demo gates have 20 members, 19 of them fictional.
@@ -14,7 +22,9 @@
 - A Nym tunnel can be built through a gateway that then carries nothing; automated runs hit this several times. Each new tunnel is checked with one request, and a dead one is closed with a request to reload. Each load uses a new Nym identity, so a reload is not tied to the same gateway. The check cannot prevent a gateway failing later, and a random gateway may again be a bad one.
 - In the latest benchmark a round trip through the mixnet took 0.6 to 1.8 seconds at the median and up to 2.2 seconds at the 95th percentile. A cold tunnel has taken 7 to 19 seconds in recorded runs.
 - The service runs on the Cloudflare **Workers Free** plan (10 ms of CPU per request). Some routes use more: creating a demo gate has a median of 55 ms, revocation 17 ms, and others exceed 10 ms in the tail (`evidence/public/worker-cpu.json`). None of 250 measured requests failed under eight concurrent journeys, but Cloudflare can stop a Worker that exceeds the limit persistently (error 1102). The smallest remedy is Workers Paid, from US$5 a month, which needs the owner's approval.
-- Demo sessions are limited to 10 a minute, 60 an hour and 250 a day, across all visitors. A burst beyond that is refused until the window ends.
+- Public demo sessions need a few seconds of proof of work on a phone and are limited to 10 a minute, 60 an hour and 200 a day, across all visitors. A burst beyond that is refused until the window ends. Reviewers with a pass use a separate reserve of 100 a day.
+- Holders are anonymous and share mixnet exits, so capacity cannot be divided per person. Proof of work makes a flood cost something; it does not stop an attacker with enough computing power from filling one gate's minute (600 challenges, 150 redemptions).
+- Enrolment is limited to 120 valid invitations a minute per gate.
 - The relayer has a fixed testnet gas budget. When it is spent, new gates, updates and redemptions are refused.
 
 ## Scope

@@ -4,13 +4,15 @@ import { readFileSync } from 'node:fs';
 import type { Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import {
-  createIssuerClient, createPrivacyTransport, createSaesameClient, newHolderSecret, openCredential, sealCredential, sealRecord, openRecord, commitmentOf,
-  type Claim, type MixDriver, type SaesameClient, type StepEvent
-} from '../../packages/sdk/src/index.ts';
+import type { Claim, MixDriver, SaesameClient, StepEvent } from '../../packages/sdk/src/index.ts';
 import { actionIdFor } from '../../packages/types/src/index.ts';
 import { ARTIFACTS } from './support/chain.ts';
 import { API, APP, startStack, type Stack } from './support/stack.ts';
+
+// The workspace source by default. SAESAME_SDK runs the same suite against another build, such as the
+// package installed from the registry (scripts/test-published-sdk.mjs).
+const { createIssuerClient, createPrivacyTransport, createSaesameClient, newHolderSecret, openCredential, sealCredential, sealRecord, openRecord, commitmentOf } =
+  (await import(process.env.SAESAME_SDK ?? '../../packages/sdk/src/index.ts')) as typeof import('../../packages/sdk/src/index.ts');
 
 const RPC = 'https://rpc.saesame.test';
 const artifacts = { wasm: new Uint8Array(readFileSync(ARTIFACTS.wasm)), zkey: new Uint8Array(readFileSync(ARTIFACTS.zkey)) };
@@ -120,6 +122,32 @@ describe('SDK over a single transport', () => {
     expect(outside).toBe(0);
     expect(new Set(seen)).toEqual(new Set([RPC, API]));
     expect(new Set(steps.filter((s) => s.phase === 'done').map((s) => s.flow))).toEqual(new Set(['F1', 'F2', 'F3', 'F4', 'F5']));
+  });
+
+  it('makes unlinkable logins even when the server repeats everything it controls', async () => {
+    // A server trying to link two logins: it answers every challenge request with the same challenge.
+    let first: string | undefined;
+    const sent: Array<{ holderNonce: string; proof: { nullifier: string; scope: string } }> = [];
+    const hostile: MixDriver = {
+      ...driver,
+      async fetch(url, init) {
+        const path = new URL(url).pathname;
+        if (path === '/v1/verify') sent.push(JSON.parse(String(init?.body)));
+        if (path !== '/v1/challenges') return driver.fetch(url, init);
+        first ??= await (await driver.fetch(url, init)).text();
+        return new Response(first, { status: 201 });
+      }
+    };
+    const transport = createPrivacyTransport({ allowedOrigins: [API, RPC], driver: hostile });
+    await transport.connect();
+    const victim = newClient({ transport });
+    await victim.proveAccess({ gateId, secret: members[0]! });
+    await expect(victim.proveAccess({ gateId, secret: members[0]! })).rejects.toMatchObject({ code: 'CHALLENGE_USED' });
+    expect(sent).toHaveLength(2);
+    expect(sent[0]!.holderNonce).toMatch(/^0x[0-9a-f]{64}$/);
+    expect(sent[1]!.holderNonce).not.toBe(sent[0]!.holderNonce);
+    expect(sent[1]!.proof.scope).not.toBe(sent[0]!.proof.scope);
+    expect(sent[1]!.proof.nullifier).not.toBe(sent[0]!.proof.nullifier);
   });
 
   it('refuses an issuer it was not told to trust, and a tampered circuit', async () => {

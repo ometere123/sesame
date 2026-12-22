@@ -71,7 +71,7 @@ app.route('/v1', holder);
 
 app.notFound((c) => failure(c, 'NOT_FOUND'));
 app.onError((error, c) => {
-  if (error instanceof ApiError) return failure(c, error.code);
+  if (error instanceof ApiError) return failure(c, error.code, error.admission);
   // Name only: messages can carry request data.
   console.error(JSON.stringify({ event: 'unhandled', error: error.name, path: c.req.routePath }));
   return failure(c, 'INTERNAL');

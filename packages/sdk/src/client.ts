@@ -7,7 +7,7 @@ import { actionGateAbi, gateRegistryAbi } from '@saesame/contracts';
 import { TransportError, type PrivacyTransport } from '@saesame/nym-transport';
 import { ARTIFACT_SHA256, buildGroup, commitmentOf, proveMembership, verifySnapshot, ProofError } from '@saesame/proofs';
 import {
-  CHAIN_ID, documentHash, loginMessage, loginScope, policySchema, redeemMessage, redeemScope,
+  CHAIN_ID, documentHash, LOGIN_PROTOCOL, loginMessage, loginScope, policySchema, redeemMessage, redeemScope,
   type ChallengeView, type GrantView, type Policy, type RedemptionView, type ResourceView
 } from '@saesame/types';
 import { createPublicClient, custom, keccak256, type Address, type Hex } from 'viem';
@@ -239,11 +239,15 @@ export function createSaesameClient(config: ClientConfig) {
     const gate = await readGate(input.gateId);
     if (gate.paused) throw new SaesameError('GATE_PAUSED');
     const issued = await step(onStep, 'F2', 'Request a one-time challenge', () =>
-      api.call<ChallengeView>('/v1/challenges', { body: { gateId: input.gateId, audience: config.audience, purpose: 'login' } })
+      api.call<ChallengeView>('/v1/challenges', { body: { gateId: input.gateId, audience: config.audience, purpose: 'login', protocol: LOGIN_PROTOCOL } })
     );
     if (issued.epoch !== gate.epoch) throw new SaesameError('STALE_ROOT');
     const { group } = await readGroup(gate);
+    // Chosen here, used for this proof only and never stored. Whatever the service repeats, the
+    // scope and so the nullifier are new, and two logins cannot be linked by them.
+    const holderNonce = randomHex(32);
     const context = {
+      holderNonce,
       chainId: CHAIN_ID,
       registry: config.contracts.registry,
       gateId: input.gateId,
@@ -257,7 +261,7 @@ export function createSaesameClient(config: ClientConfig) {
     input.onProving?.();
     const proof = await prove(input.secret, group, loginScope(context), loginMessage(context));
     const grant = await step(onStep, 'F4', 'Verify the proof', () =>
-      api.call<GrantView>('/v1/verify', { body: { gateId: input.gateId, challengeId: issued.challengeId, nonce: issued.nonce, audience: config.audience, proof } })
+      api.call<GrantView>('/v1/verify', { body: { gateId: input.gateId, challengeId: issued.challengeId, nonce: issued.nonce, holderNonce, audience: config.audience, proof } })
     );
     return { gateId: input.gateId, capability: grant.capability, expiresAt: grant.expiresAt, resources: grant.resources };
   }

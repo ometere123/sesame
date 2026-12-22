@@ -26,7 +26,12 @@ const COPY: Record<string, [string, string]> = {
   ARTIFACT_MISMATCH: ['Proving files do not match', 'The circuit served does not match the pinned hash. Do not continue.'],
   RATE_LIMITED: ['Too many requests', 'Wait a minute and try again.'],
   BUDGET_EXHAUSTED: ['Relayer budget spent', 'The testnet relayer has no gas budget left.'],
-  UPDATE_IN_PROGRESS: ['An update is still confirming', 'Wait a few seconds for the previous change to reach the chain, then try again.']
+  UPDATE_IN_PROGRESS: ['An update is still confirming', 'Wait a few seconds for the previous change to reach the chain, then try again.'],
+  ADMISSION_REQUIRED: ['The service is busy', 'Your browser could not finish its admission work in time. Try again.'],
+  CLIENT_UPGRADE_REQUIRED: ['This page is out of date', 'It would use a login format that is no longer accepted. Reload to get the current version.'],
+  ALREADY_ENROLLED: ['Already a member', 'This credential is already in the group. The invitation has not been used.'],
+  GATE_FULL: ['The group is full', 'No more members can be added. The invitation has not been used.'],
+  PASS_INVALID: ['That reviewer pass cannot be used', 'It was already used, has expired or was mistyped. Press Retry to use the public demo instead.']
 };
 
 export function explain(error: unknown): Explained {

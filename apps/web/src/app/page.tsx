@@ -42,7 +42,7 @@ export default function Landing() {
             </div>
             <div>
               <p className="lead">
-                Saesame lets a service check that you are an eligible member without learning which member. Your browser builds the proof, and every protected request goes through the Nym mixnet or does not go at all.
+                Open a community’s member-only resources and claim its benefits without saying which member you are. Your browser builds the proof, and every protected request goes through the Nym mixnet or does not go at all.
               </p>
               <div className="row">
                 <Link href="/demo" prefetch={false} className="btn btn--primary">Try the guided demo <span className="arrow">→</span></Link>

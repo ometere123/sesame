@@ -4,6 +4,16 @@ group: Changelog
 order: 90
 summary: Changes to the HTTP API, SDK and contracts.
 ---
+## v1 · SDK 0.3.0 · login protocol 2 (security release)
+
+**SDK 0.2.1 and earlier let a service link a member's logins. Upgrade.**
+
+- `POST /v1/challenges` requires `protocol: 2`; `POST /v1/verify` requires `holderNonce`. Older requests get `CLIENT_UPGRADE_REQUIRED` (426).
+- `LoginContext` has a new `holderNonce` field, bound into the login scope and message. Redemption encodings are unchanged.
+- New: `ADMISSION_REQUIRED` with a proof-of-work puzzle and `withAdmission`; `POST /v1/issuer/demo-passes`.
+- `POST /v1/enrollments` adds `ALREADY_ENROLLED` and `GATE_FULL`, and succeeds when an identical request is repeated.
+- `POST /v1/issuer/revocations` changes nothing unless it also queues the update.
+
 ## v1 · SDK 0.2.1
 
 - The transport gives the Nym client a new identity on every page load and deletes earlier client stores. No API change.

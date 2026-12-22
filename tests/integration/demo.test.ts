@@ -3,7 +3,7 @@
 import type { Hex } from 'viem';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { commitmentOf, newHolderSecret, proveMembership, verifySnapshot } from '../../packages/proofs/src/index.ts';
-import { loginMessage, loginScope, redeemMessage, redeemScope, type ChallengeView, type GateView, type GrantView } from '../../packages/types/src/index.ts';
+import { loginMessage, loginScope, redeemMessage, redeemScope, solveAdmission, type ChallengeView, type GateView, type GrantView } from '../../packages/types/src/index.ts';
 import { ARTIFACTS } from './support/chain.ts';
 import { APP, hex, sha256, startStack, type Stack } from './support/stack.ts';
 
@@ -19,10 +19,18 @@ afterAll(async () => {
   await stack?.stop();
 });
 
+/** What a visitor's browser does: ask, do the work the service asks for, ask again. */
+async function createSession(body: Record<string, unknown>) {
+  const first = await stack.call<Created>('POST', '/v1/demo/sessions', { body });
+  const puzzle = first.envelope?.error?.admission;
+  if (first.code !== 'ADMISSION_REQUIRED' || !puzzle) return first;
+  return stack.call<Created>('POST', '/v1/demo/sessions', { body: { ...body, work: await solveAdmission(puzzle) } });
+}
+
 async function start() {
   const secret = newHolderSecret();
   const token = hex(32);
-  const created = await stack.call<Created>('POST', '/v1/demo/sessions', { body: { commitment: commitmentOf(secret).toString(), tokenHash: sha256(token) } });
+  const created = await createSession({ commitment: commitmentOf(secret).toString(), tokenHash: sha256(token) });
   expect(created.status).toBe(202);
   return { secret, token, ...created.data };
 }
@@ -38,11 +46,12 @@ async function group(v: Visitor, gate: GateView) {
 
 async function login(v: Visitor) {
   const gate = await gateView(v);
-  const issued = (await stack.call<ChallengeView>('POST', '/v1/challenges', { body: { gateId: v.gateId, audience: APP, purpose: 'login' } })).data;
+  const issued = (await stack.call<ChallengeView>('POST', '/v1/challenges', { body: { gateId: v.gateId, audience: APP, purpose: 'login', protocol: 2 } })).data;
   const tree = (await group(v, gate)).group;
-  const context = { chainId: 97, registry: stack.chain.registry, gateId: v.gateId, epoch: gate.epoch, root: tree.root, challengeId: issued.challengeId, nonce: issued.nonce, audience: APP, expiresAt: issued.expiresAt };
+  const holderNonce: Hex = `0x${hex(32)}`;
+  const context = { chainId: 97, registry: stack.chain.registry, gateId: v.gateId, epoch: gate.epoch, root: tree.root, challengeId: issued.challengeId, nonce: issued.nonce, holderNonce, audience: APP, expiresAt: issued.expiresAt };
   const proof = await proveMembership({ secret: v.secret, group: tree, scope: loginScope(context), message: loginMessage(context), artifacts: ARTIFACTS });
-  return stack.call<GrantView>('POST', '/v1/verify', { body: { gateId: v.gateId, challengeId: issued.challengeId, nonce: issued.nonce, audience: APP, proof } });
+  return stack.call<GrantView>('POST', '/v1/verify', { body: { gateId: v.gateId, challengeId: issued.challengeId, nonce: issued.nonce, holderNonce, audience: APP, proof } });
 }
 
 async function redeem(v: Visitor) {
@@ -113,14 +122,14 @@ describe('guided demo sessions', () => {
   it('stops creating sessions before the relayer budget runs out, and limits the rate', async () => {
     const body = () => ({ commitment: commitmentOf(newHolderSecret()).toString(), tokenHash: sha256(hex(32)) });
     const results: number[] = [];
-    for (let i = 0; i < 12; i++) results.push((await stack.call('POST', '/v1/demo/sessions', { body: body() })).status);
+    for (let i = 0; i < 12; i++) results.push((await createSession(body())).status);
     expect(results).toContain(429);
     await stack.drain();
 
     const database = await stack.db();
     await database.prepare(`DELETE FROM rate_counters`).run();
     await database.prepare(`UPDATE operations SET spent_wei = '999900000000000000' WHERE id = (SELECT id FROM operations LIMIT 1)`).run();
-    expect((await stack.call('POST', '/v1/demo/sessions', { body: body() })).code).toBe('BUDGET_EXHAUSTED');
+    expect((await createSession(body())).code).toBe('BUDGET_EXHAUSTED');
   });
 
   it('runs several visitors’ transactions at once, in order within each gate', async () => {

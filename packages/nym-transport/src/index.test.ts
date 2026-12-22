@@ -188,7 +188,11 @@ describe('Nym client identity', () => {
       }
     });
     vi.stubGlobal('indexedDB', {
-      databases: async () => ['smolmix-wasm', 'saesame-gone', 'saesame-other-tab'].map((owner) => ({ name: `wasm-client-storage-${owner}` })).concat({ name: 'someone-elses' }),
+      // A tab that opens while the list is being read takes its lock before its store appears.
+      databases: async () => {
+        held.push({ name: 'saesame-just-opened' });
+        return ['smolmix-wasm', 'saesame-gone', 'saesame-other-tab', 'saesame-just-opened'].map((owner) => ({ name: `wasm-client-storage-${owner}` })).concat({ name: 'someone-elses' });
+      },
       deleteDatabase: (name: string) => deleted.push(name)
     });
     const driver = nymMixDriver();

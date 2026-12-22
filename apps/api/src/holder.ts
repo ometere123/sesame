@@ -2,10 +2,11 @@
 import { Hono } from 'hono';
 import { actionGateAbi } from '@saesame/contracts';
 import {
-  challengeRequest, CHAIN_ID, CHALLENGE_TTL_SECONDS, enrollmentRequest, fieldHash, loginMessage, loginScope,
+  challengeRequest, CHAIN_ID, CHALLENGE_TTL_SECONDS, enrollmentRequest, fieldHash, LOGIN_PROTOCOL, loginMessage, loginScope,
   MAX_MEMBERS, policySchema, redeemMessage, redeemScope, redemptionRequest, verifyRequest, type GateView, type Policy
 } from '@saesame/types';
 import type { Hex } from 'viem';
+import { admit, type Lanes } from './admission.ts';
 import { issueCapability, verifyCapability } from './capability.ts';
 import { actionState, contractsOf, finalizedGate, read, rpc, verifyProofOnChain } from './chain.ts';
 import { ApiError, now, randomHex, sameDigest, sha256Hex } from './env.ts';
@@ -14,6 +15,14 @@ import { createOperation, type OperationRow } from './relayer.ts';
 import { splitPoints } from './points.ts';
 
 export const holder = new Hono<App>();
+
+/** Per gate and minute. See admission.ts. */
+export const CHALLENGE_LANES: Lanes = { free: 120, paid: 480, bits: 17 };
+export const REDEMPTION_LANES: Lanes = { free: 30, paid: 120, bits: 17 };
+/** Proofs checked against one challenge: a holder needs one, or a second after a lost answer. */
+const ATTEMPTS_PER_CHALLENGE = 3;
+/** One member of a practice gate can redeem once; the rest allows for rejected attempts. */
+const DEMO_REDEMPTIONS_PER_GATE = 5;
 
 async function gateRecord(env: App['Bindings'], gateId: string) {
   const row = await env.DB.prepare('SELECT policy, policy_hash, issuer FROM gates WHERE gate_id = ?1').bind(gateId).first<{ policy: string; policy_hash: string; issuer: string }>();
@@ -59,10 +68,12 @@ holder.get('/gates/:gateId/snapshots/:epoch', async (c) => {
 });
 
 holder.post('/challenges', async (c) => {
-  const input = await body(c, challengeRequest);
-  await rateLimit(c.env, `challenge:${input.gateId}`, 240);
+  // An old client is told before it builds a proof that would be linkable.
+  const input = await body(c, challengeRequest, undefined, (value) => value.protocol !== LOGIN_PROTOCOL);
+  // Cheap checks first: a request for nothing real takes nobody's place.
   const record = await gateRecord(c.env, input.gateId);
   assertAudience(c.env, record.parsed, input.audience);
+  await admit(c.env, `challenge:${input.gateId}`, CHALLENGE_LANES, input.work);
   const state = await finalizedGate(c.env, rpc(c.env), input.gateId);
   if (state.paused) throw new ApiError('GATE_PAUSED');
   if (state.policyHash !== record.policy_hash) throw new ApiError('POLICY_CHANGED');
@@ -79,8 +90,7 @@ holder.post('/challenges', async (c) => {
 });
 
 holder.post('/verify', async (c) => {
-  const input = await body(c, verifyRequest);
-  await rateLimit(c.env, `verify:${input.gateId}`, 240);
+  const input = await body(c, verifyRequest, undefined, (value) => value.holderNonce === undefined && value.proof !== undefined);
   const challenge = await c.env.DB.prepare('SELECT * FROM challenges WHERE challenge_id = ?1').bind(input.challengeId).first<{
     nonce_hash: string; gate_id: string; audience: string; policy_hash: string; epoch: number; expires_at: number; consumed_at: number | null;
   }>();
@@ -89,6 +99,11 @@ holder.post('/verify', async (c) => {
   }
   if (challenge.consumed_at !== null) throw new ApiError('CHALLENGE_USED');
   if (challenge.expires_at <= now()) throw new ApiError('INVALID_CHALLENGE');
+  // Verification capacity is bounded per challenge, so nobody can use up what belongs to others.
+  const attempt = await c.env.DB.prepare('UPDATE challenges SET attempts = attempts + 1 WHERE challenge_id = ?1 AND consumed_at IS NULL AND attempts < ?2')
+    .bind(input.challengeId, ATTEMPTS_PER_CHALLENGE)
+    .run();
+  if (attempt.meta.changes !== 1) throw new ApiError('CHALLENGE_USED');
 
   const record = await gateRecord(c.env, input.gateId);
   assertAudience(c.env, record.parsed, input.audience);
@@ -98,7 +113,8 @@ holder.post('/verify', async (c) => {
   if (state.epoch !== challenge.epoch) throw new ApiError('STALE_ROOT');
   if (state.policyHash !== challenge.policy_hash || state.policyHash !== record.policy_hash) throw new ApiError('POLICY_CHANGED');
 
-  // Expected public values come only from server state and the chain.
+  // Expected public values come from server state and the chain, plus the holder's own randomness,
+  // which the proof must have been built with.
   const context = {
     chainId: CHAIN_ID,
     registry: contractsOf(c.env).registry,
@@ -107,6 +123,7 @@ holder.post('/verify', async (c) => {
     root: state.root,
     challengeId: input.challengeId,
     nonce: input.nonce,
+    holderNonce: input.holderNonce,
     audience: input.audience,
     expiresAt: challenge.expires_at
   };
@@ -160,12 +177,8 @@ holder.get('/resources/:resourceId', async (c) => {
 
 holder.post('/redemptions', async (c) => {
   const input = await body(c, redemptionRequest);
-  await rateLimit(c.env, `redeem:${input.gateId}`, 60);
   const record = await gateRecord(c.env, input.gateId);
   if (!record.parsed.actions.some((a) => a.id === input.actionId)) throw new ApiError('NOT_FOUND');
-  const client = rpc(c.env);
-  const state = await finalizedGate(c.env, client, input.gateId);
-  const contracts = contractsOf(c.env);
 
   // The client keeps the status token; only its hash arrives here. A copied proof cannot claim it.
   const statusHash = input.statusHash;
@@ -182,9 +195,15 @@ holder.post('/redemptions', async (c) => {
     // The same request again: hand back the existing operation, never a second transaction.
     return ok(c, { operationId: row.id, status: row.status }, 200);
   };
+  // Answered from the database alone, so a holder's safe retry costs no capacity.
   const duplicate = await existing();
   if (duplicate) return duplicate;
+  await assertDemoAllowance(c.env, input.gateId);
+  await admit(c.env, `redeem:${input.gateId}`, REDEMPTION_LANES, input.work);
 
+  const client = rpc(c.env);
+  const state = await finalizedGate(c.env, client, input.gateId);
+  const contracts = contractsOf(c.env);
   if (state.paused) throw new ApiError('GATE_PAUSED');
   if (state.epoch !== input.epoch) throw new ApiError('STALE_ROOT');
   const spent = await read(
@@ -250,26 +269,65 @@ holder.get('/redemptions/:operationId', async (c) => {
   });
 });
 
-/** Enrolment reveals to the issuer that this invitation now has this commitment. Disclosed in the UI. */
+/** Practice gates are paid for by the public demo budget, so each may send only a few redemptions. */
+async function assertDemoAllowance(env: App['Bindings'], gateId: string): Promise<void> {
+  const row = await env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM operations WHERE gate_id = ?1 AND kind = 'redeem' AND EXISTS (SELECT 1 FROM demo_sessions WHERE gate_id = ?1)`
+  )
+    .bind(gateId)
+    .first<{ n: number }>();
+  if ((row?.n ?? 0) >= DEMO_REDEMPTIONS_PER_GATE) throw new ApiError('CAPACITY_REACHED');
+}
+
+/**
+ * Enrolment reveals to the issuer that this invitation now has this commitment. Disclosed in the UI.
+ *
+ * The invitation is claimed and the member added in one transaction: if adding fails, the
+ * invitation is still good, and one invitation can never add two members.
+ */
 holder.post('/enrollments', async (c) => {
   const input = await body(c, enrollmentRequest);
-  await rateLimit(c.env, 'enroll', 60);
-  const commitment = BigInt(input.commitment);
+  const commitment = BigInt(input.commitment).toString();
   const inviteHash = await sha256Hex(input.invite);
-  const invite = await c.env.DB.prepare('SELECT gate_id FROM issuer_invites WHERE invite_hash = ?1 AND used_at IS NULL AND expires_at > ?2')
-    .bind(inviteHash, now())
-    .first<{ gate_id: string }>();
-  if (!invite) throw new ApiError('INVITE_INVALID');
-  const claim = await c.env.DB.prepare('UPDATE issuer_invites SET used_at = ?2 WHERE invite_hash = ?1 AND used_at IS NULL').bind(inviteHash, now()).run();
-  if (claim.meta.changes !== 1) throw new ApiError('INVITE_INVALID');
-  const inserted = await c.env.DB.prepare(
-    `INSERT INTO issuer_members (gate_id, position, commitment)
-     SELECT ?1, COALESCE(MAX(position), -1) + 1, ?2 FROM issuer_members WHERE gate_id = ?1
-     HAVING COUNT(*) < ?3
-     ON CONFLICT (gate_id, commitment) DO NOTHING`
-  )
-    .bind(invite.gate_id, commitment.toString(), MAX_MEMBERS)
-    .run();
-  if (inserted.meta.changes !== 1) throw new ApiError('INVITE_INVALID');
-  return ok(c, { gateId: invite.gate_id, status: 'awaiting-issuer-publication' as const }, 201);
+  const invite = await c.env.DB.prepare('SELECT gate_id, used_at, expires_at FROM issuer_invites WHERE invite_hash = ?1')
+    .bind(inviteHash)
+    .first<{ gate_id: string; used_at: number | null; expires_at: number }>();
+  if (!invite || invite.expires_at <= now()) throw new ApiError('INVITE_INVALID');
+  const done = () => ok(c, { gateId: invite.gate_id, status: 'awaiting-issuer-publication' as const }, 201);
+  const member = () =>
+    c.env.DB.prepare('SELECT revoked_epoch FROM issuer_members WHERE gate_id = ?1 AND commitment = ?2').bind(invite.gate_id, commitment).first<{ revoked_epoch: number | null }>();
+  // A retry after a lost answer: this invitation is spent and this credential is in. Nothing changes.
+  const repeated = async () => {
+    const row = await member();
+    if (row && row.revoked_epoch === null) return done();
+    throw new ApiError('INVITE_INVALID');
+  };
+  if (invite.used_at !== null) return repeated();
+  await rateLimit(c.env, `enroll:${invite.gate_id}`, 120);
+
+  const claim = randomHex(16);
+  const at = now();
+  const [claimed] = await c.env.DB.batch([
+    c.env.DB.prepare(
+      `UPDATE issuer_invites SET used_at = ?2, claim = ?3
+       WHERE invite_hash = ?1 AND used_at IS NULL AND expires_at > ?2
+         AND (SELECT COUNT(*) FROM issuer_members m WHERE m.gate_id = issuer_invites.gate_id) < ?4
+         AND NOT EXISTS (SELECT 1 FROM issuer_members m WHERE m.gate_id = issuer_invites.gate_id AND m.commitment = ?5)`
+    ).bind(inviteHash, at, claim, MAX_MEMBERS, commitment),
+    c.env.DB.prepare(
+      `INSERT INTO issuer_members (gate_id, position, commitment)
+       SELECT i.gate_id, (SELECT COALESCE(MAX(position), -1) + 1 FROM issuer_members m WHERE m.gate_id = i.gate_id), ?3
+       FROM issuer_invites i WHERE i.invite_hash = ?1 AND i.claim = ?2`
+    ).bind(inviteHash, claim, commitment)
+  ]);
+  if (claimed!.meta.changes === 1) return done();
+
+  // Nothing was written. Say why, and leave the invitation as it was.
+  if (await member()) {
+    const current = await c.env.DB.prepare('SELECT used_at FROM issuer_invites WHERE invite_hash = ?1').bind(inviteHash).first<{ used_at: number | null }>();
+    if (current?.used_at !== null) return repeated();
+    throw new ApiError('ALREADY_ENROLLED');
+  }
+  const size = await c.env.DB.prepare('SELECT COUNT(*) AS n FROM issuer_members WHERE gate_id = ?1').bind(invite.gate_id).first<{ n: number }>();
+  throw new ApiError((size?.n ?? 0) >= MAX_MEMBERS ? 'GATE_FULL' : 'INVITE_INVALID');
 });

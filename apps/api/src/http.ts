@@ -1,6 +1,6 @@
 import type { Context } from 'hono';
 import type { z } from 'zod';
-import { ERRORS, type Envelope, type ErrorCode } from '@saesame/types';
+import { ERRORS, type AdmissionPuzzle, type Envelope, type ErrorCode } from '@saesame/types';
 import { ApiError, now, type Env } from './env.ts';
 
 export type App = { Bindings: Env; Variables: { requestId: string } };
@@ -9,12 +9,16 @@ export function ok<T>(c: Context<App>, data: T, status: 200 | 201 | 202 = 200) {
   return c.json({ ok: true, data, requestId: c.get('requestId') } satisfies Envelope<T>, status);
 }
 
-export function failure(c: Context<App>, code: ErrorCode) {
+export function failure(c: Context<App>, code: ErrorCode, admission?: AdmissionPuzzle) {
   const [status, retryable, message] = ERRORS[code];
-  return c.json({ ok: false, error: { code, message, retryable }, requestId: c.get('requestId') } satisfies Envelope<never>, status);
+  return c.json({ ok: false, error: { code, message, retryable, ...(admission ? { admission } : {}) }, requestId: c.get('requestId') } satisfies Envelope<never>, status);
 }
 
-export async function body<T>(c: Context<App>, schema: z.ZodType<T>, maxBytes = 16 * 1024): Promise<T> {
+/**
+ * `outdated` recognises a request an older client would send, so it is told to upgrade instead of
+ * only that the request is invalid.
+ */
+export async function body<T>(c: Context<App>, schema: z.ZodType<T>, maxBytes = 16 * 1024, outdated?: (value: Record<string, unknown>) => boolean): Promise<T> {
   const text = await c.req.text();
   if (text.length > maxBytes) throw new ApiError('INVALID_REQUEST');
   let value: unknown;
@@ -23,6 +27,7 @@ export async function body<T>(c: Context<App>, schema: z.ZodType<T>, maxBytes = 
   } catch {
     throw new ApiError('INVALID_REQUEST');
   }
+  if (outdated && typeof value === 'object' && value !== null && outdated(value as Record<string, unknown>)) throw new ApiError('CLIENT_UPGRADE_REQUIRED');
   const parsed = schema.safeParse(value);
   if (!parsed.success) throw new ApiError('INVALID_REQUEST');
   return parsed.data;

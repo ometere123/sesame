@@ -8,3 +8,10 @@ onlyBuiltDependencies:
   - sharp
   - '@foundry-rs/forge'
   - '@foundry-rs/anvil'
+
+# Patched releases of transitive dependencies of the Semaphore packages, which pin older ones.
+# See docs/SECURITY_REVIEW.md for what each fixes and whether it was reachable.
+overrides:
+  'ethers>ws': 8.23.1
+  'jsonpath>underscore': 1.13.8
+  'circom_tester>snarkjs': 0.7.5

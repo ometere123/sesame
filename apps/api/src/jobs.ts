@@ -77,12 +77,13 @@ async function cleanup(env: Env): Promise<string> {
     env.DB.prepare('DELETE FROM challenges WHERE challenge_id IN (SELECT challenge_id FROM challenges WHERE expires_at < ?1 LIMIT 500)').bind(at - 3_600),
     env.DB.prepare('DELETE FROM rate_counters WHERE expires_at < ?1').bind(at),
     env.DB.prepare('DELETE FROM issuer_invites WHERE expires_at < ?1').bind(at),
+    env.DB.prepare('DELETE FROM demo_passes WHERE expires_at < ?1').bind(at),
     // Documented expiry for unsent proof payloads.
     env.DB.prepare(`UPDATE operations SET status = 'rejected', reason = 'INTERNAL', payload = NULL, updated_at = ?1 WHERE status = 'queued' AND created_at < ?2`).bind(at, at - 86_400)
   ]);
-  const [challenges, counters, invites, expired] = results.map((r) => r.meta.changes);
+  const [challenges, counters, invites, passes, expired] = results.map((r) => r.meta.changes);
   const demos = await purgeDemoSessions(env);
-  return `challenges=${challenges} counters=${counters} invites=${invites} expired=${expired} demos=${demos}`;
+  return `challenges=${challenges} counters=${counters} invites=${invites} passes=${passes} expired=${expired} demos=${demos}`;
 }
 
 const JOBS: Record<JobName, (env: Env) => Promise<string>> = { reconcile, sync, cleanup };

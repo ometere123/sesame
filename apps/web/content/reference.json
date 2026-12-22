@@ -38,15 +38,17 @@
       "title": "Request a login challenge",
       "flow": "F2",
       "auth": "none",
-      "description": "Issues a single-use challenge bound to a gate, your origin, the current epoch and policy. It expires after three minutes. The audience must be listed in the gate policy and allowed by the service.",
+      "description": "Issues a single-use challenge bound to a gate, your origin, the current epoch and policy. It expires after three minutes. The audience must be listed in the gate policy and allowed by the service. `protocol` must be 2: your client adds 32 random bytes of its own to every proof. When a gate is busy the answer is ADMISSION_REQUIRED with a puzzle; solve it and send `work`.",
       "response": "{ challengeId, nonce, expiresAt, epoch }",
       "errors": [
         "INVALID_REQUEST",
+        "CLIENT_UPGRADE_REQUIRED",
         "NOT_FOUND",
         "FORBIDDEN",
+        "ADMISSION_REQUIRED",
+        "RATE_LIMITED",
         "GATE_PAUSED",
         "POLICY_CHANGED",
-        "RATE_LIMITED",
         "CHAIN_UNAVAILABLE"
       ],
       "requestSchema": {
@@ -64,12 +66,36 @@
           "purpose": {
             "type": "string",
             "const": "login"
+          },
+          "protocol": {
+            "type": "number",
+            "const": 2
+          },
+          "work": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "nonce": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{1,48}$"
+              }
+            },
+            "required": [
+              "window",
+              "nonce"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
           "gateId",
           "audience",
-          "purpose"
+          "purpose",
+          "protocol"
         ],
         "additionalProperties": false
       }
@@ -82,10 +108,11 @@
       "title": "Verify a membership proof",
       "flow": "F4",
       "auth": "none",
-      "description": "Recomputes the expected scope and message from server and chain state, calls the verifier contract at the finalized block, consumes the challenge atomically and returns an access grant that names no one.",
+      "description": "Recomputes the expected scope and message from server state, chain state and your `holderNonce`, calls the verifier contract at the finalized block, consumes the challenge atomically and returns an access grant that names no one. Choose a new `holderNonce` for every proof. A challenge accepts three attempts.",
       "response": "{ capability, expiresAt, resources: [{ id, title }] }",
       "errors": [
         "INVALID_REQUEST",
+        "CLIENT_UPGRADE_REQUIRED",
         "INVALID_CHALLENGE",
         "CHALLENGE_USED",
         "STALE_ROOT",
@@ -93,7 +120,6 @@
         "BAD_PROOF",
         "FORBIDDEN",
         "GATE_PAUSED",
-        "RATE_LIMITED",
         "CHAIN_UNAVAILABLE"
       ],
       "requestSchema": {
@@ -109,6 +135,10 @@
             "pattern": "^0x[0-9a-f]{64}$"
           },
           "nonce": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "holderNonce": {
             "type": "string",
             "pattern": "^0x[0-9a-f]{64}$"
           },
@@ -195,6 +225,7 @@
           "gateId",
           "challengeId",
           "nonce",
+          "holderNonce",
           "audience",
           "proof"
         ],
@@ -241,6 +272,7 @@
         "ACTION_CLOSED",
         "CAPACITY_REACHED",
         "BAD_PROOF",
+        "ADMISSION_REQUIRED",
         "RATE_LIMITED",
         "CHAIN_UNAVAILABLE"
       ],
@@ -312,6 +344,25 @@
           "statusHash": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
+          },
+          "work": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "nonce": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{1,48}$"
+              }
+            },
+            "required": [
+              "window",
+              "nonce"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -349,11 +400,13 @@
       "title": "Enrol with an invitation",
       "flow": "F2",
       "auth": "none",
-      "description": "Exchanges a single-use invitation for a place in the next epoch. This tells the issuer that whoever received the invitation now holds this commitment. Access starts after the issuer publishes.",
+      "description": "Exchanges a single-use invitation for a place in the next epoch. This tells the issuer that whoever received the invitation now holds this commitment. Access starts after the issuer publishes. The invitation is used up only if the member is added, and repeating the same request succeeds without adding anyone twice.",
       "response": "201 { gateId, status: \"awaiting-issuer-publication\" }",
       "errors": [
         "INVALID_REQUEST",
         "INVITE_INVALID",
+        "ALREADY_ENROLLED",
+        "GATE_FULL",
         "RATE_LIMITED"
       ],
       "requestSchema": {
@@ -636,6 +689,42 @@
       }
     },
     {
+      "id": "issuer-demo-passes",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/demo-passes",
+      "title": "Create reviewer passes",
+      "flow": null,
+      "auth": "admin",
+      "description": "Single-use passes into the demo capacity reserved for reviewers, valid for up to 30 days. Only their hashes are stored. Give one as `https://<app>/demo#pass=<pass>`: the fragment is never sent to the web host.",
+      "response": "201 { passes: string[], expiresAt }",
+      "errors": [
+        "UNAUTHORIZED",
+        "INVALID_REQUEST"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "ttlHours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720
+          }
+        },
+        "required": [
+          "count",
+          "ttlHours"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "id": "issuer-publish",
       "group": "Issuer",
       "method": "POST",
@@ -674,7 +763,7 @@
       "title": "Revoke members",
       "flow": null,
       "auth": "admin",
-      "description": "Replaces the leaves of the given commitments with zero and publishes the next epoch. Older proofs and grants stop working when the update is final.",
+      "description": "Replaces the leaves of the given commitments with zero and publishes the next epoch. Members are marked revoked only together with the queued update: a refused request changes nothing. Older proofs and grants stop working when the update is final.",
       "response": "202 { epoch, root, operationId }",
       "errors": [
         "UNAUTHORIZED",
@@ -749,11 +838,13 @@
       "title": "Start a demo session",
       "flow": "F2",
       "auth": "none",
-      "description": "Creates a gate for one guided demo: the commitment you send, placed among 19 fictional members, with one protected note and one practice ticket. Keep the session token and send only its SHA-256. Limited globally per minute and per day, and refused when the relayer budget is low.",
+      "description": "Creates a gate for one guided demo: the commitment you send, placed among 19 fictional members, with one protected note and one practice ticket. Keep the session token and send only its SHA-256. Without a `pass` it uses the public lane: it asks for proof of work, is limited per minute, hour and day, and leaves part of the relayer budget untouched. With a reviewer `pass` it uses the reserved lane, which the public one cannot use up.",
       "response": "202 { sessionId, gateId, actionId, expiresAt }",
       "errors": [
         "INVALID_REQUEST",
+        "ADMISSION_REQUIRED",
         "RATE_LIMITED",
+        "PASS_INVALID",
         "BUDGET_EXHAUSTED",
         "NOT_CONFIGURED"
       ],
@@ -768,6 +859,29 @@
           "tokenHash": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
+          },
+          "work": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "nonce": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{1,48}$"
+              }
+            },
+            "required": [
+              "window",
+              "nonce"
+            ],
+            "additionalProperties": false
+          },
+          "pass": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
           }
         },
         "required": [
@@ -979,6 +1093,41 @@
       "status": 429,
       "retryable": true,
       "message": "Too many requests. Try again shortly."
+    },
+    {
+      "code": "ADMISSION_REQUIRED",
+      "origin": "Service",
+      "status": 429,
+      "retryable": true,
+      "message": "The service is busy. It accepts this request with a short proof of work."
+    },
+    {
+      "code": "CLIENT_UPGRADE_REQUIRED",
+      "origin": "Service",
+      "status": 426,
+      "retryable": false,
+      "message": "This client uses an outdated login protocol that lets a server link your logins. Upgrade to @saesame/sdk 0.3.0 or later."
+    },
+    {
+      "code": "ALREADY_ENROLLED",
+      "origin": "Service",
+      "status": 409,
+      "retryable": false,
+      "message": "This credential is already in the group."
+    },
+    {
+      "code": "GATE_FULL",
+      "origin": "Service",
+      "status": 409,
+      "retryable": false,
+      "message": "This group is full."
+    },
+    {
+      "code": "PASS_INVALID",
+      "origin": "Service",
+      "status": 403,
+      "retryable": false,
+      "message": "This access pass is unknown, used or expired."
     },
     {
       "code": "UPDATE_IN_PROGRESS",
@@ -1334,12 +1483,36 @@
         "purpose": {
           "type": "string",
           "const": "login"
+        },
+        "protocol": {
+          "type": "number",
+          "const": 2
+        },
+        "work": {
+          "type": "object",
+          "properties": {
+            "window": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "nonce": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{1,48}$"
+            }
+          },
+          "required": [
+            "window",
+            "nonce"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
         "gateId",
         "audience",
-        "purpose"
+        "purpose",
+        "protocol"
       ],
       "additionalProperties": false
     },
@@ -1356,6 +1529,10 @@
           "pattern": "^0x[0-9a-f]{64}$"
         },
         "nonce": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "holderNonce": {
           "type": "string",
           "pattern": "^0x[0-9a-f]{64}$"
         },
@@ -1442,6 +1619,7 @@
         "gateId",
         "challengeId",
         "nonce",
+        "holderNonce",
         "audience",
         "proof"
       ],
@@ -1515,6 +1693,25 @@
         "statusHash": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
+        },
+        "work": {
+          "type": "object",
+          "properties": {
+            "window": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "nonce": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{1,48}$"
+            }
+          },
+          "required": [
+            "window",
+            "nonce"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -1718,6 +1915,47 @@
       "doc": "Identifier of an action, derived from its name."
     },
     {
+      "name": "AdmissionPuzzle",
+      "kind": "type",
+      "signature": "AdmissionPuzzle",
+      "doc": "What the service asks for when it refuses a request for want of work.",
+      "members": [
+        {
+          "name": "scope",
+          "signature": "string",
+          "doc": ""
+        },
+        {
+          "name": "window",
+          "signature": "number",
+          "doc": ""
+        },
+        {
+          "name": "bits",
+          "signature": "number",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "AdmissionWork",
+      "kind": "type",
+      "signature": "AdmissionWork",
+      "doc": "",
+      "members": [
+        {
+          "name": "window",
+          "signature": "number",
+          "doc": ""
+        },
+        {
+          "name": "nonce",
+          "signature": "string",
+          "doc": ""
+        }
+      ]
+    },
+    {
       "name": "ARTIFACT_SHA256",
       "kind": "constant",
       "signature": "{ readonly wasm: \"1e9e1e3ad9917164bc96c751e32fae724400b92063f5a2cfd22ca64674bf4f96\"; readonly zkey: \"f644af6753be9d48454d8f9bb74bf2e9a416dd7d1a704c3cf1d50e535969a19a\"; }",
@@ -1833,7 +2071,7 @@
     {
       "name": "ClientErrorCode",
       "kind": "type",
-      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"ARTIFACT_MISMATCH\" | \"SNAPSHOT_INVALID\" | \"SNAPSHOT_DIGEST_MISMATCH\" | \"POLICY_DIGEST_MISMATCH\" | \"WRONG_CHAIN\" | \"BAD_PASSPHRASE\"",
+      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"ARTIFACT_MISMATCH\" | \"SNAPSHOT_INVALID\" | \"SNAPSHOT_DIGEST_MISMATCH\" | \"POLICY_DIGEST_MISMATCH\" | \"WRONG_CHAIN\" | \"BAD_PASSPHRASE\"",
       "doc": "Service error codes plus the checks the client makes itself."
     },
     {
@@ -2025,13 +2263,13 @@
     {
       "name": "ErrorCode",
       "kind": "type",
-      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\"",
+      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\"",
       "doc": "A service error code."
     },
     {
       "name": "ERRORS",
       "kind": "constant",
-      "signature": "{ readonly INVALID_REQUEST: readonly [400, false, \"The request is not valid.\"]; readonly UNAUTHORIZED: readonly [401, false, \"Not authorised.\"]; readonly CAPABILITY_EXPIRED: readonly [401, true, \"Your access expired. Prove eligibility again.\"]; readonly FORBIDDEN: readonly [403, false, \"This access does not allow that.\"]; readonly ISSUER_UNTRUSTED: readonly [403, false, \"The gate issuer does not match the trusted issuer.\"]; readonly NOT_FOUND: readonly [404, false, \"Not found.\"]; readonly BAD_PROOF: readonly [422, false, \"The membership proof did not verify.\"]; readonly PROOF_UNSUPPORTED: readonly [422, false, \"This proof format is not supported.\"]; readonly INVALID_CHALLENGE: readonly [422, true, \"The challenge is unknown or expired. Request a new one.\"]; readonly CHALLENGE_USED: readonly [409, false, \"This challenge was already used.\"]; readonly STALE_ROOT: readonly [409, true, \"Membership changed. Refresh and prove again.\"]; readonly POLICY_CHANGED: readonly [409, true, \"The gate policy changed. Refresh.\"]; readonly REVOKED: readonly [403, false, \"This credential is not in the current group.\"]; readonly GATE_PAUSED: readonly [423, true, \"The issuer paused this gate.\"]; readonly NULLIFIER_USED: readonly [409, false, \"This credential already redeemed this action.\"]; readonly ACTION_CLOSED: readonly [409, false, \"This action is closed.\"]; readonly CAPACITY_REACHED: readonly [409, false, \"This action is full.\"]; readonly BUDGET_EXHAUSTED: readonly [503, false, \"The relayer reached its testnet gas budget.\"]; readonly INVITE_INVALID: readonly [403, false, \"The invitation is unknown or already used.\"]; readonly RATE_LIMITED: readonly [429, true, \"Too many requests. Try again shortly.\"]; readonly UPDATE_IN_PROGRESS: readonly [409, true, \"A membership update is already waiting for the chain.\"]; readonly CHAIN_UNAVAILABLE: readonly [503, true, \"BNB testnet could not be read. Access stays closed.\"]; readonly NOT_CONFIGURED: readonly [503, false, \"The service is not fully configured.\"]; readonly INTERNAL: readonly [500, true, \"Something failed. Nothing was granted.\"]; }",
+      "signature": "{ readonly INVALID_REQUEST: readonly [400, false, \"The request is not valid.\"]; readonly UNAUTHORIZED: readonly [401, false, \"Not authorised.\"]; readonly CAPABILITY_EXPIRED: readonly [401, true, \"Your access expired. Prove eligibility again.\"]; readonly FORBIDDEN: readonly [403, false, \"This access does not allow that.\"]; readonly ISSUER_UNTRUSTED: readonly [403, false, \"The gate issuer does not match the trusted issuer.\"]; readonly NOT_FOUND: readonly [404, false, \"Not found.\"]; readonly BAD_PROOF: readonly [422, false, \"The membership proof did not verify.\"]; readonly PROOF_UNSUPPORTED: readonly [422, false, \"This proof format is not supported.\"]; readonly INVALID_CHALLENGE: readonly [422, true, \"The challenge is unknown or expired. Request a new one.\"]; readonly CHALLENGE_USED: readonly [409, false, \"This challenge was already used.\"]; readonly STALE_ROOT: readonly [409, true, \"Membership changed. Refresh and prove again.\"]; readonly POLICY_CHANGED: readonly [409, true, \"The gate policy changed. Refresh.\"]; readonly REVOKED: readonly [403, false, \"This credential is not in the current group.\"]; readonly GATE_PAUSED: readonly [423, true, \"The issuer paused this gate.\"]; readonly NULLIFIER_USED: readonly [409, false, \"This credential already redeemed this action.\"]; readonly ACTION_CLOSED: readonly [409, false, \"This action is closed.\"]; readonly CAPACITY_REACHED: readonly [409, false, \"This action is full.\"]; readonly BUDGET_EXHAUSTED: readonly [503, false, \"The relayer reached its testnet gas budget.\"]; readonly INVITE_INVALID: readonly [403, false, \"The invitation is unknown or already used.\"]; readonly RATE_LIMITED: readonly [429, true, \"Too many requests. Try again shortly.\"]; readonly ADMISSION_REQUIRED: readonly [429, true, \"The service is busy. It accepts this request with a short proof of work.\"]; readonly CLIENT_UPGRADE_REQUIRED: readonly [426, false, \"This client uses an outdated login protocol that lets a server link your logins. Upgrade to @saesame/sdk 0.3.0 or later.\"]; readonly ALREADY_ENROLLED: readonly [409, false, \"This credential is already in the group.\"]; readonly GATE_FULL: readonly [409, false, \"This group is full.\"]; readonly PASS_INVALID: readonly [403, false, \"This access pass is unknown, used or expired.\"]; readonly UPDATE_IN_PROGRESS: readonly [409, true, \"A membership update is already waiting for the chain.\"]; readonly CHAIN_UNAVAILABLE: readonly [503, true, \"BNB testnet could not be read. Access stays closed.\"]; readonly NOT_CONFIGURED: readonly [503, false, \"The service is not fully configured.\"]; readonly INTERNAL: readonly [500, true, \"Something failed. Nothing was granted.\"]; }",
       "doc": "Service error codes with HTTP status, whether a retry can help, and a message."
     },
     {
@@ -2338,7 +2576,7 @@
         },
         {
           "name": "reason",
-          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"REVERTED\" | null",
+          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"REVERTED\" | null",
           "doc": "Why it was rejected."
         },
         {
@@ -2367,6 +2605,12 @@
           "doc": "Unix time of the last change."
         }
       ]
+    },
+    {
+      "name": "LOGIN_PROTOCOL",
+      "kind": "constant",
+      "signature": "2",
+      "doc": "Version of the login encoding, sent with every challenge request. Version 1 took all of the scope from the server, so a server repeating a nonce could link one member's logins. It is refused."
     },
     {
       "name": "MAX_MEMBERS",
@@ -2581,7 +2825,7 @@
         },
         {
           "name": "reason",
-          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
+          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
           "doc": ""
         }
       ]
@@ -2820,6 +3064,12 @@
       ]
     },
     {
+      "name": "solveAdmission",
+      "kind": "function",
+      "signature": "solveAdmission(puzzle: AdmissionPuzzle): Promise<AdmissionWork>",
+      "doc": "Finds a nonce, yielding to the event loop so a page stays responsive."
+    },
+    {
       "name": "StepEvent",
       "kind": "type",
       "signature": "StepEvent",
@@ -2967,6 +3217,12 @@
       "kind": "function",
       "signature": "verifySnapshot(text: string, trusted: TrustedState): { snapshot: Snapshot; group: Group; }",
       "doc": "Accepts a downloaded snapshot only if it is exactly the bytes anchored on chain and rebuilds to the anchored root. `trusted` must come from the registry, not from the API."
+    },
+    {
+      "name": "withAdmission",
+      "kind": "function",
+      "signature": "withAdmission<T>(send: (work?: AdmissionWork) => Promise<T>): Promise<T>",
+      "doc": "Runs a request, and when a busy service asks for proof of work, does it and repeats the request. The client's own calls do this already; use it for requests you send yourself through the transport: `send` throws an error that carries the `admission` field of the service's answer."
     }
   ],
   "contracts": [

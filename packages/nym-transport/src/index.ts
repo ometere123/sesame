@@ -127,8 +127,11 @@ async function freshClientId(): Promise<string> {
     await new Promise<void>((held, refused) => {
       locks.request(id, () => (held(), new Promise<never>(() => {}))).catch(refused);
     });
+    // Stores first, then locks: a tab takes its lock before it creates its store, so every store in
+    // this list whose tab is open has its lock in the answer that follows.
+    const stores = await indexedDB.databases();
     const live = new Set((await locks.query()).held?.map((lock) => lock.name));
-    for (const { name } of await indexedDB.databases()) {
+    for (const { name } of stores) {
       if (!name?.startsWith(STORE_PREFIX)) continue;
       const owner = name.slice(STORE_PREFIX.length);
       // `smolmix-wasm` is the SDK's fixed default, left by earlier releases.

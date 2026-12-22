@@ -52,18 +52,34 @@ export interface Payloads {
   redeem: { actionId: Hex; epoch: number; nullifier: string; ticketCommitment: Hex; points: string[] };
 }
 
-export async function createOperation<K extends OperationKind>(
-  env: Env,
-  input: { kind: K; gateId: string; payload: Payloads[K]; actionId?: string; nullifier?: string; ticketCommitment?: string; statusTokenHash?: string }
-): Promise<string> {
+interface OperationInput<K extends OperationKind> {
+  kind: K;
+  gateId: string;
+  payload: Payloads[K];
+  actionId?: string;
+  nullifier?: string;
+  ticketCommitment?: string;
+  statusTokenHash?: string;
+}
+
+/**
+ * The statement that queues an operation, for callers that must write it together with other rows.
+ * With `onlyIf`, nothing is queued unless the condition holds inside the same transaction; its
+ * parameters are numbered from ?10. Call `enqueue` once the statement has been run.
+ */
+export function newOperation<K extends OperationKind>(env: Env, input: OperationInput<K>, onlyIf?: { sql: string; params: Array<string | number> }) {
   const id = randomHex(16).slice(2);
-  const at = now();
-  await env.DB.prepare(
+  const statement = env.DB.prepare(
     `INSERT INTO operations (id, seq, kind, gate_id, action_id, nullifier, ticket_commitment, status, payload, status_token_hash, created_at, updated_at)
-     VALUES (?1, (SELECT COALESCE(MAX(seq), 0) + 1 FROM operations), ?2, ?3, ?4, ?5, ?6, 'queued', ?7, ?8, ?9, ?9)`
-  )
-    .bind(id, input.kind, input.gateId, input.actionId ?? null, input.nullifier ?? null, input.ticketCommitment ?? null, JSON.stringify(input.payload), input.statusTokenHash ?? null, at)
-    .run();
+     SELECT ?1, (SELECT COALESCE(MAX(seq), 0) + 1 FROM operations), ?2, ?3, ?4, ?5, ?6, 'queued', ?7, ?8, ?9, ?9
+     WHERE ${onlyIf?.sql ?? '1'}`
+  ).bind(id, input.kind, input.gateId, input.actionId ?? null, input.nullifier ?? null, input.ticketCommitment ?? null, JSON.stringify(input.payload), input.statusTokenHash ?? null, now(), ...(onlyIf?.params ?? []));
+  return { id, statement };
+}
+
+export async function createOperation<K extends OperationKind>(env: Env, input: OperationInput<K>): Promise<string> {
+  const { id, statement } = newOperation(env, input);
+  await statement.run();
   await enqueue(env, id);
   return id;
 }
@@ -173,20 +189,21 @@ async function buildCall(env: Env, client: PublicClient, op: OperationRow): Prom
 }
 
 async function finish(env: Env, op: OperationRow, status: 'confirmed' | 'rejected', fields: { reason?: string; spentWei?: bigint } = {}): Promise<void> {
-  await env.DB.prepare(
+  const update = env.DB.prepare(
     `UPDATE operations SET status = ?2, reason = ?3, spent_wei = ?4, payload = NULL, raw_tx = NULL, reserved_wei = NULL, lease_until = NULL, updated_at = ?5
      WHERE id = ?1 AND status NOT IN ('confirmed','rejected')`
-  )
-    .bind(op.id, status, fields.reason ?? null, fields.spentWei?.toString() ?? null, now())
-    .run();
-  if (status === 'confirmed' && (op.kind === 'advance_root' || op.kind === 'create_gate')) {
-    await env.DB.prepare(
-      `UPDATE epochs SET anchored_at = ?2, tx_hash = ?3 WHERE gate_id = ?1 AND anchored_at IS NULL
-       AND epoch = (SELECT MAX(epoch) FROM epochs WHERE gate_id = ?1)`
-    )
-      .bind(op.gate_id, now(), op.tx_hash)
-      .run();
+  ).bind(op.id, status, fields.reason ?? null, fields.spentWei?.toString() ?? null, now());
+  if (status !== 'confirmed' || (op.kind !== 'advance_root' && op.kind !== 'create_gate')) {
+    await update.run();
+    return;
   }
+  // The epoch this operation published. In one transaction with the status, because a snapshot
+  // marked as anchored can no longer be replaced.
+  const epoch = op.kind === 'create_gate' ? 1 : (JSON.parse(op.payload!) as Payloads['advance_root']).expectedEpoch + 1;
+  await env.DB.batch([
+    update,
+    env.DB.prepare('UPDATE epochs SET anchored_at = ?3, tx_hash = ?4 WHERE gate_id = ?1 AND epoch = ?2 AND anchored_at IS NULL').bind(op.gate_id, epoch, now(), op.tx_hash)
+  ]);
 }
 
 async function spentAndReserved(env: Env): Promise<bigint> {
@@ -282,11 +299,13 @@ async function submit(env: Env, client: PublicClient, op: OperationRow): Promise
   const handedOut = await env.DB.prepare(`SELECT MAX(tx_nonce) AS n FROM operations WHERE status IN ('submitted','reconciling')`).first<{ n: number | null }>();
   const nonce = Math.max(pending, (handedOut?.n ?? -1) + 1);
   const raw = await relayer.signTransaction({ chainId: CHAIN_ID, type: 'legacy', to: call.to, data: call.data, gas: gasLimit, gasPrice, nonce, value: 0n });
-  await env.DB.prepare(
+  const stored = await env.DB.prepare(
     `UPDATE operations SET status = 'submitted', tx_hash = ?2, tx_nonce = ?3, raw_tx = ?4, reserved_wei = ?5, attempts = attempts + 1, updated_at = ?6 WHERE id = ?1 AND status = 'queued'`
   )
     .bind(op.id, keccak256(raw), nonce, raw, reserved.toString(), now())
     .run();
+  // Another worker took this operation after our lease ran out. Its transaction is the one on record.
+  if (stored.meta.changes !== 1) return;
   // If this throws, the sweep rebroadcasts the stored bytes.
   await client.sendRawTransaction({ serializedTransaction: raw }).catch(() => undefined);
 }
