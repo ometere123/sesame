@@ -104,3 +104,22 @@ export function ExplorerLink({ kind, value, children }: { kind: 'tx' | 'address'
 export function Status({ tone, children }: { tone: 'ok' | 'busy' | 'bad' | 'idle'; children: ReactNode }) {
   return <span className={`status status--${tone}`}>{children}</span>;
 }
+
+/** An action that asks once more before it happens, in place, saying what it will do. */
+export function ConfirmButton({ label, consequence, onConfirm, busy, disabled, variant = 'line' }: { label: string; consequence: string; onConfirm(): void; busy?: boolean; disabled?: boolean; variant?: 'line' | 'danger' }) {
+  const [asking, setAsking] = useState(false);
+  if (!asking) {
+    return (
+      <Button small variant={variant} busy={busy ?? false} disabled={disabled ?? false} onClick={() => setAsking(true)}>
+        {label}
+      </Button>
+    );
+  }
+  return (
+    <span className="confirm" role="group" aria-label={`Confirm: ${label}`}>
+      <span className="small">{consequence}</span>
+      <Button small variant="danger" onClick={() => { setAsking(false); onConfirm(); }}>Confirm</Button>
+      <Button small onClick={() => setAsking(false)}>Cancel</Button>
+    </span>
+  );
+}

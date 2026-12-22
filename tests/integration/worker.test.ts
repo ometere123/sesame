@@ -323,6 +323,37 @@ describe('Worker lifecycle', () => {
     expect(await redeemedCount()).toBe(2);
   });
 
+  it('shows the issuer a revocation the chain never received, and publishes it again', async () => {
+    type Detail = { unpublished: boolean; pending: boolean; chain: { epoch: number }; members: { revoked: number }; operations: Array<{ status: string; reason: string | null }> };
+    const detail = async () => (await admin<Detail>('GET', `/gates/${gateId}`)).data;
+    const before = await detail();
+    expect(before.unpublished).toBe(false);
+    // The budget is still spent from the previous test, so the new root is rejected.
+    expect((await admin('POST', '/revocations', { gateId, commitments: [commitmentOf(secrets[10]!).toString()] })).status).toBe(202);
+    await drain();
+    const stuck = await detail();
+    expect(stuck).toMatchObject({ unpublished: true, pending: false, chain: { epoch: before.chain.epoch } });
+    expect(stuck.operations[0]).toMatchObject({ status: 'rejected', reason: 'BUDGET_EXHAUSTED' });
+    // Until the root is published, the chain still admits the member.
+    expect((await login(secrets[10]!)).status).toBe(200);
+
+    await mf.setOptions(convertV4MiniflareOptions(options));
+    expect((await admin('POST', '/publish', { gateId })).status).toBe(202);
+    await drain();
+    expect(await detail()).toMatchObject({ unpublished: false, chain: { epoch: before.chain.epoch + 1 } });
+    await expect(login(secrets[10]!)).rejects.toThrow();
+  });
+
+  it('lets only the issuer replace protected text, without touching the chain', async () => {
+    const epoch = (await gateView()).epoch;
+    expect((await call('POST', `/v1/issuer/gates/${gateId}/resources/handbook`, { body: { body: 'x' } })).status).toBe(401);
+    expect((await admin('POST', `/gates/${gateId}/resources/absent`, { body: 'x' })).status).toBe(404);
+    expect((await admin('POST', `/gates/${gateId}/resources/handbook`, { body: 'Second edition.' })).status).toBe(200);
+    const grant = (await login(secrets[11]!)).data;
+    expect((await call<{ body: string }>('GET', '/v1/resources/handbook', { token: grant.capability })).data.body).toBe('Second edition.');
+    expect((await gateView()).epoch).toBe(epoch);
+  });
+
   it('fails closed when the chain cannot be read', async () => {
     await mf.setOptions(convertV4MiniflareOptions({ ...options, bindings: { ...options.bindings, BSC_TESTNET_RPC_URL: 'http://127.0.0.1:1' } }));
     expect((await call('GET', `/v1/gates/${gateId}`)).status).toBe(503);

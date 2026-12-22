@@ -526,6 +526,53 @@
       ]
     },
     {
+      "id": "issuer-gate",
+      "group": "Issuer",
+      "method": "GET",
+      "path": "/v1/issuer/gates/:gateId",
+      "title": "Read one gate",
+      "flow": null,
+      "auth": "admin",
+      "description": "Chain state, member counts, one-use actions with redemptions counted by the contract, content hashes, epochs and transactions. `unpublished` is true when stored membership is not what the chain enforces and no update is on its way.",
+      "response": "{ gateId, name, createdAt, issuer, policy, policyHash, chain, members, unpublished, pending, actions, resources, epochs, operations, gasSpentWei }",
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "CHAIN_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "issuer-resource",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/gates/:gateId/resources/:resourceId",
+      "title": "Replace protected content",
+      "flow": null,
+      "auth": "admin",
+      "description": "Replaces the text of one protected document. Its id, title and audiences are part of the policy hashed on chain and cannot change.",
+      "response": "{ sha256 }",
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "INVALID_REQUEST"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32000
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "id": "issuer-roots",
       "group": "Issuer",
       "method": "GET",
@@ -1618,6 +1665,21 @@
         "members"
       ],
       "additionalProperties": false
+    },
+    "UpdateResourceRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32000
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
     }
   },
   "sdk": [
@@ -1795,6 +1857,16 @@
           "name": "createGate",
           "signature": "(gate: NewGate): Promise<{ gateId: Hex; policyHash: Hex; root: string; operations: string[]; }>",
           "doc": "Creates a gate and queues its registration on chain."
+        },
+        {
+          "name": "getGate",
+          "signature": "(gateId: Hex): Promise<IssuerGateDetail>",
+          "doc": "One gate in full."
+        },
+        {
+          "name": "updateResource",
+          "signature": "(gateId: Hex, resourceId: string, body: string): Promise<{ sha256: string; }>",
+          "doc": "Replaces the text of a protected document."
         },
         {
           "name": "listEpochs",
@@ -2038,6 +2110,16 @@
           "doc": "Creates a gate and queues its registration on chain."
         },
         {
+          "name": "getGate",
+          "signature": "(gateId: Hex): Promise<IssuerGateDetail>",
+          "doc": "One gate in full."
+        },
+        {
+          "name": "updateResource",
+          "signature": "(gateId: Hex, resourceId: string, body: string): Promise<{ sha256: string; }>",
+          "doc": "Replaces the text of a protected document."
+        },
+        {
           "name": "listEpochs",
           "signature": "(gateId: Hex): Promise<IssuerEpoch[]>",
           "doc": "Root history of a gate."
@@ -2142,6 +2224,89 @@
           "name": "anchored_epoch",
           "signature": "number | null",
           "doc": "Latest epoch final on chain, or null."
+        }
+      ]
+    },
+    {
+      "name": "IssuerGateDetail",
+      "kind": "type",
+      "signature": "IssuerGateDetail",
+      "doc": "One gate with its chain state, content, history and transactions.",
+      "members": [
+        {
+          "name": "gateId",
+          "signature": "`0x${string}`",
+          "doc": "Gate identifier."
+        },
+        {
+          "name": "name",
+          "signature": "string",
+          "doc": "Name the identifier was derived from."
+        },
+        {
+          "name": "createdAt",
+          "signature": "number",
+          "doc": "Unix time in seconds."
+        },
+        {
+          "name": "issuer",
+          "signature": "`0x${string}`",
+          "doc": "Address whose signature the registry accepts."
+        },
+        {
+          "name": "policy",
+          "signature": "{ v: 1; gateId: `0x${string}`; name: string; audiences: string[]; resources: { id: string; title: string; audiences: string[]; }[]; actions: { id: `0x${string}`; title: string; }[]; issuerStatement: string; }",
+          "doc": "The published policy."
+        },
+        {
+          "name": "policyHash",
+          "signature": "`0x${string}`",
+          "doc": "Hash of the policy anchored on chain."
+        },
+        {
+          "name": "chain",
+          "signature": "{ epoch: number; root: string; paused: boolean; } | null",
+          "doc": "Finalized chain state, or null before the gate is created."
+        },
+        {
+          "name": "members",
+          "signature": "{ active: number; revoked: number; limit: number; pendingInvites: number; }",
+          "doc": "Counts only."
+        },
+        {
+          "name": "unpublished",
+          "signature": "boolean",
+          "doc": "Stored membership differs from the chain and no update is on its way: publish again."
+        },
+        {
+          "name": "pending",
+          "signature": "boolean",
+          "doc": "A membership update is waiting for the chain."
+        },
+        {
+          "name": "actions",
+          "signature": "{ id: Hex; title: string; deadline: number | null; capacity: number | null; redeemed: number; }[]",
+          "doc": "One-use actions, with redemptions counted by the contract."
+        },
+        {
+          "name": "resources",
+          "signature": "{ id: string; title: string; audiences: string[]; sha256: string | null; }[]",
+          "doc": "Protected documents and the hash of their current text."
+        },
+        {
+          "name": "epochs",
+          "signature": "IssuerEpoch[]",
+          "doc": "Newest first."
+        },
+        {
+          "name": "operations",
+          "signature": "IssuerOperation[]",
+          "doc": "Newest first."
+        },
+        {
+          "name": "gasSpentWei",
+          "signature": "string",
+          "doc": "Gas the relayer has paid for this gate."
         }
       ]
     },

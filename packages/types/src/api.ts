@@ -77,6 +77,9 @@ export const createGateRequest = z.strictObject({
   members: z.array(decimal).min(1).max(1024)
 });
 
+/** New text for a protected document. Its id, title and audiences are fixed by the policy hash. */
+export const updateResourceRequest = z.strictObject({ body: z.string().min(1).max(32_000) });
+
 export interface GateView {
   gateId: `0x${string}`;
   issuer: `0x${string}`;

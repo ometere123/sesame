@@ -1,6 +1,6 @@
 /** Issuer administration. Uses the same transport, so it needs no cross-origin access to the API. */
 import type { PrivacyTransport } from '@saesame/nym-transport';
-import type { createGateRequest, ErrorCode, RedemptionStatus } from '@saesame/types';
+import type { createGateRequest, ErrorCode, Policy, RedemptionStatus } from '@saesame/types';
 import type { z } from 'zod';
 import type { Hex } from 'viem';
 import { apiCaller } from './http.ts';
@@ -58,6 +58,39 @@ export interface IssuerOperation {
   /** Unix time of the last change. */
   updated_at: number;
 }
+/** One gate with its chain state, content, history and transactions. */
+export interface IssuerGateDetail {
+  /** Gate identifier. */
+  gateId: Hex;
+  /** Name the identifier was derived from. */
+  name: string;
+  /** Unix time in seconds. */
+  createdAt: number;
+  /** Address whose signature the registry accepts. */
+  issuer: Hex;
+  /** The published policy. */
+  policy: Policy;
+  /** Hash of the policy anchored on chain. */
+  policyHash: Hex;
+  /** Finalized chain state, or null before the gate is created. */
+  chain: { epoch: number; root: string; paused: boolean } | null;
+  /** Counts only. */
+  members: { active: number; revoked: number; limit: number; pendingInvites: number };
+  /** Stored membership differs from the chain and no update is on its way: publish again. */
+  unpublished: boolean;
+  /** A membership update is waiting for the chain. */
+  pending: boolean;
+  /** One-use actions, with redemptions counted by the contract. */
+  actions: Array<{ id: Hex; title: string; deadline: number | null; capacity: number | null; redeemed: number }>;
+  /** Protected documents and the hash of their current text. */
+  resources: Array<{ id: string; title: string; audiences: string[]; sha256: string | null }>;
+  /** Newest first. */
+  epochs: IssuerEpoch[];
+  /** Newest first. */
+  operations: IssuerOperation[];
+  /** Gas the relayer has paid for this gate. */
+  gasSpentWei: string;
+}
 /** Request body for creating a gate. See the CreateGateRequest schema. */
 export type NewGate = z.infer<typeof createGateRequest>;
 
@@ -70,6 +103,10 @@ export function createIssuerClient(config: { transport: PrivacyTransport; apiUrl
     listGates: async () => (await call<{ gates: IssuerGate[] }>('/gates')).gates,
     /** Creates a gate and queues its registration on chain. */
     createGate: (gate: NewGate) => call<{ gateId: Hex; policyHash: Hex; root: string; operations: string[] }>('/gates', gate),
+    /** One gate in full. */
+    getGate: (gateId: Hex) => call<IssuerGateDetail>(`/gates/${gateId}`),
+    /** Replaces the text of a protected document. */
+    updateResource: (gateId: Hex, resourceId: string, body: string) => call<{ sha256: string }>(`/gates/${gateId}/resources/${resourceId}`, { body }),
     /** Root history of a gate. */
     listEpochs: async (gateId: Hex) => (await call<{ epochs: IssuerEpoch[] }>(`/roots/${gateId}`)).epochs,
     /** The 50 most recent chain operations. */

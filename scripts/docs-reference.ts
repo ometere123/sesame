@@ -11,7 +11,7 @@ import ts from 'typescript';
 import { z } from 'zod';
 import { actionGateAbi, gateRegistryAbi } from '../packages/contracts/generated/index.ts';
 import {
-  challengeRequest, createGateRequest, enrollmentRequest, ERRORS, redemptionRequest, verifyRequest,
+  challengeRequest, createGateRequest, enrollmentRequest, ERRORS, redemptionRequest, updateResourceRequest, verifyRequest,
   bytes32, decimal, policySchema, proofSchema, snapshotSchema
 } from '../packages/types/src/index.ts';
 
@@ -99,6 +99,19 @@ const endpoints: Endpoint[] = [
     description: 'Gates with active and revoked member counts and the latest anchored epoch.',
     response: '{ gates: [{ gate_id, name, created_at, active_members, revoked_members, anchored_epoch }] }',
     errors: ['UNAUTHORIZED']
+  },
+  {
+    id: 'issuer-gate', group: 'Issuer', method: 'GET', path: '/v1/issuer/gates/:gateId', title: 'Read one gate', flow: null, auth: 'admin',
+    description: 'Chain state, member counts, one-use actions with redemptions counted by the contract, content hashes, epochs and transactions. `unpublished` is true when stored membership is not what the chain enforces and no update is on its way.',
+    response: '{ gateId, name, createdAt, issuer, policy, policyHash, chain, members, unpublished, pending, actions, resources, epochs, operations, gasSpentWei }',
+    errors: ['UNAUTHORIZED', 'NOT_FOUND', 'CHAIN_UNAVAILABLE']
+  },
+  {
+    id: 'issuer-resource', group: 'Issuer', method: 'POST', path: '/v1/issuer/gates/:gateId/resources/:resourceId', title: 'Replace protected content', flow: null, auth: 'admin',
+    description: 'Replaces the text of one protected document. Its id, title and audiences are part of the policy hashed on chain and cannot change.',
+    request: updateResourceRequest,
+    response: '{ sha256 }',
+    errors: ['UNAUTHORIZED', 'NOT_FOUND', 'INVALID_REQUEST']
   },
   {
     id: 'issuer-roots', group: 'Issuer', method: 'GET', path: '/v1/issuer/roots/:gateId', title: 'List epochs', flow: null, auth: 'admin',
@@ -313,7 +326,8 @@ function build() {
       VerifyRequest: jsonSchema(verifyRequest),
       RedemptionRequest: jsonSchema(redemptionRequest),
       EnrollmentRequest: jsonSchema(enrollmentRequest),
-      CreateGateRequest: jsonSchema(createGateRequest)
+      CreateGateRequest: jsonSchema(createGateRequest),
+      UpdateResourceRequest: jsonSchema(updateResourceRequest)
     },
     sdk: sdkReference(),
     contracts: [

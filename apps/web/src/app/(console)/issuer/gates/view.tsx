@@ -1,11 +1,9 @@
 'use client';
 import type { IssuerClient } from '@saesame/sdk';
 import Link from 'next/link';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { IssuerOnly, useIssuerData } from '@/components/issuer';
-import { Button, Empty, Failure, Hash, Notice, PageHead } from '@/components/ui';
-import { useTask } from '@/lib/hooks';
-import { useRuntime } from '@/lib/runtime';
+import { Button, Empty, Hash, PageHead } from '@/components/ui';
 
 export function Gates() {
   return (
@@ -21,19 +19,6 @@ export function Gates() {
 function List() {
   const read = useCallback((issuer: IssuerClient) => issuer.listGates(), []);
   const { data, reload, busy, view } = useIssuerData(read);
-  const { withIssuer } = useRuntime();
-  const [sent, setSent] = useState<string | null>(null);
-  const pause = useTask(
-    useCallback(
-      async (gateId: `0x${string}`, paused: boolean) => {
-        setSent(null);
-        await withIssuer((issuer) => issuer.setPaused(gateId, paused));
-        setSent(`${paused ? 'Pause' : 'Resume'} submitted. It takes effect when the transaction is final.`);
-      },
-      [withIssuer]
-    )
-  );
-
   return (
     <div className="stack">
       <div className="row">
@@ -41,8 +26,6 @@ function List() {
         <Button variant="line" busy={busy} onClick={() => void reload()}>Refresh</Button>
       </div>
       {view}
-      <Failure error={pause.error} />
-      {sent && <Notice tone="ok">{sent}</Notice>}
       {data?.length === 0 && <Empty title="No gates yet">Create your first gate to start admitting members.</Empty>}
       {data?.map((gate) => (
         <div key={gate.gate_id} className="panel stack">
@@ -55,10 +38,9 @@ function List() {
             {gate.anchored_epoch ? `epoch ${gate.anchored_epoch} is on chain` : 'waiting for the chain'}
           </p>
           <div className="row">
+            <Link href={`/issuer/gates/view#gate=${gate.gate_id}`} prefetch={false} className="btn btn--small btn--primary">Manage</Link>
             <Link href={`/issuer/members#gate=${gate.gate_id}`} prefetch={false} className="btn btn--small">Members</Link>
             <Link href={`/verify#gate=${gate.gate_id}`} prefetch={false} className="btn btn--small">Open as holder</Link>
-            <Button small variant="line" busy={pause.busy} onClick={() => void pause.run(gate.gate_id, true)}>Pause</Button>
-            <Button small variant="line" busy={pause.busy} onClick={() => void pause.run(gate.gate_id, false)}>Resume</Button>
           </div>
         </div>
       ))}

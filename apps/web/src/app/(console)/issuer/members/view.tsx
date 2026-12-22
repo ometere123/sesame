@@ -2,7 +2,7 @@
 import type { IssuerClient } from '@saesame/sdk';
 import { useCallback, useEffect, useState } from 'react';
 import { IssuerOnly, useIssuerData } from '@/components/issuer';
-import { Button, CopyButton, Empty, Failure, Field, Hash, Notice, PageHead } from '@/components/ui';
+import { Button, ConfirmButton, CopyButton, Empty, Failure, Field, Hash, Notice, PageHead } from '@/components/ui';
 import { isGateId, useFragmentGate, useTask } from '@/lib/hooks';
 import { useRuntime } from '@/lib/runtime';
 
@@ -128,7 +128,7 @@ function Manage() {
                   ))}
                 </ul>
                 <div className="row">
-                  <Button variant="danger" busy={revoke.busy} disabled={selected.size === 0} onClick={() => void revoke.run()}>Revoke {selected.size || ''} selected</Button>
+                  <ConfirmButton variant="danger" label={`Revoke ${selected.size || ''} selected`} busy={revoke.busy} disabled={selected.size === 0} consequence="This publishes a new root. It cannot be undone; a member must be invited again." onConfirm={() => void revoke.run()} />
                 </div>
               </>
             )}

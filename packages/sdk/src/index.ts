@@ -1,5 +1,5 @@
 export { createSaesameClient, type Access, type Claim, type ClientConfig, type GateInfo, type ProofArtifactBytes, type SaesameClient, type ServiceHealth } from './client.ts';
-export { createIssuerClient, type IssuerClient, type IssuerEpoch, type IssuerGate, type IssuerOperation, type NewGate } from './issuer.ts';
+export { createIssuerClient, type IssuerClient, type IssuerEpoch, type IssuerGate, type IssuerGateDetail, type IssuerOperation, type NewGate } from './issuer.ts';
 export { sealCredential, openCredential, type SealedCredential } from './vault.ts';
 export { SaesameError, type ClientErrorCode } from './errors.ts';
 export type { Flow, StepEvent, StepListener } from './http.ts';

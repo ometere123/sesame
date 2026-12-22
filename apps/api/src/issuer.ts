@@ -4,8 +4,10 @@
  */
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { bytes32, createGateRequest, decimal } from '@saesame/types';
-import { finalizedGate, rpc } from './chain.ts';
+import { Group } from '@semaphore-protocol/group';
+import type { Hex } from 'viem';
+import { bytes32, createGateRequest, decimal, MAX_MEMBERS, updateResourceRequest, type Policy } from '@saesame/types';
+import { actionState, finalizedGate, rpc } from './chain.ts';
 import { ApiError, now, randomToken, sameDigest, sha256Hex } from './env.ts';
 import { assertNoPendingUpdate, audit, createGate, publishNextEpoch } from './gates.ts';
 import { bearer, body, ok, type App } from './http.ts';
@@ -36,6 +38,82 @@ issuer.get('/gates', async (c) => {
   ).all();
   const demo = await c.env.DB.prepare('SELECT COUNT(*) AS n FROM demo_sessions').first<{ n: number }>();
   return ok(c, { gates: rows.results, demoSessions: demo?.n ?? 0 });
+});
+
+/**
+ * One gate in full. Counts and chain state only: nothing here links a member to any use of the
+ * gate, because the service never records such a link.
+ */
+issuer.get('/gates/:gateId', async (c) => {
+  const id = bytes32.safeParse(c.req.param('gateId'));
+  if (!id.success) throw new ApiError('INVALID_REQUEST');
+  const gateId = id.data as Hex;
+  const gate = await c.env.DB.prepare('SELECT name, policy, policy_hash, issuer, created_at FROM gates WHERE gate_id = ?1')
+    .bind(gateId)
+    .first<{ name: string; policy: string; policy_hash: string; issuer: string; created_at: number }>();
+  if (!gate) throw new ApiError('NOT_FOUND');
+  const policy = JSON.parse(gate.policy) as Policy;
+
+  const client = rpc(c.env);
+  // A gate whose creation has not finalized yet is not an error.
+  const chain = await finalizedGate(c.env, client, gateId).catch((error: unknown) => {
+    if (error instanceof ApiError && error.code === 'NOT_FOUND') return null;
+    throw error;
+  });
+  const actions = await Promise.all(
+    policy.actions.map(async (action) => {
+      const state = chain ? await actionState(c.env, client, gateId, action.id as Hex, chain.blockNumber) : null;
+      return { ...action, deadline: state?.deadline || null, capacity: state?.capacity || null, redeemed: state?.redeemed ?? 0 };
+    })
+  );
+
+  const rows = await c.env.DB.prepare('SELECT commitment, revoked_epoch FROM issuer_members WHERE gate_id = ?1 ORDER BY position')
+    .bind(gateId)
+    .all<{ commitment: string; revoked_epoch: number | null }>();
+  const revoked = rows.results.filter((r) => r.revoked_epoch !== null).length;
+  const intended = new Group(rows.results.map((r) => (r.revoked_epoch === null ? BigInt(r.commitment) : 0n))).root;
+  const pending = await c.env.DB.prepare(`SELECT 1 AS one FROM operations WHERE gate_id = ?1 AND kind IN ('create_gate','advance_root') AND status IN ('queued','submitted','reconciling')`).bind(gateId).first();
+  const invites = await c.env.DB.prepare('SELECT COUNT(*) AS n FROM issuer_invites WHERE gate_id = ?1 AND used_at IS NULL AND expires_at > ?2').bind(gateId, now()).first<{ n: number }>();
+  const epochs = await c.env.DB.prepare('SELECT epoch, root, snapshot_hash, member_count, anchored_at, tx_hash FROM epochs WHERE gate_id = ?1 ORDER BY epoch DESC LIMIT 50').bind(gateId).all();
+  const resources = await c.env.DB.prepare('SELECT resource_id, sha256 FROM resources WHERE gate_id = ?1').bind(gateId).all<{ resource_id: string; sha256: string }>();
+  const operations = await c.env.DB.prepare('SELECT id, kind, gate_id, status, reason, tx_hash, spent_wei, attempts, created_at, updated_at FROM operations WHERE gate_id = ?1 ORDER BY seq DESC LIMIT 50').bind(gateId).all();
+  const spent = await c.env.DB.prepare('SELECT spent_wei FROM operations WHERE gate_id = ?1 AND spent_wei IS NOT NULL').bind(gateId).all<{ spent_wei: string }>();
+
+  return ok(c, {
+    gateId,
+    name: gate.name,
+    createdAt: gate.created_at,
+    issuer: gate.issuer,
+    policy,
+    policyHash: gate.policy_hash,
+    chain: chain && { epoch: chain.epoch, root: chain.root.toString(), paused: chain.paused },
+    members: { active: rows.results.length - revoked, revoked, limit: MAX_MEMBERS, pendingInvites: invites?.n ?? 0 },
+    // True when the stored membership is not what the chain enforces and nothing is on its way.
+    unpublished: chain !== null && !pending && intended !== chain.root,
+    pending: Boolean(pending),
+    actions,
+    resources: policy.resources.map((r) => ({ ...r, sha256: resources.results.find((row) => row.resource_id === `${gateId}:${r.id}`)?.sha256 ?? null })),
+    epochs: epochs.results,
+    operations: operations.results,
+    gasSpentWei: spent.results.reduce((total, r) => total + BigInt(r.spent_wei), 0n).toString()
+  });
+});
+
+/** Replaces a protected document. The policy, and so the chain, is unchanged. */
+issuer.post('/gates/:gateId/resources/:resourceId', async (c) => {
+  const gateId = c.req.param('gateId');
+  const key = `${gateId}:${c.req.param('resourceId')}`;
+  const input = await body(c, updateResourceRequest, 64 * 1024);
+  const row = await c.env.DB.prepare('SELECT object_key FROM resources WHERE resource_id = ?1 AND gate_id = ?2').bind(key, gateId).first<{ object_key: string }>();
+  if (!row) throw new ApiError('NOT_FOUND');
+  const sha256 = await sha256Hex(input.body);
+  // A new object first, then one row change: a reader sees the old text or the new, never a mix.
+  const objectKey = `content/${gateId}/${c.req.param('resourceId')}-${sha256.slice(0, 16)}`;
+  await c.env.CONTENT.put(objectKey, input.body);
+  await c.env.DB.prepare('UPDATE resources SET object_key = ?2, sha256 = ?3 WHERE resource_id = ?1').bind(key, objectKey, sha256).run();
+  if (row.object_key !== objectKey) await c.env.CONTENT.delete(row.object_key);
+  await audit(c.env, 'resource.update', gateId, c.req.param('resourceId'));
+  return ok(c, { sha256 });
 });
 
 issuer.get('/roots/:gateId', async (c) => {
