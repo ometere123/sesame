@@ -106,7 +106,7 @@ Nothing below is built.
 
 ## Still needed from the owner
 
-- A recorded video following `DEMO_SCRIPT.md`.
+- A narrated video following `DEMO_SCRIPT.md`. An unnarrated recording of Field Library on the live site, about two minutes, is kept with `e2e-library` run 51030432974.
 - Posting the introduction below, and adding its link.
 - A check of the deadline and time zone on the submission page.
 - A name and trademark check for "Saesame".

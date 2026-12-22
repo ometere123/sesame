@@ -35,6 +35,7 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 - Only the two published applications are allowed origins on the hosted pilot.
 - One issuer key and one administration token per deployment; no roles or multi-tenancy.
 - The frontend host is trusted to serve the code you run.
+- Contract source is verified on Sourcify. Whether BscScan shows it on its own source tab has not been checked.
 
 ## Differences from the plan
 

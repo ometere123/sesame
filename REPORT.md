@@ -41,7 +41,8 @@ invitation enrolment and membership publication. Findings, tests and what is not
 
 ## Not done or not met
 
-- **Not submitted.** No narrated video and no introduction post.
+- **Not submitted.** No narrated video and no introduction post. Unnarrated recordings from the live
+  sites are kept with the `e2e-library` (run 51030432974) and `e2e-live` workflow runs.
 - **Field Library not yet in its own repository.** It lives in `examples/external-host`, installs only
   the published package, and `scripts/export-consumer.mjs` writes it out as a standalone repository,
   which builds from a clean install. Creating the repository needs the owner.
