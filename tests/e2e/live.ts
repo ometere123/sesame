@@ -99,7 +99,7 @@ try {
   });
   await step('build nym tunnel', async () => {
     // A gateway that carries nothing is answered the way a visitor answers it: reload and connect again.
-    const ready = page.getByText(/Nym tunnel ready/).first();
+    const ready = page.getByText(/Connected and verified/).first();
     const reload = page.getByRole('button', { name: 'Reload to reconnect' }).first();
     for (let attempt = 1; ; attempt++) {
       await page.getByRole('button', { name: 'Connect to Nym' }).first().click();
@@ -130,7 +130,10 @@ try {
     await confirmed.or(used).first().waitFor({ timeout: 480_000 });
     if (await used.first().isVisible()) return `${spare.label} had already redeemed in an earlier run`;
     const link = await page.locator('a[href*="/tx/"]').first().getAttribute('href');
-    return `confirmed ${link}`;
+    // The receipt holds a ticket secret: what reaches the disk must be ciphertext only.
+    const stored = await page.evaluate(() => Object.values(window.localStorage).join('\n'));
+    if (!stored.includes('saesame.record') || /ticketSecret|statusToken/.test(stored)) throw new Error('the receipt is not stored sealed');
+    return `confirmed ${link}; receipt stored encrypted`;
   });
   await step('second redemption is refused', async () => {
     await page.getByRole('button', { name: 'Redeem', exact: true }).click();
