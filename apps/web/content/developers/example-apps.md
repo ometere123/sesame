@@ -11,7 +11,7 @@ summary: Running applications and type-checked scripts you can start from.
 | [saesame-consumer.vercel.app](https://saesame-consumer.vercel.app) | A separate site with its own origin and server, using only the SDK from npm | `examples/external-host` |
 | [saesame.vercel.app](https://saesame.vercel.app) | Holder, issuer and guided demo in Next.js | `apps/web` |
 
-The consumer is a small members' library. A visitor creates a private practice membership, reads a protected document, has the grant verified by the application's own server (`api/desk.ts`), claims a one-time ticket, and then sees a stranger, a second claim, a withdrawn membership and a missing tunnel all refused. It was written by the Saesame authors as a reference integration; it is not third-party adoption.
+The consumer is Field Library, a small members' library. A visitor gets a library card (a private practice membership), unlocks a shelf of publications that only the service holds, has the grant verified by the application's own server (`api/desk.ts`), and reserves the one place at a fictional event, which the ActionGate contract on BNB testnet enforces. A second reservation, a stranger, a withdrawn card, a direct request and a missing tunnel are all refused. It keeps one tunnel and one client across its pages, restores a card from an encrypted file, and accepts reviewer links. It was written by the Saesame authors as a reference integration; it is not third-party adoption.
 
 The consumer imports nothing from the monorepo. It installs [`@saesame/sdk`](https://www.npmjs.com/package/@saesame/sdk) from npm, hosts its own circuit files and sets its own [policy](/developers/csp-and-cors).
 

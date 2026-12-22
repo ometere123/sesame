@@ -455,6 +455,8 @@ export function Demo() {
             {finished && (
               <Notice tone={passed === STEPS.length ? 'ok' : 'warn'} title={passed === STEPS.length ? 'Every check passed' : `${STEPS.length - passed} checks did not pass`}>
                 <Link className="textlink" href="/evidence" prefetch={false}>See the recorded evidence</Link>
+                {' · '}
+                <a className="textlink" href={DEPLOYMENT.consumerOrigin} rel="noreferrer">See the same thing as a product: Field Library ↗</a>
               </Notice>
             )}
             <p className="small muted">

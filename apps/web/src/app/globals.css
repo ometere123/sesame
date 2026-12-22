@@ -212,6 +212,8 @@ pre.code .c { color: #7d8a83; } pre.code .k { color: var(--signal); }
 .section { padding: clamp(72px, 10vw, 136px) 0 0; }
 .section__head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-bottom: 44px; }
 .section__head .eyebrow { margin-bottom: 18px; }
+.shot { display: block; max-width: 900px; margin-inline: auto; border: 1px solid var(--line); border-radius: var(--radius-l); overflow: hidden; }
+.shot img { display: block; width: 100%; height: auto; }
 .leaks > li { display: grid; grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; padding: 30px 0; border-top: 1px solid var(--line); }
 .leaks > li:last-child { border-bottom: 1px solid var(--line); }
 .leaks .n { font-family: var(--mono); color: var(--accent); }

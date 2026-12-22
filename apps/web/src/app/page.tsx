@@ -198,6 +198,26 @@ export default function Landing() {
           </pre>
         </section>
 
+        <section className="section" aria-labelledby="library">
+          <div className="section__head">
+            <div>
+              <span className="eyebrow">Built with it</span>
+              <h2 id="library">Field Library, a members’ library that never asks your name.</h2>
+            </div>
+            <div>
+              <p className="lead">A separate site with its own address and its own server, using only the published SDK: a reading room, a front desk that checks passes itself, and an event where BNB testnet allows one place per card. A first-party reference, not third-party adoption.</p>
+              <p className="row">
+                <a href={DEPLOYMENT.consumerOrigin} className="btn btn--primary" rel="noreferrer">Visit the library <span className="arrow">↗</span></a>
+                <Link href="/developers/example-apps" className="textlink">How it is put together <span className="arrow">→</span></Link>
+              </p>
+            </div>
+          </div>
+          <a href={DEPLOYMENT.consumerOrigin} rel="noreferrer" className="shot">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a small static picture, served as it is */}
+            <img src="/field-library.png" width={1160} height={940} loading="lazy" alt="The Field Library home page: a headline reading ‘It knows you belong. It never asks who you are.’ above four illustrated publications." />
+          </a>
+        </section>
+
         <section className="section">
           <div className="section__head">
             <div>

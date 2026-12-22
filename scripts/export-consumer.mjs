@@ -23,15 +23,20 @@ const journey = readFileSync('tests/e2e/consumer.ts', 'utf8')
   .replace('tsx tests/e2e/consumer.ts', 'npm run test:e2e')
   .replaceAll("'evidence/private/e2e'", "'test-results'")
   .replace("mkdirSync('evidence/public', { recursive: true });\n", '')
-  .replace("'evidence/public/e2e-consumer.json'", "'test-results/report.json'");
+  .replace('`evidence/public/e2e-${kind}.json`', '`test-results/${kind}.json`');
+if (journey.includes('evidence/')) throw new Error('the exported journey still writes into the monorepo layout');
 writeFileSync(`${target}/test/journey.ts`, journey);
 writeFileSync(`${target}/.gitignore`, `${readFileSync(`${source}/.gitignore`, 'utf8')}test-results/\n`);
 
 const readme = readFileSync(`${source}/README.md`, 'utf8')
   .replace('nothing else from the Saesame repository', 'nothing else from the [Saesame repository](https://github.com/ometere123/sesame)')
   .replace(
+    /## Checks[\s\S]*$/,
+    '## Checks\n\n`npm run test:e2e` plays the whole journey against the deployed application over the real Nym\nmixnet (set `E2E_CONSUMER` for another address). It needs a network that can reach Nym gateways;\nthe `journey` workflow runs it on GitHub. Tests against a local chain live in the Saesame repository.\n\nThis repository is generated from `examples/external-host` there by `scripts/export-consumer.mjs`,\nso that there is one maintained copy. Send changes to the Saesame repository.\n'
+  )
+  .replace(
     '```bash\nnpm install\nnpm run build\n```',
-    '```bash\nnpm install\nnpm run build\n```\n\n`npm run test:e2e` plays every step against the deployed application over the real Nym mixnet\n(set `E2E_CONSUMER` for another address). It needs a network that can reach Nym gateways; the\n`journey` workflow runs it on GitHub.'
+    '```bash\nnpm install\nnpm run build\n```'
   );
 writeFileSync(`${target}/README.md`, readme);
 

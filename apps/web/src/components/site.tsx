@@ -11,6 +11,7 @@ export function SiteNav() {
         <div className="sitenav__links">
           <Link href="/demo" prefetch={false}>Demo</Link>
           <Link href="/developers">Developers</Link>
+          <a href={DEPLOYMENT.consumerOrigin} rel="noreferrer">Field Library</a>
           <Link href="/docs">Docs</Link>
           <Link href="/docs/security-model">Security</Link>
           <Link href="/evidence" prefetch={false}>Evidence</Link>
@@ -46,7 +47,7 @@ export function Footer() {
           <li><Link href="/issuer" prefetch={false}>Issuer console</Link></li>
           <li><Link href="/developers">Developer portal</Link></li>
           <li><Link href="/developers/api">API reference</Link></li>
-          <li><a href={DEPLOYMENT.consumerOrigin} rel="noreferrer">Example app ↗</a></li>
+          <li><a href={DEPLOYMENT.consumerOrigin} rel="noreferrer">Field Library ↗</a></li>
         </ul>
       </div>
       <div>

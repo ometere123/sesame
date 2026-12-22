@@ -172,7 +172,7 @@ try {
   if (!pass) {
     await step('reserve the one place on chain', async () => {
       await go(page, '#/events');
-      const resume = async () => go(page, '#/events');
+      const resume = async () => void (await go(page, '#/events'));
       for (let attempt = 1; ; attempt++) {
         const button = page.getByRole('button', { name: /^(Reserve my place|Send it again|Check on my reservation|Try again)$/ });
         await act((await button.innerText()).trim(), 'reserve', shows('#ticket'), 480_000, resume).catch((error: unknown) => {
