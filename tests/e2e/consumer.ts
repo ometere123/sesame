@@ -77,6 +77,14 @@ async function step(name: string, work: () => Promise<void>): Promise<void> {
 
 const go = (p: Page, hash: string) => p.evaluate((h) => (location.hash = h), hash);
 
+/** A page load asks for the circuit files, as it should: only requests outside one are counted. */
+async function opening(load: () => Promise<unknown>): Promise<void> {
+  const counting = opened;
+  opened = false;
+  await load();
+  opened = counting;
+}
+
 /** Builds the tunnel. A gateway that carries nothing is replaced by reloading, as the page asks. */
 async function connect(): Promise<void> {
   for (;;) {
@@ -86,7 +94,7 @@ async function connect(): Promise<void> {
     await page.getByText('Connected through Nym').or(dead).first().waitFor({ state: 'visible', timeout: 180_000 });
     if (!(await dead.isVisible())) return;
     if (report.tunnelAttempts >= 4) throw new Error('No tunnel carried traffic in four attempts.');
-    await page.reload({ waitUntil: 'networkidle' });
+    await opening(() => page.reload({ waitUntil: 'networkidle' }));
   }
 }
 
@@ -109,7 +117,7 @@ async function act(button: string, task: string, succeeded: () => Promise<boolea
     if (attempt >= 4 || !/TUNNEL_(UNAVAILABLE|TIMEOUT)/.test(message)) throw new Error(message);
     report.retries.push(`${task}: ${message.slice(0, 160)}`);
     if (await page.getByRole('button', { name: 'Reload to reconnect' }).isVisible()) {
-      await page.reload({ waitUntil: 'networkidle' });
+      await opening(() => page.reload({ waitUntil: 'networkidle' }));
       await connect();
     }
     await page.waitForTimeout(1_000);
@@ -131,7 +139,7 @@ async function card(): Promise<void> {
   for (let attempt = 1; ; attempt++) {
     // A link differing only in its fragment does not reload the page, so leave it first.
     await page.goto('about:blank');
-    await page.goto(`${base}/#pass=${pass}`, { waitUntil: 'networkidle' });
+    await opening(() => page.goto(`${base}/#pass=${pass}`, { waitUntil: 'networkidle' }));
     await expect(page.locator('#pass-ready')).toBeVisible({ timeout: 30_000 });
     expect(page.url().includes(pass), 'the pass left the address bar').toBe(false);
     await connect();

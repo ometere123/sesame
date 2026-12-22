@@ -86,7 +86,10 @@ try {
     while (id === 'connect' && (await row.getAttribute('data-state')) === 'bad' && report.tunnelAttempts < 3) {
       report.tunnelAttempts += 1;
       console.log(`     no working tunnel; reloading for attempt ${report.tunnelAttempts}`);
+      // A page load asks for the circuit files, as it should: only requests during steps count.
+      stepping = false;
       await page.reload({ waitUntil: 'networkidle' });
+      stepping = true;
       if (AUTO) await runAll();
       else await row.getByRole('button').click();
       await settled.waitFor({ timeout: 600_000 });
