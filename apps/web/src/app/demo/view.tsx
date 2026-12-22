@@ -13,6 +13,7 @@ import { ConnectionControl, ReloadButton, TraceDrawer } from '@/components/conne
 import { Button, ExplorerLink, Hash, Notice } from '@/components/ui';
 import { createDemo, demoStatus, revokeDemo, type DemoOperation, type DemoSession } from '@/lib/demo-session';
 import { DEPLOYMENT } from '@/lib/deployment';
+import { operationLabel } from '@/components/operations';
 import { attemptDirect } from '@/lib/direct';
 import { explain } from '@/lib/errors';
 import { useNow } from '@/lib/hooks';
@@ -436,7 +437,7 @@ export function Demo() {
                   {operations.map((o, i) => (
                     <li key={i}>
                       <span>{o.kind.replace('_', ' ')}</span>
-                      {o.txHash ? <ExplorerLink kind="tx" value={o.txHash} /> : <span className="small muted">{o.status}</span>}
+                      {o.txHash ? <ExplorerLink kind="tx" value={o.txHash} /> : <span className="small muted">{operationLabel(o.status)}</span>}
                     </li>
                   ))}
                 </ul>

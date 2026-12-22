@@ -1,0 +1,125 @@
+{
+  "kind": "saesame.bnb.live",
+  "observedAt": "2026-12-22T09:06:17.133Z",
+  "chainId": 97,
+  "rpc": "bsc-testnet-rpc.publicnode.com",
+  "method": "eth_call and reads only; no transaction was sent",
+  "contracts": {
+    "registry": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
+    "actionGate": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
+    "verifier": "0x00e1e9621b390e9c72262f83546c021af9eb525d"
+  },
+  "redemption": {
+    "txHash": "0x871e095a551c62080577b72ebb378ed8d7056172db99851e21eb644b93e75004",
+    "block": "149918299",
+    "gateId": "0xb891a9ebf45f1f3e24dc26b9462e12ddad5227e72bb18632261e41ec9808ea66",
+    "actionId": "0x04a619352fbe416db4a84b2a18dde0385ceeb75741e22864b5d2e31c53249a33",
+    "epochNow": 2
+  },
+  "checks": [
+    {
+      "name": "the RPC is BNB testnet, chain 97",
+      "expected": "97",
+      "observed": "97",
+      "ok": true
+    },
+    {
+      "name": "SemaphoreVerifier code matches the deployment record",
+      "expected": "0x0858fc4a399b97035659f43bb5f6bbed29add70cb501a0e7a30b64b970508dc0",
+      "observed": "0x0858fc4a399b97035659f43bb5f6bbed29add70cb501a0e7a30b64b970508dc0",
+      "ok": true
+    },
+    {
+      "name": "SemaphoreVerifier deployment transaction",
+      "expected": "success 0x00e1e9621b390e9c72262f83546c021af9eb525d",
+      "observed": "success 0x00e1e9621b390e9c72262f83546c021af9eb525d",
+      "ok": true
+    },
+    {
+      "name": "GateRegistry code matches the deployment record",
+      "expected": "0xb2f7c66bce8c05a8c4c317f5ab1109bb57eb88e6fe13788dc5010821b50f7e6c",
+      "observed": "0xb2f7c66bce8c05a8c4c317f5ab1109bb57eb88e6fe13788dc5010821b50f7e6c",
+      "ok": true
+    },
+    {
+      "name": "GateRegistry deployment transaction",
+      "expected": "success 0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
+      "observed": "success 0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
+      "ok": true
+    },
+    {
+      "name": "ActionGate code matches the deployment record",
+      "expected": "0x2047df7754a2e5fdaa5140cc90b18f1fab5425562235ebb74169872a5b4552d5",
+      "observed": "0x2047df7754a2e5fdaa5140cc90b18f1fab5425562235ebb74169872a5b4552d5",
+      "ok": true
+    },
+    {
+      "name": "ActionGate deployment transaction",
+      "expected": "success 0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
+      "observed": "success 0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
+      "ok": true
+    },
+    {
+      "name": "ActionGate reads this registry",
+      "expected": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
+      "observed": "0x74055543c6feB299eeC7a2C9e730EDdF72D7EBA8",
+      "ok": true
+    },
+    {
+      "name": "ActionGate uses this verifier",
+      "expected": "0x00e1e9621b390e9c72262f83546c021af9eb525d",
+      "observed": "0x00e1e9621b390e9C72262f83546c021aF9EB525d",
+      "ok": true
+    },
+    {
+      "name": "deployed verifier accepts a fresh proof",
+      "expected": "true",
+      "observed": "true",
+      "ok": true
+    },
+    {
+      "name": "deployed verifier refuses it for another message",
+      "expected": "false",
+      "observed": "false",
+      "ok": true
+    },
+    {
+      "name": "the ticket is recorded on chain",
+      "expected": "0x28f4b268af4a5de9358b9bb7e15d6fab4ada69bf573b411e0acc97fcf24d35f0",
+      "observed": "0x28f4b268af4a5de9358b9bb7e15d6fab4ada69bf573b411e0acc97fcf24d35f0",
+      "ok": true
+    },
+    {
+      "name": "redeeming again with the same nullifier is refused",
+      "expected": "AlreadyRedeemed",
+      "observed": "AlreadyRedeemed",
+      "ok": true
+    },
+    {
+      "name": "a proof for an older membership list is refused",
+      "expected": "StaleEpoch",
+      "observed": "StaleEpoch",
+      "ok": true
+    },
+    {
+      "name": "a redemption without a valid proof is refused",
+      "expected": "BadProof",
+      "observed": "BadProof",
+      "ok": true
+    },
+    {
+      "name": "a new membership root without the issuer’s signature is refused",
+      "expected": "NotIssuer",
+      "observed": "NotIssuer",
+      "ok": true
+    },
+    {
+      "name": "a gate that does not exist is refused",
+      "expected": "UnknownGate",
+      "observed": "UnknownGate",
+      "ok": true
+    }
+  ],
+  "passed": 17,
+  "failed": 0
+}

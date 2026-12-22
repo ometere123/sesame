@@ -9,7 +9,7 @@ const STAGES: ReadonlyArray<[string, string]> = [
   ['Proved', 'Your device showed it may reserve'],
   ['Sent', 'The library’s relayer has it and pays the gas'],
   ['Pending', 'A transaction is waiting on BNB testnet'],
-  ['Finalized', 'The chain will not reverse it']
+  ['Finalized', 'Confirmed in a block the chain will not reverse']
 ];
 
 /** How far the reservation has got, as an index into STAGES; -1 before anything. */

@@ -214,6 +214,8 @@ pre.code .c { color: #7d8a83; } pre.code .k { color: var(--signal); }
 .section__head .eyebrow { margin-bottom: 18px; }
 .shot { display: block; max-width: 900px; margin-inline: auto; border: 1px solid var(--line); border-radius: var(--radius-l); overflow: hidden; }
 .shot img { display: block; width: 100%; height: auto; }
+.checks { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 8px 24px; }
+.checks li { display: flex; gap: 10px; align-items: baseline; }
 .leaks > li { display: grid; grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; padding: 30px 0; border-top: 1px solid var(--line); }
 .leaks > li:last-child { border-bottom: 1px solid var(--line); }
 .leaks .n { font-family: var(--mono); color: var(--accent); }

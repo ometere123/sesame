@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Footer, SiteNav } from '@/components/site';
+import { Status } from '@/components/ui';
 import data from '../../../content/evidence.json';
 import { DEPLOYMENT } from '@/lib/deployment';
 import { LatencyChart, pairs, type Row } from './chart';
@@ -217,14 +218,21 @@ export default function Evidence() {
         </Anchor>
 
         <Anchor id="bnb" weight="BNB integration · 20%" title="Contracts and transactions on BNB Smart Chain testnet">
+          <p className="lead">
+            The chain holds the membership root every proof is checked against and records each one-use ticket, so the service cannot quietly change the group or give a second ticket. Semaphore proves membership without naming the member; Nym carries the request. <Link className="textlink" href="/developers/bnb-chain">How the three fit together <span className="arrow">→</span></Link>
+          </p>
+          <p className="small">
+            Interfaces: <a className="textlink" href="/reference/gate-registry.abi.json">GateRegistry ABI</a>, <a className="textlink" href="/reference/action-gate.abi.json">ActionGate ABI</a>, <a className="textlink" href="/reference/deployment-bsc-testnet.json">deployment record</a> · <Link className="textlink" href="/developers/contracts">Functions and events</Link>
+          </p>
           <div className="tablewrap" tabIndex={0}>
             <table>
-              <thead><tr><th>Contract</th><th>Address</th><th>Source</th><th>Deployed code</th></tr></thead>
+              <thead><tr><th>Contract</th><th>Address</th><th>Deployment</th><th>Source</th><th>Deployed code</th></tr></thead>
               <tbody>
                 {data.contracts.map((c) => (
                   <tr key={c.name}>
                     <td style={{ fontWeight: 550 }}>{c.name}</td>
                     <td className="mono"><a href={`${DEPLOYMENT.explorer}/address/${c.address}`} rel="noreferrer">{short(c.address)} ↗</a></td>
+                    <td className="mono"><a href={tx(c.deployTx)} rel="noreferrer">{short(c.deployTx)} ↗</a></td>
                     <td>{c.sourcify ? <a href={`https://repo.sourcify.dev/97/${c.address}`} rel="noreferrer">{c.sourcify.replace('_', ' ')} ↗</a> : 'not verified'}</td>
                     <td>{c.onChainCodeHash === c.recordedCodeHash ? 'matches the record' : 'differs'}</td>
                   </tr>
@@ -247,6 +255,17 @@ export default function Evidence() {
               </tbody>
             </table>
           </div>
+          {data.bnbLive && (
+            <>
+              <h3>Behaviour of the deployed contracts</h3>
+              <p>{data.bnbLive.passed} of {data.bnbLive.passed + data.bnbLive.failed} checks passed on {data.bnbLive.observedAt.slice(0, 10)}. Reads and simulations only: nothing was sent. <a className="textlink" href="/evidence-files/bnb-live.json">Full output</a></p>
+              <ul className="checks">
+                {data.bnbLive.checks.map((c) => (
+                  <li key={c.name}><Status tone={c.ok ? 'ok' : 'bad'}>{c.ok ? 'passed' : 'failed'}</Status> {c.name}</li>
+                ))}
+              </ul>
+            </>
+          )}
         </Anchor>
 
         <Anchor id="capacity" title="Several visitors at once, and what the service costs to run">

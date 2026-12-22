@@ -19,6 +19,7 @@ const names = { create_gate: 'create a gate with its first root', register_actio
 for (const t of demo?.session?.transactions ?? []) add(t.txHash, names[t.kind] ?? t.kind, 'e2e-demo.json');
 const live = read('e2e-live.json');
 for (const step of live?.steps ?? []) add(step.detail?.match(/0x[0-9a-f]{64}/)?.[0], 'redeem a one-use ticket', 'e2e-live.json');
+add(read('e2e-consumer.json')?.ticketTx?.match(/0x[0-9a-f]{64}/)?.[0], 'redeem a one-use ticket (Field Library)', 'e2e-consumer.json');
 
 const transactions = [];
 for (const entry of seen.values()) transactions.push({ ...entry, receipt: await receipt(entry.hash) });
@@ -55,6 +56,8 @@ const bypass = read('bypass.json');
 const tests = read('tests.json');
 const sdk = read('external-sdk-registry.json') ?? read('external-sdk.json');
 const consumer = read('e2e-consumer.json');
+const reviewer = read('e2e-reviewer.json');
+const bnbLive = read('bnb-live.json');
 const mobile = read('e2e-mobile.json');
 const nym = read('preflight-nym.json');
 const summary = {
@@ -64,11 +67,12 @@ const summary = {
   transactions,
   benchmark: bench && { status: bench.status, recordedAt: bench.finishedAt, runUrl: bench.runUrl, commit: bench.commit, trials: bench.trials, method: bench.method, browser: bench.browser, coldTunnelSetupMs: bench.coldTunnelSetupMs ?? null, sourceIp: bench.sourceIp ?? null, localProofMs: bench.localProofMs ?? null, failures: bench.failures?.length ?? null, rows: bench.summary ?? [] },
   bypass: bypass && { status: bypass.status, recordedAt: bypass.finishedAt, commit: bypass.commit, apps: bypass.apps, transportTests: { passed: bypass.transportTests.passed, failed: bypass.transportTests.failed }, sourceScan: { files: bypass.sourceScan.files, unexplained: bypass.sourceScan.unexplained.length }, residual: bypass.residual },
-  journeys: [live, demo?.session && demo, mobile?.session && mobile, consumer].filter(Boolean).map((r) => ({ kind: r.kind, status: r.status, recordedAt: r.finishedAt, runUrl: r.runUrl, base: r.base, commit: r.commit, directResponses: r.wire.responsesFromProtectedOrigins, steps: r.session?.steps ? r.session.steps.map((s) => ({ name: s.title, ok: s.ok, ms: s.ms, code: s.code ?? null })) : r.steps.map((s) => ({ name: s.name, ok: s.ok, ms: s.ms, code: null })) })),
+  journeys: [live, demo?.session && demo, mobile?.session && mobile, consumer, reviewer].filter(Boolean).map((r) => ({ kind: r.kind, status: r.status, recordedAt: r.finishedAt, runUrl: r.runUrl, base: r.base, commit: r.commit, directResponses: r.wire.responsesFromProtectedOrigins, steps: r.session?.steps ? r.session.steps.map((s) => ({ name: s.title, ok: s.ok, ms: s.ms, code: s.code ?? null })) : r.steps.map((s) => ({ name: s.name, ok: s.ok, ms: s.ms, code: null })) })),
   tests: tests && { status: tests.status, commit: tests.commit, recordedAt: tests.generatedAt, suites: tests.suites.map(({ name, command, passed, failed, skipped }) => ({ name, command, passed, failed, skipped })) },
   sdk: sdk && { status: sdk.status ?? null, recordedAt: sdk.finishedAt ?? sdk.startedAt ?? null },
   nymPreflight: nym && { status: nym.status, runner: nym.runner },
   comparison: read('comparison.json'),
+  bnbLive: bnbLive && { observedAt: bnbLive.observedAt, method: bnbLive.method, passed: bnbLive.passed, failed: bnbLive.failed, checks: bnbLive.checks.map(({ name, ok }) => ({ name, ok })) },
   cpu: read('worker-cpu.json'),
   load: read('load.json') && { status: read('load.json').status, recordedAt: read('load.json').finishedAt, commit: read('load.json').commit, visitors: read('load.json').summary[0]?.of ?? 0, wallClockMs: read('load.json').wallClockMs, summary: read('load.json').summary },
   observedFailure: read('nym-failure-observed.json') && { runUrl: read('nym-failure-observed.json').runUrl, observation: read('nym-failure-observed.json').observation }

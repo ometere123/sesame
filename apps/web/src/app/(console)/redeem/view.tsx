@@ -10,6 +10,7 @@ import { explain } from '@/lib/errors';
 import { useTask } from '@/lib/hooks';
 import { useRuntime } from '@/lib/runtime';
 import type { StoredClaim } from '@/lib/storage';
+import { operationLabel } from '@/components/operations';
 
 const STAGES: Stage[] = [
   { id: 'Read gate root from BNB testnet', title: 'Read the root and the action', note: 'F1 · capacity and deadline come from the chain' },
@@ -63,7 +64,7 @@ function Receipt({ entry }: { entry: StoredClaim }) {
     <div className="panel stack">
       <div className="row row--between">
         <h2 className="h3">{entry.actionTitle} <span className="muted small">· {entry.gateName}</span></h2>
-        <Status tone={tone}>{entry.status ?? 'not yet submitted'}</Status>
+        <Status tone={tone}>{operationLabel(entry.status)}</Status>
       </div>
       <dl className="kv">
         <dt>Your ticket secret</dt>

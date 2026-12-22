@@ -1,6 +1,16 @@
 {
- "generatedAt": "2026-12-22T07:40:59.549Z",
+ "generatedAt": "2026-12-22T09:06:19.018Z",
  "manifest": [
+  {
+   "name": "bnb-live.json",
+   "bytes": 4173,
+   "sha256": "6a55bf4fac683947e821f43462e179fd8f930af7a17fe830cf1cd39e48e80755",
+   "kind": "saesame.bnb.live",
+   "status": null,
+   "commit": null,
+   "runUrl": null,
+   "recordedAt": null
+  },
   {
    "name": "bypass.json",
    "bytes": 9030,
@@ -13,13 +23,13 @@
   },
   {
    "name": "chain.json",
-   "bytes": 4818,
-   "sha256": "2d7c50e07e021bf99c80064d0e904a278405f9586aae9af4b506ad03729aaa02",
+   "bytes": 5205,
+   "sha256": "8a9a798d777b12550e9a9206d2e315c4ad58188150a24cd583f04d661e2c96fa",
    "kind": "saesame.chain",
    "status": null,
    "commit": null,
    "runUrl": null,
-   "recordedAt": "2026-12-22T07:40:59.547Z"
+   "recordedAt": "2026-12-22T09:06:19.017Z"
   },
   {
    "name": "comparison.json",
@@ -318,6 +328,18 @@
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
     "gasUsed": 94649
+   }
+  },
+  {
+   "hash": "0x871e095a551c62080577b72ebb378ed8d7056172db99851e21eb644b93e75004",
+   "purpose": "redeem a one-use ticket (Field Library)",
+   "source": "e2e-consumer.json",
+   "receipt": {
+    "status": "success",
+    "block": 149918299,
+    "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
+    "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
+    "gasUsed": 297275
    }
   }
  ],
@@ -1196,6 +1218,82 @@
      "prove membership"
     ],
     "revocation": "publish a new root; takes effect when the transaction is final"
+   }
+  ]
+ },
+ "bnbLive": {
+  "observedAt": "2026-12-22T09:06:17.133Z",
+  "method": "eth_call and reads only; no transaction was sent",
+  "passed": 17,
+  "failed": 0,
+  "checks": [
+   {
+    "name": "the RPC is BNB testnet, chain 97",
+    "ok": true
+   },
+   {
+    "name": "SemaphoreVerifier code matches the deployment record",
+    "ok": true
+   },
+   {
+    "name": "SemaphoreVerifier deployment transaction",
+    "ok": true
+   },
+   {
+    "name": "GateRegistry code matches the deployment record",
+    "ok": true
+   },
+   {
+    "name": "GateRegistry deployment transaction",
+    "ok": true
+   },
+   {
+    "name": "ActionGate code matches the deployment record",
+    "ok": true
+   },
+   {
+    "name": "ActionGate deployment transaction",
+    "ok": true
+   },
+   {
+    "name": "ActionGate reads this registry",
+    "ok": true
+   },
+   {
+    "name": "ActionGate uses this verifier",
+    "ok": true
+   },
+   {
+    "name": "deployed verifier accepts a fresh proof",
+    "ok": true
+   },
+   {
+    "name": "deployed verifier refuses it for another message",
+    "ok": true
+   },
+   {
+    "name": "the ticket is recorded on chain",
+    "ok": true
+   },
+   {
+    "name": "redeeming again with the same nullifier is refused",
+    "ok": true
+   },
+   {
+    "name": "a proof for an older membership list is refused",
+    "ok": true
+   },
+   {
+    "name": "a redemption without a valid proof is refused",
+    "ok": true
+   },
+   {
+    "name": "a new membership root without the issuer’s signature is refused",
+    "ok": true
+   },
+   {
+    "name": "a gate that does not exist is refused",
+    "ok": true
    }
   ]
  },
