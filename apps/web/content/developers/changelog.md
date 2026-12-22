@@ -4,6 +4,12 @@ group: Changelog
 order: 90
 summary: Changes to the HTTP API, SDK and contracts.
 ---
+## v1 · SDK 0.4.0
+
+- `@saesame/sdk/verify` checks an authorization from the chain alone, and `@saesame/sdk/solidity` ships `SaesameGated` and its interfaces for contracts.
+- `nymRpcTransport` puts a viem client on the mixnet. `client.prepare()` fetches the circuit files when a page opens.
+- A redemption status has a new `route` field: `mixnet` or `direct`, the path the relayer used to reach the chain. No other API change.
+
 ## v1 · SDK 0.3.0 · login protocol 2 (security release)
 
 **SDK 0.2.1 and earlier let a service link a member's logins. Upgrade.**
