@@ -27,6 +27,7 @@ const report = {
   /** Tunnels built before one carried traffic. A visitor reloads; so does this. */
   tunnelAttempts: 1,
   trace: [] as string[],
+  ticketTx: null as string | null,
   wire: { responsesFromProtectedOrigins: 0, websockets: [] as string[], pageErrors: [] as string[] }
 };
 
@@ -34,7 +35,8 @@ const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const page = await context.newPage();
 context.on('response', (r) => {
-  if (PROTECTED.includes(new URL(r.url()).origin)) report.wire.responsesFromProtectedOrigins += 1;
+  const url = new URL(r.url());
+  if (PROTECTED.includes(url.origin) || url.pathname.startsWith('/api/')) report.wire.responsesFromProtectedOrigins += 1;
 });
 page.on('websocket', (w) => {
   const origin = new URL(w.url()).origin;
@@ -57,37 +59,69 @@ async function step(name: string, work: () => Promise<void>): Promise<void> {
   }
 }
 
+/** Waits for an output to report success, and stops at once on the application's own error. */
+async function passed(output: string, text: string | RegExp, timeout = 60_000): Promise<void> {
+  const node = page.locator(`#${output}`);
+  const failed = page.locator(`#${output}[data-tone="bad"]`);
+  await node.filter({ hasText: text }).or(failed).first().waitFor({ state: 'visible', timeout });
+  if (await failed.isVisible()) throw new Error(await failed.innerText());
+}
+const press = async (id: string) => {
+  await page.click(`#${id}`, { timeout: 60_000 });
+};
+
 try {
   await step('open the host application', async () => {
     await page.goto(base, { waitUntil: 'networkidle' });
   });
   await step('a direct request is refused', async () => {
-    await page.click('#direct');
-    await see('Direct request refused by the browser');
+    await press('direct');
+    await passed('check', 'Direct request refused by the browser');
   });
   await step('build nym tunnel', async () => {
     const dead = page.locator('#tunnel[data-tone="bad"]');
     for (;;) {
-      await page.click('#connect');
-      await page.getByText('Nym tunnel ready').or(dead).first().waitFor({ state: 'visible', timeout: 180_000 });
+      await press('connect');
+      await page.getByText('Connected and verified').or(dead).first().waitFor({ state: 'visible', timeout: 180_000 });
       if (!(await dead.isVisible())) return;
       if (report.tunnelAttempts >= 3) throw new Error(await dead.innerText());
       report.tunnelAttempts += 1;
       await page.reload({ waitUntil: 'networkidle' });
     }
   });
+  await step('create a private practice membership', async () => {
+    await press('join');
+    await passed('membership', 'Your practice membership is ready', 420_000);
+  });
   await step('prove membership and read protected content', async () => {
-    await page.click('#demo');
-    await page.click('#open');
-    // Stop on the application's own error too, so a refused request is reported at once.
-    const refused = page.locator('#status[data-tone="bad"]');
-    await page.getByText('Access granted for five minutes').or(refused).first().waitFor({ state: 'visible', timeout: 420_000 });
-    if (await refused.isVisible()) throw new Error(await refused.innerText());
+    await press('open');
+    await passed('status', 'Access granted for five minutes', 420_000);
     await see('zero-knowledge membership proof', 1_000);
   });
+  await step('its own server admits the grant', async () => {
+    await press('desk');
+    await passed('admitted', 'The desk admitted you', 180_000);
+  });
+  await step('claim the one-time ticket on chain', async () => {
+    await press('claim');
+    await passed('ticket', 'Ticket claimed', 480_000);
+    report.ticketTx = await page.locator('#ticket a').getAttribute('href').catch(() => null);
+  });
+  await step('a second claim is refused', async () => {
+    await press('again');
+    await passed('ticket', 'already claimed', 300_000);
+  });
+  await step('a stranger is refused', async () => {
+    await press('outsider');
+    await passed('refusal', 'Stranger refused', 300_000);
+  });
+  await step('withdrawn membership is refused', async () => {
+    await press('revoke');
+    await passed('refusal', 'Membership withdrawn', 600_000);
+  });
   await step('without a tunnel the content is refused', async () => {
-    await page.click('#disconnect');
-    await see('Refused without a tunnel', 60_000);
+    await press('disconnect');
+    await passed('check', 'Refused without a tunnel', 60_000);
   });
   report.trace = await page.locator('#steps li').allInnerTexts();
   report.status = report.wire.responsesFromProtectedOrigins === 0 && report.wire.pageErrors.length === 0 ? 'passed' : 'failed';

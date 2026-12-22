@@ -4,59 +4,96 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <title>Field Library — an example host application</title>
+    <meta name="description" content="An independent application that admits members with @saesame/sdk, without learning who they are." />
+    <title>Field Library: an application built on @saesame/sdk</title>
     <link rel="icon" href="data:," />
   </head>
   <body>
     <header>
       <strong>Field Library</strong>
-      <span>An example application that integrates <code>@saesame/sdk</code>. It has its own origin and shares no code with Saesame.</span>
+      <span>An application built on <a href="https://www.npmjs.com/package/@saesame/sdk" rel="noreferrer"><code>@saesame/sdk</code></a>, with its own address and its own server. Made by the Saesame authors as a reference integration.</span>
     </header>
     <main>
       <h1>Members read here.<br />Nobody has to say who they are.</h1>
+      <p class="lede">Every request for something protected goes through the Nym mixnet, or it is not made. Work down the page. Steps that write to BNB testnet take tens of seconds, sometimes a few minutes.</p>
 
       <section aria-labelledby="s1">
-        <h2 id="s1">1. Connect</h2>
-        <p>Every protected request goes through the Nym mixnet, or it is not made.</p>
-        <p><button id="connect">Connect to Nym</button> <output id="tunnel">Not connected</output></p>
+        <h2 id="s1">Connect</h2>
+        <p>Builds a mixnet tunnel in this tab and checks that it carries a request.</p>
+        <p class="actions"><button id="connect">Connect to Nym</button> <output id="tunnel" role="status">Not connected</output></p>
       </section>
 
       <section aria-labelledby="s2">
-        <h2 id="s2">2. Choose a credential</h2>
-        <p>Use a public, fictional demo member, or restore your own Saesame backup file.</p>
-        <p><button id="demo">Use demo member</button></p>
+        <h2 id="s2">Get a membership</h2>
+        <p>A practice membership is yours alone: your browser makes the secret, and a gate is created on chain with you and nineteen fictional members in it.</p>
+        <p class="actions"><button id="join" disabled>Create a practice membership</button></p>
         <details>
-          <summary>Restore a backup file</summary>
+          <summary>I already have a Saesame membership</summary>
           <p><label>Backup file <input id="file" type="file" accept="application/json" /></label></p>
           <p><label>Passphrase <input id="passphrase" type="password" autocomplete="off" /></label></p>
-          <p><button id="restore">Restore</button></p>
+          <p><label>Gate identifier <input id="gate" spellcheck="false" autocomplete="off" placeholder="0x…" /></label></p>
+          <p><button id="restore" class="quiet">Unlock it</button></p>
         </details>
-        <p><output id="credential">No credential</output></p>
+        <output id="membership" role="status">No membership yet</output>
       </section>
 
       <section aria-labelledby="s3">
-        <h2 id="s3">3. Open the library</h2>
-        <p><label>Gate <input id="gate" spellcheck="false" autocomplete="off" /></label></p>
-        <p><button id="open" disabled>Prove membership and read</button></p>
-        <p><output id="status" role="status"></output></p>
+        <h2 id="s3">Open the members’ reading</h2>
+        <p>A proof is built on this device and exchanged for a five-minute grant.</p>
+        <p class="actions"><button id="open" disabled>Prove membership and read</button></p>
+        <output id="status" role="status"></output>
         <article id="content" hidden>
           <h3 id="title"></h3>
-          <pre id="body"></pre>
+          <pre id="body" tabindex="0"></pre>
         </article>
       </section>
 
       <section aria-labelledby="s4">
-        <h2 id="s4">Check the guarantees</h2>
-        <p>
-          <button id="direct">Try a direct request</button>
-          <button id="disconnect" disabled>Disconnect Nym, then retry</button>
+        <h2 id="s4">Check in at the desk</h2>
+        <p>The desk is this application’s own server. It checks your grant and the membership on chain before answering.</p>
+        <p class="actions"><button id="desk" disabled>Show the grant at the desk</button></p>
+        <output id="admitted" role="status"></output>
+        <dl id="receipt" hidden></dl>
+      </section>
+
+      <section aria-labelledby="s5">
+        <h2 id="s5">Claim the one-time ticket</h2>
+        <p>Recorded on BNB testnet once per member, without saying which member. No wallet and no gas.</p>
+        <p class="actions"><button id="claim" disabled>Claim the ticket</button> <button id="again" class="quiet" disabled>Claim it again</button></p>
+        <output id="ticket" role="status"></output>
+      </section>
+
+      <section aria-labelledby="s6">
+        <h2 id="s6">What gets refused</h2>
+        <p>Someone who is not a member, and then you after your membership is withdrawn.</p>
+        <p class="actions">
+          <button id="outsider" class="quiet" disabled>Try as a stranger</button>
+          <button id="revoke" class="quiet" disabled>Withdraw my membership and try again</button>
         </p>
-        <p><output id="check"></output></p>
-        <h3>Protected steps</h3>
+        <output id="refusal" role="status"></output>
+      </section>
+
+      <section aria-labelledby="s7">
+        <h2 id="s7">If the mixnet is not there</h2>
+        <p>There is no other route. The page’s security policy refuses a direct request, and without a tunnel nothing protected is sent.</p>
+        <p class="actions">
+          <button id="direct" class="quiet">Try a direct request</button>
+          <button id="disconnect" class="quiet" disabled>Disconnect, then retry</button>
+          <button id="reload" hidden>Reload to reconnect</button>
+        </p>
+        <output id="check" role="status"></output>
+      </section>
+
+      <section aria-labelledby="s8">
+        <h2 id="s8">What was sent</h2>
+        <p>Every protected request this tab made, and how it ended.</p>
         <ol id="steps"></ol>
       </section>
     </main>
-    <footer>BNB testnet only. Demo members are fictional. <a href="https://saesame.vercel.app/developers/quickstart" rel="noreferrer">How this was built</a></footer>
+    <footer>
+      BNB testnet only. Practice members are fictional and nothing here has value. Loading this page is an ordinary connection to its host.
+      <a href="https://saesame.vercel.app/developers/quickstart" rel="noreferrer">How to build one</a>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
