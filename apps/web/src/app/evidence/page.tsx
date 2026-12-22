@@ -74,6 +74,7 @@ export default function Evidence() {
             <a href="#compare">Comparison</a>
             <a href="#flow">End-to-end flow</a>
             <a href="#bnb">BNB integration</a>
+            <a href="#capacity">Capacity</a>
             <a href="#acceptance">Acceptance matrix</a>
             <a href="#reproduce">Reproduce</a>
           </nav>
@@ -246,9 +247,34 @@ export default function Evidence() {
               </tbody>
             </table>
           </div>
+        </Anchor>
+
+        <Anchor id="capacity" title="Several visitors at once, and what the service costs to run">
+          {data.load && (
+            <>
+              <p>
+                {data.load.visitors} visitors each ran the whole demo journey at the same moment, finishing in {Math.round(data.load.wallClockMs / 1000)} seconds. These requests went directly to the service, not through Nym, so this shows capacity only.
+              </p>
+              <div className="tablewrap" tabIndex={0}>
+                <table>
+                  <thead><tr><th>Step</th><th>Passed</th><th>Median</th><th>Slowest</th></tr></thead>
+                  <tbody>
+                    {data.load.summary.map((s) => (
+                      <tr key={s.step}>
+                        <td>{s.step}</td>
+                        <td className="mono">{s.passed} of {s.of}</td>
+                        <td className="mono">{(s.medianMs / 1000).toFixed(1)} s</td>
+                        <td className="mono">{(s.maxMs / 1000).toFixed(1)} s</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
           {data.cpu && (
             <p className="small muted">
-              Service CPU time was measured on the deployed Worker: {data.cpu.note}
+              The service runs on the Cloudflare Workers Free plan, which allows {data.cpu.workersFreeLimitMs} ms of CPU per request. Over {data.cpu.invocations} measured requests none failed, but some routes use more: {data.cpu.note} <a className="textlink" href="/evidence-files/worker-cpu.json">worker-cpu.json</a>
             </p>
           )}
         </Anchor>

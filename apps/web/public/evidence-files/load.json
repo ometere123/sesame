@@ -1,0 +1,101 @@
+{
+  "kind": "saesame.load",
+  "note": "Concurrent demo journeys sent directly to the deployed service, not through Nym. Capacity evidence only.",
+  "api": "https://saesame-api.delealufejoel.workers.dev",
+  "visitors": 8,
+  "startedAt": "2026-12-22T02:56:03.338Z",
+  "finishedAt": "2026-12-22T02:57:17.365Z",
+  "commit": "35e7b560bc873ce41ce46d40612f6ea256d6655f",
+  "status": "passed",
+  "wallClockMs": 74039,
+  "summary": [
+    {
+      "step": "create a session",
+      "passed": 8,
+      "of": 8,
+      "medianMs": 1456,
+      "maxMs": 1616,
+      "failures": []
+    },
+    {
+      "step": "gate ready on chain",
+      "passed": 8,
+      "of": 8,
+      "medianMs": 21840,
+      "maxMs": 37231,
+      "failures": []
+    },
+    {
+      "step": "prove membership",
+      "passed": 8,
+      "of": 8,
+      "medianMs": 2576,
+      "maxMs": 7822,
+      "failures": []
+    },
+    {
+      "step": "read protected content",
+      "passed": 8,
+      "of": 8,
+      "medianMs": 196,
+      "maxMs": 3349,
+      "failures": []
+    },
+    {
+      "step": "submit a redemption",
+      "passed": 8,
+      "of": 8,
+      "medianMs": 1328,
+      "maxMs": 4152,
+      "failures": []
+    },
+    {
+      "step": "redemption confirmed",
+      "passed": 8,
+      "of": 8,
+      "medianMs": 15539,
+      "maxMs": 23976,
+      "failures": []
+    },
+    {
+      "step": "second redemption refused",
+      "passed": 8,
+      "of": 8,
+      "medianMs": 885,
+      "maxMs": 4151,
+      "failures": []
+    },
+    {
+      "step": "outsider refused",
+      "passed": 8,
+      "of": 8,
+      "medianMs": 565,
+      "maxMs": 3739,
+      "failures": []
+    },
+    {
+      "step": "revoke own membership",
+      "passed": 8,
+      "of": 8,
+      "medianMs": 16309,
+      "maxMs": 18944,
+      "failures": []
+    },
+    {
+      "step": "old grant refused",
+      "passed": 8,
+      "of": 8,
+      "medianMs": 79,
+      "maxMs": 91,
+      "failures": []
+    },
+    {
+      "step": "new proof refused",
+      "passed": 8,
+      "of": 8,
+      "medianMs": 567,
+      "maxMs": 1244,
+      "failures": []
+    }
+  ]
+}

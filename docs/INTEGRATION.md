@@ -24,7 +24,7 @@ Copy the two circuit files from the package's `artifacts/` folder to your static
 
 ## Independent consumer
 
-`examples/external-host` is a separate static application on its own origin (https://saesame-consumer.vercel.app). It installs the SDK from npm, imports nothing from the monorepo and has its own policy. `pnpm test:external-sdk --registry` repeats the installation outside the repository; without the flag it tests the package built from the working tree.
+`examples/external-host` is a separate application on its own origin (https://saesame-consumer.vercel.app) with its own server function. It installs the SDK from npm, imports nothing from the monorepo and has its own policy. It covers a private practice membership, a protected read, server-side grant verification, one-use redemption, refusal of a stranger, a repeat claim and a withdrawn member, and failure without a tunnel. It is first-party, not adoption. `pnpm test:external-sdk --registry` repeats the installation outside the repository; without the flag it tests the package built from the working tree.
 
 It is run by the same team. No third party has integrated the SDK yet.
 

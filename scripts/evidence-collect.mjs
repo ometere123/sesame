@@ -69,6 +69,7 @@ const summary = {
   nymPreflight: nym && { status: nym.status, runner: nym.runner },
   comparison: read('comparison.json'),
   cpu: read('worker-cpu.json'),
+  load: read('load.json') && { status: read('load.json').status, recordedAt: read('load.json').finishedAt, commit: read('load.json').commit, visitors: read('load.json').summary[0]?.of ?? 0, wallClockMs: read('load.json').wallClockMs, summary: read('load.json').summary },
   observedFailure: read('nym-failure-observed.json') && { runUrl: read('nym-failure-observed.json').runUrl, observation: read('nym-failure-observed.json').observation }
 };
 summary.acceptance = evaluate({ tests, journeys: summary.journeys, bypass, benchmark: bench, external: sdk });

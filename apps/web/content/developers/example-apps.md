@@ -8,8 +8,10 @@ summary: Running applications and type-checked scripts you can start from.
 
 | Application | What it shows | Source |
 | --- | --- | --- |
-| [saesame-consumer.vercel.app](https://saesame-consumer.vercel.app) | A separate static site with its own origin, using only the SDK from npm | `examples/external-host` |
+| [saesame-consumer.vercel.app](https://saesame-consumer.vercel.app) | A separate site with its own origin and server, using only the SDK from npm | `examples/external-host` |
 | [saesame.vercel.app](https://saesame.vercel.app) | Holder, issuer and guided demo in Next.js | `apps/web` |
+
+The consumer is a small members' library. A visitor creates a private practice membership, reads a protected document, has the grant verified by the application's own server (`api/desk.ts`), claims a one-time ticket, and then sees a stranger, a second claim, a withdrawn membership and a missing tunnel all refused. It was written by the Saesame authors as a reference integration; it is not third-party adoption.
 
 The consumer imports nothing from the monorepo. It installs [`@saesame/sdk`](https://www.npmjs.com/package/@saesame/sdk) from npm, hosts its own circuit files and sets its own [policy](/developers/csp-and-cors).
 
@@ -18,7 +20,7 @@ The consumer imports nothing from the monorepo. It installs [`@saesame/sdk`](htt
 ```bash
 git clone https://github.com/ometere123/sesame && cd sesame/examples/external-host
 npm install
-npm run dev
+npm run build
 ```
 
 To use your own origin, add it to a gate's audiences and to the service's `APP_ALLOWED_ORIGINS`, which means running your own service.

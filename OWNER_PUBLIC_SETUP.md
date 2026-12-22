@@ -6,7 +6,7 @@ Public, non-secret values only. Never put tokens, private keys, seed phrases, pa
 - Primary frontend: https://saesame.vercel.app (Vercel project `saesame`)
 - Independent SDK consumer: https://saesame-consumer.vercel.app (Vercel project `saesame-consumer`)
 - Cloudflare account ID: ee6e81060aab737063fa178982e86d4f
-- Cloudflare account plan: not verified (the API token could not read it)
+- Cloudflare account plan: Workers Free (verified 2026-12-22: a deployment with a CPU limit is refused)
 - Worker: saesame-api, https://saesame-api.delealufejoel.workers.dev
 - D1: saesame-db, f3707a0e-1593-4e7d-b43a-3e6ac565b144
 - R2 bucket (private): saesame-content
@@ -32,6 +32,6 @@ Privacy mode: strict. No frontend fallback. No Nym fallback. No mainnet deployme
 ## Owner actions
 
 1. Set your own administration token (command in `docs/DEPLOY.md`). The one used during the build is deleted.
-2. To publish the SDK, add an `NPM_TOKEN` repository secret for a scope you control and run the `publish-sdk` workflow.
-3. Check the Workers plan: some requests exceed the Free plan's CPU figure.
+2. For later SDK releases from GitHub, add an `NPM_TOKEN` repository secret (version 0.2.0 is already published).
+3. Decide on Workers Paid (from US$5 a month) before judging: the account is on Free and some requests exceed its CPU figure.
 4. Record the video, post the introduction and submit, following `docs/submission/`.

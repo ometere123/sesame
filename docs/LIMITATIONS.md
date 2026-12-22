@@ -13,13 +13,14 @@
 
 - A Nym tunnel can be built through a gateway that then carries nothing; automated runs hit this several times. Each new tunnel is checked with one request, and a dead one is closed with a request to reload. The check cannot prevent a gateway failing later.
 - A round trip through the mixnet takes about one to two seconds at the median, several at the tail; a cold tunnel takes about eight to ten.
-- Some Worker requests use more than the 10 ms of CPU that the Cloudflare Workers Free plan allows per invocation (verification: median 8 ms, maximum 57 ms; see `evidence/public/worker-cpu.json`). No request failed, but the account's plan was not verified and Free is not claimed to be sufficient.
+- The service runs on the Cloudflare **Workers Free** plan (10 ms of CPU per request). Some routes use more: creating a demo gate has a median of 55 ms, revocation 17 ms, and others exceed 10 ms in the tail (`evidence/public/worker-cpu.json`). None of 250 measured requests failed under eight concurrent journeys, but Cloudflare can stop a Worker that exceeds the limit persistently (error 1102). The smallest remedy is Workers Paid, from US$5 a month, which needs the owner's approval.
+- Demo sessions are limited to 10 a minute, 60 an hour and 250 a day, across all visitors. A burst beyond that is refused until the window ends.
 - The relayer has a fixed testnet gas budget. When it is spent, new gates, updates and redemptions are refused.
 
 ## Scope
 
 - BNB testnet only. No independent audit of the contracts or the service.
-- No third party has integrated the SDK yet; the separate consumer application is first-party.
+- No third party has integrated the SDK yet; the separate consumer application is first-party, and its server accepts the visitor's own practice gate.
 - Groups are limited to 1,024 members.
 - Only the two published applications are allowed origins on the hosted pilot.
 - One issuer key and one administration token per deployment; no roles or multi-tenancy.
