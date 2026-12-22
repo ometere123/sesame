@@ -41,7 +41,9 @@ const server = http
   .listen(0);
 
 const browser = await chromium.launch();
-const page = await browser.newPage();
+// A marker identity, so the headers received show whether a visitor's own browser is passed on.
+const MARKER = 'SaesameProbeMarker/1.0';
+const page = await browser.newPage({ userAgent: MARKER, locale: 'fr-FR' });
 const wire = [];
 let phase = 'load';
 page.on('request', (r) => wire.push({ phase, kind: 'http', origin: new URL(r.url()).origin }));
@@ -96,7 +98,7 @@ try {
   report.direct = direct;
   const directIp = await call('directIp');
   // Recorded for the report; an unreachable mirror does not fail the probe.
-  report.headersReceived = { mix: received(mixHeaders), direct: received(await call('directHeaders')) };
+  report.headersReceived = { browserSentAs: { userAgent: MARKER, locale: 'fr-FR' }, mix: received(mixHeaders), direct: received(await call('directHeaders')) };
   report.sourceIp = {
     mix: mask(mixIp.value),
     direct: mask(directIp.value),
