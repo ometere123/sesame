@@ -52,7 +52,8 @@ export function relayerRpc(env: Env): PublicClient {
   return createPublicClient({
     chain: bscTestnet,
     // The relay retries through a fresh tunnel itself, so a long wait and no retry here.
-    transport: http(env.RELAY_URL, { timeout: 110_000, retryCount: 0, fetchOptions: { headers: { authorization: `Bearer ${env.RELAY_TOKEN}` } } }),
+    // Calls made together go as one batch: one mixnet round trip instead of several.
+    transport: http(env.RELAY_URL, { batch: { batchSize: 8 }, timeout: 110_000, retryCount: 0, fetchOptions: { headers: { authorization: `Bearer ${env.RELAY_TOKEN}` } } }),
     batch: { multicall: false }
   });
 }
@@ -77,9 +78,11 @@ export async function assertDeploymentIdentity(env: Env, client: PublicClient): 
   const expected = new Map(
     (env.CONTRACT_CODE_HASHES ?? '').split(',').map((pair) => pair.split('=') as [string, string])
   );
-  if ((await read(client.getChainId())) !== CHAIN_ID) throw new ApiError('CHAIN_UNAVAILABLE');
-  for (const name of ['registry', 'actionGate', 'verifier'] as const) {
-    const code = await read(client.getCode({ address: contracts[name] }));
+  const names = ['registry', 'actionGate', 'verifier'] as const;
+  const [chainId, ...codes] = await read(Promise.all([client.getChainId(), ...names.map((name) => client.getCode({ address: contracts[name] }))]));
+  if (chainId !== CHAIN_ID) throw new ApiError('CHAIN_UNAVAILABLE');
+  for (const [i, name] of names.entries()) {
+    const code = codes[i] as Hex | undefined;
     if (!code || keccak256(code) !== expected.get(name)) throw new ApiError('NOT_CONFIGURED');
   }
   identityKey = key;

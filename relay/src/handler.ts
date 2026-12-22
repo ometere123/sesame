@@ -2,7 +2,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { CONTRACTS, RELAYER, TOKEN_SHA256 } from './config.ts';
-import { allowed, rpcRequest } from './policy.ts';
+import { allowed, rpcBody } from './policy.ts';
 
 const MAX_BODY = 16 * 1024;
 const PROBE_MS = 10 * 60_000;
@@ -64,24 +64,25 @@ export function createHandler({ send, tokenSha256 = TOKEN_SHA256, log = () => {}
     if (req.method !== 'POST' || url.pathname !== '/rpc') return reply(res, 404, { error: 'not found' });
     if (!authorised(req.headers.authorization, tokenSha256)) return reply(res, 401, { error: 'unauthorized' });
     const text = await readBody(req);
-    let parsed: ReturnType<typeof rpcRequest.safeParse> | null = null;
+    let parsed: ReturnType<typeof rpcBody.safeParse> | null = null;
     try {
-      parsed = text === null ? null : rpcRequest.safeParse(JSON.parse(text));
+      parsed = text === null ? null : rpcBody.safeParse(JSON.parse(text));
     } catch {
       parsed = null;
     }
     if (!parsed?.success) return reply(res, 400, { error: 'invalid request' });
-    const request = parsed.data;
-    if (!(await allowed(request))) return reply(res, 403, { error: 'request not allowed' });
+    const requests = [parsed.data].flat();
+    if (!(await Promise.all(requests.map(allowed))).every(Boolean)) return reply(res, 403, { error: 'request not allowed' });
+    const method = requests.map((r) => r.method).join(',');
     const started = Date.now();
     try {
       // The node's answer, errors and revert data included, passes through unchanged.
-      const text = await send(JSON.stringify(request));
-      log({ event: 'rpc', method: request.method, ms: Date.now() - started, ok: true });
+      const text = await send(JSON.stringify(parsed.data));
+      log({ event: 'rpc', method, ms: Date.now() - started, ok: true });
       reply(res, 200, text);
     } catch {
-      log({ event: 'rpc', method: request.method, ms: Date.now() - started, ok: false });
-      reply(res, 502, { jsonrpc: '2.0', id: request.id, error: { code: -32000, message: 'The Nym tunnel did not answer. Nothing was sent by any other route.' } });
+      log({ event: 'rpc', method, ms: Date.now() - started, ok: false });
+      reply(res, 502, { jsonrpc: '2.0', id: requests[0]!.id, error: { code: -32000, message: 'The Nym tunnel did not answer. Nothing was sent by any other route.' } });
     }
   };
 }

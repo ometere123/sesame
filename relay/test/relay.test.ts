@@ -62,6 +62,15 @@ describe('relay', () => {
     expect(sent).toHaveLength(2);
   });
 
+  it('forwards a batch only if every entry is allowed', async () => {
+    const before = sent.length;
+    expect((await post([rpc('eth_chainId'), rpc('eth_gasPrice')])).status).toBe(200);
+    expect((await post([rpc('eth_chainId'), rpc('eth_getLogs', [{}])])).status).toBe(403);
+    expect((await post([])).status).toBe(400);
+    expect((await post(Array.from({ length: 9 }, () => rpc('eth_chainId')))).status).toBe(400);
+    expect(sent).toHaveLength(before + 1);
+  });
+
   it('accepts a broadcast only if the relayer signed it for a Saesame contract on testnet', async () => {
     // A stranger's key signs exactly what the relayer would: refused on the recovered sender.
     const stranger = privateKeyToAccount(generatePrivateKey());

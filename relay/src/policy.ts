@@ -27,6 +27,12 @@ export const rpcRequest = z.strictObject({
 });
 export type RpcRequest = z.infer<typeof rpcRequest>;
 
+/**
+ * One request, or a few in one JSON-RPC batch so that a transaction's checks cost one mixnet round
+ * trip. A batch is forwarded only if every entry would be on its own.
+ */
+export const rpcBody = z.union([rpcRequest, z.array(rpcRequest).min(1).max(8)]);
+
 /** The gate for one relayer and one deployment. The deployed relay uses the values in config. */
 export function createPolicy({ relayer: signer, contracts }: Targets) {
   const oneOf = (list: Address[]) => address.refine((a) => list.some((c) => same(a, c)));

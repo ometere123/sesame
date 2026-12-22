@@ -12,7 +12,7 @@ import {
   type ChallengeView, type GateView, type GrantView, type MembershipProof,
   SNARK_SCALAR_FIELD
 } from '../../packages/types/src/index.ts';
-import { createPolicy, rpcRequest } from '../../relay/src/policy.ts';
+import { createPolicy, rpcBody } from '../../relay/src/policy.ts';
 import { ARTIFACTS, type LocalChain } from './support/chain.ts';
 import { APP, CONSUMER, hex, sha256, startStack, type Stack } from './support/stack.ts';
 
@@ -406,6 +406,7 @@ describe('the relayer through the relay (RELAYER_RPC_ROUTE=mixnet)', () => {
   // Stands where the deployed relay stands, applying its real request policy to what viem sends,
   // then forwarding to the local chain. The Nym hop itself is proven on the deployed relay.
   let held: (() => Promise<void>) | null = null;
+  let batched = 0;
   async function relay(request: Request): Promise<Response> {
     if (request.url !== RELAY_URL) return fetch(request.url, { method: request.method, headers: { 'content-type': 'application/json' }, body: await request.text() }) as never;
     if (request.headers.get('authorization') !== `Bearer ${RELAY_TOKEN}`) return new Response('unauthorized', { status: 401 }) as never;
@@ -415,13 +416,16 @@ describe('the relayer through the relay (RELAYER_RPC_ROUTE=mixnet)', () => {
       held = null;
       await hold();
     }
-    const parsed = rpcRequest.parse(await request.json());
+    const parsed = rpcBody.parse(await request.json());
+    const requests = [parsed].flat();
     const policy = createPolicy({ relayer: privateKeyToAccount(relayerKey as Hex).address, contracts: { registry: chain.registry, actionGate: chain.actionGate, verifier: chain.verifier } });
-    if (!(await policy.allowed(parsed))) {
-      refused.push(parsed.method);
+    for (const one of requests) {
+      if (await policy.allowed(one)) continue;
+      refused.push(one.method);
       return new Response('refused', { status: 403 }) as never;
     }
-    carried.push(parsed.method);
+    carried.push(...requests.map((one) => one.method));
+    if (Array.isArray(parsed)) batched += 1;
     const answer = await fetch(chain.url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(parsed) });
     return new Response(await answer.text(), { headers: { 'content-type': 'application/json' } }) as never;
   }
@@ -467,6 +471,7 @@ describe('the relayer through the relay (RELAYER_RPC_ROUTE=mixnet)', () => {
     const status = await call<{ status: string; route: string }>('GET', `/v1/redemptions/${operationId}`, { token });
     expect(status.data).toMatchObject({ status: 'confirmed', route: 'mixnet' });
     expect(refused).toEqual([]);
+    expect(batched).toBeGreaterThan(0);
     for (const method of ['eth_call', 'eth_estimateGas', 'eth_gasPrice', 'eth_getTransactionCount', 'eth_sendRawTransaction', 'eth_getTransactionReceipt', 'eth_getBlockByNumber']) {
       expect(carried, method).toContain(method);
     }

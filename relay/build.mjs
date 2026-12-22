@@ -30,7 +30,9 @@ const mixFetch = createRequire(transport.resolve('@nymproject/mix-fetch'));
 const tunnelRoot = dirname(dirname(dirname(mixFetch.resolve('@nymproject/mix-tunnel'))));
 copyFileSync(join(tunnelRoot, 'dist/node/smolmix_wasm_bg.wasm'), join(func, 'smolmix_wasm_bg.wasm'));
 
-writeFileSync(join(func, '.vc-config.json'), JSON.stringify({ runtime: 'nodejs22.x', handler: 'index.mjs', launcherType: 'Nodejs', shouldAddHelpers: false, maxDuration: 120 }));
+writeFileSync(join(func, '.vc-config.json'), JSON.stringify({ runtime: 'nodejs22.x', handler: 'index.mjs', launcherType: 'Nodejs', shouldAddHelpers: false, maxDuration: 120,
+  // One region, so calls find the instance whose tunnel is already open.
+  regions: ['iad1'] }));
 writeFileSync(join(func, 'package.json'), JSON.stringify({ type: 'module' }));
 writeFileSync(join(output, 'config.json'), JSON.stringify({ version: 3, routes: [{ src: '/(.*)', dest: '/relay' }] }));
 console.log('relay bundle written to .vercel/output');

@@ -242,12 +242,14 @@ export async function remainingBudget(env: Env): Promise<bigint> {
 /** True when the operation reached an end, or went back to be sent again. */
 async function reconcile(env: Env, client: PublicClient, op: OperationRow): Promise<boolean> {
   const hash = op.tx_hash as Hex;
-  const receipt = await client.getTransactionReceipt({ hash }).catch((error: Error) => {
-    if (error.name === 'TransactionReceiptNotFoundError') return null;
-    throw new ApiError('CHAIN_UNAVAILABLE');
-  });
+  const [receipt, finalized] = await Promise.all([
+    client.getTransactionReceipt({ hash }).catch((error: Error) => {
+      if (error.name === 'TransactionReceiptNotFoundError') return null;
+      throw new ApiError('CHAIN_UNAVAILABLE');
+    }),
+    client.getBlock({ blockTag: 'finalized' })
+  ]);
   if (receipt) {
-    const finalized = await client.getBlock({ blockTag: 'finalized' });
     if (receipt.blockNumber > finalized.number) {
       // To the back of the line, so the others get looked at.
       await env.DB.prepare('UPDATE operations SET updated_at = ?2 WHERE id = ?1').bind(op.id, now()).run();
@@ -303,11 +305,13 @@ async function submit(env: Env, client: PublicClient, op: OperationRow): Promise
   const relayer = accountOf(env.RELAYER_PRIVATE_KEY!);
   const call = await buildCall(env, client, op);
 
-  let gas: bigint;
-  try {
-    await client.call({ account: relayer.address, ...call });
-    gas = await client.estimateGas({ account: relayer.address, ...call });
-  } catch (error) {
+  const [simulated, estimated] = await Promise.allSettled([
+    client.call({ account: relayer.address, ...call }),
+    client.estimateGas({ account: relayer.address, ...call })
+  ]);
+  if (simulated.status === 'rejected' || estimated.status === 'rejected') {
+    // The simulation's error names the revert, so it is read first.
+    const error: unknown = simulated.status === 'rejected' ? simulated.reason : (estimated as PromiseRejectedResult).reason;
     const reason = revertReason(error);
     if (!reason) throw new ApiError('CHAIN_UNAVAILABLE');
     if (op.kind === 'redeem' && reason === 'NULLIFIER_USED' && (await redeemedElsewhere(env, client, op))) await finish(env, op, 'confirmed', { spentWei: 0n });
@@ -315,19 +319,22 @@ async function submit(env: Env, client: PublicClient, op: OperationRow): Promise
     return true;
   }
 
-  const gasLimit = (gas * 12n) / 10n;
+  const gasLimit = (estimated.value * 12n) / 10n;
+  // A load-balanced RPC can lag on "pending", so the nonces already handed out are counted too.
+  const [quoted, balance, pending] = await Promise.all([
+    client.getGasPrice(),
+    client.getBalance({ address: relayer.address }),
+    client.getTransactionCount({ address: relayer.address, blockTag: 'pending' })
+  ]);
   // BSC testnet rejects transactions priced below 0.1 gwei, and some nodes report 0.
-  const quoted = await client.getGasPrice();
   const gasPrice = quoted > MIN_GAS_PRICE ? quoted : MIN_GAS_PRICE;
   const reserved = gasLimit * gasPrice;
   if ((await spentAndReserved(env)) + reserved > BigInt(env.RELAYER_MAX_GAS_BUDGET_WEI || '0')) {
     await finish(env, op, 'rejected', { reason: 'BUDGET_EXHAUSTED' });
     return true;
   }
-  if ((await client.getBalance({ address: relayer.address })) < reserved) return false; // stays queued until funded
+  if (balance < reserved) return false; // stays queued until funded
 
-  // A load-balanced RPC can lag on "pending", so the nonces already handed out are counted too.
-  const pending = await client.getTransactionCount({ address: relayer.address, blockTag: 'pending' });
   const handedOut = await env.DB.prepare(`SELECT MAX(tx_nonce) AS n FROM operations WHERE status IN ('submitted','reconciling')`).first<{ n: number | null }>();
   const nonce = Math.max(pending, (handedOut?.n ?? -1) + 1);
   const raw = await relayer.signTransaction({ chainId: CHAIN_ID, type: 'legacy', to: call.to, data: call.data, gas: gasLimit, gasPrice, nonce, value: 0n });
