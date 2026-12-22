@@ -15,7 +15,7 @@ One member logs in twice and reads one protected page, three ways. A value **lin
 
 ## Reading it honestly
 
-- The improvement is in the first two rows. Everything else is a cost. Through Nym each request takes one to two seconds at the median, and a first access in the recorded live journey took a few tens of seconds.
+- The improvement is in the first two rows. Everything else is a cost. Through Nym each request takes about one to three seconds at the median, and a first access in the recorded live journey took a few tens of seconds.
 - The baselines are minimal in-process implementations written for this comparison. They are not third-party products.
 - The status-list baseline presents a plain signed credential. Formats with selective disclosure or unlinkable signatures could remove its repeated values; none was built or measured. The status list itself already hides which entry a verifier is checking, which Saesame does not improve on.
 - The measurement covers values sent by the holder. It does not cover timing, traffic volume or browser fingerprint, which can link any of the three.

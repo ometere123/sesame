@@ -24,7 +24,7 @@ Public, non-secret values only. Never put tokens, private keys, seed phrases, pa
 - ActionGate: 0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1
 - Deployment receipts: deployments/bsc-testnet.json
 - Allowed application origins: https://saesame.vercel.app, https://saesame-consumer.vercel.app
-- npm publication: `@saesame/sdk@0.2.1` published (https://www.npmjs.com/package/@saesame/sdk). The `NPM_TOKEN` repository secret for the publish workflow is not set.
+- npm publication: `@saesame/sdk@0.3.0` published (https://www.npmjs.com/package/@saesame/sdk). The `NPM_TOKEN` repository secret for the publish workflow is not set.
 - Paid resources: none enabled
 
 Privacy mode: strict. No frontend fallback. No Nym fallback. No mainnet deployment.
@@ -32,7 +32,7 @@ Privacy mode: strict. No frontend fallback. No Nym fallback. No mainnet deployme
 ## Owner actions
 
 1. Set your own administration token (command in `docs/DEPLOY.md`). The one used during the build is deleted.
-2. For later SDK releases from GitHub, add an `NPM_TOKEN` repository secret (version 0.2.1 is already published).
+2. For later SDK releases from GitHub, add an `NPM_TOKEN` repository secret (version 0.3.0 is already published).
 3. Decide on Workers Paid (from US$5 a month) before judging: the account is on Free and some requests exceed its CPU figure.
 4. Record the video, post the introduction and submit, following `docs/submission/`.
 5. Just before judging, make reviewer passes and put a link in the private part of the submission form: `CLOUDFLARE_ACCOUNT_ID=ee6e81060aab737063fa178982e86d4f node scripts/judge-pass.mjs --count 5 --hours 720`. Do not post them publicly.

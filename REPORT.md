@@ -10,7 +10,7 @@ under `evidence/public/`; the criterion-by-criterion result is in [docs/ACCEPTAN
 | Contracts on BNB testnet (registry, one-use action, verifier) | Deployed, source verified on Sourcify |
 | Gate service on Cloudflare (D1, R2, Queues, external scheduler) | Deployed |
 | Application: holder flows, issuer console, guided demo, evidence, documentation, developer portal | https://saesame.vercel.app |
-| SDK | [`@saesame/sdk@0.2.1`](https://www.npmjs.com/package/@saesame/sdk) on npm |
+| SDK | [`@saesame/sdk@0.3.0`](https://www.npmjs.com/package/@saesame/sdk) on npm (login protocol 2; 0.2.1 and earlier are affected, see below) |
 | Reference consumer, own origin and server | https://saesame-consumer.vercel.app |
 | Routing report, comparison, preflight, submission drafts | In `docs/` |
 
@@ -18,13 +18,23 @@ under `evidence/public/`; the criterion-by-criterion result is in [docs/ACCEPTAN
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| Unit, integration, contract tests | 17, 49, 21 passed; none skipped | `tests.json`, CI |
+| Unit, integration, contract tests | 18, 78, 21 passed; none skipped | `tests.json`, CI |
+| Published SDK against a server that replays a challenge to link logins | 11 of 11 passed | `published-sdk.json` |
+| Contract source on Sourcify | Exact match for all three contracts | `chain.json` |
 | Journeys on the deployed sites through the real mixnet: holder application, consumer, guided demo | See the run linked in each file | `e2e-*.json` |
 | Direct versus Nym, 30 trials per flow | No failed requests; source addresses differ | `routing-benchmark.json` |
 | Attempts to get around the mixnet | Blocked, with the documented WebSocket and navigation exceptions | `bypass.json` |
 | Published package installed and built outside the repository | Passed | `external-sdk-registry.json` |
 | Eight demo journeys at once against the live service (direct, not Nym) | All steps passed | `load.json`, `worker-cpu.json` |
 | Recorded transactions read back from chain | All found | `chain.json` |
+
+## Security release
+
+Login in versions before 0.3.0 could be linked by a service that handed one member the same
+challenge twice. The browser now adds 32 random bytes of its own to every login, and the service
+refuses the old protocol. The same release hardens demo and reviewer capacity, per-gate limits,
+invitation enrolment and membership publication. Findings, tests and what is not solved:
+[docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md). This was an internal review, not an audit.
 
 ## Not done or not met
 
@@ -50,7 +60,7 @@ under `evidence/public/`; the criterion-by-criterion result is in [docs/ACCEPTAN
 
 ## Spending
 
-0.1006 tBNB of the 0.45 ceiling: deployment gas and 0.10 to fund the relayer, which holds about 0.097.
+0.1006 tBNB of the 0.45 ceiling: deployment gas and 0.10 to fund the relayer, which holds about 0.0967.
 Deployer balance 0.399 tBNB. No mainnet transaction and no paid resource.
 
 ## For the owner
@@ -59,5 +69,6 @@ Deployer balance 0.399 tBNB. No mainnet transaction and no paid resource.
    store the digest as the Worker secret `ADMIN_AUTH_SECRET`.
 2. Decide on Workers Paid before judging.
 3. Create the consumer repository when asked, or say to leave the consumer in this one.
-4. Record the narrated video, post and submit (`docs/submission/`). Recheck the deadline and time zone.
-5. Clear the name "Saesame" before spending on a brand.
+4. Just before judging, make reviewer passes (`OWNER_PUBLIC_SETUP.md`, action 5) and give the link privately.
+5. Record the narrated video, post and submit (`docs/submission/`). Recheck the deadline and time zone.
+6. Clear the name "Saesame" before spending on a brand.

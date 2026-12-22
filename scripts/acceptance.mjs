@@ -17,7 +17,7 @@ export const ACCEPTANCE = [
   ['CR-11', 'Concurrent root changes cannot fork', [test('invariant_epochMonotonic'), test('testAdvanceRequiresIssuerAndCurrentExpectation')]],
   ['CR-12', 'Expired or out-of-scope capabilities are rejected', [test('refuses an expired, foreign, wrong-audience or outdated capability'), test('limits a capability to the resources of its audience')]],
   ['CR-13', 'A nullifier race spends exactly once', [test('two competing submissions of one proof spend once'), test('redeems once even under concurrent submission')]],
-  ['CR-14', 'No secrets, proofs or member linkage are stored', [test('purges proof material and keeps no member linkage'), test('reports health without exposing secrets')]],
+  ['CR-14', 'No secrets, proofs or member linkage are stored', [test('purges proof material and keeps no member linkage'), test('reports health without exposing secrets'), test('stores nothing of the holder randomness')]],
   ['CR-15', 'Timeouts and packet loss never fall back', [test('times out a hung request'), test('does not retry or fall back')], 'Observed once for real: a gateway carried no traffic and every request was refused (nym-failure-observed.json).'],
   ['CR-16', 'A separate host installs the package and works', [{ external: true }, step('saesame.e2e.consumer', 'prove membership and read protected content')], 'Installed from the npm registry by a first-party application; no third party has integrated it.'],
   ['CR-17', 'Re-proving after a root change keeps the same nullifier', [test('the same credential keeps its nullifier and stays spent'), test('testSpentStaysSpentAfterRootRotation')]],

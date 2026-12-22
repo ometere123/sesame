@@ -2,120 +2,120 @@
   "kind": "saesame.e2e.consumer",
   "base": "https://saesame-consumer.vercel.app",
   "runner": "github-actions",
-  "commit": "5923bdb9abb0fc2e273f2998bf94d2b4d21bdbf1",
-  "runUrl": "https://github.com/ometere123/sesame/actions/runs/50970790647",
-  "startedAt": "2026-12-22T04:20:50.372Z",
-  "finishedAt": "2026-12-22T04:22:57.473Z",
+  "commit": "52cf7478d0a4146704c06a22dda1827f0e0ff1dc",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/50997480052",
+  "startedAt": "2026-12-22T07:12:46.471Z",
+  "finishedAt": "2026-12-22T07:14:35.284Z",
   "status": "passed",
   "error": null,
   "steps": [
     {
       "name": "open the host application",
       "ok": true,
-      "ms": 769
+      "ms": 808
     },
     {
       "name": "a direct request is refused",
       "ok": true,
-      "ms": 55
+      "ms": 47
     },
     {
       "name": "build nym tunnel",
       "ok": true,
-      "ms": 16865
+      "ms": 14863
     },
     {
       "name": "create a private practice membership",
       "ok": true,
-      "ms": 12353
+      "ms": 17403
     },
     {
       "name": "prove membership and read protected content",
       "ok": true,
-      "ms": 23960
+      "ms": 17355
     },
     {
       "name": "its own server admits the grant",
       "ok": true,
-      "ms": 10332
+      "ms": 5835
     },
     {
       "name": "claim the one-time ticket on chain",
       "ok": true,
-      "ms": 24877
+      "ms": 20858
     },
     {
       "name": "a second claim is refused",
       "ok": true,
-      "ms": 7331
+      "ms": 5320
     },
     {
       "name": "a stranger is refused",
       "ok": true,
-      "ms": 5811
+      "ms": 4820
     },
     {
       "name": "withdrawn membership is refused",
       "ok": true,
-      "ms": 23366
+      "ms": 19848
     },
     {
       "name": "without a tunnel the content is refused",
       "ok": true,
-      "ms": 40
+      "ms": 52
     }
   ],
   "tunnelAttempts": 1,
   "trace": [
     "Direct request to saesame-api.delealufejoel.workers.dev refused by the browser",
     "Direct request to saesame-consumer.vercel.app refused by the browser",
-    "F1 Read gate root from BNB testnet · 15.24s",
-    "F2 Fetch gate policy · 1.33s",
-    "F2 Request a one-time challenge · 1.04s",
-    "F3 Download the whole group snapshot · 0.97s",
-    "F4 Verify the proof · 2.66s",
-    "F5 Fetch protected content · 1.47s",
+    "F1 Read gate root from BNB testnet · 11.20s",
+    "F2 Fetch gate policy · 0.70s",
+    "F2 Request a one-time challenge · 0.88s",
+    "F3 Download the whole group snapshot · 0.94s",
+    "F4 Verify the proof · 1.59s",
+    "F5 Fetch protected content · 0.68s",
     "Desk admitted the grant",
-    "F1 Read gate root from BNB testnet · 2.06s",
-    "F2 Fetch gate policy · 1.10s",
-    "F1 Read action state from BNB testnet · 0.69s",
-    "F3 Download the whole group snapshot · 1.30s",
-    "F6 Submit the redemption · 3.90s",
-    "F6 Check redemption status · 0.93s",
-    "F6 Check redemption status · 0.85s",
-    "F6 Check redemption status · 0.86s",
-    "F6 Check redemption status · 0.65s",
-    "F6 Check redemption status · 0.92s",
-    "F1 Confirm the ticket on BNB testnet · 0.66s",
-    "F1 Read gate root from BNB testnet · 1.73s",
-    "F2 Fetch gate policy · 1.16s",
-    "F1 Read action state from BNB testnet · 0.94s",
-    "F3 Download the whole group snapshot · 0.99s",
+    "F1 Read gate root from BNB testnet · 1.60s",
+    "F2 Fetch gate policy · 0.62s",
+    "F1 Read action state from BNB testnet · 0.70s",
+    "F3 Download the whole group snapshot · 0.89s",
+    "F6 Submit the redemption · 1.98s",
+    "F6 Check redemption status · 0.68s",
+    "F6 Check redemption status · 0.74s",
+    "F6 Check redemption status · 0.83s",
+    "F6 Check redemption status · 0.60s",
+    "F6 Check redemption status · 0.71s",
+    "F1 Confirm the ticket on BNB testnet · 0.86s",
+    "F1 Read gate root from BNB testnet · 1.29s",
+    "F2 Fetch gate policy · 0.94s",
+    "F1 Read action state from BNB testnet · 0.71s",
+    "F3 Download the whole group snapshot · 0.74s",
     "F6 Submit the redemption · NULLIFIER_USED",
-    "F1 Read gate root from BNB testnet · 1.75s",
-    "F2 Fetch gate policy · 0.80s",
-    "F2 Request a one-time challenge · 1.09s",
-    "F3 Download the whole group snapshot · 1.10s",
+    "F1 Read gate root from BNB testnet · 1.30s",
+    "F2 Fetch gate policy · 0.96s",
+    "F2 Request a one-time challenge · 0.76s",
+    "F3 Download the whole group snapshot · 0.98s",
     "Desk refused: NO_GRANT",
-    "F1 Read gate root from BNB testnet · 1.88s",
-    "F2 Fetch gate policy · 1.16s",
-    "F2 Request a one-time challenge · 1.25s",
-    "F3 Download the whole group snapshot · 1.13s",
-    "F4 Verify the proof · 2.37s",
+    "F1 Read gate root from BNB testnet · 1.41s",
+    "F2 Fetch gate policy · 0.60s",
+    "F2 Request a one-time challenge · 1.02s",
+    "F3 Download the whole group snapshot · 0.79s",
+    "F4 Verify the proof · 1.50s",
     "Desk refused: MEMBERSHIP_CHANGED",
     "F5 Fetch protected content · STALE_ROOT",
-    "F1 Read gate root from BNB testnet · 1.91s",
-    "F2 Fetch gate policy · 1.07s",
-    "F2 Request a one-time challenge · 1.02s",
-    "F3 Download the whole group snapshot · 1.08s",
+    "F1 Read gate root from BNB testnet · 1.23s",
+    "F2 Fetch gate policy · 0.80s",
+    "F2 Request a one-time challenge · 0.84s",
+    "F3 Download the whole group snapshot · 0.66s",
     "F1 Read gate root from BNB testnet · TUNNEL_UNAVAILABLE"
   ],
-  "ticketTx": "https://testnet.bscscan.com/tx/0xa361d40e41408cc1782afacdbd1912600f025481cc2197fc9727560149edcdde",
+  "ticketTx": "https://testnet.bscscan.com/tx/0x871e095a551c62080577b72ebb378ed8d7056172db99851e21eb644b93e75004",
   "retries": [],
   "wire": {
     "responsesFromProtectedOrigins": 0,
     "websockets": [
-      "wss://gateway13.petroff-staking.space:9001"
+      "wss://gw-fr-02.nym.aethergate.org:9001"
     ],
     "answeredDirectly": [],
     "pageErrors": []

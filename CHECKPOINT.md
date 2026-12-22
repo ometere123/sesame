@@ -14,9 +14,10 @@ Where to resume. Updated 2026-12-22.
 | --- | --- |
 | Application | https://saesame.vercel.app |
 | Consumer | https://saesame-consumer.vercel.app (source `examples/external-host`; `scripts/export-consumer.mjs` writes it as its own repository) |
-| SDK | `@saesame/sdk@0.2.1` on npm (`scripts/release-sdk.mjs`) |
+| SDK | `@saesame/sdk@0.3.0` on npm (`scripts/release-sdk.mjs`); login protocol 2 |
 | Gate service | https://saesame-api.delealufejoel.workers.dev |
 | Contracts | `deployments/bsc-testnet.json` |
+| D1 migrations applied | up to `0003_security.sql` |
 
 ## Check the state
 
