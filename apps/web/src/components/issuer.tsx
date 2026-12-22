@@ -39,7 +39,7 @@ function TokenSetup() {
   );
 }
 
-function CopyField({ label, value }: { label: string; value: string }) {
+export function CopyField({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="stack" style={{ gap: 6 }}>

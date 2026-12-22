@@ -22,6 +22,7 @@ const count = option('count', 3, 50);
 const hours = option('hours', 168, 720);
 const local = process.argv.includes('--local');
 const app = process.env.SAESAME_APP ?? 'https://saesame.vercel.app';
+const library = process.env.SAESAME_LIBRARY ?? 'https://saesame-consumer.vercel.app';
 
 const passes = Array.from({ length: count }, () => randomBytes(32).toString('base64url'));
 const expiresAt = Math.floor(Date.now() / 1000) + hours * 3600;
@@ -32,5 +33,6 @@ execFileSync('pnpm', ['exec', 'wrangler', 'd1', 'execute', 'saesame-db', local ?
   stdio: ['ignore', 'ignore', 'inherit']
 });
 
-console.log(`${count} single-use pass${count === 1 ? '' : 'es'}, valid until ${new Date(expiresAt * 1000).toISOString()}. Each admits one demo session.\n`);
-for (const pass of passes) console.log(`${app}/demo#pass=${pass}`);
+console.log(`${count} single-use pass${count === 1 ? '' : 'es'}, valid until ${new Date(expiresAt * 1000).toISOString()}.`);
+console.log('Each admits one practice session, through either of its two links: whichever is used first spends it.\n');
+passes.forEach((pass, i) => console.log(`Pass ${i + 1}\n  Guided demo    ${app}/demo#pass=${pass}\n  Field Library  ${library}/#pass=${pass}\n`));

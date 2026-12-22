@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { IssuerOnly, useIssuerData } from '@/components/issuer';
 import { bnb, Operations } from '@/components/operations';
+import { ReviewerPasses } from '@/components/reviewer-passes';
 import { Button, ExplorerLink, Failure, PageHead, Status } from '@/components/ui';
 import { useTask } from '@/lib/hooks';
 import { useRuntime } from '@/lib/runtime';
@@ -60,6 +61,7 @@ function Panels() {
         <Link href="/issuer/members" prefetch={false} className="btn btn--line">Manage members</Link>
         <Button variant="line" busy={busy} onClick={() => void reload()}>Refresh</Button>
       </div>
+      <ReviewerPasses />
       <Health />
       {data && (
         <>
