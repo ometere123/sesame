@@ -1,50 +1,63 @@
 # Status report
 
-2026-12-22. What exists, what was verified, and what is not done.
+2026-12-22. What exists, what was verified, and what is not done. Figures come from the recorded runs
+under `evidence/public/`; the criterion-by-criterion result is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
 ## Built and deployed
 
 | Part | State |
 | --- | --- |
 | Contracts on BNB testnet (registry, one-use action, verifier) | Deployed, source verified on Sourcify |
-| Gate service on Cloudflare (D1, R2, Queues, scheduled jobs) | Deployed |
-| Application: holder flows, issuer console, guided demo, evidence, documentation, developer portal | Deployed on Vercel |
-| SDK and a separately hosted consumer | Deployed; SDK installed from a tarball |
+| Gate service on Cloudflare (D1, R2, Queues, external scheduler) | Deployed |
+| Application: holder flows, issuer console, guided demo, evidence, documentation, developer portal | https://saesame.vercel.app |
+| SDK | [`@saesame/sdk@0.2.0`](https://www.npmjs.com/package/@saesame/sdk) on npm |
+| Reference consumer, own origin and server | https://saesame-consumer.vercel.app |
 | Routing report, comparison, preflight, submission drafts | In `docs/` |
 
 ## Verified
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| Unit, integration, contract tests | 16, 47, 21 passed; none skipped | `tests.json`, CI |
-| Full journeys on the deployed sites through the real mixnet: application, consumer, guided demo | Passed on the current build | `e2e-*.json` |
+| Unit, integration, contract tests | 17, 49, 21 passed; none skipped | `tests.json`, CI |
+| Journeys on the deployed sites through the real mixnet: holder application, consumer, guided demo | See the run linked in each file | `e2e-*.json` |
 | Direct versus Nym, 30 trials per flow | No failed requests; source addresses differ | `routing-benchmark.json` |
 | Attempts to get around the mixnet | Blocked, with the documented WebSocket and navigation exceptions | `bypass.json` |
-| SDK installed outside the repository | Passed | `external-sdk.json` |
+| Published package installed and built outside the repository | Passed | `external-sdk-registry.json` |
+| Eight demo journeys at once against the live service (direct, not Nym) | All steps passed | `load.json`, `worker-cpu.json` |
 | Recorded transactions read back from chain | All found | `chain.json` |
-| Acceptance matrix CR-01 to CR-26 | 23 shown, 3 by design (CR-10, CR-25, CR-26) | `/evidence` |
 
 ## Not done or not met
 
-- **Not submitted.** The video is not recorded and no introduction post is published.
-- **SDK not on npm**: no publishing credential.
+- **Not submitted.** No narrated video and no introduction post.
+- **Consumer not yet in its own repository.** It lives in `examples/external-host`, installs only the
+  published package, and `scripts/export-consumer.mjs` writes it out as a standalone repository.
 - **No outside user.** No third-party integration, pilot or interview. Commercial demand is unvalidated.
 - **No security audit.**
-- **Workers Free CPU**: some requests exceed 10 ms. The account's plan was not verified. Memory was not measured.
-- **Mixnet reliability**: tunnels sometimes come up and carry nothing; this broke two of the automated journeys before the connect-time check was added. The check's failure path is covered by unit tests but has not yet been seen on a real gateway.
-- **Browsers**: live journeys run in desktop Chromium only. Phone layouts were checked by screenshot and accessibility scan, not over the mixnet on a phone.
-- **Issuer console on the deployed site**: its operations are tested through the SDK against the real Worker and contracts, but no automated journey clicks through the deployed console.
-- **Order of work**: the plan asked for a preflight before implementation. `docs/PREFLIGHT.md` records the checks but was written afterwards.
-- **Plan differences** (Node 22, external scheduler, no Supabase or Render fallback, issuer signs chain operations rather than each enrolment): see `docs/LIMITATIONS.md`.
+- **Workers Free plan.** Some routes use more than its 10 ms of CPU. None of 250 measured requests
+  failed, but sustained load could be stopped with error 1102. Workers Paid starts at US$5 a month.
+- **Mixnet reliability.** Some gateways are slow or carry nothing. A dead one is caught at connect; one
+  that degrades later shows as "Connection degraded", and the visitor retries or reloads.
+- **Phones.** The guided demo runs in an emulated phone browser; nothing was run on a physical phone,
+  or in a browser other than Chromium.
+- **Issuer console on the deployed site.** Its operations are tested through the SDK against the real
+  Worker and contracts locally, and the deployed console is checked to refuse a wrong token. No
+  automated journey signs in to it, because no operator token exists until the owner sets one.
+- **Demo limits are shared.** 60 sessions an hour and 250 a day across all visitors.
+- **Order of work.** The plan asked for a preflight before implementation; `docs/PREFLIGHT.md` records
+  the checks but was written afterwards.
+- **Plan differences** (Node 22, external scheduler, no Supabase or Render fallback, issuer signs chain
+  operations rather than each enrolment): see [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## Spending
 
-About 0.031 tBNB of the 0.45 ceiling, 0.03 of it funding the relayer, which still holds 0.029. Deployer balance 0.469 tBNB. No mainnet transaction and no paid resource.
+0.1006 tBNB of the 0.45 ceiling: deployment gas and 0.10 to fund the relayer, which holds about 0.097.
+Deployer balance 0.399 tBNB. No mainnet transaction and no paid resource.
 
 ## For the owner
 
-1. Set your own administration token (`docs/DEPLOY.md`). The build's token is deleted.
-2. Add an `NPM_TOKEN` secret and run `publish-sdk` if you want the package public.
-3. Check the Workers plan before judging.
-4. Record the video, post and submit (`docs/submission/`). Recheck the deadline and time zone.
+1. Set your own operator token: open the issuer console, "Set up or replace the operator token", and
+   store the digest as the Worker secret `ADMIN_AUTH_SECRET`.
+2. Decide on Workers Paid before judging.
+3. Create the consumer repository when asked, or say to leave the consumer in this one.
+4. Record the narrated video, post and submit (`docs/submission/`). Recheck the deadline and time zone.
 5. Clear the name "Saesame" before spending on a brand.

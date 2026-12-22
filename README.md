@@ -10,7 +10,8 @@ Saesame lets a service check that someone is an eligible member without learning
 | Guided demo (no wallet, about three minutes) | https://saesame.vercel.app/demo |
 | Developer portal | https://saesame.vercel.app/developers |
 | Evidence | https://saesame.vercel.app/evidence |
-| Independent SDK consumer | https://saesame-consumer.vercel.app |
+| Reference consumer (own origin and server) | https://saesame-consumer.vercel.app |
+| SDK on npm | https://www.npmjs.com/package/@saesame/sdk |
 | Gate service | https://saesame-api.delealufejoel.workers.dev/v1/health |
 
 Testnet only. Not independently audited. Read [limitations](docs/LIMITATIONS.md) before relying on any of it.
@@ -31,6 +32,12 @@ Testnet only. Not independently audited. Read [limitations](docs/LIMITATIONS.md)
 | SemaphoreVerifier | [`0x00e1e9621b390e9c72262f83546c021af9eb525d`](https://testnet.bscscan.com/address/0x00e1e9621b390e9c72262f83546c021af9eb525d) |
 
 Source is verified on Sourcify. Deployment transactions are in [deployments/bsc-testnet.json](deployments/bsc-testnet.json).
+
+## Why these two networks
+
+**Nym**: a proof that hides who you are is of little use if the connection carrying it says where you are. All six holder requests leave from a mixnet exit or are not sent.
+
+**BNB Smart Chain**: without it the group and the spent tickets would live in the operator's database. Holders check the same finalized root, a verifier contract checks the proof, and `ActionGate` refuses a second redemption.
 
 ## Run it
 
@@ -77,6 +84,7 @@ evidence/public     Machine-readable results with a SHA-256 manifest
 - [Limitations](docs/LIMITATIONS.md)
 - [What was built](docs/CREATED_EVIDENCE.md)
 - [Commercial model](docs/COMMERCIAL.md)
+- [Acceptance reconciliation, criterion by criterion](docs/ACCEPTANCE.md)
 - [Status report: what is verified and what is not](REPORT.md)
 
 ## License

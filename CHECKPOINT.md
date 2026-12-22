@@ -13,7 +13,8 @@ Where to resume. Updated 2026-12-22.
 | Part | Where |
 | --- | --- |
 | Application | https://saesame.vercel.app |
-| Consumer | https://saesame-consumer.vercel.app |
+| Consumer | https://saesame-consumer.vercel.app (source `examples/external-host`; `scripts/export-consumer.mjs` writes it as its own repository) |
+| SDK | `@saesame/sdk@0.2.0` on npm (`scripts/release-sdk.mjs`) |
 | Gate service | https://saesame-api.delealufejoel.workers.dev |
 | Contracts | `deployments/bsc-testnet.json` |
 
@@ -22,7 +23,7 @@ Where to resume. Updated 2026-12-22.
 ```bash
 curl -s https://saesame-api.delealufejoel.workers.dev/v1/health
 pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm contracts:test
-pnpm test:external-sdk && pnpm test:routing && pnpm evidence:verify
+pnpm test:external-sdk --registry && pnpm test:routing && pnpm evidence:verify
 ```
 
 ## Open
