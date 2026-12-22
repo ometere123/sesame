@@ -1,85 +1,95 @@
 {
- "generatedAt": "2026-12-22T03:37:43.269Z",
+ "generatedAt": "2026-12-22T07:40:59.549Z",
  "manifest": [
   {
    "name": "bypass.json",
-   "bytes": 8943,
-   "sha256": "ba84ec6002841eb5ef6976d00a0cf1ea9d2ce11b40d76aab277ace7343896f1b",
+   "bytes": 9030,
+   "sha256": "92ff0106df9b1cfd00321b75b8272001354df3dcf9b8f83023604b2949f467a4",
    "kind": "saesame.routing.bypass",
    "status": "passed",
-   "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
+   "commit": "50486f252534f9130a0f75a3a5b0e135209d7b7f",
    "runUrl": null,
-   "recordedAt": "2026-12-22T03:19:41.803Z"
+   "recordedAt": "2026-12-22T07:40:26.645Z"
   },
   {
    "name": "chain.json",
-   "bytes": 5185,
-   "sha256": "299eb6f8b679fba0dbb934426e32d4a15269e740cc37902c4f81b352fcfa2486",
+   "bytes": 4818,
+   "sha256": "2d7c50e07e021bf99c80064d0e904a278405f9586aae9af4b506ad03729aaa02",
    "kind": "saesame.chain",
    "status": null,
    "commit": null,
    "runUrl": null,
-   "recordedAt": "2026-12-22T03:37:43.268Z"
+   "recordedAt": "2026-12-22T07:40:59.547Z"
   },
   {
    "name": "comparison.json",
-   "bytes": 1819,
-   "sha256": "8ca42d411f2e012c3e3341cce41146400e9725605dbef04a297668430270819f",
+   "bytes": 1820,
+   "sha256": "060fd2489728baf09f123462124cc10a234c46a10de69e90a3616e277b5937e5",
    "kind": "saesame.comparison",
    "status": null,
-   "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
+   "commit": "5be11b6fa84274becd613105a21a69ad756566ea",
    "runUrl": null,
    "recordedAt": null
   },
   {
    "name": "e2e-consumer.json",
-   "bytes": 1387,
-   "sha256": "b821570efad50dad252648ae9f2d707414073a50e338a8075886697b185e54be",
+   "bytes": 3794,
+   "sha256": "8d3175ec4a85a08844da6a44031fa1590eab2e40461a0daeb6384f59de95fd77",
    "kind": "saesame.e2e.consumer",
    "status": "passed",
-   "commit": "8cba46430780e2076eb55cb8aa32897b251ad06f",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50960597354",
-   "recordedAt": "2026-12-22T03:13:17.155Z"
+   "commit": "52cf7478d0a4146704c06a22dda1827f0e0ff1dc",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50997480052",
+   "recordedAt": "2026-12-22T07:14:35.284Z"
   },
   {
    "name": "e2e-demo.json",
-   "bytes": 10223,
-   "sha256": "69286c47014aedc1913f2253ebb9241d4e532ea642fa9efd9a6a12d4c824b4b4",
+   "bytes": 10225,
+   "sha256": "23897f43c2d07b8a5119cb187e57b48534f2295e391566186562f112809b9440",
    "kind": "saesame.e2e.demo",
    "status": "passed",
-   "commit": "8cba46430780e2076eb55cb8aa32897b251ad06f",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50960597354",
-   "recordedAt": "2026-12-22T03:15:23.804Z"
+   "commit": "52cf7478d0a4146704c06a22dda1827f0e0ff1dc",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50997480052",
+   "recordedAt": "2026-12-22T07:17:04.930Z"
   },
   {
    "name": "e2e-live.json",
-   "bytes": 3543,
-   "sha256": "831091d6d4836c6bd8d4a1a2364dd18295684d4725a0b84504ba4c40159130b4",
+   "bytes": 3391,
+   "sha256": "b52e63b60641812402f26661f000f1e5647df1b7c7708f9088290682d836f75c",
    "kind": "saesame.e2e.live",
    "status": "passed",
-   "commit": "8cba46430780e2076eb55cb8aa32897b251ad06f",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50960597354",
-   "recordedAt": "2026-12-22T03:12:44.037Z"
+   "commit": "52cf7478d0a4146704c06a22dda1827f0e0ff1dc",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50997480052",
+   "recordedAt": "2026-12-22T07:12:45.573Z"
+  },
+  {
+   "name": "e2e-mobile.json",
+   "bytes": 10261,
+   "sha256": "81719c35727ff1cfecc00b31dcab83f5cbf5091d348326e5cbadd2c458e3d46f",
+   "kind": "saesame.e2e.mobile",
+   "status": "passed",
+   "commit": "52cf7478d0a4146704c06a22dda1827f0e0ff1dc",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50997480052",
+   "recordedAt": "2026-12-22T07:19:14.822Z"
   },
   {
    "name": "external-sdk-registry.json",
-   "bytes": 899,
-   "sha256": "758284bc1c7af370694a0b93f53ded4127f9fdd2123e07c5ffd7a4d2800adcab",
+   "bytes": 900,
+   "sha256": "a044ebddabd94440d176d572a98929d6a1d2d3ba3079cbb9feb35918ff898b60",
    "kind": "saesame.external-sdk",
    "status": "passed",
-   "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
+   "commit": "50486f252534f9130a0f75a3a5b0e135209d7b7f",
    "runUrl": null,
-   "recordedAt": "2026-12-22T03:19:54.703Z"
+   "recordedAt": "2026-12-22T07:38:04.158Z"
   },
   {
    "name": "external-sdk.json",
-   "bytes": 1315,
-   "sha256": "5d7cd448448fedb5aa885890c4accf2f54454287c875ddb79de4993001d3701b",
+   "bytes": 1316,
+   "sha256": "a1d9b776bafaf0c70d9635fe58b71b3a0e694aeb1c660fba8b51d0769fdcd65f",
    "kind": "saesame.external-sdk",
    "status": "passed",
-   "commit": "595455880b4c4b07b4c597b6604d0ae4dbfb4782",
+   "commit": "50486f252534f9130a0f75a3a5b0e135209d7b7f",
    "runUrl": null,
-   "recordedAt": "2026-12-22T02:43:31.267Z"
+   "recordedAt": "2026-12-22T07:37:50.441Z"
   },
   {
    "name": "load.json",
@@ -113,13 +123,23 @@
   },
   {
    "name": "preflight-nym.json",
-   "bytes": 3799,
-   "sha256": "045200c99f7a7e8a3a32ad60cb9f9b666cb834d5a457e4d6b87f351a9a1d8287",
+   "bytes": 3812,
+   "sha256": "fdb7358c8a609696fee10128325bc955227ebc917eb06f45fe72c827e282537f",
    "kind": "saesame.preflight.nym",
    "status": "passed",
-   "commit": "8cba46430780e2076eb55cb8aa32897b251ad06f",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50960600698",
-   "recordedAt": "2026-12-22T03:11:57.610Z"
+   "commit": "761dd5edae5b004ad5deae266115bf5f18229401",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50997600065",
+   "recordedAt": "2026-12-22T07:25:28.412Z"
+  },
+  {
+   "name": "published-sdk.json",
+   "bytes": 1580,
+   "sha256": "ad8dfd0ef4cd4b85a8d3d0ac2619d5ac3480651bf48ab14f0a9829933a32f640",
+   "kind": "saesame.published-sdk",
+   "status": "passed",
+   "commit": "50486f252534f9130a0f75a3a5b0e135209d7b7f",
+   "runUrl": null,
+   "recordedAt": "2026-12-22T07:38:30.870Z"
   },
   {
    "name": "routing-benchmark-aborted.json",
@@ -133,23 +153,23 @@
   },
   {
    "name": "routing-benchmark.json",
-   "bytes": 77672,
-   "sha256": "1f41712a4c04cb2bf8f7afc24acfb3c5a5c2b43a1e06766ee62e72234fecdcfe",
+   "bytes": 77756,
+   "sha256": "0f04be66937d271f07fc3aa9dab05cbd04e11310ebf4cc8cc3d28543a765b016",
    "kind": "saesame.routing.benchmark",
    "status": "passed",
-   "commit": "8cba46430780e2076eb55cb8aa32897b251ad06f",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50960600698",
-   "recordedAt": "2026-12-22T03:18:47.360Z"
+   "commit": "761dd5edae5b004ad5deae266115bf5f18229401",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50997600065",
+   "recordedAt": "2026-12-22T07:34:32.719Z"
   },
   {
    "name": "tests.json",
-   "bytes": 15847,
-   "sha256": "e4c4477872e4aa06abbb42833b3b3008d6cae63a17b5a401c077088fcf78b960",
+   "bytes": 21630,
+   "sha256": "8e1043a068ee24a62f6f6f10aeace8ddc94306af6181e4914617763a9514e898",
    "kind": "saesame.tests",
    "status": "passed",
-   "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
+   "commit": "50486f252534f9130a0f75a3a5b0e135209d7b7f",
    "runUrl": null,
-   "recordedAt": "2026-12-22T03:17:19.757Z"
+   "recordedAt": "2026-12-22T07:35:49.270Z"
   },
   {
    "name": "worker-cpu.json",
@@ -253,84 +273,72 @@
    }
   },
   {
-   "hash": "0x9a7ff2d027bcdc97cdb97bfc07d14e44e28cd52354c6219d7c13ffe702f4831f",
+   "hash": "0xe7aacf925ab5e9a736ffc5516f3699e24a6f0eec964899ac5317a0f086aed808",
    "purpose": "create a gate with its first root",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 149886329,
+    "block": 149918451,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
-    "gasUsed": 146544
+    "gasUsed": 146568
    }
   },
   {
-   "hash": "0x35fd259f533ced6866bdf93249ce9548cc714b8dacaf58fe2fd9b75af6535b1a",
+   "hash": "0xa7deb5851a1b615458a32993b3064d6d32b8dddf8ee498ac4dff57f46b92008c",
    "purpose": "register a one-use action",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 149886339,
+    "block": 149918460,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
     "gasUsed": 69254
    }
   },
   {
-   "hash": "0x9031e7e8ce980194e26b1f0c42d09be4ec7238d084386fa5bc3f42fabcc05fdf",
+   "hash": "0xda34aa37973d394ef8e58e003da56ee98da394f21dcb5a7c0c400eb1d5f4035d",
    "purpose": "redeem a one-use ticket",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 149886445,
+    "block": 149918567,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
     "gasUsed": 297275
    }
   },
   {
-   "hash": "0x489fc8ae87e981c37dabf34d15db36f6f020e0d5c277cf81fd30a021e7e23758",
+   "hash": "0x5005e25836ddefab8250fc4d5c9ad3baaa9e35d3701fb99b7d50bc48b7cae9d4",
    "purpose": "publish a new root (revocation)",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 149886523,
+    "block": 149918658,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
-    "gasUsed": 94661
-   }
-  },
-  {
-   "hash": "0xe3c00d0b0f6708eaa33bc0f470862e48ef91c3f83ddcd114e90b2a46ef40242b",
-   "purpose": "redeem a one-use ticket",
-   "source": "e2e-live.json",
-   "receipt": {
-    "status": "success",
-    "block": 149886147,
-    "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
-    "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
-    "gasUsed": 297263
+    "gasUsed": 94649
    }
   }
  ],
  "benchmark": {
   "status": "passed",
-  "recordedAt": "2026-12-22T03:18:47.360Z",
-  "runUrl": "https://github.com/ometere123/sesame/actions/runs/50960600698",
-  "commit": "8cba46430780e2076eb55cb8aa32897b251ad06f",
+  "recordedAt": "2026-12-22T07:34:32.719Z",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/50997600065",
+  "commit": "761dd5edae5b004ad5deae266115bf5f18229401",
   "trials": 30,
   "method": "One Chromium page per route. Each trial calls the SDK once per route, alternating which goes first: chain read (F1), policy and challenge (F2), group download (F3), proof verification (F4), protected content (F5), redemption status (F6). Times run from send to the last response byte. The baseline page runs with web security off so it can read responses the service withholds from browsers; it is a test harness, not the application.",
   "browser": "chromium 153.0.8010.12",
-  "coldTunnelSetupMs": 7308,
+  "coldTunnelSetupMs": 6569,
   "sourceIp": {
-   "nym": "81.x.x.x",
-   "direct": "20.x.x.x",
+   "nym": "85.x.x.x",
+   "direct": "52.x.x.x",
    "differ": true,
    "exitListedAsNymNode": true
   },
   "localProofMs": {
    "samples": 60,
-   "median": 467
+   "median": 370
   },
   "failures": 0,
   "rows": [
@@ -340,8 +348,8 @@
     "route": "direct",
     "ok": 30,
     "failed": 0,
-    "medianMs": 87,
-    "p95Ms": 97,
+    "medianMs": 67,
+    "p95Ms": 84,
     "sentBytes": 204,
     "receivedBytes": 488
    },
@@ -351,8 +359,8 @@
     "route": "nym",
     "ok": 30,
     "failed": 0,
-    "medianMs": 583,
-    "p95Ms": 1060,
+    "medianMs": 871,
+    "p95Ms": 1111,
     "sentBytes": 204,
     "receivedBytes": 488
    },
@@ -362,8 +370,8 @@
     "route": "direct",
     "ok": 1,
     "failed": 0,
-    "medianMs": 101,
-    "p95Ms": 101,
+    "medianMs": 91,
+    "p95Ms": 91,
     "sentBytes": 59,
     "receivedBytes": 41
    },
@@ -373,10 +381,10 @@
     "route": "direct",
     "ok": 30,
     "failed": 0,
-    "medianMs": 86,
-    "p95Ms": 102,
+    "medianMs": 66,
+    "p95Ms": 109,
     "sentBytes": 86,
-    "receivedBytes": 2353
+    "receivedBytes": 2494
    },
    {
     "flow": "F1",
@@ -384,10 +392,10 @@
     "route": "nym",
     "ok": 30,
     "failed": 0,
-    "medianMs": 868,
-    "p95Ms": 1620,
+    "medianMs": 1519,
+    "p95Ms": 2205,
     "sentBytes": 86,
-    "receivedBytes": 2353
+    "receivedBytes": 2494
    },
    {
     "flow": "F2",
@@ -395,9 +403,9 @@
     "route": "direct",
     "ok": 30,
     "failed": 0,
-    "medianMs": 486,
-    "p95Ms": 532,
-    "sentBytes": 137,
+    "medianMs": 290,
+    "p95Ms": 315,
+    "sentBytes": 150,
     "receivedBytes": 252
    },
    {
@@ -406,9 +414,9 @@
     "route": "nym",
     "ok": 30,
     "failed": 0,
-    "medianMs": 988,
-    "p95Ms": 1292,
-    "sentBytes": 137,
+    "medianMs": 1731,
+    "p95Ms": 2187,
+    "sentBytes": 150,
     "receivedBytes": 252
    },
    {
@@ -417,10 +425,10 @@
     "route": "direct",
     "ok": 30,
     "failed": 0,
-    "medianMs": 344,
-    "p95Ms": 708,
+    "medianMs": 235,
+    "p95Ms": 669,
     "sentBytes": 0,
-    "receivedBytes": 1200
+    "receivedBytes": 1201
    },
    {
     "flow": "F2",
@@ -428,10 +436,10 @@
     "route": "nym",
     "ok": 30,
     "failed": 0,
-    "medianMs": 852,
-    "p95Ms": 1106,
+    "medianMs": 1409,
+    "p95Ms": 1831,
     "sentBytes": 0,
-    "receivedBytes": 1200
+    "receivedBytes": 1201
    },
    {
     "flow": "F3",
@@ -439,10 +447,10 @@
     "route": "direct",
     "ok": 30,
     "failed": 0,
-    "medianMs": 231,
-    "p95Ms": 304,
+    "medianMs": 141,
+    "p95Ms": 223,
     "sentBytes": 0,
-    "receivedBytes": 1778
+    "receivedBytes": 1776
    },
    {
     "flow": "F3",
@@ -450,10 +458,10 @@
     "route": "nym",
     "ok": 30,
     "failed": 0,
-    "medianMs": 887,
-    "p95Ms": 1378,
+    "medianMs": 1376,
+    "p95Ms": 1567,
     "sentBytes": 0,
-    "receivedBytes": 1778
+    "receivedBytes": 1776
    },
    {
     "flow": "F4",
@@ -461,9 +469,9 @@
     "route": "direct",
     "ok": 30,
     "failed": 0,
-    "medianMs": 654,
-    "p95Ms": 692,
-    "sentBytes": 1323,
+    "medianMs": 394,
+    "p95Ms": 702,
+    "sentBytes": 1407,
     "receivedBytes": 766
    },
    {
@@ -472,9 +480,9 @@
     "route": "nym",
     "ok": 30,
     "failed": 0,
-    "medianMs": 1776,
-    "p95Ms": 2166,
-    "sentBytes": 1322,
+    "medianMs": 2968,
+    "p95Ms": 3264,
+    "sentBytes": 1407,
     "receivedBytes": 766
    },
    {
@@ -483,8 +491,8 @@
     "route": "direct",
     "ok": 30,
     "failed": 0,
-    "medianMs": 392,
-    "p95Ms": 524,
+    "medianMs": 257,
+    "p95Ms": 317,
     "sentBytes": 0,
     "receivedBytes": 695
    },
@@ -494,8 +502,8 @@
     "route": "nym",
     "ok": 30,
     "failed": 0,
-    "medianMs": 1007,
-    "p95Ms": 1536,
+    "medianMs": 1588,
+    "p95Ms": 1833,
     "sentBytes": 0,
     "receivedBytes": 695
    },
@@ -505,8 +513,8 @@
     "route": "direct",
     "ok": 30,
     "failed": 0,
-    "medianMs": 107,
-    "p95Ms": 130,
+    "medianMs": 62,
+    "p95Ms": 81,
     "sentBytes": 0,
     "receivedBytes": 207
    },
@@ -516,8 +524,8 @@
     "route": "nym",
     "ok": 30,
     "failed": 0,
-    "medianMs": 672,
-    "p95Ms": 802,
+    "medianMs": 980,
+    "p95Ms": 1202,
     "sentBytes": 0,
     "receivedBytes": 207
    }
@@ -525,8 +533,8 @@
  },
  "bypass": {
   "status": "passed",
-  "recordedAt": "2026-12-22T03:19:41.803Z",
-  "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
+  "recordedAt": "2026-12-22T07:40:26.645Z",
+  "commit": "50486f252534f9130a0f75a3a5b0e135209d7b7f",
   "apps": [
    {
     "url": "https://saesame.vercel.app/demo",
@@ -772,11 +780,11 @@
    }
   ],
   "transportTests": {
-   "passed": 17,
+   "passed": 18,
    "failed": 0
   },
   "sourceScan": {
-   "files": 90,
+   "files": 92,
    "unexplained": 0
   },
   "residual": [
@@ -789,64 +797,70 @@
   {
    "kind": "saesame.e2e.live",
    "status": "passed",
-   "recordedAt": "2026-12-22T03:12:44.037Z",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50960597354",
+   "recordedAt": "2026-12-22T07:12:45.573Z",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50997480052",
    "base": "https://saesame.vercel.app",
-   "commit": "8cba46430780e2076eb55cb8aa32897b251ad06f",
+   "commit": "52cf7478d0a4146704c06a22dda1827f0e0ff1dc",
    "directResponses": 0,
    "steps": [
     {
      "name": "open verify page",
      "ok": true,
-     "ms": 1553,
+     "ms": 1440,
      "code": null
     },
     {
      "name": "build nym tunnel",
      "ok": true,
-     "ms": 39305,
+     "ms": 15932,
      "code": null
     },
     {
      "name": "read gate from chain and service",
      "ok": true,
-     "ms": 13350,
+     "ms": 12348,
      "code": null
     },
     {
      "name": "prove membership with demo member",
      "ok": true,
-     "ms": 8235,
+     "ms": 7878,
      "code": null
     },
     {
      "name": "fetch protected content",
      "ok": true,
-     "ms": 1661,
+     "ms": 2106,
      "code": null
     },
     {
      "name": "redeem a one-use ticket",
      "ok": true,
-     "ms": 22111,
+     "ms": 11064,
      "code": null
     },
     {
      "name": "second redemption is refused",
      "ok": true,
-     "ms": 7336,
+     "ms": 5820,
      "code": null
     },
     {
      "name": "revocable member still has access",
      "ok": true,
-     "ms": 11569,
+     "ms": 11094,
      "code": null
     },
     {
      "name": "live routing check",
      "ok": true,
-     "ms": 1531,
+     "ms": 2123,
+     "code": null
+    },
+    {
+     "name": "issuer console refuses a wrong token",
+     "ok": true,
+     "ms": 1134,
      "code": null
     }
    ]
@@ -854,70 +868,147 @@
   {
    "kind": "saesame.e2e.demo",
    "status": "passed",
-   "recordedAt": "2026-12-22T03:15:23.804Z",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50960597354",
+   "recordedAt": "2026-12-22T07:17:04.930Z",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50997480052",
    "base": "https://saesame.vercel.app",
-   "commit": "8cba46430780e2076eb55cb8aa32897b251ad06f",
+   "commit": "52cf7478d0a4146704c06a22dda1827f0e0ff1dc",
    "directResponses": 0,
    "steps": [
     {
      "name": "Connect through Nym",
      "ok": true,
-     "ms": 14268,
+     "ms": 13193,
      "code": null
     },
     {
      "name": "Get a member credential and a gate",
      "ok": true,
-     "ms": 30830,
+     "ms": 28108,
      "code": null
     },
     {
      "name": "Prove you are a member",
      "ok": true,
-     "ms": 9842,
+     "ms": 7187,
      "code": null
     },
     {
      "name": "Open the protected content",
      "ok": true,
-     "ms": 1529,
+     "ms": 1020,
      "code": null
     },
     {
      "name": "Redeem a one-use ticket on chain",
      "ok": true,
-     "ms": 21866,
+     "ms": 18817,
      "code": null
     },
     {
      "name": "Try to redeem a second time",
      "ok": true,
-     "ms": 7459,
+     "ms": 6031,
      "code": "NULLIFIER_USED"
     },
     {
      "name": "Try a credential that is not a member",
      "ok": true,
-     "ms": 5146,
+     "ms": 4406,
      "code": "REVOKED"
     },
     {
      "name": "Revoke your own membership",
      "ok": true,
-     "ms": 23463,
+     "ms": 18947,
      "code": null
     },
     {
      "name": "Use the old access again",
      "ok": true,
-     "ms": 6434,
+     "ms": 5315,
      "code": "REVOKED"
     },
     {
      "name": "Try to skip the mixnet",
      "ok": true,
-     "ms": 152,
+     "ms": 153,
+     "code": "CSP"
+    },
+    {
+     "name": "Disconnect Nym and try anyway",
+     "ok": true,
+     "ms": 13,
+     "code": "TUNNEL_UNAVAILABLE"
+    }
+   ]
+  },
+  {
+   "kind": "saesame.e2e.mobile",
+   "status": "passed",
+   "recordedAt": "2026-12-22T07:19:14.822Z",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50997480052",
+   "base": "https://saesame.vercel.app",
+   "commit": "52cf7478d0a4146704c06a22dda1827f0e0ff1dc",
+   "directResponses": 0,
+   "steps": [
+    {
+     "name": "Connect through Nym",
+     "ok": true,
+     "ms": 14678,
+     "code": null
+    },
+    {
+     "name": "Get a member credential and a gate",
+     "ok": true,
+     "ms": 31587,
+     "code": null
+    },
+    {
+     "name": "Prove you are a member",
+     "ok": true,
+     "ms": 9216,
+     "code": null
+    },
+    {
+     "name": "Open the protected content",
+     "ok": true,
+     "ms": 1883,
+     "code": null
+    },
+    {
+     "name": "Redeem a one-use ticket on chain",
+     "ok": true,
+     "ms": 19467,
+     "code": null
+    },
+    {
+     "name": "Try to redeem a second time",
+     "ok": true,
+     "ms": 7575,
+     "code": "NULLIFIER_USED"
+    },
+    {
+     "name": "Try a credential that is not a member",
+     "ok": true,
+     "ms": 5771,
+     "code": "REVOKED"
+    },
+    {
+     "name": "Revoke your own membership",
+     "ok": true,
+     "ms": 25555,
+     "code": null
+    },
+    {
+     "name": "Use the old access again",
+     "ok": true,
+     "ms": 7057,
+     "code": "REVOKED"
+    },
+    {
+     "name": "Try to skip the mixnet",
+     "ok": true,
+     "ms": 153,
      "code": "CSP"
     },
     {
@@ -931,40 +1022,76 @@
   {
    "kind": "saesame.e2e.consumer",
    "status": "passed",
-   "recordedAt": "2026-12-22T03:13:17.155Z",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50960597354",
+   "recordedAt": "2026-12-22T07:14:35.284Z",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/50997480052",
    "base": "https://saesame-consumer.vercel.app",
-   "commit": "8cba46430780e2076eb55cb8aa32897b251ad06f",
+   "commit": "52cf7478d0a4146704c06a22dda1827f0e0ff1dc",
    "directResponses": 0,
    "steps": [
     {
      "name": "open the host application",
      "ok": true,
-     "ms": 1030,
+     "ms": 808,
      "code": null
     },
     {
      "name": "a direct request is refused",
      "ok": true,
-     "ms": 40,
+     "ms": 47,
      "code": null
     },
     {
      "name": "build nym tunnel",
      "ok": true,
-     "ms": 13374,
+     "ms": 14863,
+     "code": null
+    },
+    {
+     "name": "create a private practice membership",
+     "ok": true,
+     "ms": 17403,
      "code": null
     },
     {
      "name": "prove membership and read protected content",
      "ok": true,
-     "ms": 17436,
+     "ms": 17355,
+     "code": null
+    },
+    {
+     "name": "its own server admits the grant",
+     "ok": true,
+     "ms": 5835,
+     "code": null
+    },
+    {
+     "name": "claim the one-time ticket on chain",
+     "ok": true,
+     "ms": 20858,
+     "code": null
+    },
+    {
+     "name": "a second claim is refused",
+     "ok": true,
+     "ms": 5320,
+     "code": null
+    },
+    {
+     "name": "a stranger is refused",
+     "ok": true,
+     "ms": 4820,
+     "code": null
+    },
+    {
+     "name": "withdrawn membership is refused",
+     "ok": true,
+     "ms": 19848,
      "code": null
     },
     {
      "name": "without a tunnel the content is refused",
      "ok": true,
-     "ms": 46,
+     "ms": 52,
      "code": null
     }
    ]
@@ -972,20 +1099,20 @@
  ],
  "tests": {
   "status": "passed",
-  "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
-  "recordedAt": "2026-12-22T03:17:19.757Z",
+  "commit": "50486f252534f9130a0f75a3a5b0e135209d7b7f",
+  "recordedAt": "2026-12-22T07:35:49.270Z",
   "suites": [
    {
     "name": "unit",
     "command": "pnpm test",
-    "passed": 17,
+    "passed": 18,
     "failed": 0,
     "skipped": 0
    },
    {
     "name": "integration",
     "command": "pnpm test:integration",
-    "passed": 49,
+    "passed": 78,
     "failed": 0,
     "skipped": 0
    },
@@ -1000,7 +1127,7 @@
  },
  "sdk": {
   "status": "passed",
-  "recordedAt": "2026-12-22T03:19:54.703Z"
+  "recordedAt": "2026-12-22T07:38:04.158Z"
  },
  "nymPreflight": {
   "status": "passed",
@@ -1009,13 +1136,13 @@
  "comparison": {
   "kind": "saesame.comparison",
   "runner": "local",
-  "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
-  "at": "2026-12-22T03:19:56.236Z",
+  "commit": "5be11b6fa84274becd613105a21a69ad756566ea",
+  "at": "2026-12-22T07:12:31.315Z",
   "note": "In-process baselines on one machine: times are compute only, with no network. A value links a member if it is sent in both of their logins and in none of another member’s.",
   "approaches": [
    {
     "name": "Wallet gate",
-    "setupMs": 22,
+    "setupMs": 30,
     "hostsContactedByHolder": [
      "wallet-gate.example"
     ],
@@ -1023,7 +1150,7 @@
     "valuesLinkingTwoLogins": [
      "address"
     ],
-    "loginComputeMsMedian": 2,
+    "loginComputeMsMedian": 3,
     "sourceAddressSeenByVerifier": "the holder’s own (direct)",
     "holderSteps": [
      "have a wallet",
@@ -1034,7 +1161,7 @@
    },
    {
     "name": "Signed credential and cached status list",
-    "setupMs": 9,
+    "setupMs": 17,
     "hostsContactedByHolder": [
      "status-list-gate.example"
     ],
@@ -1044,7 +1171,7 @@
      "statusListIndex",
      "sub"
     ],
-    "loginComputeMsMedian": 0,
+    "loginComputeMsMedian": 1,
     "sourceAddressSeenByVerifier": "the holder’s own (direct)",
     "holderSteps": [
      "obtain a credential",
@@ -1054,14 +1181,14 @@
    },
    {
     "name": "Saesame",
-    "setupMs": 545,
+    "setupMs": 832,
     "hostsContactedByHolder": [
      "rpc.saesame.test",
      "api.saesame.test"
     ],
     "requestsPerLogin": 8,
     "valuesLinkingTwoLogins": [],
-    "loginComputeMsMedian": 377,
+    "loginComputeMsMedian": 522,
     "sourceAddressSeenByVerifier": "a Nym exit (measured by the routing benchmark)",
     "holderSteps": [
      "accept an invitation and protect the secret with a passphrase",
@@ -1485,6 +1612,10 @@
     },
     {
      "label": "reports health without exposing secrets",
+     "ok": true
+    },
+    {
+     "label": "stores nothing of the holder randomness",
      "ok": true
     }
    ],

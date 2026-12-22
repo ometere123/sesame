@@ -304,6 +304,7 @@ pnpm install --frozen-lockfile && pnpm build
 pnpm test:report        # unit, integration and contract tests
 pnpm test:routing       # bypass test against the deployed sites
 pnpm test:external-sdk --registry  # install @saesame/sdk from npm outside the repository, build
+node scripts/test-published-sdk.mjs  # SDK suite against npm, with a server that replays a challenge
 pnpm evidence:verify    # hashes, benchmark summary, code and receipts from chain
 node tests/routing/bench.mjs   # direct vs Nym; needs open egress to Nym gateways`}</pre>
           {data.tests && (

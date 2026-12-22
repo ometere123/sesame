@@ -1,11 +1,11 @@
 {
  "kind": "saesame.routing.bypass",
- "startedAt": "2026-12-22T03:17:53.754Z",
- "finishedAt": "2026-12-22T03:19:41.803Z",
- "commit": "611b0c2d14d7fc523528e5bce744fdad8e2e741e",
+ "startedAt": "2026-12-22T07:38:32.280Z",
+ "finishedAt": "2026-12-22T07:40:26.645Z",
+ "commit": "50486f252534f9130a0f75a3a5b0e135209d7b7f",
  "status": "passed",
  "transportTests": {
-  "passed": 17,
+  "passed": 18,
   "failed": 0,
   "names": [
    "passed: checks a new tunnel with one request before reporting it ready",
@@ -24,11 +24,12 @@
    "passed: refuses relative",
    "passed: refuses redirects, oversize responses and cookie headers",
    "passed: times out a hung request",
-   "passed: reports origins only in events"
+   "passed: reports origins only in events",
+   "passed: is new for every connection, and stores left by closed pages are deleted"
   ]
  },
  "sourceScan": {
-  "files": 90,
+  "files": 92,
   "unexplained": [],
   "allowed": [
    {
@@ -308,7 +309,7 @@
  ],
  "navigationWithoutCapability": {
   "status": 401,
-  "body": "{\"ok\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Not authorised.\",\"retryable\":false},\"requestId\":\"cbeba7b97bd23c4c4b2ad397\"}"
+  "body": "{\"ok\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Not authorised.\",\"retryable\":false},\"requestId\":\"c1508b212cb894441ea9c5f9\"}"
  },
  "residual": [
   "WebSocket: connect-src allows any wss: URL because Nym gateways have no fixed host names. No application or SDK code opens a socket to the service (source scan), and the service does not accept one.",

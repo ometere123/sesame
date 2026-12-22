@@ -1,8 +1,8 @@
 {
  "kind": "saesame.routing.bypass",
- "startedAt": "2026-12-22T07:01:52.059Z",
- "finishedAt": "2026-12-22T07:03:46.450Z",
- "commit": "690662cbe573d8c057582b802c5200e36f4b9f3c",
+ "startedAt": "2026-12-22T07:38:32.280Z",
+ "finishedAt": "2026-12-22T07:40:26.645Z",
+ "commit": "50486f252534f9130a0f75a3a5b0e135209d7b7f",
  "status": "passed",
  "transportTests": {
   "passed": 18,
@@ -309,7 +309,7 @@
  ],
  "navigationWithoutCapability": {
   "status": 401,
-  "body": "{\"ok\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Not authorised.\",\"retryable\":false},\"requestId\":\"bf7294b969bcd7a477609dfa\"}"
+  "body": "{\"ok\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Not authorised.\",\"retryable\":false},\"requestId\":\"c1508b212cb894441ea9c5f9\"}"
  },
  "residual": [
   "WebSocket: connect-src allows any wss: URL because Nym gateways have no fixed host names. No application or SDK code opens a socket to the service (source scan), and the service does not accept one.",

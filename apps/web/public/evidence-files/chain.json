@@ -1,6 +1,6 @@
 {
  "kind": "saesame.chain",
- "readAt": "2026-12-22T03:37:43.268Z",
+ "readAt": "2026-12-22T07:40:59.547Z",
  "chainId": 97,
  "contracts": [
   {
@@ -93,63 +93,51 @@
    }
   },
   {
-   "hash": "0x9a7ff2d027bcdc97cdb97bfc07d14e44e28cd52354c6219d7c13ffe702f4831f",
+   "hash": "0xe7aacf925ab5e9a736ffc5516f3699e24a6f0eec964899ac5317a0f086aed808",
    "purpose": "create a gate with its first root",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 149886329,
+    "block": 149918451,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
-    "gasUsed": 146544
+    "gasUsed": 146568
    }
   },
   {
-   "hash": "0x35fd259f533ced6866bdf93249ce9548cc714b8dacaf58fe2fd9b75af6535b1a",
+   "hash": "0xa7deb5851a1b615458a32993b3064d6d32b8dddf8ee498ac4dff57f46b92008c",
    "purpose": "register a one-use action",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 149886339,
+    "block": 149918460,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
     "gasUsed": 69254
    }
   },
   {
-   "hash": "0x9031e7e8ce980194e26b1f0c42d09be4ec7238d084386fa5bc3f42fabcc05fdf",
+   "hash": "0xda34aa37973d394ef8e58e003da56ee98da394f21dcb5a7c0c400eb1d5f4035d",
    "purpose": "redeem a one-use ticket",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 149886445,
+    "block": 149918567,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
     "gasUsed": 297275
    }
   },
   {
-   "hash": "0x489fc8ae87e981c37dabf34d15db36f6f020e0d5c277cf81fd30a021e7e23758",
+   "hash": "0x5005e25836ddefab8250fc4d5c9ad3baaa9e35d3701fb99b7d50bc48b7cae9d4",
    "purpose": "publish a new root (revocation)",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 149886523,
+    "block": 149918658,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
-    "gasUsed": 94661
-   }
-  },
-  {
-   "hash": "0xe3c00d0b0f6708eaa33bc0f470862e48ef91c3f83ddcd114e90b2a46ef40242b",
-   "purpose": "redeem a one-use ticket",
-   "source": "e2e-live.json",
-   "receipt": {
-    "status": "success",
-    "block": 149886147,
-    "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
-    "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
-    "gasUsed": 297263
+    "gasUsed": 94649
    }
   }
  ]
