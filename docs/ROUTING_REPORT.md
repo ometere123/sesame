@@ -48,8 +48,8 @@ The benchmark asked an echo service what address it saw, directly and through Ny
 
 | Route | Address (masked) |
 | --- | --- |
-| Direct | 20.x.x.x |
-| Through Nym | 91.x.x.x |
+| Direct | 68.x.x.x |
+| Through Nym | 137.x.x.x |
 
 ## What else the destination receives
 
@@ -70,20 +70,20 @@ So through Nym the service is not told which browser, language or site a request
 
 | Flow | Request | Direct median | Direct p95 | Nym median | Nym p95 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| F1 | `eth_call` | 68 | 112 | 824 | 1131 |
-| F1 | `eth_getBlockByNumber` | 66 | 81 | 905 | 1149 |
-| F2 | policy | 147 | 3465 | 1143 | 1980 |
-| F2 | challenge | 217 | 3531 | 1206 | 1461 |
-| F3 | group download | 148 | 246 | 1177 | 1599 |
-| F4 | proof verification | 265 | 335 | 2173 | 2596 |
-| F5 | protected content | 198 | 248 | 1238 | 1442 |
-| F6 | redemption status | 68 | 99 | 921 | 1382 |
+| F1 | `eth_call` | 35 | 89 | 702 | 963 |
+| F1 | `eth_getBlockByNumber` | 24 | 62 | 710 | 1652 |
+| F2 | policy | 294 | 1130 | 929 | 4228 |
+| F2 | challenge | 351 | 568 | 1082 | 1550 |
+| F3 | group download | 204 | 298 | 933 | 1180 |
+| F4 | proof verification | 484 | 3837 | 1965 | 5372 |
+| F5 | protected content | 330 | 414 | 1032 | 1347 |
+| F6 | redemption status | 93 | 137 | 738 | 945 |
 
-Cold tunnel setup in this run: 6.6 s (up to 19 s in other runs). Local proof generation, not a network step: 468 ms median. Times through the mixnet differ a good deal from run to run with the gateway and exit chosen.
+Cold tunnel setup in this run: 5.4 s (up to 19 s in other runs). Local proof generation, not a network step: 480 ms median. Times through the mixnet differ a good deal from run to run with the gateway and exit chosen.
 
 F6 submission is measured once per run, not 30 times, because each credential can redeem only once; the live journeys show it succeeding through Nym.
 
-Source: `evidence/public/routing-benchmark.json`, commit `31ba4d2`, [run](https://github.com/ometere123/sesame/actions/runs/51126252114). Method and script: `tests/routing/bench.mjs`. The direct baseline is a test page with web security off; the application has no direct mode.
+Source: `evidence/public/routing-benchmark.json`, commit `3b269b3`, [run](https://github.com/ometere123/sesame/actions/runs/51159926290). Method and script: `tests/routing/bench.mjs`. The direct baseline is a test page with web security off; the application has no direct mode.
 
 ## Fail closed
 

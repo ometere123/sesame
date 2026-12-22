@@ -1,9 +1,9 @@
 {
   "kind": "saesame.published-sdk",
-  "package": "@saesame/sdk@0.3.0",
-  "startedAt": "2026-12-22T07:38:04.963Z",
-  "commit": "50486f252534f9130a0f75a3a5b0e135209d7b7f",
-  "integrity": "sha512-kc1qXBywXp2Q2L2o2NoSZkB9iOY1Nw5QE3E1zKqKrPUEf8O8lrbhMXkjNpldOpbYvyLeDflsDUyFgqh2MZcB7g==",
+  "package": "@saesame/sdk@0.4.0",
+  "startedAt": "2026-12-22T20:25:22.685Z",
+  "commit": "3b269b344f7318f0c31879557e25adda346c8693",
+  "integrity": "sha512-DH9GT+RS8M2dDns55hQiOBXCkIDMKMLm616o5TMDFfuEGP2SYKqMW1pFaMDu1/r0XLVyEXxB5d7KRMjsaKEAyQ==",
   "tests": [
     {
       "name": "blocks everything until the tunnel is ready",
@@ -19,6 +19,10 @@
     },
     {
       "name": "makes unlinkable logins even when the server repeats everything it controls",
+      "status": "passed"
+    },
+    {
+      "name": "asks its own host for the circuit before any proof, never while proving",
       "status": "passed"
     },
     {
@@ -51,5 +55,5 @@
     }
   ],
   "status": "passed",
-  "finishedAt": "2026-12-22T07:38:30.870Z"
+  "finishedAt": "2026-12-22T20:26:03.397Z"
 }
