@@ -29,8 +29,8 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint && pnpm typecheck && pnpm test
-      - run: pnpm --filter @saesame/sdk build
-      - run: pnpm --filter @saesame/sdk pack --pack-destination "$RUNNER_TEMP/pack"
+      - name: Build, pack and list the package
+        run: node scripts/release-sdk.mjs
       - name: Check the publishing credential
         run: |
           if [ -z "$NODE_AUTH_TOKEN" ]; then echo '::error::The NPM_TOKEN repository secret is not set.'; exit 1; fi
@@ -39,6 +39,6 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Publish
         if: ${{ !inputs.dry_run }}
-        run: npm publish "$RUNNER_TEMP"/pack/*.tgz --access public --provenance
+        run: node scripts/release-sdk.mjs --publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
