@@ -28,7 +28,7 @@ const report = {
   tunnelAttempts: 1,
   trace: [] as string[],
   ticketTx: null as string | null,
-  wire: { responsesFromProtectedOrigins: 0, websockets: [] as string[], pageErrors: [] as string[] }
+  wire: { responsesFromProtectedOrigins: 0, websockets: [] as string[], answeredDirectly: [] as string[], pageErrors: [] as string[] }
 };
 
 const browser = await chromium.launch();
@@ -36,7 +36,11 @@ const context = await browser.newContext({ viewport: { width: 1280, height: 900 
 const page = await context.newPage();
 context.on('response', (r) => {
   const url = new URL(r.url());
-  if (PROTECTED.includes(url.origin) || url.pathname.startsWith('/api/')) report.wire.responsesFromProtectedOrigins += 1;
+  // This application's own server is protected too; anything answered directly is recorded by name.
+  if (PROTECTED.includes(url.origin) || (url.origin === new URL(base).origin && url.pathname.startsWith('/api/'))) {
+    report.wire.responsesFromProtectedOrigins += 1;
+    report.wire.answeredDirectly.push(`${url.origin}${url.pathname}`);
+  }
 });
 page.on('websocket', (w) => {
   const origin = new URL(w.url()).origin;
