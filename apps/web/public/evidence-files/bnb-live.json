@@ -1,6 +1,6 @@
 {
   "kind": "saesame.bnb.live",
-  "observedAt": "2026-12-22T09:06:17.133Z",
+  "observedAt": "2026-12-22T09:52:48.292Z",
   "chainId": 97,
   "rpc": "bsc-testnet-rpc.publicnode.com",
   "method": "eth_call and reads only; no transaction was sent",
@@ -10,10 +10,10 @@
     "verifier": "0x00e1e9621b390e9c72262f83546c021af9eb525d"
   },
   "redemption": {
-    "txHash": "0x871e095a551c62080577b72ebb378ed8d7056172db99851e21eb644b93e75004",
-    "block": "149918299",
-    "gateId": "0xb891a9ebf45f1f3e24dc26b9462e12ddad5227e72bb18632261e41ec9808ea66",
-    "actionId": "0x04a619352fbe416db4a84b2a18dde0385ceeb75741e22864b5d2e31c53249a33",
+    "txHash": "0xfa7cd2240a108e28aec1477331a0eb6b7999807e01802d95c4c21f80a7475b23",
+    "block": "149938286",
+    "gateId": "0x78bd211889c497d64d2c449248f7f3321c4c6f5701f93865fb796992544401ec",
+    "actionId": "0x5edc47ba27854bf27ba8472233af85ca9a4aee4417009a9854b61c91500a0b88",
     "epochNow": 2
   },
   "checks": [
@@ -85,8 +85,8 @@
     },
     {
       "name": "the ticket is recorded on chain",
-      "expected": "0x28f4b268af4a5de9358b9bb7e15d6fab4ada69bf573b411e0acc97fcf24d35f0",
-      "observed": "0x28f4b268af4a5de9358b9bb7e15d6fab4ada69bf573b411e0acc97fcf24d35f0",
+      "expected": "0x54707d07f757da04f21721d9b4df4b913c848e66397168712d8c4557438005e3",
+      "observed": "0x54707d07f757da04f21721d9b4df4b913c848e66397168712d8c4557438005e3",
       "ok": true
     },
     {

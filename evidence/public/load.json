@@ -3,98 +3,98 @@
   "note": "Concurrent demo journeys sent directly to the deployed service, not through Nym. Capacity evidence only.",
   "api": "https://saesame-api.delealufejoel.workers.dev",
   "visitors": 8,
-  "startedAt": "2026-12-22T02:56:03.338Z",
-  "finishedAt": "2026-12-22T02:57:17.365Z",
-  "commit": "35e7b560bc873ce41ce46d40612f6ea256d6655f",
+  "startedAt": "2026-12-22T10:04:31.540Z",
+  "finishedAt": "2026-12-22T10:06:01.197Z",
+  "commit": "9407dcfe8b7f3c755d00526358823ed582871b72",
   "status": "passed",
-  "wallClockMs": 74039,
+  "wallClockMs": 89671,
   "summary": [
     {
       "step": "create a session",
       "passed": 8,
       "of": 8,
-      "medianMs": 1456,
-      "maxMs": 1616,
+      "medianMs": 17808,
+      "maxMs": 29110,
       "failures": []
     },
     {
       "step": "gate ready on chain",
       "passed": 8,
       "of": 8,
-      "medianMs": 21840,
-      "maxMs": 37231,
+      "medianMs": 19248,
+      "maxMs": 21586,
       "failures": []
     },
     {
       "step": "prove membership",
       "passed": 8,
       "of": 8,
-      "medianMs": 2576,
-      "maxMs": 7822,
+      "medianMs": 5466,
+      "maxMs": 8548,
       "failures": []
     },
     {
       "step": "read protected content",
       "passed": 8,
       "of": 8,
-      "medianMs": 196,
-      "maxMs": 3349,
+      "medianMs": 302,
+      "maxMs": 7130,
       "failures": []
     },
     {
       "step": "submit a redemption",
       "passed": 8,
       "of": 8,
-      "medianMs": 1328,
-      "maxMs": 4152,
+      "medianMs": 3147,
+      "maxMs": 5780,
       "failures": []
     },
     {
       "step": "redemption confirmed",
       "passed": 8,
       "of": 8,
-      "medianMs": 15539,
-      "maxMs": 23976,
+      "medianMs": 18430,
+      "maxMs": 20788,
       "failures": []
     },
     {
       "step": "second redemption refused",
       "passed": 8,
       "of": 8,
-      "medianMs": 885,
-      "maxMs": 4151,
+      "medianMs": 1359,
+      "maxMs": 4660,
       "failures": []
     },
     {
       "step": "outsider refused",
       "passed": 8,
       "of": 8,
-      "medianMs": 565,
-      "maxMs": 3739,
+      "medianMs": 895,
+      "maxMs": 7798,
       "failures": []
     },
     {
       "step": "revoke own membership",
       "passed": 8,
       "of": 8,
-      "medianMs": 16309,
-      "maxMs": 18944,
+      "medianMs": 14157,
+      "maxMs": 16800,
       "failures": []
     },
     {
       "step": "old grant refused",
       "passed": 8,
       "of": 8,
-      "medianMs": 79,
-      "maxMs": 91,
+      "medianMs": 111,
+      "maxMs": 3459,
       "failures": []
     },
     {
       "step": "new proof refused",
       "passed": 8,
       "of": 8,
-      "medianMs": 567,
-      "maxMs": 1244,
+      "medianMs": 1058,
+      "maxMs": 4212,
       "failures": []
     }
   ]

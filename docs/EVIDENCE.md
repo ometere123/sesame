@@ -16,7 +16,9 @@ Every file is produced by a script or a CI run; `evidence/public/manifest.json` 
 | `preflight-nym.json` | `routing` workflow | Cold tunnel, refusal before connect and after disconnect, wire capture |
 | `nym-failure-observed.json`, `routing-benchmark-aborted.json` | `routing` workflow | Real gateway failures: refused, nothing sent directly |
 | `preflight-bsc-verifier.json` | `scripts/preflight-bsc-verifier.ts` | Valid, invalid and stale proofs against the deployed verifier |
-| `e2e-live.json`, `e2e-consumer.json`, `e2e-demo.json` | `e2e-live` workflow | Full journeys on the deployed applications through the real mixnet |
+| `e2e-live.json`, `e2e-consumer.json`, `e2e-demo.json`, `e2e-mobile.json` | `e2e-live` workflow | Full journeys on the deployed applications through the real mixnet (`e2e-consumer` is Field Library) |
+| `e2e-reviewer.json` | `e2e-library` workflow with `reviewer` | A single-use reviewer pass admitting a Field Library card through the mixnet |
+| `bnb-live.json` | `scripts/verify-bnb-live.ts` | The deployed contracts, by reads and simulations; no transaction sent |
 | `worker-cpu.json` | `wrangler tail` during a live run | Deployed CPU time per route |
 | `chain.json` | `pnpm evidence:collect` | Each recorded transaction read back from BNB testnet |
 
@@ -28,7 +30,7 @@ pnpm evidence:verify           # hashes, benchmark summary, contract code and tr
 pnpm test:routing              # against the live sites
 ```
 
-To rerun the mixnet measurements, fork the repository and run the `routing` and `e2e-live` workflows.
+To rerun the mixnet measurements, fork the repository and run the `routing`, `e2e-live` and `e2e-library` workflows.
 
 ## Rules
 

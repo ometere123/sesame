@@ -15,9 +15,9 @@ Every one uses the single strict transport (`@nymproject/mix-fetch` 3.1.2 over H
 | F5 | Protected content | Gate service | Five-minute grant | Exit address |
 | F6 | Redemption and status | Gate service | Proof, nullifier, ticket commitment; status token | Exit address |
 
-Before F1, the application and the consumer send one `GET /v1/health` through the new tunnel to check that it carries traffic. It holds no holder data. If nothing answers in 20 seconds, the tunnel is closed and the page asks for a reload.
+Before F1, the application and Field Library send one `GET /v1/health` through the new tunnel to check that it carries traffic. It holds no holder data. If nothing answers in 20 seconds, the tunnel is closed and the page asks for a reload.
 
-The reference consumer also sends its grant to its own server (`/api/desk`) through the same transport, and leaves that path out of its `connect-src`. Practice sessions and issuer console calls use the same transport. After F6 the relayer's own connection to BNB testnet is an ordinary server connection: it reveals the service, not the holder.
+Field Library also sends its grant to its own server (`/api/desk`) through the same transport, and leaves that path out of its `connect-src`. Practice sessions and issuer console calls use the same transport. After F6 the relayer's own connection to BNB testnet is an ordinary server connection: it reveals the service, not the holder.
 
 ## Outside the mixnet
 
@@ -39,7 +39,7 @@ The benchmark asked an echo service what address it saw, directly and through Ny
 | Route | Address (masked) |
 | --- | --- |
 | Direct | 52.x.x.x |
-| Through Nym | 85.x.x.x, listed by the Nym network as one of its nodes |
+| Through Nym | 185.x.x.x, listed by the Nym network as one of its nodes |
 
 ## Latency
 
@@ -47,20 +47,20 @@ The benchmark asked an echo service what address it saw, directly and through Ny
 
 | Flow | Request | Direct median | Direct p95 | Nym median | Nym p95 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| F1 | `eth_call` | 67 | 84 | 871 | 1111 |
-| F1 | `eth_getBlockByNumber` | 66 | 109 | 1519 | 2205 |
-| F2 | policy | 235 | 669 | 1409 | 1831 |
-| F2 | challenge | 290 | 315 | 1731 | 2187 |
-| F3 | group download | 141 | 223 | 1376 | 1567 |
-| F4 | proof verification | 394 | 702 | 2968 | 3264 |
-| F5 | protected content | 257 | 317 | 1588 | 1833 |
-| F6 | redemption status | 62 | 81 | 980 | 1202 |
+| F1 | `eth_call` | 73 | 93 | 651 | 845 |
+| F1 | `eth_getBlockByNumber` | 72 | 89 | 945 | 1484 |
+| F2 | policy | 230 | 478 | 990 | 1343 |
+| F2 | challenge | 293 | 363 | 1047 | 1443 |
+| F3 | group download | 156 | 203 | 1093 | 1304 |
+| F4 | proof verification | 391 | 420 | 1982 | 3154 |
+| F5 | protected content | 250 | 332 | 1003 | 1355 |
+| F6 | redemption status | 68 | 96 | 738 | 1174 |
 
-Cold tunnel setup in this run: 6.6 s (up to 19 s in other runs). Local proof generation, not a network step: 370 ms median. Times through the mixnet differ a good deal from run to run with the gateway and exit chosen.
+Cold tunnel setup in this run: 7.0 s (up to 19 s in other runs). Local proof generation, not a network step: 606 ms median. Times through the mixnet differ a good deal from run to run with the gateway and exit chosen.
 
 F6 submission is measured once per run, not 30 times, because each credential can redeem only once; the live journeys show it succeeding through Nym.
 
-Source: `evidence/public/routing-benchmark.json`, commit `761dd5e`, [run](https://github.com/ometere123/sesame/actions/runs/50997600065) (second attempt: the first could not build a tunnel and sent nothing). Method and script: `tests/routing/bench.mjs`. The direct baseline is a test page with web security off; the application has no direct mode.
+Source: `evidence/public/routing-benchmark.json`, commit `f3a3818`, [run](https://github.com/ometere123/sesame/actions/runs/51026104424). Method and script: `tests/routing/bench.mjs`. The direct baseline is a test page with web security off; the application has no direct mode.
 
 ## Fail closed
 
@@ -75,7 +75,7 @@ Source: `evidence/public/routing-benchmark.json`, commit `761dd5e`, [run](https:
 
 ## Trying to get around it
 
-`pnpm test:routing` runs against the deployed application and consumer and injects direct requests from the page.
+`pnpm test:routing` runs against the deployed application and Field Library and injects direct requests from the page.
 
 | Vector | Result |
 | --- | --- |

@@ -4,7 +4,7 @@ Public, non-secret values only. Never put tokens, private keys, seed phrases, pa
 
 - GitHub repo: https://github.com/ometere123/sesame (default branch `main`)
 - Primary frontend: https://saesame.vercel.app (Vercel project `saesame`)
-- Independent SDK consumer: https://saesame-consumer.vercel.app (Vercel project `saesame-consumer`)
+- Field Library (independent SDK consumer): https://saesame-consumer.vercel.app (Vercel project `saesame-consumer`)
 - Cloudflare account ID: ee6e81060aab737063fa178982e86d4f
 - Cloudflare account plan: Workers Free (verified 2026-12-22: a deployment with a CPU limit is refused)
 - Worker: saesame-api, https://saesame-api.delealufejoel.workers.dev

@@ -13,20 +13,21 @@ Where to resume. Updated 2026-12-22.
 | Part | Where |
 | --- | --- |
 | Application | https://saesame.vercel.app |
-| Consumer | https://saesame-consumer.vercel.app (source `examples/external-host`; `scripts/export-consumer.mjs` writes it as its own repository) |
+| Field Library | https://saesame-consumer.vercel.app (source `examples/external-host`; `scripts/export-consumer.mjs` writes it as its own repository) |
 | SDK | `@saesame/sdk@0.3.0` on npm (`scripts/release-sdk.mjs`); login protocol 2 |
 | Gate service | https://saesame-api.delealufejoel.workers.dev |
 | Contracts | `deployments/bsc-testnet.json` |
 | D1 migrations applied | up to `0003_security.sql` |
-| Worker version | `40e467c4-fd2f-4b6f-abc3-c93ba178ad3c` (service code of `52cf747`) |
-| Vercel production | app `dpl_CKRoPRKJzkzzLjQRDLK5rFtmg8fj` (`eee4a9a`), consumer `dpl_CDSrUQ8Z7k9kz95dV848c9t9CRP4` (`52cf747`) |
-| Live journeys | run 50997480052 on `52cf747`; routing run 50997600065 on `761dd5e` |
+| Worker version | `f8ac580e-fa95-444e-bf36-e0b401f380fb` |
+| Vercel production | app `dpl_24YfAdsRk5GurGGtNL8jxxe4rTLw`, Field Library `dpl_DMKQH1a6Y9xnCniHFsqXTaLHY9TN` (both `1efb5dd`) |
+| Live journeys | `e2e-live` run 51024802515 on `1efb5dd`; reviewer pass `e2e-library` run 51026479726 on `0f588c3`; routing run 51026104424 on `f3a3818` |
 
 ## Check the state
 
 ```bash
 curl -s https://saesame-api.delealufejoel.workers.dev/v1/health
-pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm contracts:test
+pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm contracts:test && pnpm test:library
+pnpm exec tsx scripts/verify-bnb-live.ts
 pnpm test:external-sdk --registry && pnpm test:routing && pnpm evidence:verify
 ```
 

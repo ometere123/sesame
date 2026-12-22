@@ -1,110 +1,118 @@
 {
   "kind": "saesame.worker.cpu",
   "source": "wrangler tail on the deployed Worker while pnpm test:load drove it with 8 concurrent visitors",
-  "recordedAt": "2026-12-22T02:57:17.365Z",
-  "commit": "35e7b560bc873ce41ce46d40612f6ea256d6655f",
+  "recordedAt": "2026-12-22T10:06:01.197Z",
+  "commit": "9407dcfe8b7f3c755d00526358823ed582871b72",
   "plan": "Workers Free. Verified 2026-12-22: deploying with limits.cpu_ms is refused with API error 100328, \"CPU limits are not supported for the Free plan\".",
   "unit": "ms of CPU per invocation",
   "workersFreeLimitMs": 10,
-  "invocations": 250,
+  "invocations": 300,
   "notOk": 0,
   "note": "Routes whose work includes hashing a group or signing a transaction can use more than the Free limit of 10 ms. Cloudflare tolerates occasional overruns; a Worker that exceeds it persistently can be stopped with error 1102. Under sustained heavy load the remedy is Workers Paid.",
   "routes": [
     {
       "route": "GET /v1/demo/sessions/:id",
-      "count": 92,
+      "count": 80,
       "p50": 2,
-      "p95": 37,
-      "max": 131,
-      "over10ms": 11
+      "p95": 27,
+      "max": 61,
+      "over10ms": 13
     },
     {
       "route": "GET /v1/gates/:id",
-      "count": 23,
+      "count": 35,
       "p50": 4,
-      "p95": 14,
-      "max": 34,
-      "over10ms": 3
+      "p95": 31,
+      "max": 35,
+      "over10ms": 2
     },
     {
       "route": "GET /v1/gates/:id/snapshots/:epoch",
-      "count": 28,
+      "count": 30,
       "p50": 1,
-      "p95": 3,
-      "max": 5,
+      "p95": 2,
+      "max": 8,
       "over10ms": 0
     },
     {
       "route": "GET /v1/redemptions/:id",
-      "count": 37,
+      "count": 46,
       "p50": 1,
-      "p95": 3,
-      "max": 5,
+      "p95": 2,
+      "max": 3,
       "over10ms": 0
     },
     {
       "route": "GET /v1/resources/field-notes",
-      "count": 6,
-      "p50": 5,
-      "p95": 9,
-      "max": 9,
+      "count": 13,
+      "p50": 3,
+      "p95": 7,
+      "max": 7,
       "over10ms": 0
     },
     {
       "route": "POST /v1/challenges",
-      "count": 12,
-      "p50": 6,
-      "p95": 14,
-      "max": 14,
-      "over10ms": 1
+      "count": 20,
+      "p50": 4,
+      "p95": 28,
+      "max": 28,
+      "over10ms": 2
     },
     {
       "route": "POST /v1/demo/sessions",
-      "count": 8,
-      "p50": 55,
-      "p95": 92,
-      "max": 92,
-      "over10ms": 8
+      "count": 16,
+      "p50": 12,
+      "p95": 114,
+      "max": 114,
+      "over10ms": 9
     },
     {
       "route": "POST /v1/demo/sessions/:id/revoke",
-      "count": 6,
-      "p50": 17,
-      "p95": 29,
-      "max": 29,
-      "over10ms": 6
+      "count": 7,
+      "p50": 11,
+      "p95": 26,
+      "max": 26,
+      "over10ms": 5
     },
     {
       "route": "POST /v1/internal/jobs/reconcile",
       "count": 2,
-      "p50": 81,
-      "p95": 81,
-      "max": 81,
-      "over10ms": 2
+      "p50": 38,
+      "p95": 38,
+      "max": 38,
+      "over10ms": 1
+    },
+    {
+      "route": "POST /v1/internal/jobs/sync",
+      "count": 1,
+      "p50": 39,
+      "p95": 39,
+      "max": 39,
+      "over10ms": 1
     },
     {
       "route": "POST /v1/redemptions",
-      "count": 9,
-      "p50": 8,
-      "p95": 20,
-      "max": 20,
-      "over10ms": 2
+      "count": 14,
+      "p50": 9,
+      "p95": 17,
+      "max": 17,
+      "over10ms": 6
     },
     {
       "route": "POST /v1/verify",
       "count": 6,
-      "p50": 9,
-      "p95": 14,
-      "max": 14,
-      "over10ms": 1
+      "p50": 13,
+      "p95": 55,
+      "max": 55,
+      "over10ms": 5
     },
     {
       "route": "queue consumer",
-      "count": 21,
-      "p50": 9,
-      "p95": 14,
-      "max": 55,
-      "over10ms": 8
+      "count": 30,
+      "p50": 1,
+      "p95": 18,
+      "max": 48,
+      "over10ms": 9
     }
   ]
 }
