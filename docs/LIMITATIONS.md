@@ -12,7 +12,7 @@
 ## Reliability and performance
 
 - A Nym tunnel can be built through a gateway that then carries nothing; automated runs hit this several times. Each new tunnel is checked with one request, and a dead one is closed with a request to reload. The check cannot prevent a gateway failing later.
-- A round trip through the mixnet takes about one to two seconds at the median, several at the tail; a cold tunnel takes about eight to ten.
+- In the latest benchmark a round trip through the mixnet took 0.6 to 1.8 seconds at the median and up to 2.2 seconds at the 95th percentile. A cold tunnel has taken 7 to 19 seconds in recorded runs.
 - The service runs on the Cloudflare **Workers Free** plan (10 ms of CPU per request). Some routes use more: creating a demo gate has a median of 55 ms, revocation 17 ms, and others exceed 10 ms in the tail (`evidence/public/worker-cpu.json`). None of 250 measured requests failed under eight concurrent journeys, but Cloudflare can stop a Worker that exceeds the limit persistently (error 1102). The smallest remedy is Workers Paid, from US$5 a month, which needs the owner's approval.
 - Demo sessions are limited to 10 a minute, 60 an hour and 250 a day, across all visitors. A burst beyond that is refused until the window ends.
 - The relayer has a fixed testnet gas budget. When it is spent, new gates, updates and redemptions are refused.

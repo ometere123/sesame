@@ -1,44 +1,44 @@
 {
  "kind": "saesame.routing.benchmark",
- "startedAt": "2026-12-22T01:25:33.555Z",
- "finishedAt": "2026-12-22T01:33:25.608Z",
+ "startedAt": "2026-12-22T03:11:57.975Z",
+ "finishedAt": "2026-12-22T03:18:47.360Z",
  "runner": "github-actions",
- "commit": "5bf34e4038858c491c60dd223c1ed1bfe6e3a06d",
- "runUrl": "https://github.com/ometere123/sesame/actions/runs/50944201967",
+ "commit": "8cba46430780e2076eb55cb8aa32897b251ad06f",
+ "runUrl": "https://github.com/ometere123/sesame/actions/runs/50960600698",
  "sdk": "@nymproject/mix-fetch@3.1.2",
  "method": "One Chromium page per route. Each trial calls the SDK once per route, alternating which goes first: chain read (F1), policy and challenge (F2), group download (F3), proof verification (F4), protected content (F5), redemption status (F6). Times run from send to the last response byte. The baseline page runs with web security off so it can read responses the service withholds from browsers; it is a test harness, not the application.",
  "trials": 30,
  "status": "passed",
  "browser": "chromium 153.0.8010.12",
  "setupFailures": [],
- "coldTunnelSetupMs": 18840,
+ "coldTunnelSetupMs": 7308,
  "sourceIp": {
-  "nym": "109.x.x.x",
-  "direct": "4.x.x.x",
+  "nym": "81.x.x.x",
+  "direct": "20.x.x.x",
   "differ": true,
   "exitListedAsNymNode": true
  },
- "gateId": "0x17d35fa920a920e8cf307df377173777c0d653c3d00d30fe1675a3df0a1583fc",
+ "gateId": "0x6dca194bcdfb8b206d923801c7e53c6bdd49a4eb9347f1bd75fec9e271c9f39e",
  "localProofMs": {
   "samples": 60,
-  "median": 574
+  "median": 467
  },
  "failures": [],
  "samples": [
   {
    "flow": "F1",
    "request": "eth_getBlockByNumber",
-   "ms": 1543,
+   "ms": 674,
    "ok": true,
    "sent": 85,
-   "received": 2562,
+   "received": 2493,
    "route": "nym",
    "trial": 0
   },
   {
    "flow": "F1",
    "request": "eth_call",
-   "ms": 549,
+   "ms": 593,
    "ok": true,
    "sent": 203,
    "received": 487,
@@ -48,7 +48,7 @@
   {
    "flow": "F2",
    "request": "policy",
-   "ms": 934,
+   "ms": 849,
    "ok": true,
    "sent": 0,
    "received": 1200,
@@ -58,7 +58,7 @@
   {
    "flow": "F2",
    "request": "challenge",
-   "ms": 1957,
+   "ms": 1087,
    "ok": true,
    "sent": 137,
    "received": 252,
@@ -68,19 +68,19 @@
   {
    "flow": "F3",
    "request": "snapshot",
-   "ms": 1671,
+   "ms": 873,
    "ok": true,
    "sent": 0,
-   "received": 1772,
+   "received": 1778,
    "route": "nym",
    "trial": 0
   },
   {
    "flow": "F4",
    "request": "verify",
-   "ms": 2622,
+   "ms": 1805,
    "ok": true,
-   "sent": 1325,
+   "sent": 1321,
    "received": 766,
    "route": "nym",
    "trial": 0
@@ -88,7 +88,7 @@
   {
    "flow": "F5",
    "request": "resource",
-   "ms": 1440,
+   "ms": 986,
    "ok": true,
    "sent": 0,
    "received": 695,
@@ -98,7 +98,7 @@
   {
    "flow": "F6",
    "request": "status",
-   "ms": 659,
+   "ms": 751,
    "ok": true,
    "sent": 0,
    "received": 207,
@@ -108,7 +108,7 @@
   {
    "flow": "F1",
    "request": "eth_chainId",
-   "ms": 102,
+   "ms": 101,
    "ok": true,
    "sent": 59,
    "received": 41,
@@ -118,738 +118,738 @@
   {
    "flow": "F1",
    "request": "eth_getBlockByNumber",
-   "ms": 88,
-   "ok": true,
-   "sent": 85,
-   "received": 2352,
-   "route": "direct",
-   "trial": 0
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 86,
-   "ok": true,
-   "sent": 203,
-   "received": 487,
-   "route": "direct",
-   "trial": 0
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 975,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 0
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 491,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 0
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 467,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 0
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 3012,
-   "ok": true,
-   "sent": 1322,
-   "received": 766,
-   "route": "direct",
-   "trial": 0
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 512,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 0
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 98,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 0
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
    "ms": 86,
    "ok": true,
    "sent": 85,
-   "received": 2493,
-   "route": "direct",
-   "trial": 1
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 93,
-   "ok": true,
-   "sent": 203,
-   "received": 487,
-   "route": "direct",
-   "trial": 1
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 354,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 1
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 472,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 1
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 282,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 1
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 683,
-   "ok": true,
-   "sent": 1323,
-   "received": 766,
-   "route": "direct",
-   "trial": 1
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 440,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 1
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 96,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 1
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 524,
-   "ok": true,
-   "sent": 85,
-   "received": 2352,
-   "route": "nym",
-   "trial": 1
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 943,
-   "ok": true,
-   "sent": 203,
-   "received": 487,
-   "route": "nym",
-   "trial": 1
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 1579,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 1
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 1426,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 1
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 17344,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 1
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 2048,
-   "ok": true,
-   "sent": 1325,
-   "received": 766,
-   "route": "nym",
-   "trial": 1
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 1167,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 1
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 819,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 1
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 584,
-   "ok": true,
-   "sent": 85,
-   "received": 2493,
-   "route": "nym",
-   "trial": 2
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 778,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 2
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 1152,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 2
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 1245,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 2
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 1404,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 2
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 1816,
-   "ok": true,
-   "sent": 1321,
-   "received": 766,
-   "route": "nym",
-   "trial": 2
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 973,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 2
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 638,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 2
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 97,
-   "ok": true,
-   "sent": 85,
-   "received": 2499,
-   "route": "direct",
-   "trial": 2
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 88,
-   "ok": true,
-   "sent": 203,
-   "received": 487,
-   "route": "direct",
-   "trial": 2
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 362,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 2
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 516,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 2
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 269,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 2
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 706,
-   "ok": true,
-   "sent": 1325,
-   "received": 766,
-   "route": "direct",
-   "trial": 2
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 414,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 2
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 125,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 2
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 83,
-   "ok": true,
-   "sent": 85,
    "received": 2352,
    "route": "direct",
-   "trial": 3
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 92,
-   "ok": true,
-   "sent": 203,
-   "received": 487,
-   "route": "direct",
-   "trial": 3
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 342,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 3
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 476,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 3
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 270,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 3
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 649,
-   "ok": true,
-   "sent": 1325,
-   "received": 766,
-   "route": "direct",
-   "trial": 3
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 449,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 3
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 120,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 3
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 1169,
-   "ok": true,
-   "sent": 86,
-   "received": 2494,
-   "route": "nym",
-   "trial": 3
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 575,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 3
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 945,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 3
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 983,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 3
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 816,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 3
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 1749,
-   "ok": true,
-   "sent": 1326,
-   "received": 766,
-   "route": "nym",
-   "trial": 3
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 1051,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 3
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 844,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 3
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 749,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "nym",
-   "trial": 4
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 344,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 4
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 1130,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 4
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 925,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 4
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 933,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 4
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 1806,
-   "ok": true,
-   "sent": 1323,
-   "received": 766,
-   "route": "nym",
-   "trial": 4
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 1126,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 4
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 1030,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 4
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 87,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "direct",
-   "trial": 4
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 102,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 4
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 866,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 4
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 505,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 4
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 286,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 4
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 632,
-   "ok": true,
-   "sent": 1320,
-   "received": 766,
-   "route": "direct",
-   "trial": 4
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 418,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 4
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 106,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 4
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 91,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "direct",
-   "trial": 5
+   "trial": 0
   },
   {
    "flow": "F1",
    "request": "eth_call",
    "ms": 89,
    "ok": true,
+   "sent": 203,
+   "received": 487,
+   "route": "direct",
+   "trial": 0
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 902,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 0
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 493,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 0
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 374,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 0
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1113,
+   "ok": true,
+   "sent": 1323,
+   "received": 766,
+   "route": "direct",
+   "trial": 0
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 524,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 0
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 197,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 0
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 102,
+   "ok": true,
+   "sent": 85,
+   "received": 2352,
+   "route": "direct",
+   "trial": 1
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 88,
+   "ok": true,
+   "sent": 203,
+   "received": 487,
+   "route": "direct",
+   "trial": 1
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 369,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 1
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 510,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 1
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 240,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 1
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 633,
+   "ok": true,
+   "sent": 1323,
+   "received": 766,
+   "route": "direct",
+   "trial": 1
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 409,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 1
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 130,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 1
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 596,
+   "ok": true,
+   "sent": 85,
+   "received": 2493,
+   "route": "nym",
+   "trial": 1
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 434,
+   "ok": true,
+   "sent": 203,
+   "received": 487,
+   "route": "nym",
+   "trial": 1
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 787,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 1
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 851,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 1
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 698,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 1
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1749,
+   "ok": true,
+   "sent": 1322,
+   "received": 766,
+   "route": "nym",
+   "trial": 1
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 1264,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 1
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 705,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 1
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 808,
+   "ok": true,
+   "sent": 85,
+   "received": 2352,
+   "route": "nym",
+   "trial": 2
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 577,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 2
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 666,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 2
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 1292,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 2
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 871,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 2
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1779,
+   "ok": true,
+   "sent": 1324,
+   "received": 766,
+   "route": "nym",
+   "trial": 2
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 853,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 2
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 642,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 2
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 87,
+   "ok": true,
+   "sent": 85,
+   "received": 2493,
+   "route": "direct",
+   "trial": 2
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 84,
+   "ok": true,
+   "sent": 203,
+   "received": 487,
+   "route": "direct",
+   "trial": 2
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 317,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 2
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 443,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 2
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 213,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 2
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 674,
+   "ok": true,
+   "sent": 1325,
+   "received": 766,
+   "route": "direct",
+   "trial": 2
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 366,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 2
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 108,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 2
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 98,
+   "ok": true,
+   "sent": 85,
+   "received": 2352,
+   "route": "direct",
+   "trial": 3
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 87,
+   "ok": true,
+   "sent": 203,
+   "received": 487,
+   "route": "direct",
+   "trial": 3
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 363,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 3
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 532,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 3
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 290,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 3
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 670,
+   "ok": true,
+   "sent": 1322,
+   "received": 766,
+   "route": "direct",
+   "trial": 3
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 405,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 3
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 111,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 3
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 517,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "nym",
+   "trial": 3
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 619,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 3
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 671,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 3
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 909,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 3
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 1065,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 3
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1573,
+   "ok": true,
+   "sent": 1321,
+   "received": 766,
+   "route": "nym",
+   "trial": 3
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 816,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 3
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 605,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 3
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 770,
+   "ok": true,
+   "sent": 86,
+   "received": 2494,
+   "route": "nym",
+   "trial": 4
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 684,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 4
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 764,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 4
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 1200,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 4
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 747,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 4
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1780,
+   "ok": true,
+   "sent": 1324,
+   "received": 766,
+   "route": "nym",
+   "trial": 4
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 814,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 4
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 618,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 4
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 82,
+   "ok": true,
+   "sent": 86,
+   "received": 2349,
+   "route": "direct",
+   "trial": 4
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 96,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 4
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 348,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 4
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 487,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 4
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 209,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 4
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 605,
+   "ok": true,
+   "sent": 1324,
+   "received": 766,
+   "route": "direct",
+   "trial": 4
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 419,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 4
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 110,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 4
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 82,
+   "ok": true,
+   "sent": 86,
+   "received": 2349,
+   "route": "direct",
+   "trial": 5
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 87,
+   "ok": true,
    "sent": 204,
    "received": 488,
    "route": "direct",
@@ -858,7 +858,7 @@
   {
    "flow": "F2",
    "request": "policy",
-   "ms": 346,
+   "ms": 327,
    "ok": true,
    "sent": 0,
    "received": 1200,
@@ -868,7 +868,7 @@
   {
    "flow": "F2",
    "request": "challenge",
-   "ms": 486,
+   "ms": 483,
    "ok": true,
    "sent": 137,
    "received": 252,
@@ -878,19 +878,19 @@
   {
    "flow": "F3",
    "request": "snapshot",
-   "ms": 241,
+   "ms": 209,
    "ok": true,
    "sent": 0,
-   "received": 1772,
+   "received": 1778,
    "route": "direct",
    "trial": 5
   },
   {
    "flow": "F4",
    "request": "verify",
-   "ms": 650,
+   "ms": 638,
    "ok": true,
-   "sent": 1323,
+   "sent": 1324,
    "received": 766,
    "route": "direct",
    "trial": 5
@@ -908,1012 +908,132 @@
   {
    "flow": "F6",
    "request": "status",
-   "ms": 100,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 5
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 776,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "nym",
-   "trial": 5
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 536,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 5
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 1060,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 5
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 1071,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 5
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 1193,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 5
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 1956,
-   "ok": true,
-   "sent": 1326,
-   "received": 766,
-   "route": "nym",
-   "trial": 5
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 970,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 5
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 660,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 5
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 843,
-   "ok": true,
-   "sent": 86,
-   "received": 2563,
-   "route": "nym",
-   "trial": 6
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 923,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 6
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 1047,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 6
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 1076,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 6
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 1234,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 6
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 1769,
-   "ok": true,
-   "sent": 1321,
-   "received": 766,
-   "route": "nym",
-   "trial": 6
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 859,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 6
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 1109,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 6
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 90,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "direct",
-   "trial": 6
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 97,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 6
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 335,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 6
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 477,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 6
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 299,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 6
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 669,
-   "ok": true,
-   "sent": 1323,
-   "received": 766,
-   "route": "direct",
-   "trial": 6
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 421,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 6
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 100,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 6
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 84,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "direct",
-   "trial": 7
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 86,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 7
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 331,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 7
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 455,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 7
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 244,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 7
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 618,
-   "ok": true,
-   "sent": 1326,
-   "received": 766,
-   "route": "direct",
-   "trial": 7
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 391,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 7
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 105,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 7
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 497,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "nym",
-   "trial": 7
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 643,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 7
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 945,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 7
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 885,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 7
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 1001,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 7
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 2191,
-   "ok": true,
-   "sent": 1320,
-   "received": 766,
-   "route": "nym",
-   "trial": 7
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 1282,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 7
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 668,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 7
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 874,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "nym",
-   "trial": 8
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 480,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 8
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 973,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 8
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 1048,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 8
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 855,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 8
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 2373,
-   "ok": true,
-   "sent": 1322,
-   "received": 766,
-   "route": "nym",
-   "trial": 8
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 1248,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 8
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 1062,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 8
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 87,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "direct",
-   "trial": 8
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 88,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 8
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 352,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 8
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 468,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 8
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 259,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 8
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 655,
-   "ok": true,
-   "sent": 1323,
-   "received": 766,
-   "route": "direct",
-   "trial": 8
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 426,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 8
-  },
-  {
-   "flow": "F6",
-   "request": "status",
    "ms": 101,
    "ok": true,
    "sent": 0,
    "received": 207,
    "route": "direct",
-   "trial": 8
+   "trial": 5
   },
   {
    "flow": "F1",
    "request": "eth_getBlockByNumber",
-   "ms": 86,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "direct",
-   "trial": 9
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 98,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 9
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 336,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 9
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 469,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 9
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 227,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 9
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 634,
-   "ok": true,
-   "sent": 1321,
-   "received": 766,
-   "route": "direct",
-   "trial": 9
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 374,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 9
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 102,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 9
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 863,
+   "ms": 733,
    "ok": true,
    "sent": 86,
    "received": 2353,
    "route": "nym",
-   "trial": 9
+   "trial": 5
   },
   {
    "flow": "F1",
    "request": "eth_call",
-   "ms": 852,
+   "ms": 560,
    "ok": true,
    "sent": 204,
    "received": 488,
    "route": "nym",
-   "trial": 9
+   "trial": 5
   },
   {
    "flow": "F2",
    "request": "policy",
-   "ms": 858,
+   "ms": 866,
    "ok": true,
    "sent": 0,
    "received": 1200,
    "route": "nym",
-   "trial": 9
+   "trial": 5
   },
   {
    "flow": "F2",
    "request": "challenge",
-   "ms": 1291,
+   "ms": 1096,
    "ok": true,
    "sent": 137,
    "received": 252,
    "route": "nym",
-   "trial": 9
+   "trial": 5
   },
   {
    "flow": "F3",
    "request": "snapshot",
-   "ms": 989,
+   "ms": 876,
    "ok": true,
    "sent": 0,
-   "received": 1772,
+   "received": 1778,
    "route": "nym",
-   "trial": 9
+   "trial": 5
   },
   {
    "flow": "F4",
    "request": "verify",
-   "ms": 2002,
-   "ok": true,
-   "sent": 1318,
-   "received": 766,
-   "route": "nym",
-   "trial": 9
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 932,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 9
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 658,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 9
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 865,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "nym",
-   "trial": 10
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 1117,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 10
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 551,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 10
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 939,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 10
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 846,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 10
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 1934,
-   "ok": true,
-   "sent": 1324,
-   "received": 766,
-   "route": "nym",
-   "trial": 10
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 862,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 10
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 885,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 10
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 83,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "direct",
-   "trial": 10
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 87,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 10
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 342,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 10
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 454,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 10
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 244,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 10
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 627,
-   "ok": true,
-   "sent": 1323,
-   "received": 766,
-   "route": "direct",
-   "trial": 10
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 420,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 10
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 145,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 10
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 84,
-   "ok": true,
-   "sent": 86,
-   "received": 2563,
-   "route": "direct",
-   "trial": 11
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 88,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 11
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 326,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 11
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 499,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 11
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 235,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 11
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 641,
+   "ms": 1960,
    "ok": true,
    "sent": 1322,
    "received": 766,
-   "route": "direct",
-   "trial": 11
+   "route": "nym",
+   "trial": 5
   },
   {
    "flow": "F5",
    "request": "resource",
-   "ms": 396,
+   "ms": 1050,
    "ok": true,
    "sent": 0,
    "received": 695,
-   "route": "direct",
-   "trial": 11
+   "route": "nym",
+   "trial": 5
   },
   {
    "flow": "F6",
    "request": "status",
-   "ms": 103,
+   "ms": 391,
    "ok": true,
    "sent": 0,
    "received": 207,
-   "route": "direct",
-   "trial": 11
+   "route": "nym",
+   "trial": 5
   },
   {
    "flow": "F1",
    "request": "eth_getBlockByNumber",
-   "ms": 780,
+   "ms": 589,
    "ok": true,
    "sent": 86,
-   "received": 2353,
+   "received": 2494,
    "route": "nym",
-   "trial": 11
+   "trial": 6
   },
   {
    "flow": "F1",
    "request": "eth_call",
-   "ms": 621,
+   "ms": 499,
    "ok": true,
    "sent": 204,
    "received": 488,
    "route": "nym",
-   "trial": 11
+   "trial": 6
   },
   {
    "flow": "F2",
    "request": "policy",
-   "ms": 834,
+   "ms": 1043,
    "ok": true,
    "sent": 0,
    "received": 1200,
    "route": "nym",
-   "trial": 11
+   "trial": 6
   },
   {
    "flow": "F2",
    "request": "challenge",
-   "ms": 890,
+   "ms": 1073,
    "ok": true,
    "sent": 137,
    "received": 252,
    "route": "nym",
-   "trial": 11
+   "trial": 6
   },
   {
    "flow": "F3",
@@ -1921,1169 +1041,129 @@
    "ms": 854,
    "ok": true,
    "sent": 0,
-   "received": 1772,
+   "received": 1778,
    "route": "nym",
-   "trial": 11
+   "trial": 6
   },
   {
    "flow": "F4",
    "request": "verify",
-   "ms": 3064,
+   "ms": 2306,
    "ok": true,
-   "sent": 1325,
+   "sent": 1321,
    "received": 766,
    "route": "nym",
-   "trial": 11
+   "trial": 6
   },
   {
    "flow": "F5",
    "request": "resource",
-   "ms": 1137,
+   "ms": 1007,
    "ok": true,
    "sent": 0,
    "received": 695,
    "route": "nym",
-   "trial": 11
+   "trial": 6
   },
   {
    "flow": "F6",
    "request": "status",
-   "ms": 912,
+   "ms": 744,
    "ok": true,
    "sent": 0,
    "received": 207,
    "route": "nym",
-   "trial": 11
+   "trial": 6
   },
   {
    "flow": "F1",
    "request": "eth_getBlockByNumber",
-   "ms": 1003,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "nym",
-   "trial": 12
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 469,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 12
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 929,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 12
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 1342,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 12
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 1048,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 12
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 2118,
-   "ok": true,
-   "sent": 1318,
-   "received": 766,
-   "route": "nym",
-   "trial": 12
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 1415,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 12
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 652,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 12
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 88,
+   "ms": 87,
    "ok": true,
    "sent": 86,
    "received": 2494,
    "route": "direct",
-   "trial": 12
+   "trial": 6
   },
   {
    "flow": "F1",
    "request": "eth_call",
-   "ms": 94,
+   "ms": 91,
    "ok": true,
    "sent": 204,
    "received": 488,
    "route": "direct",
-   "trial": 12
+   "trial": 6
   },
   {
    "flow": "F2",
    "request": "policy",
-   "ms": 340,
+   "ms": 386,
    "ok": true,
    "sent": 0,
    "received": 1200,
    "route": "direct",
-   "trial": 12
+   "trial": 6
   },
   {
    "flow": "F2",
    "request": "challenge",
-   "ms": 475,
+   "ms": 464,
    "ok": true,
    "sent": 137,
    "received": 252,
    "route": "direct",
-   "trial": 12
+   "trial": 6
   },
   {
    "flow": "F3",
    "request": "snapshot",
-   "ms": 239,
+   "ms": 207,
    "ok": true,
    "sent": 0,
-   "received": 1772,
+   "received": 1778,
    "route": "direct",
-   "trial": 12
+   "trial": 6
   },
   {
    "flow": "F4",
    "request": "verify",
-   "ms": 627,
-   "ok": true,
-   "sent": 1321,
-   "received": 766,
-   "route": "direct",
-   "trial": 12
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 380,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 12
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 94,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 12
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 84,
-   "ok": true,
-   "sent": 86,
-   "received": 2494,
-   "route": "direct",
-   "trial": 13
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 84,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 13
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 349,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 13
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 476,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 13
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 242,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 13
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 630,
-   "ok": true,
-   "sent": 1323,
-   "received": 766,
-   "route": "direct",
-   "trial": 13
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 388,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 13
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 101,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 13
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 868,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "nym",
-   "trial": 13
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 786,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 13
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 923,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 13
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 1719,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 13
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 826,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 13
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 2309,
-   "ok": true,
-   "sent": 1324,
-   "received": 766,
-   "route": "nym",
-   "trial": 13
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 881,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 13
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 665,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 13
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 707,
-   "ok": true,
-   "sent": 86,
-   "received": 2494,
-   "route": "nym",
-   "trial": 14
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 793,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 14
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 1057,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 14
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 1412,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 14
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 954,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 14
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 1832,
-   "ok": true,
-   "sent": 1325,
-   "received": 766,
-   "route": "nym",
-   "trial": 14
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 912,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 14
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 1108,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 14
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 88,
-   "ok": true,
-   "sent": 86,
-   "received": 2633,
-   "route": "direct",
-   "trial": 14
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 99,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 14
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 336,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 14
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 475,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 14
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 239,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 14
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 815,
-   "ok": true,
-   "sent": 1321,
-   "received": 766,
-   "route": "direct",
-   "trial": 14
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 395,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 14
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 97,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 14
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 88,
-   "ok": true,
-   "sent": 86,
-   "received": 2770,
-   "route": "direct",
-   "trial": 15
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 117,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 15
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 331,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 15
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 480,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 15
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 238,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 15
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 661,
-   "ok": true,
-   "sent": 1321,
-   "received": 766,
-   "route": "direct",
-   "trial": 15
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 394,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 15
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 112,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 15
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 1023,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "nym",
-   "trial": 15
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 776,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 15
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 1270,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 15
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 927,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 15
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 1103,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 15
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 2149,
-   "ok": true,
-   "sent": 1325,
-   "received": 766,
-   "route": "nym",
-   "trial": 15
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 1450,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 15
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 756,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 15
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 754,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "nym",
-   "trial": 16
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 638,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 16
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 934,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 16
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 1104,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 16
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 1005,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 16
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 1838,
+   "ms": 678,
    "ok": true,
    "sent": 1319,
    "received": 766,
-   "route": "nym",
-   "trial": 16
+   "route": "direct",
+   "trial": 6
   },
   {
    "flow": "F5",
    "request": "resource",
-   "ms": 1402,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 16
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 604,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 16
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 84,
-   "ok": true,
-   "sent": 86,
-   "received": 2494,
-   "route": "direct",
-   "trial": 16
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 89,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 16
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 341,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 16
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 476,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 16
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 254,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 16
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 643,
-   "ok": true,
-   "sent": 1323,
-   "received": 766,
-   "route": "direct",
-   "trial": 16
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 414,
+   "ms": 384,
    "ok": true,
    "sent": 0,
    "received": 695,
    "route": "direct",
-   "trial": 16
+   "trial": 6
   },
   {
    "flow": "F6",
    "request": "status",
-   "ms": 104,
+   "ms": 95,
    "ok": true,
    "sent": 0,
    "received": 207,
    "route": "direct",
-   "trial": 16
+   "trial": 6
   },
   {
    "flow": "F1",
    "request": "eth_getBlockByNumber",
-   "ms": 86,
+   "ms": 82,
    "ok": true,
    "sent": 86,
-   "received": 2353,
+   "received": 2701,
    "route": "direct",
-   "trial": 17
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 86,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 17
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 395,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 17
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 468,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 17
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 247,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 17
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 665,
-   "ok": true,
-   "sent": 1324,
-   "received": 766,
-   "route": "direct",
-   "trial": 17
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 422,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 17
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 105,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 17
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 804,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "nym",
-   "trial": 17
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 690,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 17
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 1243,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 17
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 1154,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 17
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 1160,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 17
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 1485,
-   "ok": true,
-   "sent": 1324,
-   "received": 766,
-   "route": "nym",
-   "trial": 17
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 1189,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 17
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 480,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 17
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 661,
-   "ok": true,
-   "sent": 86,
-   "received": 2494,
-   "route": "nym",
-   "trial": 18
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 553,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 18
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 685,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 18
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 1264,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 18
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 1251,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 18
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 1903,
-   "ok": true,
-   "sent": 1321,
-   "received": 766,
-   "route": "nym",
-   "trial": 18
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 1405,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 18
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 732,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 18
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 97,
-   "ok": true,
-   "sent": 86,
-   "received": 2563,
-   "route": "direct",
-   "trial": 18
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 85,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 18
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 338,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 18
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 533,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 18
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 289,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 18
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 656,
-   "ok": true,
-   "sent": 1323,
-   "received": 766,
-   "route": "direct",
-   "trial": 18
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 407,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 18
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 105,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 18
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 89,
-   "ok": true,
-   "sent": 86,
-   "received": 2494,
-   "route": "direct",
-   "trial": 19
+   "trial": 7
   },
   {
    "flow": "F1",
@@ -3093,17 +1173,17 @@
    "sent": 204,
    "received": 488,
    "route": "direct",
-   "trial": 19
+   "trial": 7
   },
   {
    "flow": "F2",
    "request": "policy",
-   "ms": 380,
+   "ms": 319,
    "ok": true,
    "sent": 0,
    "received": 1200,
    "route": "direct",
-   "trial": 19
+   "trial": 7
   },
   {
    "flow": "F2",
@@ -3113,27 +1193,27 @@
    "sent": 137,
    "received": 252,
    "route": "direct",
-   "trial": 19
+   "trial": 7
   },
   {
    "flow": "F3",
    "request": "snapshot",
-   "ms": 217,
+   "ms": 234,
    "ok": true,
    "sent": 0,
-   "received": 1772,
+   "received": 1778,
    "route": "direct",
-   "trial": 19
+   "trial": 7
   },
   {
    "flow": "F4",
    "request": "verify",
-   "ms": 646,
+   "ms": 633,
    "ok": true,
-   "sent": 1323,
+   "sent": 1325,
    "received": 766,
    "route": "direct",
-   "trial": 19
+   "trial": 7
   },
   {
    "flow": "F5",
@@ -3143,497 +1223,257 @@
    "sent": 0,
    "received": 695,
    "route": "direct",
-   "trial": 19
+   "trial": 7
   },
   {
    "flow": "F6",
    "request": "status",
-   "ms": 103,
+   "ms": 109,
    "ok": true,
    "sent": 0,
    "received": 207,
    "route": "direct",
-   "trial": 19
+   "trial": 7
   },
   {
    "flow": "F1",
    "request": "eth_getBlockByNumber",
-   "ms": 731,
-   "ok": true,
-   "sent": 86,
-   "received": 2563,
-   "route": "nym",
-   "trial": 19
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 826,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 19
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 921,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 19
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 1010,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 19
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 853,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 19
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 2371,
-   "ok": true,
-   "sent": 1323,
-   "received": 766,
-   "route": "nym",
-   "trial": 19
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 960,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 19
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 1249,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 19
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 667,
+   "ms": 740,
    "ok": true,
    "sent": 86,
    "received": 2353,
    "route": "nym",
-   "trial": 20
+   "trial": 7
   },
   {
    "flow": "F1",
    "request": "eth_call",
-   "ms": 536,
+   "ms": 648,
    "ok": true,
    "sent": 204,
    "received": 488,
    "route": "nym",
-   "trial": 20
+   "trial": 7
   },
   {
    "flow": "F2",
    "request": "policy",
-   "ms": 1051,
+   "ms": 860,
    "ok": true,
    "sent": 0,
    "received": 1200,
    "route": "nym",
-   "trial": 20
+   "trial": 7
   },
   {
    "flow": "F2",
    "request": "challenge",
-   "ms": 732,
+   "ms": 1031,
    "ok": true,
    "sent": 137,
    "received": 252,
    "route": "nym",
-   "trial": 20
+   "trial": 7
   },
   {
    "flow": "F3",
    "request": "snapshot",
-   "ms": 970,
+   "ms": 849,
    "ok": true,
    "sent": 0,
-   "received": 1772,
+   "received": 1778,
    "route": "nym",
-   "trial": 20
+   "trial": 7
   },
   {
    "flow": "F4",
    "request": "verify",
-   "ms": 2092,
+   "ms": 1533,
    "ok": true,
-   "sent": 1319,
+   "sent": 1323,
    "received": 766,
    "route": "nym",
-   "trial": 20
+   "trial": 7
   },
   {
    "flow": "F5",
    "request": "resource",
-   "ms": 1735,
+   "ms": 1210,
    "ok": true,
    "sent": 0,
    "received": 695,
    "route": "nym",
-   "trial": 20
+   "trial": 7
   },
   {
    "flow": "F6",
    "request": "status",
-   "ms": 764,
+   "ms": 726,
    "ok": true,
    "sent": 0,
    "received": 207,
    "route": "nym",
-   "trial": 20
+   "trial": 7
   },
   {
    "flow": "F1",
    "request": "eth_getBlockByNumber",
-   "ms": 89,
-   "ok": true,
-   "sent": 86,
-   "received": 2632,
-   "route": "direct",
-   "trial": 20
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 93,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 20
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 346,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 20
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 480,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 20
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 229,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 20
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 656,
-   "ok": true,
-   "sent": 1324,
-   "received": 766,
-   "route": "direct",
-   "trial": 20
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 364,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 20
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 97,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 20
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 87,
+   "ms": 807,
    "ok": true,
    "sent": 86,
    "received": 2494,
-   "route": "direct",
-   "trial": 21
+   "route": "nym",
+   "trial": 8
   },
   {
    "flow": "F1",
    "request": "eth_call",
-   "ms": 84,
+   "ms": 609,
    "ok": true,
    "sent": 204,
    "received": 488,
-   "route": "direct",
-   "trial": 21
+   "route": "nym",
+   "trial": 8
   },
   {
    "flow": "F2",
    "request": "policy",
-   "ms": 334,
+   "ms": 737,
    "ok": true,
    "sent": 0,
    "received": 1200,
-   "route": "direct",
-   "trial": 21
+   "route": "nym",
+   "trial": 8
   },
   {
    "flow": "F2",
    "request": "challenge",
-   "ms": 478,
+   "ms": 1023,
    "ok": true,
    "sent": 137,
    "received": 252,
-   "route": "direct",
-   "trial": 21
+   "route": "nym",
+   "trial": 8
   },
   {
    "flow": "F3",
    "request": "snapshot",
-   "ms": 253,
+   "ms": 1010,
    "ok": true,
    "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 21
+   "received": 1778,
+   "route": "nym",
+   "trial": 8
   },
   {
    "flow": "F4",
    "request": "verify",
-   "ms": 656,
+   "ms": 1666,
    "ok": true,
-   "sent": 1323,
+   "sent": 1324,
    "received": 766,
-   "route": "direct",
-   "trial": 21
+   "route": "nym",
+   "trial": 8
   },
   {
    "flow": "F5",
    "request": "resource",
-   "ms": 371,
+   "ms": 1205,
    "ok": true,
    "sent": 0,
    "received": 695,
-   "route": "direct",
-   "trial": 21
+   "route": "nym",
+   "trial": 8
   },
   {
    "flow": "F6",
    "request": "status",
-   "ms": 111,
+   "ms": 540,
    "ok": true,
    "sent": 0,
    "received": 207,
-   "route": "direct",
-   "trial": 21
+   "route": "nym",
+   "trial": 8
   },
   {
    "flow": "F1",
    "request": "eth_getBlockByNumber",
-   "ms": 524,
+   "ms": 88,
    "ok": true,
    "sent": 86,
    "received": 2353,
-   "route": "nym",
-   "trial": 21
+   "route": "direct",
+   "trial": 8
   },
   {
    "flow": "F1",
    "request": "eth_call",
-   "ms": 754,
+   "ms": 87,
    "ok": true,
    "sent": 204,
    "received": 488,
-   "route": "nym",
-   "trial": 21
+   "route": "direct",
+   "trial": 8
   },
   {
    "flow": "F2",
    "request": "policy",
-   "ms": 945,
+   "ms": 355,
    "ok": true,
    "sent": 0,
    "received": 1200,
-   "route": "nym",
-   "trial": 21
+   "route": "direct",
+   "trial": 8
   },
   {
    "flow": "F2",
    "request": "challenge",
-   "ms": 1228,
+   "ms": 486,
    "ok": true,
    "sent": 137,
    "received": 252,
-   "route": "nym",
-   "trial": 21
+   "route": "direct",
+   "trial": 8
   },
   {
    "flow": "F3",
    "request": "snapshot",
-   "ms": 992,
+   "ms": 219,
    "ok": true,
    "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 21
+   "received": 1778,
+   "route": "direct",
+   "trial": 8
   },
   {
    "flow": "F4",
    "request": "verify",
-   "ms": 2218,
+   "ms": 624,
    "ok": true,
-   "sent": 1320,
+   "sent": 1322,
    "received": 766,
-   "route": "nym",
-   "trial": 21
+   "route": "direct",
+   "trial": 8
   },
   {
    "flow": "F5",
    "request": "resource",
-   "ms": 1273,
+   "ms": 422,
    "ok": true,
    "sent": 0,
    "received": 695,
-   "route": "nym",
-   "trial": 21
+   "route": "direct",
+   "trial": 8
   },
   {
    "flow": "F6",
    "request": "status",
-   "ms": 741,
+   "ms": 108,
    "ok": true,
    "sent": 0,
    "received": 207,
-   "route": "nym",
-   "trial": 21
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 864,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "nym",
-   "trial": 22
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 523,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 22
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 886,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 22
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 997,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 22
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 1173,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 22
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 1988,
-   "ok": true,
-   "sent": 1320,
-   "received": 766,
-   "route": "nym",
-   "trial": 22
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 1050,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 22
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 923,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 22
+   "route": "direct",
+   "trial": 8
   },
   {
    "flow": "F1",
@@ -3641,649 +1481,9 @@
    "ms": 91,
    "ok": true,
    "sent": 86,
-   "received": 2494,
-   "route": "direct",
-   "trial": 22
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 93,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 22
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 340,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 22
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 461,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 22
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 242,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 22
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 633,
-   "ok": true,
-   "sent": 1326,
-   "received": 766,
-   "route": "direct",
-   "trial": 22
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 371,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 22
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 98,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 22
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 85,
-   "ok": true,
-   "sent": 86,
-   "received": 2494,
-   "route": "direct",
-   "trial": 23
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 88,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 23
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 342,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 23
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 485,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 23
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 244,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 23
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 644,
-   "ok": true,
-   "sent": 1321,
-   "received": 766,
-   "route": "direct",
-   "trial": 23
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 387,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 23
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 101,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 23
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 798,
-   "ok": true,
-   "sent": 86,
    "received": 2353,
-   "route": "nym",
-   "trial": 23
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 1084,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 23
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 1110,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 23
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 1078,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 23
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 847,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 23
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 1834,
-   "ok": true,
-   "sent": 1324,
-   "received": 766,
-   "route": "nym",
-   "trial": 23
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 1672,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 23
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 778,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 23
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 941,
-   "ok": true,
-   "sent": 86,
-   "received": 2632,
-   "route": "nym",
-   "trial": 24
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 901,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 24
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 1048,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 24
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 708,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 24
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 1065,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 24
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 2646,
-   "ok": true,
-   "sent": 1324,
-   "received": 766,
-   "route": "nym",
-   "trial": 24
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 1050,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 24
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 521,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 24
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 98,
-   "ok": true,
-   "sent": 86,
-   "received": 2563,
    "route": "direct",
-   "trial": 24
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 96,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 24
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 347,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 24
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 498,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 24
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 245,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 24
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 644,
-   "ok": true,
-   "sent": 1324,
-   "received": 766,
-   "route": "direct",
-   "trial": 24
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 402,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 24
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 97,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 24
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 92,
-   "ok": true,
-   "sent": 86,
-   "received": 2563,
-   "route": "direct",
-   "trial": 25
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 85,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 25
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 348,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 25
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 476,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 25
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 222,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 25
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 622,
-   "ok": true,
-   "sent": 1322,
-   "received": 766,
-   "route": "direct",
-   "trial": 25
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 379,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 25
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 104,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 25
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 697,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "nym",
-   "trial": 25
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 427,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 25
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 660,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 25
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 1364,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 25
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 882,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 25
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 1856,
-   "ok": true,
-   "sent": 1322,
-   "received": 766,
-   "route": "nym",
-   "trial": 25
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 1281,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 25
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 819,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 25
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 1128,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
-   "route": "nym",
-   "trial": 26
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 767,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "nym",
-   "trial": 26
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 1045,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "nym",
-   "trial": 26
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 1130,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "nym",
-   "trial": 26
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 945,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "nym",
-   "trial": 26
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 2333,
-   "ok": true,
-   "sent": 1325,
-   "received": 766,
-   "route": "nym",
-   "trial": 26
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 911,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "nym",
-   "trial": 26
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 575,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "nym",
-   "trial": 26
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 92,
-   "ok": true,
-   "sent": 86,
-   "received": 2494,
-   "route": "direct",
-   "trial": 26
+   "trial": 9
   },
   {
    "flow": "F1",
@@ -4293,7 +1493,567 @@
    "sent": 204,
    "received": 488,
    "route": "direct",
-   "trial": 26
+   "trial": 9
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 326,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 9
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 534,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 9
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 213,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 9
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 649,
+   "ok": true,
+   "sent": 1326,
+   "received": 766,
+   "route": "direct",
+   "trial": 9
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 403,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 9
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 112,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 9
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 594,
+   "ok": true,
+   "sent": 86,
+   "received": 2349,
+   "route": "nym",
+   "trial": 9
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 606,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 9
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 1006,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 9
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 860,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 9
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 739,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 9
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1949,
+   "ok": true,
+   "sent": 1316,
+   "received": 766,
+   "route": "nym",
+   "trial": 9
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 930,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 9
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 795,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 9
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 757,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "nym",
+   "trial": 10
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 321,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 10
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 982,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 10
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 803,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 10
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 1012,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 10
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1879,
+   "ok": true,
+   "sent": 1322,
+   "received": 766,
+   "route": "nym",
+   "trial": 10
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 1155,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 10
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 654,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 10
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 88,
+   "ok": true,
+   "sent": 86,
+   "received": 2349,
+   "route": "direct",
+   "trial": 10
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 94,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 10
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 342,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 10
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 524,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 10
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 239,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 10
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 684,
+   "ok": true,
+   "sent": 1321,
+   "received": 766,
+   "route": "direct",
+   "trial": 10
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 367,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 10
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 123,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 10
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 82,
+   "ok": true,
+   "sent": 86,
+   "received": 2494,
+   "route": "direct",
+   "trial": 11
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 100,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 11
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 365,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 11
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 458,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 11
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 258,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 11
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 633,
+   "ok": true,
+   "sent": 1324,
+   "received": 766,
+   "route": "direct",
+   "trial": 11
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 380,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 11
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 89,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 11
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 697,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "nym",
+   "trial": 11
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 1060,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 11
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 689,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 11
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 1037,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 11
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 976,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 11
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1899,
+   "ok": true,
+   "sent": 1319,
+   "received": 766,
+   "route": "nym",
+   "trial": 11
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 1053,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 11
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 1077,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 11
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 868,
+   "ok": true,
+   "sent": 86,
+   "received": 2494,
+   "route": "nym",
+   "trial": 12
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 1992,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 12
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 936,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 12
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 877,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 12
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 1327,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 12
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1798,
+   "ok": true,
+   "sent": 1322,
+   "received": 766,
+   "route": "nym",
+   "trial": 12
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 863,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 12
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 695,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 12
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 91,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "direct",
+   "trial": 12
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 82,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 12
   },
   {
    "flow": "F2",
@@ -4303,17 +2063,417 @@
    "sent": 0,
    "received": 1200,
    "route": "direct",
-   "trial": 26
+   "trial": 12
   },
   {
    "flow": "F2",
    "request": "challenge",
-   "ms": 477,
+   "ms": 515,
    "ok": true,
    "sent": 137,
    "received": 252,
    "route": "direct",
-   "trial": 26
+   "trial": 12
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 251,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 12
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 683,
+   "ok": true,
+   "sent": 1322,
+   "received": 766,
+   "route": "direct",
+   "trial": 12
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 365,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 12
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 125,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 12
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 82,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "direct",
+   "trial": 13
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 87,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 13
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 344,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 13
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 438,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 13
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 235,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 13
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 682,
+   "ok": true,
+   "sent": 1321,
+   "received": 766,
+   "route": "direct",
+   "trial": 13
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 392,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 13
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 113,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 13
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 699,
+   "ok": true,
+   "sent": 86,
+   "received": 2494,
+   "route": "nym",
+   "trial": 13
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 515,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 13
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 1099,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 13
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 762,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 13
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 954,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 13
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1596,
+   "ok": true,
+   "sent": 1324,
+   "received": 766,
+   "route": "nym",
+   "trial": 13
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 1434,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 13
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 626,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 13
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 1034,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "nym",
+   "trial": 14
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 488,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 14
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 983,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 14
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 1017,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 14
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 756,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 14
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1512,
+   "ok": true,
+   "sent": 1323,
+   "received": 766,
+   "route": "nym",
+   "trial": 14
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 1083,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 14
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 672,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 14
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 84,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "direct",
+   "trial": 14
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 85,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 14
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 323,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 14
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 474,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 14
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 221,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 14
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 671,
+   "ok": true,
+   "sent": 1322,
+   "received": 766,
+   "route": "direct",
+   "trial": 14
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 414,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 14
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 107,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 14
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 84,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "direct",
+   "trial": 15
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 90,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 15
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 352,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 15
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 484,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 15
   },
   {
    "flow": "F3",
@@ -4321,19 +2481,1299 @@
    "ms": 257,
    "ok": true,
    "sent": 0,
-   "received": 1772,
+   "received": 1778,
    "route": "direct",
-   "trial": 26
+   "trial": 15
   },
   {
    "flow": "F4",
    "request": "verify",
-   "ms": 629,
+   "ms": 672,
+   "ok": true,
+   "sent": 1320,
+   "received": 766,
+   "route": "direct",
+   "trial": 15
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 415,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 15
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 91,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 15
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 992,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "nym",
+   "trial": 15
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 721,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 15
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 867,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 15
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 735,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 15
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 988,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 15
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1749,
+   "ok": true,
+   "sent": 1320,
+   "received": 766,
+   "route": "nym",
+   "trial": 15
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 1102,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 15
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 656,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 15
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 1781,
+   "ok": true,
+   "sent": 86,
+   "received": 2563,
+   "route": "nym",
+   "trial": 16
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 639,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 16
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 827,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 16
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 965,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 16
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 922,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 16
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1545,
+   "ok": true,
+   "sent": 1323,
+   "received": 766,
+   "route": "nym",
+   "trial": 16
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 948,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 16
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 782,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 16
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 85,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "direct",
+   "trial": 16
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 91,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 16
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 324,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 16
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 483,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 16
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 213,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 16
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 643,
+   "ok": true,
+   "sent": 1324,
+   "received": 766,
+   "route": "direct",
+   "trial": 16
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 406,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 16
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 92,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 16
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 85,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "direct",
+   "trial": 17
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 88,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 17
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 360,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 17
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 499,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 17
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 217,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 17
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 626,
+   "ok": true,
+   "sent": 1323,
+   "received": 766,
+   "route": "direct",
+   "trial": 17
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 377,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 17
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 101,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 17
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 1234,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "nym",
+   "trial": 17
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 782,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 17
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 992,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 17
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 1241,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 17
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 1639,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 17
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1725,
+   "ok": true,
+   "sent": 1325,
+   "received": 766,
+   "route": "nym",
+   "trial": 17
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 1100,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 17
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 723,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 17
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 1051,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "nym",
+   "trial": 18
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 550,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 18
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 997,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 18
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 1596,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 18
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 762,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 18
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1441,
    "ok": true,
    "sent": 1321,
    "received": 766,
+   "route": "nym",
+   "trial": 18
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 827,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 18
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 490,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 18
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 88,
+   "ok": true,
+   "sent": 86,
+   "received": 2494,
    "route": "direct",
-   "trial": 26
+   "trial": 18
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 90,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 18
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 332,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 18
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 497,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 18
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 221,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 18
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 692,
+   "ok": true,
+   "sent": 1323,
+   "received": 766,
+   "route": "direct",
+   "trial": 18
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 353,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 18
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 100,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 18
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 83,
+   "ok": true,
+   "sent": 86,
+   "received": 2569,
+   "route": "direct",
+   "trial": 19
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 90,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 19
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 384,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 19
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 460,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 19
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 209,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 19
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 627,
+   "ok": true,
+   "sent": 1324,
+   "received": 766,
+   "route": "direct",
+   "trial": 19
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 3610,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 19
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 95,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 19
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 1455,
+   "ok": true,
+   "sent": 86,
+   "received": 2494,
+   "route": "nym",
+   "trial": 19
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 650,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 19
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 658,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 19
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 748,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 19
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 839,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 19
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 2166,
+   "ok": true,
+   "sent": 1324,
+   "received": 766,
+   "route": "nym",
+   "trial": 19
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 948,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 19
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 566,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 19
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 1216,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "nym",
+   "trial": 20
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 398,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 20
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 808,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 20
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 830,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 20
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 887,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 20
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1708,
+   "ok": true,
+   "sent": 1322,
+   "received": 766,
+   "route": "nym",
+   "trial": 20
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 990,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 20
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 599,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 20
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 87,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "direct",
+   "trial": 20
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 82,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 20
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 347,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 20
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 464,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 20
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 238,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 20
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 649,
+   "ok": true,
+   "sent": 1320,
+   "received": 766,
+   "route": "direct",
+   "trial": 20
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 420,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 20
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 101,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 20
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 89,
+   "ok": true,
+   "sent": 86,
+   "received": 2701,
+   "route": "direct",
+   "trial": 21
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 87,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 21
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 342,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 21
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 496,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 21
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 225,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 21
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 638,
+   "ok": true,
+   "sent": 1323,
+   "received": 766,
+   "route": "direct",
+   "trial": 21
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 365,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 21
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 117,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 21
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 1620,
+   "ok": true,
+   "sent": 86,
+   "received": 2494,
+   "route": "nym",
+   "trial": 21
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 577,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 21
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 852,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 21
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 1097,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 21
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 831,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 21
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1884,
+   "ok": true,
+   "sent": 1324,
+   "received": 766,
+   "route": "nym",
+   "trial": 21
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 1072,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 21
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 689,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 21
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 860,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "nym",
+   "trial": 22
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 625,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 22
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 769,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 22
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 885,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 22
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 807,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 22
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1648,
+   "ok": true,
+   "sent": 1320,
+   "received": 766,
+   "route": "nym",
+   "trial": 22
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 752,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 22
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 802,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 22
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 86,
+   "ok": true,
+   "sent": 86,
+   "received": 2701,
+   "route": "direct",
+   "trial": 22
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 89,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 22
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 351,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 22
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 509,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 22
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 231,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 22
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 675,
+   "ok": true,
+   "sent": 1323,
+   "received": 766,
+   "route": "direct",
+   "trial": 22
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 407,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 22
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 94,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 22
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 89,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "direct",
+   "trial": 23
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 85,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 23
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 344,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 23
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 494,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 23
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 304,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 23
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 651,
+   "ok": true,
+   "sent": 1319,
+   "received": 766,
+   "route": "direct",
+   "trial": 23
   },
   {
    "flow": "F5",
@@ -4343,16 +3783,496 @@
    "sent": 0,
    "received": 695,
    "route": "direct",
+   "trial": 23
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 99,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 23
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 946,
+   "ok": true,
+   "sent": 86,
+   "received": 2349,
+   "route": "nym",
+   "trial": 23
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 548,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 23
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 951,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 23
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 786,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 23
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 833,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 23
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1941,
+   "ok": true,
+   "sent": 1323,
+   "received": 766,
+   "route": "nym",
+   "trial": 23
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 706,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 23
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 735,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 23
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 1053,
+   "ok": true,
+   "sent": 86,
+   "received": 2494,
+   "route": "nym",
+   "trial": 24
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 583,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 24
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 1106,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 24
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 988,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 24
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 1056,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 24
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1644,
+   "ok": true,
+   "sent": 1324,
+   "received": 766,
+   "route": "nym",
+   "trial": 24
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 874,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 24
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 739,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 24
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 83,
+   "ok": true,
+   "sent": 86,
+   "received": 2349,
+   "route": "direct",
+   "trial": 24
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 97,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 24
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 331,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 24
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 515,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 24
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 234,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 24
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 654,
+   "ok": true,
+   "sent": 1323,
+   "received": 766,
+   "route": "direct",
+   "trial": 24
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 382,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 24
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 99,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 24
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 85,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "direct",
+   "trial": 25
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 93,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 25
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 349,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 25
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 484,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 25
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 203,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 25
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 649,
+   "ok": true,
+   "sent": 1326,
+   "received": 766,
+   "route": "direct",
+   "trial": 25
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 392,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 25
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 91,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 25
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 1203,
+   "ok": true,
+   "sent": 86,
+   "received": 2353,
+   "route": "nym",
+   "trial": 25
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 839,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 25
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 742,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 25
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 776,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 25
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 1152,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 25
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1649,
+   "ok": true,
+   "sent": 1321,
+   "received": 766,
+   "route": "nym",
+   "trial": 25
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 1536,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
+   "trial": 25
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 769,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "nym",
+   "trial": 25
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 1046,
+   "ok": true,
+   "sent": 86,
+   "received": 2495,
+   "route": "nym",
+   "trial": 26
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 578,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "nym",
+   "trial": 26
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 1120,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "nym",
+   "trial": 26
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 930,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "nym",
+   "trial": 26
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 1167,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "nym",
+   "trial": 26
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 1824,
+   "ok": true,
+   "sent": 1323,
+   "received": 766,
+   "route": "nym",
+   "trial": 26
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 1644,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "nym",
    "trial": 26
   },
   {
    "flow": "F6",
    "request": "status",
-   "ms": 97,
+   "ms": 706,
    "ok": true,
    "sent": 0,
    "received": 207,
-   "route": "direct",
+   "route": "nym",
    "trial": 26
   },
   {
@@ -4363,12 +4283,92 @@
    "sent": 86,
    "received": 2494,
    "route": "direct",
+   "trial": 26
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 87,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 26
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 340,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 26
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 449,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 26
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 249,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 26
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 686,
+   "ok": true,
+   "sent": 1319,
+   "received": 766,
+   "route": "direct",
+   "trial": 26
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 415,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 26
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 118,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 26
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 130,
+   "ok": true,
+   "sent": 86,
+   "received": 2494,
+   "route": "direct",
    "trial": 27
   },
   {
    "flow": "F1",
    "request": "eth_call",
-   "ms": 97,
+   "ms": 85,
    "ok": true,
    "sent": 204,
    "received": 488,
@@ -4378,7 +4378,7 @@
   {
    "flow": "F2",
    "request": "policy",
-   "ms": 344,
+   "ms": 348,
    "ok": true,
    "sent": 0,
    "received": 1200,
@@ -4388,7 +4388,7 @@
   {
    "flow": "F2",
    "request": "challenge",
-   "ms": 488,
+   "ms": 511,
    "ok": true,
    "sent": 137,
    "received": 252,
@@ -4398,19 +4398,19 @@
   {
    "flow": "F3",
    "request": "snapshot",
-   "ms": 251,
+   "ms": 215,
    "ok": true,
    "sent": 0,
-   "received": 1772,
+   "received": 1778,
    "route": "direct",
    "trial": 27
   },
   {
    "flow": "F4",
    "request": "verify",
-   "ms": 631,
+   "ms": 687,
    "ok": true,
-   "sent": 1321,
+   "sent": 1324,
    "received": 766,
    "route": "direct",
    "trial": 27
@@ -4418,7 +4418,7 @@
   {
    "flow": "F5",
    "request": "resource",
-   "ms": 383,
+   "ms": 404,
    "ok": true,
    "sent": 0,
    "received": 695,
@@ -4428,7 +4428,7 @@
   {
    "flow": "F6",
    "request": "status",
-   "ms": 101,
+   "ms": 91,
    "ok": true,
    "sent": 0,
    "received": 207,
@@ -4438,7 +4438,7 @@
   {
    "flow": "F1",
    "request": "eth_getBlockByNumber",
-   "ms": 828,
+   "ms": 1117,
    "ok": true,
    "sent": 86,
    "received": 2563,
@@ -4448,7 +4448,7 @@
   {
    "flow": "F1",
    "request": "eth_call",
-   "ms": 482,
+   "ms": 544,
    "ok": true,
    "sent": 204,
    "received": 488,
@@ -4458,7 +4458,7 @@
   {
    "flow": "F2",
    "request": "policy",
-   "ms": 697,
+   "ms": 808,
    "ok": true,
    "sent": 0,
    "received": 1200,
@@ -4468,7 +4468,7 @@
   {
    "flow": "F2",
    "request": "challenge",
-   "ms": 1164,
+   "ms": 1182,
    "ok": true,
    "sent": 137,
    "received": 252,
@@ -4478,19 +4478,19 @@
   {
    "flow": "F3",
    "request": "snapshot",
-   "ms": 961,
+   "ms": 1080,
    "ok": true,
    "sent": 0,
-   "received": 1772,
+   "received": 1778,
    "route": "nym",
    "trial": 27
   },
   {
    "flow": "F4",
    "request": "verify",
-   "ms": 1749,
+   "ms": 2111,
    "ok": true,
-   "sent": 1322,
+   "sent": 1319,
    "received": 766,
    "route": "nym",
    "trial": 27
@@ -4498,7 +4498,7 @@
   {
    "flow": "F5",
    "request": "resource",
-   "ms": 1142,
+   "ms": 897,
    "ok": true,
    "sent": 0,
    "received": 695,
@@ -4508,7 +4508,7 @@
   {
    "flow": "F6",
    "request": "status",
-   "ms": 1024,
+   "ms": 515,
    "ok": true,
    "sent": 0,
    "received": 207,
@@ -4518,7 +4518,7 @@
   {
    "flow": "F1",
    "request": "eth_getBlockByNumber",
-   "ms": 665,
+   "ms": 1274,
    "ok": true,
    "sent": 86,
    "received": 2353,
@@ -4528,7 +4528,7 @@
   {
    "flow": "F1",
    "request": "eth_call",
-   "ms": 791,
+   "ms": 686,
    "ok": true,
    "sent": 204,
    "received": 488,
@@ -4538,7 +4538,7 @@
   {
    "flow": "F2",
    "request": "policy",
-   "ms": 1028,
+   "ms": 1002,
    "ok": true,
    "sent": 0,
    "received": 1200,
@@ -4548,7 +4548,7 @@
   {
    "flow": "F2",
    "request": "challenge",
-   "ms": 1276,
+   "ms": 1120,
    "ok": true,
    "sent": 137,
    "received": 252,
@@ -4558,19 +4558,19 @@
   {
    "flow": "F3",
    "request": "snapshot",
-   "ms": 980,
+   "ms": 1378,
    "ok": true,
    "sent": 0,
-   "received": 1772,
+   "received": 1778,
    "route": "nym",
    "trial": 28
   },
   {
    "flow": "F4",
    "request": "verify",
-   "ms": 1771,
+   "ms": 1808,
    "ok": true,
-   "sent": 1326,
+   "sent": 1324,
    "received": 766,
    "route": "nym",
    "trial": 28
@@ -4578,7 +4578,7 @@
   {
    "flow": "F5",
    "request": "resource",
-   "ms": 1198,
+   "ms": 1055,
    "ok": true,
    "sent": 0,
    "received": 695,
@@ -4588,7 +4588,7 @@
   {
    "flow": "F6",
    "request": "status",
-   "ms": 870,
+   "ms": 624,
    "ok": true,
    "sent": 0,
    "received": 207,
@@ -4608,7 +4608,7 @@
   {
    "flow": "F1",
    "request": "eth_call",
-   "ms": 85,
+   "ms": 84,
    "ok": true,
    "sent": 204,
    "received": 488,
@@ -4618,7 +4618,7 @@
   {
    "flow": "F2",
    "request": "policy",
-   "ms": 354,
+   "ms": 708,
    "ok": true,
    "sent": 0,
    "received": 1200,
@@ -4628,7 +4628,7 @@
   {
    "flow": "F2",
    "request": "challenge",
-   "ms": 458,
+   "ms": 527,
    "ok": true,
    "sent": 137,
    "received": 252,
@@ -4638,17 +4638,17 @@
   {
    "flow": "F3",
    "request": "snapshot",
-   "ms": 237,
+   "ms": 259,
    "ok": true,
    "sent": 0,
-   "received": 1772,
+   "received": 1778,
    "route": "direct",
    "trial": 28
   },
   {
    "flow": "F4",
    "request": "verify",
-   "ms": 633,
+   "ms": 662,
    "ok": true,
    "sent": 1323,
    "received": 766,
@@ -4658,7 +4658,7 @@
   {
    "flow": "F5",
    "request": "resource",
-   "ms": 421,
+   "ms": 380,
    "ok": true,
    "sent": 0,
    "received": 695,
@@ -4668,7 +4668,7 @@
   {
    "flow": "F6",
    "request": "status",
-   "ms": 100,
+   "ms": 115,
    "ok": true,
    "sent": 0,
    "received": 207,
@@ -4678,97 +4678,97 @@
   {
    "flow": "F1",
    "request": "eth_getBlockByNumber",
-   "ms": 88,
+   "ms": 84,
+   "ok": true,
+   "sent": 86,
+   "received": 2349,
+   "route": "direct",
+   "trial": 29
+  },
+  {
+   "flow": "F1",
+   "request": "eth_call",
+   "ms": 87,
+   "ok": true,
+   "sent": 204,
+   "received": 488,
+   "route": "direct",
+   "trial": 29
+  },
+  {
+   "flow": "F2",
+   "request": "policy",
+   "ms": 339,
+   "ok": true,
+   "sent": 0,
+   "received": 1200,
+   "route": "direct",
+   "trial": 29
+  },
+  {
+   "flow": "F2",
+   "request": "challenge",
+   "ms": 434,
+   "ok": true,
+   "sent": 137,
+   "received": 252,
+   "route": "direct",
+   "trial": 29
+  },
+  {
+   "flow": "F3",
+   "request": "snapshot",
+   "ms": 248,
+   "ok": true,
+   "sent": 0,
+   "received": 1778,
+   "route": "direct",
+   "trial": 29
+  },
+  {
+   "flow": "F4",
+   "request": "verify",
+   "ms": 657,
+   "ok": true,
+   "sent": 1323,
+   "received": 766,
+   "route": "direct",
+   "trial": 29
+  },
+  {
+   "flow": "F5",
+   "request": "resource",
+   "ms": 387,
+   "ok": true,
+   "sent": 0,
+   "received": 695,
+   "route": "direct",
+   "trial": 29
+  },
+  {
+   "flow": "F6",
+   "request": "status",
+   "ms": 110,
+   "ok": true,
+   "sent": 0,
+   "received": 207,
+   "route": "direct",
+   "trial": 29
+  },
+  {
+   "flow": "F1",
+   "request": "eth_getBlockByNumber",
+   "ms": 1023,
    "ok": true,
    "sent": 86,
    "received": 2563,
-   "route": "direct",
-   "trial": 29
-  },
-  {
-   "flow": "F1",
-   "request": "eth_call",
-   "ms": 88,
-   "ok": true,
-   "sent": 204,
-   "received": 488,
-   "route": "direct",
-   "trial": 29
-  },
-  {
-   "flow": "F2",
-   "request": "policy",
-   "ms": 342,
-   "ok": true,
-   "sent": 0,
-   "received": 1200,
-   "route": "direct",
-   "trial": 29
-  },
-  {
-   "flow": "F2",
-   "request": "challenge",
-   "ms": 474,
-   "ok": true,
-   "sent": 137,
-   "received": 252,
-   "route": "direct",
-   "trial": 29
-  },
-  {
-   "flow": "F3",
-   "request": "snapshot",
-   "ms": 224,
-   "ok": true,
-   "sent": 0,
-   "received": 1772,
-   "route": "direct",
-   "trial": 29
-  },
-  {
-   "flow": "F4",
-   "request": "verify",
-   "ms": 648,
-   "ok": true,
-   "sent": 1325,
-   "received": 766,
-   "route": "direct",
-   "trial": 29
-  },
-  {
-   "flow": "F5",
-   "request": "resource",
-   "ms": 392,
-   "ok": true,
-   "sent": 0,
-   "received": 695,
-   "route": "direct",
-   "trial": 29
-  },
-  {
-   "flow": "F6",
-   "request": "status",
-   "ms": 102,
-   "ok": true,
-   "sent": 0,
-   "received": 207,
-   "route": "direct",
-   "trial": 29
-  },
-  {
-   "flow": "F1",
-   "request": "eth_getBlockByNumber",
-   "ms": 559,
-   "ok": true,
-   "sent": 86,
-   "received": 2353,
    "route": "nym",
    "trial": 29
   },
   {
    "flow": "F1",
    "request": "eth_call",
-   "ms": 618,
+   "ms": 477,
    "ok": true,
    "sent": 204,
    "received": 488,
@@ -4778,7 +4778,7 @@
   {
    "flow": "F2",
    "request": "policy",
-   "ms": 1547,
+   "ms": 842,
    "ok": true,
    "sent": 0,
    "received": 1200,
@@ -4788,7 +4788,7 @@
   {
    "flow": "F2",
    "request": "challenge",
-   "ms": 1069,
+   "ms": 1276,
    "ok": true,
    "sent": 137,
    "received": 252,
@@ -4798,19 +4798,19 @@
   {
    "flow": "F3",
    "request": "snapshot",
-   "ms": 1641,
+   "ms": 1095,
    "ok": true,
    "sent": 0,
-   "received": 1772,
+   "received": 1778,
    "route": "nym",
    "trial": 29
   },
   {
    "flow": "F4",
    "request": "verify",
-   "ms": 2691,
+   "ms": 1776,
    "ok": true,
-   "sent": 1321,
+   "sent": 1324,
    "received": 766,
    "route": "nym",
    "trial": 29
@@ -4818,7 +4818,7 @@
   {
    "flow": "F5",
    "request": "resource",
-   "ms": 860,
+   "ms": 1254,
    "ok": true,
    "sent": 0,
    "received": 695,
@@ -4828,7 +4828,7 @@
   {
    "flow": "F6",
    "request": "status",
-   "ms": 670,
+   "ms": 573,
    "ok": true,
    "sent": 0,
    "received": 207,
@@ -4843,8 +4843,8 @@
    "route": "direct",
    "ok": 30,
    "failed": 0,
-   "medianMs": 88,
-   "p95Ms": 102,
+   "medianMs": 87,
+   "p95Ms": 97,
    "sentBytes": 204,
    "receivedBytes": 488
   },
@@ -4854,8 +4854,8 @@
    "route": "nym",
    "ok": 30,
    "failed": 0,
-   "medianMs": 643,
-   "p95Ms": 1084,
+   "medianMs": 583,
+   "p95Ms": 1060,
    "sentBytes": 204,
    "receivedBytes": 488
   },
@@ -4865,8 +4865,8 @@
    "route": "direct",
    "ok": 1,
    "failed": 0,
-   "medianMs": 102,
-   "p95Ms": 102,
+   "medianMs": 101,
+   "p95Ms": 101,
    "sentBytes": 59,
    "receivedBytes": 41
   },
@@ -4876,10 +4876,10 @@
    "route": "direct",
    "ok": 30,
    "failed": 0,
-   "medianMs": 87,
-   "p95Ms": 97,
+   "medianMs": 86,
+   "p95Ms": 102,
    "sentBytes": 86,
-   "receivedBytes": 2494
+   "receivedBytes": 2353
   },
   {
    "flow": "F1",
@@ -4887,8 +4887,8 @@
    "route": "nym",
    "ok": 30,
    "failed": 0,
-   "medianMs": 780,
-   "p95Ms": 1169,
+   "medianMs": 868,
+   "p95Ms": 1620,
    "sentBytes": 86,
    "receivedBytes": 2353
   },
@@ -4898,8 +4898,8 @@
    "route": "direct",
    "ok": 30,
    "failed": 0,
-   "medianMs": 476,
-   "p95Ms": 516,
+   "medianMs": 486,
+   "p95Ms": 532,
    "sentBytes": 137,
    "receivedBytes": 252
   },
@@ -4909,8 +4909,8 @@
    "route": "nym",
    "ok": 30,
    "failed": 0,
-   "medianMs": 1078,
-   "p95Ms": 1719,
+   "medianMs": 988,
+   "p95Ms": 1292,
    "sentBytes": 137,
    "receivedBytes": 252
   },
@@ -4920,8 +4920,8 @@
    "route": "direct",
    "ok": 30,
    "failed": 0,
-   "medianMs": 342,
-   "p95Ms": 866,
+   "medianMs": 344,
+   "p95Ms": 708,
    "sentBytes": 0,
    "receivedBytes": 1200
   },
@@ -4931,8 +4931,8 @@
    "route": "nym",
    "ok": 30,
    "failed": 0,
-   "medianMs": 945,
-   "p95Ms": 1547,
+   "medianMs": 852,
+   "p95Ms": 1106,
    "sentBytes": 0,
    "receivedBytes": 1200
   },
@@ -4942,10 +4942,10 @@
    "route": "direct",
    "ok": 30,
    "failed": 0,
-   "medianMs": 244,
-   "p95Ms": 299,
+   "medianMs": 231,
+   "p95Ms": 304,
    "sentBytes": 0,
-   "receivedBytes": 1772
+   "receivedBytes": 1778
   },
   {
    "flow": "F3",
@@ -4953,10 +4953,10 @@
    "route": "nym",
    "ok": 30,
    "failed": 0,
-   "medianMs": 989,
-   "p95Ms": 1671,
+   "medianMs": 887,
+   "p95Ms": 1378,
    "sentBytes": 0,
-   "receivedBytes": 1772
+   "receivedBytes": 1778
   },
   {
    "flow": "F4",
@@ -4964,8 +4964,8 @@
    "route": "direct",
    "ok": 30,
    "failed": 0,
-   "medianMs": 644,
-   "p95Ms": 815,
+   "medianMs": 654,
+   "p95Ms": 692,
    "sentBytes": 1323,
    "receivedBytes": 766
   },
@@ -4975,9 +4975,9 @@
    "route": "nym",
    "ok": 30,
    "failed": 0,
-   "medianMs": 1988,
-   "p95Ms": 2691,
-   "sentBytes": 1323,
+   "medianMs": 1776,
+   "p95Ms": 2166,
+   "sentBytes": 1322,
    "receivedBytes": 766
   },
   {
@@ -4986,8 +4986,8 @@
    "route": "direct",
    "ok": 30,
    "failed": 0,
-   "medianMs": 394,
-   "p95Ms": 449,
+   "medianMs": 392,
+   "p95Ms": 524,
    "sentBytes": 0,
    "receivedBytes": 695
   },
@@ -4997,8 +4997,8 @@
    "route": "nym",
    "ok": 30,
    "failed": 0,
-   "medianMs": 1137,
-   "p95Ms": 1672,
+   "medianMs": 1007,
+   "p95Ms": 1536,
    "sentBytes": 0,
    "receivedBytes": 695
   },
@@ -5008,8 +5008,8 @@
    "route": "direct",
    "ok": 30,
    "failed": 0,
-   "medianMs": 101,
-   "p95Ms": 125,
+   "medianMs": 107,
+   "p95Ms": 130,
    "sentBytes": 0,
    "receivedBytes": 207
   },
@@ -5019,8 +5019,8 @@
    "route": "nym",
    "ok": 30,
    "failed": 0,
-   "medianMs": 756,
-   "p95Ms": 1109,
+   "medianMs": 672,
+   "p95Ms": 802,
    "sentBytes": 0,
    "receivedBytes": 207
   }

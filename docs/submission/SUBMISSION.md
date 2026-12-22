@@ -16,7 +16,17 @@ Token gates learn a wallet, an address and every visit. Saesame checks only that
 
 An issuer publishes a group's root on BNB Smart Chain testnet. A member's browser builds a Semaphore proof locally. Chain reads, the challenge, the group download, verification, content and redemption all go through the Nym mixnet, and if the tunnel is not there the request is not sent. A one-use action is enforced by a contract, with a relayer paying gas so the member needs no wallet. Revocation changes the root and takes effect immediately on final state.
 
-It ships as an application, an issuer console, an SDK with an independent consumer app, a developer portal, and an evidence page with the routing measurements and the bypass attempts.
+It ships as an application, an issuer console, a published SDK ([`@saesame/sdk`](https://www.npmjs.com/package/@saesame/sdk)) with a separately hosted reference consumer, a developer portal, and an evidence page with the routing measurements and the bypass attempts.
+
+## Why Nym and why BNB Smart Chain
+
+Without Nym, the gate service and the chain node see the member's address at the moment they prove membership. Here all six holder requests leave from a mixnet exit or are not sent, and the page's security policy has no direct route to switch to.
+
+Without BNB Smart Chain, the group and the spent tickets would live in the operator's database, where one member could be shown a different group or a ticket quietly reused. Here every holder checks the same finalized root, a verifier contract checks the proof, and ActionGate refuses a second redemption.
+
+## Against what gates use today
+
+A wallet gate and a signed credential with a status list are simpler and faster, and both let the service link a member's visits and see their address. Saesame pays for unlinkability with more requests, seconds of mixnet delay and a passphrase. The measured comparison and its assumptions are in `docs/COMPARISON.md`.
 
 ## Track criteria
 
@@ -33,7 +43,20 @@ It ships as an application, an issuer console, an SDK with an independent consum
 - Demo: https://saesame.vercel.app/demo
 - Evidence: https://saesame.vercel.app/evidence
 - Developers: https://saesame.vercel.app/developers
+- Reference consumer: https://saesame-consumer.vercel.app
+- SDK: https://www.npmjs.com/package/@saesame/sdk
 - Repository: https://github.com/ometere123/sesame
+
+## Roadmap
+
+Nothing below is built.
+
+1. Independent security review of the contracts, the service and the transport boundary.
+2. An outside integrator, and interviews to test whether unlinkable membership is worth its delay to anyone.
+3. Workers Paid, then sharded relayer keys, so chain writes are not serialised through one account.
+4. Live journeys on physical phones and in other browsers.
+5. Issuer roles and several issuers per deployment; expiry per member.
+6. Mainnet only after 1, with a funding model for relayed gas.
 
 ## Still needed from the owner
 

@@ -32,7 +32,12 @@ const report = {
 };
 
 const browser = await chromium.launch();
-const context = await browser.newContext(process.env.DEVICE ? devices[process.env.DEVICE]! : { viewport: { width: 1366, height: 900 } });
+// RECORD=1 keeps a video of the run, paced so each result can be read.
+const RECORD = process.env.RECORD === '1';
+const size = { width: 1280, height: 800 };
+const context = await browser.newContext(
+  process.env.DEVICE ? devices[process.env.DEVICE]! : { viewport: RECORD ? size : { width: 1366, height: 900 }, ...(RECORD ? { recordVideo: { dir: `${SHOTS}/video`, size } } : {}) }
+);
 const page = await context.newPage();
 context.on('response', (r) => {
   if (PROTECTED.includes(new URL(r.url()).origin)) report.wire.responsesFromProtectedOrigins += 1;
@@ -47,6 +52,7 @@ try {
   await page.goto(`${base}/demo`, { waitUntil: 'networkidle' });
   for (const id of STEPS) {
     const row = page.locator(`#step-${id}`);
+    if (RECORD) await row.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'smooth' }));
     await row.getByRole('button').click({ timeout: 60_000 });
     const settled = row.and(page.locator('[data-state="ok"], [data-state="bad"]'));
     await settled.waitFor({ timeout: 600_000 });
@@ -62,6 +68,7 @@ try {
     console.log(`${state === 'ok' ? 'ok  ' : 'FAIL'} ${id}: ${text}`);
     await page.screenshot({ path: `${SHOTS}/demo-${String(STEPS.indexOf(id) + 1).padStart(2, '0')}-${id}.png` }).catch(() => {});
     if (state !== 'ok') throw new Error(`${id}: ${text}`);
+    if (RECORD) await page.waitForTimeout(3_500);
   }
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download report' }).click();
@@ -76,6 +83,7 @@ try {
   writeFileSync('evidence/public/e2e-demo.json', `${JSON.stringify(report, null, 2)}\n`);
   if (process.env.GITHUB_ACTIONS) console.log(`::notice title=e2e-demo::${JSON.stringify(report).replaceAll('%', '%25')}`);
   else console.log(JSON.stringify(report, null, 2));
+  await context.close();
   await browser.close();
   process.exit(report.status === 'passed' ? 0 : 1);
 }
