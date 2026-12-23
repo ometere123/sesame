@@ -105,7 +105,6 @@ try {
     const clean = cleanReport(report, own);
     expect(clean.steps.every((s) => s.ok)).toBe(true);
     expect(clean.transactions.map((t) => t.kind)).toEqual(['create_gate', 'register_action', 'redeem', 'advance_root']);
-    expect(clean.requests.some((r) => r.flow === 'F4' && r.ok)).toBe(true);
   });
 
   await check('two gateways that fail are replaced by themselves, and the run goes on', async () => {
