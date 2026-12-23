@@ -35,6 +35,20 @@
     "message": "The gate issuer does not match the trusted issuer."
   },
   {
+    "code": "SUSPENDED",
+    "origin": "Service",
+    "status": 403,
+    "retryable": false,
+    "message": "This access key is suspended."
+  },
+  {
+    "code": "LIMIT_REACHED",
+    "origin": "Service",
+    "status": 403,
+    "retryable": false,
+    "message": "This would pass a limit the owner of the service has set."
+  },
+  {
     "code": "NOT_FOUND",
     "origin": "Service",
     "status": 404,

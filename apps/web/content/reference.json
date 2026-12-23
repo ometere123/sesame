@@ -400,8 +400,8 @@
       "title": "Enrol with an invitation",
       "flow": "F2",
       "auth": "none",
-      "description": "Exchanges a single-use invitation for a place in the next epoch. This tells the issuer that whoever received the invitation now holds this commitment. Access starts after the issuer publishes. The invitation is used up only if the member is added, and repeating the same request succeeds without adding anyone twice.",
-      "response": "201 { gateId, status: \"awaiting-issuer-publication\" }",
+      "description": "Exchanges a single-use invitation for a place among those waiting. This tells the issuer that whoever received the invitation now holds this commitment. Access starts after the issuer publishes. The invitation is used up only if the member is added, and repeating the same request succeeds without adding anyone twice. `memberUntil` is given to the holder here and appears nowhere public.",
+      "response": "201 { gateId, status: \"awaiting-issuer-publication\", memberUntil }",
       "errors": [
         "INVALID_REQUEST",
         "INVITE_INVALID",
@@ -430,18 +430,38 @@
       }
     },
     {
+      "id": "issuer-me",
+      "group": "Issuer",
+      "method": "GET",
+      "path": "/v1/issuer/me",
+      "title": "Who this key belongs to",
+      "flow": null,
+      "auth": "helper",
+      "description": "The role and name behind the key, and for an organiser the limits and how much of them is used.",
+      "response": "{ id, role: \"owner\" | \"organiser\" | \"helper\", label, limits?: { groups, publicationsPerDay, claims }, used?: { groups, publicationsPerDay, claims } }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "RATE_LIMITED"
+      ]
+    },
+    {
       "id": "issuer-create-gate",
       "group": "Issuer",
       "method": "POST",
       "path": "/v1/issuer/gates",
       "title": "Create a gate",
       "flow": null,
-      "auth": "admin",
-      "description": "Stores the content and first group, then queues the on-chain gate and action registrations. Gate identifiers are derived from the issuer address and the gate name.",
+      "auth": "organiser",
+      "description": "Stores the content and first group, then queues the on-chain gate and action registrations. Gate identifiers are derived from the issuer address and the gate name. Without members the group starts with one placeholder that nobody holds a secret for, because the registry accepts no empty group. It is in no count.",
       "response": "202 { gateId, policyHash, root, operations: string[] }",
       "errors": [
         "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
         "INVALID_REQUEST",
+        "LIMIT_REACHED",
         "NOT_CONFIGURED"
       ],
       "requestSchema": {
@@ -543,7 +563,6 @@
             }
           },
           "members": {
-            "minItems": 1,
             "maxItems": 1024,
             "type": "array",
             "items": {
@@ -571,11 +590,13 @@
       "path": "/v1/issuer/gates",
       "title": "List gates",
       "flow": null,
-      "auth": "admin",
-      "description": "Gates with active and revoked member counts and the latest anchored epoch.",
-      "response": "{ gates: [{ gate_id, name, created_at, active_members, revoked_members, anchored_epoch }] }",
+      "auth": "helper",
+      "description": "The gates this key may see, with the number of people waiting. Organisers and the owner also get member counts and the latest anchored epoch; the owner also gets whose each gate is.",
+      "response": "{ gates: [{ gate_id, name, title, created_at, waiting, active_members?, revoked_members?, anchored_epoch?, organiser_id? }], demoSessions? }",
       "errors": [
-        "UNAUTHORIZED"
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "RATE_LIMITED"
       ]
     },
     {
@@ -585,14 +606,88 @@
       "path": "/v1/issuer/gates/:gateId",
       "title": "Read one gate",
       "flow": null,
-      "auth": "admin",
-      "description": "Chain state, member counts, one-use actions with redemptions counted by the contract, content hashes, epochs and transactions. `unpublished` is true when stored membership is not what the chain enforces and no update is on its way.",
-      "response": "{ gateId, name, createdAt, issuer, policy, policyHash, chain, members, unpublished, pending, actions, resources, epochs, operations, gasSpentWei }",
+      "auth": "organiser",
+      "description": "Chain state, member counts, one-use actions with redemptions counted by the contract, content hashes, epochs and transactions. `unpublished` is true when the chain does not enforce what was last published and no update is on its way.",
+      "response": "{ gateId, name, createdAt, issuer, policy, policyHash, chain, members: { active, waiting, revoked, limit, pendingInvites }, unpublished, pending, actions, resources, epochs, operations, gasSpentWei }",
       "errors": [
         "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
         "NOT_FOUND",
         "CHAIN_UNAVAILABLE"
       ]
+    },
+    {
+      "id": "issuer-members",
+      "group": "Issuer",
+      "method": "GET",
+      "path": "/v1/issuer/gates/:gateId/members",
+      "title": "List members",
+      "flow": null,
+      "auth": "organiser",
+      "description": "Every commitment with its state (waiting, member, removed or expired), its end date and the random id of the invitation it used, and the invitations nobody has used yet. Nothing here says when anybody used the gate: the service does not know.",
+      "response": "{ pending, members: [{ commitment, inviteId, memberUntil, state }], invitations: [{ inviteId, expiresAt, memberDays }] }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
+        "NOT_FOUND"
+      ]
+    },
+    {
+      "id": "issuer-renew",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/gates/:gateId/renewals",
+      "title": "Renew memberships",
+      "flow": null,
+      "auth": "organiser",
+      "description": "Sets when memberships end, counted from today and rounded up to the end of that UTC day, or that they do not end (`null`). A commitment already removed or expired goes back to waiting and needs a publication.",
+      "response": "{ renewed: number }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
+        "NOT_FOUND"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "commitments": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,77})$"
+            }
+          },
+          "memberDays": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 730
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "commitments",
+          "memberDays"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "issuer-resource",
@@ -601,13 +696,16 @@
       "path": "/v1/issuer/gates/:gateId/resources/:resourceId",
       "title": "Replace protected content",
       "flow": null,
-      "auth": "admin",
+      "auth": "organiser",
       "description": "Replaces the text of one protected document. Its id, title and audiences are part of the policy hashed on chain and cannot change.",
       "response": "{ sha256 }",
       "errors": [
         "UNAUTHORIZED",
-        "NOT_FOUND",
-        "INVALID_REQUEST"
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
+        "NOT_FOUND"
       ],
       "requestSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -632,11 +730,16 @@
       "path": "/v1/issuer/roots/:gateId",
       "title": "List epochs",
       "flow": null,
-      "auth": "admin",
+      "auth": "organiser",
       "description": "Root history with snapshot hashes, member counts and anchoring transactions.",
       "response": "{ epochs: [{ epoch, root, snapshot_hash, member_count, anchored_at, tx_hash }] }",
       "errors": [
-        "UNAUTHORIZED"
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
+        "NOT_FOUND"
       ]
     },
     {
@@ -646,11 +749,31 @@
       "path": "/v1/issuer/operations",
       "title": "List chain operations",
       "flow": null,
-      "auth": "admin",
-      "description": "The 50 most recent entries of the transaction outbox, with status, reason and gas spent.",
+      "auth": "organiser",
+      "description": "The 50 most recent entries of the transaction outbox for the gates this key may manage, with status, reason and gas spent.",
       "response": "{ operations: [{ id, kind, gate_id, status, reason, tx_hash, spent_wei, attempts, created_at, updated_at }] }",
       "errors": [
-        "UNAUTHORIZED"
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED"
+      ]
+    },
+    {
+      "id": "issuer-activity",
+      "group": "Issuer",
+      "method": "GET",
+      "path": "/v1/issuer/activity",
+      "title": "Read the activity log",
+      "flow": null,
+      "auth": "organiser",
+      "description": "The 100 most recent administrative actions and who took them. An organiser sees their own groups and helpers. Visits and claims are never in it.",
+      "response": "{ activity: [{ at, actor, label, action, gate_id, detail }] }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED"
       ]
     },
     {
@@ -660,11 +783,13 @@
       "path": "/v1/issuer/relayers",
       "title": "Check the relayer’s gas",
       "flow": null,
-      "auth": "admin",
+      "auth": "owner",
       "description": "The balance of every relayer key, the gas budget they share, roughly how many claims that pays for, and whether each Nym relay answers and lists every key.",
       "response": "{ relayers: [{ address, balanceWei, low, inFlight }], budget: { totalWei, spentWei, reservedWei, remainingWei, low }, claimsLeft, route, relays: [{ host, ok, unlisted }] }",
       "errors": [
         "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
         "NOT_CONFIGURED",
         "CHAIN_UNAVAILABLE"
       ]
@@ -676,12 +801,16 @@
       "path": "/v1/issuer/invites",
       "title": "Create invitations",
       "flow": null,
-      "auth": "admin",
-      "description": "Single-use invitations valid for 24 hours. Only their hashes are stored.",
-      "response": "201 { invites: string[] }",
+      "auth": "helper",
+      "description": "Single-use invitations, valid for one day unless `validDays` says otherwise. `memberDays` limits the membership they give. Only their hashes are stored. Each has a random id that is not secret and stays on the member it lets in, so that you can keep a list of names of your own.",
+      "response": "201 { invites: string[], inviteIds: string[], expiresAt }",
       "errors": [
         "UNAUTHORIZED",
-        "INVALID_REQUEST"
+        "SUSPENDED",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
+        "NOT_FOUND",
+        "GATE_FULL"
       ],
       "requestSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -695,6 +824,16 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 20
+          },
+          "validDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "memberDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 730
           }
         },
         "required": [
@@ -711,11 +850,13 @@
       "path": "/v1/issuer/demo-passes",
       "title": "Create reviewer passes",
       "flow": null,
-      "auth": "admin",
+      "auth": "owner",
       "description": "Single-use passes into the demo capacity reserved for reviewers, valid for up to 30 days. Only their hashes are stored. Give one as `https://<app>/demo#pass=<pass>`: the fragment is never sent to the web host.",
       "response": "201 { passes: string[], expiresAt }",
       "errors": [
         "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
         "INVALID_REQUEST"
       ],
       "requestSchema": {
@@ -745,15 +886,20 @@
       "group": "Issuer",
       "method": "POST",
       "path": "/v1/issuer/publish",
-      "title": "Publish new members",
+      "title": "Let waiting people in",
       "flow": null,
-      "auth": "admin",
-      "description": "Builds the next group from current membership and queues the root update. One update may be pending per gate.",
+      "auth": "organiser",
+      "description": "Builds the next group from everybody who is a member or waits, and queues the root update. This is the only call that admits people. One update may be pending per gate.",
       "response": "202 { epoch, root, operationId }",
       "errors": [
         "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
         "INVALID_REQUEST",
+        "NOT_FOUND",
         "UPDATE_IN_PROGRESS",
+        "LIMIT_REACHED",
         "CHAIN_UNAVAILABLE"
       ],
       "requestSchema": {
@@ -778,14 +924,18 @@
       "path": "/v1/issuer/revocations",
       "title": "Revoke members",
       "flow": null,
-      "auth": "admin",
-      "description": "Replaces the leaves of the given commitments with zero and publishes the next epoch. Members are marked revoked only together with the queued update: a refused request changes nothing. Older proofs and grants stop working when the update is final.",
-      "response": "202 { epoch, root, operationId }",
+      "auth": "organiser",
+      "description": "Replaces the leaves of the given commitments with zero and publishes the next epoch. People who wait stay waiting. Members are marked revoked only together with the queued update: a refused request changes nothing. Older proofs and grants stop working when the update is final. When only waiting people are removed no transaction is needed and `operationId` is null.",
+      "response": "202 { epoch, root, operationId: string | null }",
       "errors": [
         "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
         "INVALID_REQUEST",
         "NOT_FOUND",
         "UPDATE_IN_PROGRESS",
+        "LIMIT_REACHED",
         "CHAIN_UNAVAILABLE"
       ],
       "requestSchema": {
@@ -820,12 +970,17 @@
       "path": "/v1/issuer/pause",
       "title": "Pause or resume",
       "flow": null,
-      "auth": "admin",
+      "auth": "organiser",
       "description": "Queues an on-chain pause flag. A paused gate grants nothing and accepts no redemption.",
       "response": "202 { operationId }",
       "errors": [
         "UNAUTHORIZED",
-        "INVALID_REQUEST"
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
+        "NOT_FOUND",
+        "LIMIT_REACHED"
       ],
       "requestSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -842,6 +997,319 @@
         "required": [
           "gateId",
           "paused"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "issuer-helpers",
+      "group": "Issuer",
+      "method": "GET",
+      "path": "/v1/issuer/helpers",
+      "title": "List your helpers",
+      "flow": null,
+      "auth": "organiser",
+      "description": "The helpers this organiser made, with the gates each may invite to.",
+      "response": "{ helpers: [{ id, label, createdAt, suspended, gateIds }] }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED"
+      ]
+    },
+    {
+      "id": "issuer-helper-create",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/helpers",
+      "title": "Add a helper",
+      "flow": null,
+      "auth": "organiser",
+      "description": "Makes a helper for the given gates. The key is random, in this response only, and stored as a hash.",
+      "response": "201 { id, key }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
+        "NOT_FOUND",
+        "LIMIT_REACHED"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "gateIds": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{64}$"
+            }
+          }
+        },
+        "required": [
+          "label",
+          "gateIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "issuer-helper-change",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/helpers/:id",
+      "title": "Change or suspend a helper",
+      "flow": null,
+      "auth": "organiser",
+      "description": "Renames, reassigns, suspends or resumes one of your helpers. A suspension counts from the next request.",
+      "response": "{ id }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
+        "NOT_FOUND"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "gateIds": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{64}$"
+            }
+          },
+          "suspended": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "issuer-helper-key",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/helpers/:id/key",
+      "title": "Replace a helper’s key",
+      "flow": null,
+      "auth": "organiser",
+      "description": "Issues a new key. The old one stops working at once.",
+      "response": "201 { id, key }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "NOT_FOUND"
+      ]
+    },
+    {
+      "id": "issuer-organisers",
+      "group": "Issuer",
+      "method": "GET",
+      "path": "/v1/issuer/organisers",
+      "title": "List organisers",
+      "flow": null,
+      "auth": "owner",
+      "description": "Every organiser with limits and use.",
+      "response": "{ organisers: [{ id, label, createdAt, suspended, limits, used }] }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN"
+      ]
+    },
+    {
+      "id": "issuer-organiser-create",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/organisers",
+      "title": "Add an organiser",
+      "flow": null,
+      "auth": "owner",
+      "description": "Makes an organiser with limits on groups, publications per day and total claim capacity. The key is random, in this response only, and stored as a hash.",
+      "response": "201 { id, key }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "INVALID_REQUEST"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "groups": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "publicationsPerDay": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "claims": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              }
+            },
+            "required": [
+              "groups",
+              "publicationsPerDay",
+              "claims"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "label",
+          "limits"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "issuer-organiser-change",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/organisers/:id",
+      "title": "Change or suspend an organiser",
+      "flow": null,
+      "auth": "owner",
+      "description": "Renames, limits, suspends or resumes an organiser. A suspension counts from the next request and stops their helpers too.",
+      "response": "{ id }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "INVALID_REQUEST",
+        "NOT_FOUND"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "groups": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "publicationsPerDay": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "claims": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              }
+            },
+            "required": [
+              "groups",
+              "publicationsPerDay",
+              "claims"
+            ],
+            "additionalProperties": false
+          },
+          "suspended": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "issuer-organiser-key",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/organisers/:id/key",
+      "title": "Replace an organiser’s key",
+      "flow": null,
+      "auth": "owner",
+      "description": "Issues a new key. The old one stops working at once.",
+      "response": "201 { id, key }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "NOT_FOUND"
+      ]
+    },
+    {
+      "id": "issuer-transfer",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/gates/:gateId/owner",
+      "title": "Transfer a gate",
+      "flow": null,
+      "auth": "owner",
+      "description": "Gives a gate to another organiser, or back to the owner with `null`. Helpers of the previous organiser lose it.",
+      "response": "{ gateId, organiserId }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "INVALID_REQUEST",
+        "NOT_FOUND",
+        "LIMIT_REACHED",
+        "CHAIN_UNAVAILABLE"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "organiserId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^org_[0-9a-f]{16}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "organiserId"
         ],
         "additionalProperties": false
       }
@@ -1004,6 +1472,20 @@
       "status": 403,
       "retryable": false,
       "message": "The gate issuer does not match the trusted issuer."
+    },
+    {
+      "code": "SUSPENDED",
+      "origin": "Service",
+      "status": 403,
+      "retryable": false,
+      "message": "This access key is suspended."
+    },
+    {
+      "code": "LIMIT_REACHED",
+      "origin": "Service",
+      "status": 403,
+      "retryable": false,
+      "message": "This would pass a limit the owner of the service has set."
     },
     {
       "code": "NOT_FOUND",
@@ -1859,7 +2341,6 @@
           }
         },
         "members": {
-          "minItems": 1,
           "maxItems": 1024,
           "type": "array",
           "items": {
@@ -1929,6 +2410,44 @@
       "kind": "constant",
       "signature": "(name: string): Hex",
       "doc": "Identifier of an action, derived from its name."
+    },
+    {
+      "name": "Activity",
+      "kind": "type",
+      "signature": "Activity",
+      "doc": "One line of the activity log.",
+      "members": [
+        {
+          "name": "at",
+          "signature": "number",
+          "doc": "Unix time in seconds."
+        },
+        {
+          "name": "actor",
+          "signature": "string | null",
+          "doc": "'owner', 'service', or the identifier of an organiser or helper. Null in older entries."
+        },
+        {
+          "name": "label",
+          "signature": "string | null",
+          "doc": "The name of that key."
+        },
+        {
+          "name": "action",
+          "signature": "string",
+          "doc": "What was done."
+        },
+        {
+          "name": "gate_id",
+          "signature": "string",
+          "doc": "The group it was done to, or empty."
+        },
+        {
+          "name": "detail",
+          "signature": "string",
+          "doc": "A count, an epoch or an identifier."
+        }
+      ]
     },
     {
       "name": "AdmissionPuzzle",
@@ -2069,7 +2588,7 @@
         },
         {
           "name": "reason",
-          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
+          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
           "doc": ""
         },
         {
@@ -2142,7 +2661,7 @@
     {
       "name": "ClientErrorCode",
       "kind": "type",
-      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"ARTIFACT_MISMATCH\" | \"SNAPSHOT_INVALID\" | \"SNAPSHOT_DIGEST_MISMATCH\" | \"POLICY_DIGEST_MISMATCH\" | \"WRONG_CHAIN\" | \"BAD_PASSPHRASE\"",
+      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"ARTIFACT_MISMATCH\" | \"SNAPSHOT_INVALID\" | \"SNAPSHOT_DIGEST_MISMATCH\" | \"POLICY_DIGEST_MISMATCH\" | \"WRONG_CHAIN\" | \"BAD_PASSPHRASE\"",
       "doc": "Service error codes plus the checks the client makes itself."
     },
     {
@@ -2223,8 +2742,13 @@
       "name": "createIssuerClient",
       "kind": "function",
       "signature": "createIssuerClient(config: { transport, apiUrl, adminToken }): IssuerClient",
-      "doc": "Creates an issuer client. It uses the same transport, so the service needs no cross-origin access.",
+      "doc": "Creates an issuer client. `adminToken` is the owner's token or the access key of an organiser or helper; the service decides what it may do. It uses the same transport, so the service needs no cross-origin access.",
       "members": [
+        {
+          "name": "getAccount",
+          "signature": "(): Promise<IssuerAccount>",
+          "doc": "Whose key this is, and what it may use."
+        },
         {
           "name": "listGates",
           "signature": "(): Promise<IssuerGate[]>",
@@ -2266,19 +2790,89 @@
           "doc": "Single-use invitations, valid for 24 hours."
         },
         {
+          "name": "createInvitations",
+          "signature": "(gateId: Hex, count: number, options?: InviteOptions): Promise<Invitation[]>",
+          "doc": "Single-use invitations with their public identifiers, for keeping names on your side."
+        },
+        {
+          "name": "listMembers",
+          "signature": "(gateId: Hex): Promise<MemberList>",
+          "doc": "Everybody in the group or waiting for it, and invitations not used yet."
+        },
+        {
           "name": "publish",
-          "signature": "(gateId: Hex): Promise<{ epoch: number; root: string; operationId: string; }>",
-          "doc": "Publishes members enrolled since the last epoch."
+          "signature": "(gateId: Hex): Promise<Published>",
+          "doc": "Lets in everybody who waits, in one epoch."
         },
         {
           "name": "revoke",
-          "signature": "(gateId: Hex, commitments: string[]): Promise<{ epoch: number; root: string; operationId: string; }>",
-          "doc": "Removes members by commitment and publishes the next epoch."
+          "signature": "(gateId: Hex, commitments: string[]): Promise<Published>",
+          "doc": "Removes members by commitment and publishes the next epoch. For people who only wait, nothing is sent to the chain and `operationId` is null."
+        },
+        {
+          "name": "renew",
+          "signature": "(gateId: Hex, commitments: string[], memberDays: number | null): Promise<{ renewed: number; }>",
+          "doc": "Sets how many days from today memberships last, or null for no end. Removed members wait to be let back in."
+        },
+        {
+          "name": "createDemoPasses",
+          "signature": "(count: number, ttlHours: number): Promise<{ passes: string[]; expiresAt: number; }>",
+          "doc": "Owner only: single-use passes into the demo capacity kept for reviewers. Shown once."
         },
         {
           "name": "setPaused",
           "signature": "(gateId: Hex, paused: boolean): Promise<{ operationId: string; }>",
           "doc": "Pauses or resumes a gate on chain."
+        },
+        {
+          "name": "listActivity",
+          "signature": "(): Promise<Activity[]>",
+          "doc": "Who did what, newest first."
+        },
+        {
+          "name": "listOrganisers",
+          "signature": "(): Promise<Organiser[]>",
+          "doc": "Owner only: organisers with their limits and what they use."
+        },
+        {
+          "name": "createOrganiser",
+          "signature": "(label: string, limits: Limits): Promise<NewKey>",
+          "doc": "Owner only: adds an organiser. The key is shown once."
+        },
+        {
+          "name": "changeOrganiser",
+          "signature": "(id: string, change: { label?: string; limits?: Limits; suspended?: boolean; }): Promise<{ id: string; }>",
+          "doc": "Owner only: renames, limits, suspends or resumes an organiser."
+        },
+        {
+          "name": "replaceOrganiserKey",
+          "signature": "(id: string): Promise<NewKey>",
+          "doc": "Owner only: replaces an organiser’s key. The old one stops at once."
+        },
+        {
+          "name": "transferGate",
+          "signature": "(gateId: Hex, organiserId: string | null): Promise<{ gateId: Hex; organiserId: string | null; }>",
+          "doc": "Owner only: gives a gate to an organiser, or back to the owner with null."
+        },
+        {
+          "name": "listHelpers",
+          "signature": "(): Promise<Helper[]>",
+          "doc": "Your helpers."
+        },
+        {
+          "name": "createHelper",
+          "signature": "(label: string, gateIds: Hex[]): Promise<NewKey>",
+          "doc": "Adds a helper who may invite to these gates. The key is shown once."
+        },
+        {
+          "name": "changeHelper",
+          "signature": "(id: string, change: { label?: string; gateIds?: Hex[]; suspended?: boolean; }): Promise<{ id: string; }>",
+          "doc": "Renames, reassigns, suspends or resumes a helper."
+        },
+        {
+          "name": "replaceHelperKey",
+          "signature": "(id: string): Promise<NewKey>",
+          "doc": "Replaces a helper’s key. The old one stops at once."
         }
       ]
     },
@@ -2423,8 +3017,13 @@
         },
         {
           "name": "enroll",
-          "signature": "(input: { invite: string; secret: Uint8Array; }): Promise<{ gateId: Hex; status: \"awaiting-issuer-publication\"; }>",
-          "doc": "Enrolment tells the issuer that this invitation now has this commitment."
+          "signature": "(input: { invite: string; secret: Uint8Array; }): Promise<{ gateId: Hex; status: \"awaiting-issuer-publication\"; memberUntil?: number | null; }>",
+          "doc": "Enrolment tells the issuer that this invitation now has this commitment. It also renews a membership that ends. `memberUntil` is when it ends, in Unix seconds, or null."
+        },
+        {
+          "name": "checkMembership",
+          "signature": "(input: { gateId: Hex; commitment: string; }): Promise<MembershipCheck>",
+          "doc": "Whether a credential is in the current group, and how many there are. The whole group is downloaded and searched in this browser, so nobody is told which credential was looked for."
         }
       ]
     },
@@ -2443,13 +3042,13 @@
     {
       "name": "ErrorCode",
       "kind": "type",
-      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\"",
+      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\"",
       "doc": "A service error code."
     },
     {
       "name": "ERRORS",
       "kind": "constant",
-      "signature": "{ readonly INVALID_REQUEST: readonly [400, false, \"The request is not valid.\"]; readonly UNAUTHORIZED: readonly [401, false, \"Not authorised.\"]; readonly CAPABILITY_EXPIRED: readonly [401, true, \"Your access expired. Prove eligibility again.\"]; readonly FORBIDDEN: readonly [403, false, \"This access does not allow that.\"]; readonly ISSUER_UNTRUSTED: readonly [403, false, \"The gate issuer does not match the trusted issuer.\"]; readonly NOT_FOUND: readonly [404, false, \"Not found.\"]; readonly BAD_PROOF: readonly [422, false, \"The membership proof did not verify.\"]; readonly PROOF_UNSUPPORTED: readonly [422, false, \"This proof format is not supported.\"]; readonly INVALID_CHALLENGE: readonly [422, true, \"The challenge is unknown or expired. Request a new one.\"]; readonly CHALLENGE_USED: readonly [409, false, \"This challenge was already used.\"]; readonly STALE_ROOT: readonly [409, true, \"Membership changed. Refresh and prove again.\"]; readonly POLICY_CHANGED: readonly [409, true, \"The gate policy changed. Refresh.\"]; readonly REVOKED: readonly [403, false, \"This credential is not in the current group.\"]; readonly GATE_PAUSED: readonly [423, true, \"The issuer paused this gate.\"]; readonly NULLIFIER_USED: readonly [409, false, \"This credential already redeemed this action.\"]; readonly ACTION_CLOSED: readonly [409, false, \"This action is closed.\"]; readonly CAPACITY_REACHED: readonly [409, false, \"This action is full.\"]; readonly BUDGET_EXHAUSTED: readonly [503, false, \"The relayer reached its testnet gas budget.\"]; readonly INVITE_INVALID: readonly [403, false, \"The invitation is unknown or already used.\"]; readonly RATE_LIMITED: readonly [429, true, \"Too many requests. Try again shortly.\"]; readonly ADMISSION_REQUIRED: readonly [429, true, \"The service is busy. It accepts this request with a short proof of work.\"]; readonly CLIENT_UPGRADE_REQUIRED: readonly [426, false, \"This client uses an outdated login protocol that lets a server link your logins. Upgrade to @saesame/sdk 0.3.0 or later.\"]; readonly ALREADY_ENROLLED: readonly [409, false, \"This credential is already in the group.\"]; readonly GATE_FULL: readonly [409, false, \"This group is full.\"]; readonly PASS_INVALID: readonly [403, false, \"This access pass is unknown, used or expired.\"]; readonly UPDATE_IN_PROGRESS: readonly [409, true, \"A membership update is already waiting for the chain.\"]; readonly CHAIN_UNAVAILABLE: readonly [503, true, \"BNB testnet could not be read. Access stays closed.\"]; readonly NOT_CONFIGURED: readonly [503, false, \"The service is not fully configured.\"]; readonly INTERNAL: readonly [500, true, \"Something failed. Nothing was granted.\"]; }",
+      "signature": "{ readonly INVALID_REQUEST: readonly [400, false, \"The request is not valid.\"]; readonly UNAUTHORIZED: readonly [401, false, \"Not authorised.\"]; readonly CAPABILITY_EXPIRED: readonly [401, true, \"Your access expired. Prove eligibility again.\"]; readonly FORBIDDEN: readonly [403, false, \"This access does not allow that.\"]; readonly ISSUER_UNTRUSTED: readonly [403, false, \"The gate issuer does not match the trusted issuer.\"]; readonly SUSPENDED: readonly [403, false, \"This access key is suspended.\"]; readonly LIMIT_REACHED: readonly [403, false, \"This would pass a limit the owner of the service has set.\"]; readonly NOT_FOUND: readonly [404, false, \"Not found.\"]; readonly BAD_PROOF: readonly [422, false, \"The membership proof did not verify.\"]; readonly PROOF_UNSUPPORTED: readonly [422, false, \"This proof format is not supported.\"]; readonly INVALID_CHALLENGE: readonly [422, true, \"The challenge is unknown or expired. Request a new one.\"]; readonly CHALLENGE_USED: readonly [409, false, \"This challenge was already used.\"]; readonly STALE_ROOT: readonly [409, true, \"Membership changed. Refresh and prove again.\"]; readonly POLICY_CHANGED: readonly [409, true, \"The gate policy changed. Refresh.\"]; readonly REVOKED: readonly [403, false, \"This credential is not in the current group.\"]; readonly GATE_PAUSED: readonly [423, true, \"The issuer paused this gate.\"]; readonly NULLIFIER_USED: readonly [409, false, \"This credential already redeemed this action.\"]; readonly ACTION_CLOSED: readonly [409, false, \"This action is closed.\"]; readonly CAPACITY_REACHED: readonly [409, false, \"This action is full.\"]; readonly BUDGET_EXHAUSTED: readonly [503, false, \"The relayer reached its testnet gas budget.\"]; readonly INVITE_INVALID: readonly [403, false, \"The invitation is unknown or already used.\"]; readonly RATE_LIMITED: readonly [429, true, \"Too many requests. Try again shortly.\"]; readonly ADMISSION_REQUIRED: readonly [429, true, \"The service is busy. It accepts this request with a short proof of work.\"]; readonly CLIENT_UPGRADE_REQUIRED: readonly [426, false, \"This client uses an outdated login protocol that lets a server link your logins. Upgrade to @saesame/sdk 0.3.0 or later.\"]; readonly ALREADY_ENROLLED: readonly [409, false, \"This credential is already in the group.\"]; readonly GATE_FULL: readonly [409, false, \"This group is full.\"]; readonly PASS_INVALID: readonly [403, false, \"This access pass is unknown, used or expired.\"]; readonly UPDATE_IN_PROGRESS: readonly [409, true, \"A membership update is already waiting for the chain.\"]; readonly CHAIN_UNAVAILABLE: readonly [503, true, \"BNB testnet could not be read. Access stays closed.\"]; readonly NOT_CONFIGURED: readonly [503, false, \"The service is not fully configured.\"]; readonly INTERNAL: readonly [500, true, \"Something failed. Nothing was granted.\"]; }",
       "doc": "Service error codes with HTTP status, whether a retry can help, and a message."
     },
     {
@@ -2512,11 +3111,123 @@
       ]
     },
     {
+      "name": "Helper",
+      "kind": "type",
+      "signature": "Helper",
+      "doc": "A helper of the caller.",
+      "members": [
+        {
+          "name": "id",
+          "signature": "string",
+          "doc": "Identifier."
+        },
+        {
+          "name": "label",
+          "signature": "string",
+          "doc": "The name the key was given."
+        },
+        {
+          "name": "createdAt",
+          "signature": "number",
+          "doc": "Unix time in seconds."
+        },
+        {
+          "name": "suspended",
+          "signature": "boolean",
+          "doc": "The key is refused."
+        },
+        {
+          "name": "gateIds",
+          "signature": "`0x${string}`[]",
+          "doc": "Groups they may invite to."
+        }
+      ]
+    },
+    {
+      "name": "Invitation",
+      "kind": "type",
+      "signature": "Invitation",
+      "doc": "One invitation, shown once.",
+      "members": [
+        {
+          "name": "code",
+          "signature": "string",
+          "doc": "The secret to hand to one person."
+        },
+        {
+          "name": "inviteId",
+          "signature": "string",
+          "doc": "Public identifier, repeated on the member it leads to."
+        },
+        {
+          "name": "expiresAt",
+          "signature": "number",
+          "doc": "When the invitation stops working, in Unix seconds."
+        }
+      ]
+    },
+    {
+      "name": "InviteOptions",
+      "kind": "type",
+      "signature": "InviteOptions",
+      "doc": "What the invitation leads to.",
+      "members": [
+        {
+          "name": "validDays",
+          "signature": "number | undefined",
+          "doc": "Days the invitation can be used, up to 30. One if absent."
+        },
+        {
+          "name": "memberDays",
+          "signature": "number | undefined",
+          "doc": "Days the membership lasts. Without an end if absent."
+        }
+      ]
+    },
+    {
+      "name": "IssuerAccount",
+      "kind": "type",
+      "signature": "IssuerAccount",
+      "doc": "Whose access key this is.",
+      "members": [
+        {
+          "name": "id",
+          "signature": "string",
+          "doc": "'owner', or the identifier the activity log uses."
+        },
+        {
+          "name": "role",
+          "signature": "\"owner\" | \"organiser\" | \"helper\"",
+          "doc": "The owner runs the service, an organiser runs their own groups, a helper invites to the ones they were given."
+        },
+        {
+          "name": "label",
+          "signature": "string",
+          "doc": "The name the key was given."
+        },
+        {
+          "name": "limits",
+          "signature": "{ groups: number; publicationsPerDay: number; claims: number; } | undefined",
+          "doc": "Organisers only."
+        },
+        {
+          "name": "used",
+          "signature": "{ groups: number; publicationsPerDay: number; claims: number; } | undefined",
+          "doc": "What of the limits is in use."
+        }
+      ]
+    },
+    {
       "name": "IssuerClient",
       "kind": "type",
       "signature": "IssuerClient",
       "doc": "The client returned by createIssuerClient.",
       "members": [
+        {
+          "name": "getAccount",
+          "signature": "(): Promise<IssuerAccount>",
+          "doc": "Whose key this is, and what it may use."
+        },
         {
           "name": "listGates",
           "signature": "(): Promise<IssuerGate[]>",
@@ -2558,19 +3269,89 @@
           "doc": "Single-use invitations, valid for 24 hours."
         },
         {
+          "name": "createInvitations",
+          "signature": "(gateId: Hex, count: number, options?: InviteOptions): Promise<Invitation[]>",
+          "doc": "Single-use invitations with their public identifiers, for keeping names on your side."
+        },
+        {
+          "name": "listMembers",
+          "signature": "(gateId: Hex): Promise<MemberList>",
+          "doc": "Everybody in the group or waiting for it, and invitations not used yet."
+        },
+        {
           "name": "publish",
-          "signature": "(gateId: Hex): Promise<{ epoch: number; root: string; operationId: string; }>",
-          "doc": "Publishes members enrolled since the last epoch."
+          "signature": "(gateId: Hex): Promise<Published>",
+          "doc": "Lets in everybody who waits, in one epoch."
         },
         {
           "name": "revoke",
-          "signature": "(gateId: Hex, commitments: string[]): Promise<{ epoch: number; root: string; operationId: string; }>",
-          "doc": "Removes members by commitment and publishes the next epoch."
+          "signature": "(gateId: Hex, commitments: string[]): Promise<Published>",
+          "doc": "Removes members by commitment and publishes the next epoch. For people who only wait, nothing is sent to the chain and `operationId` is null."
+        },
+        {
+          "name": "renew",
+          "signature": "(gateId: Hex, commitments: string[], memberDays: number | null): Promise<{ renewed: number; }>",
+          "doc": "Sets how many days from today memberships last, or null for no end. Removed members wait to be let back in."
+        },
+        {
+          "name": "createDemoPasses",
+          "signature": "(count: number, ttlHours: number): Promise<{ passes: string[]; expiresAt: number; }>",
+          "doc": "Owner only: single-use passes into the demo capacity kept for reviewers. Shown once."
         },
         {
           "name": "setPaused",
           "signature": "(gateId: Hex, paused: boolean): Promise<{ operationId: string; }>",
           "doc": "Pauses or resumes a gate on chain."
+        },
+        {
+          "name": "listActivity",
+          "signature": "(): Promise<Activity[]>",
+          "doc": "Who did what, newest first."
+        },
+        {
+          "name": "listOrganisers",
+          "signature": "(): Promise<Organiser[]>",
+          "doc": "Owner only: organisers with their limits and what they use."
+        },
+        {
+          "name": "createOrganiser",
+          "signature": "(label: string, limits: Limits): Promise<NewKey>",
+          "doc": "Owner only: adds an organiser. The key is shown once."
+        },
+        {
+          "name": "changeOrganiser",
+          "signature": "(id: string, change: { label?: string; limits?: Limits; suspended?: boolean; }): Promise<{ id: string; }>",
+          "doc": "Owner only: renames, limits, suspends or resumes an organiser."
+        },
+        {
+          "name": "replaceOrganiserKey",
+          "signature": "(id: string): Promise<NewKey>",
+          "doc": "Owner only: replaces an organiser’s key. The old one stops at once."
+        },
+        {
+          "name": "transferGate",
+          "signature": "(gateId: Hex, organiserId: string | null): Promise<{ gateId: Hex; organiserId: string | null; }>",
+          "doc": "Owner only: gives a gate to an organiser, or back to the owner with null."
+        },
+        {
+          "name": "listHelpers",
+          "signature": "(): Promise<Helper[]>",
+          "doc": "Your helpers."
+        },
+        {
+          "name": "createHelper",
+          "signature": "(label: string, gateIds: Hex[]): Promise<NewKey>",
+          "doc": "Adds a helper who may invite to these gates. The key is shown once."
+        },
+        {
+          "name": "changeHelper",
+          "signature": "(id: string, change: { label?: string; gateIds?: Hex[]; suspended?: boolean; }): Promise<{ id: string; }>",
+          "doc": "Renames, reassigns, suspends or resumes a helper."
+        },
+        {
+          "name": "replaceHelperKey",
+          "signature": "(id: string): Promise<NewKey>",
+          "doc": "Replaces a helper’s key. The old one stops at once."
         }
       ]
     },
@@ -2629,24 +3410,39 @@
           "doc": "Name the identifier was derived from."
         },
         {
+          "name": "title",
+          "signature": "string | undefined",
+          "doc": "The title members see. Missing from older services."
+        },
+        {
           "name": "created_at",
           "signature": "number",
           "doc": "Unix time in seconds."
         },
         {
+          "name": "waiting",
+          "signature": "number | undefined",
+          "doc": "People who joined and wait for the next publication. Missing from older services."
+        },
+        {
           "name": "active_members",
-          "signature": "number",
-          "doc": "Members in the current group."
+          "signature": "number | undefined",
+          "doc": "Members in the current group. Not told to helpers."
         },
         {
           "name": "revoked_members",
-          "signature": "number",
-          "doc": "Members replaced by zero leaves."
+          "signature": "number | undefined",
+          "doc": "Members replaced by zero leaves. Not told to helpers."
         },
         {
           "name": "anchored_epoch",
-          "signature": "number | null",
-          "doc": "Latest epoch final on chain, or null."
+          "signature": "number | null | undefined",
+          "doc": "Latest epoch final on chain, or null. Not told to helpers."
+        },
+        {
+          "name": "organiser_id",
+          "signature": "string | null | undefined",
+          "doc": "The organiser it belongs to, or null for the owner. Told to the owner only."
         }
       ]
     },
@@ -2693,7 +3489,7 @@
         },
         {
           "name": "members",
-          "signature": "{ active: number; revoked: number; limit: number; pendingInvites: number; }",
+          "signature": "{ active: number; waiting?: number; revoked: number; limit: number; pendingInvites: number; }",
           "doc": "Counts only."
         },
         {
@@ -2761,7 +3557,7 @@
         },
         {
           "name": "reason",
-          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"REVERTED\" | null",
+          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"REVERTED\" | null",
           "doc": "Why it was rejected."
         },
         {
@@ -2792,6 +3588,29 @@
       ]
     },
     {
+      "name": "Limits",
+      "kind": "type",
+      "signature": "Limits",
+      "doc": "",
+      "members": [
+        {
+          "name": "groups",
+          "signature": "number",
+          "doc": ""
+        },
+        {
+          "name": "publicationsPerDay",
+          "signature": "number",
+          "doc": "Membership changes and pauses written to the chain per UTC day, over all groups."
+        },
+        {
+          "name": "claims",
+          "signature": "number",
+          "doc": "Places of all one-use actions of all groups together."
+        }
+      ]
+    },
+    {
       "name": "LOGIN_PROTOCOL",
       "kind": "constant",
       "signature": "2",
@@ -2802,6 +3621,52 @@
       "kind": "constant",
       "signature": "number",
       "doc": "Largest group a gate can hold."
+    },
+    {
+      "name": "MemberList",
+      "kind": "type",
+      "signature": "MemberList",
+      "doc": "Members of a group as its organiser sees them.",
+      "members": [
+        {
+          "name": "pending",
+          "signature": "boolean",
+          "doc": "A membership change is waiting for the chain."
+        },
+        {
+          "name": "members",
+          "signature": "{ commitment: string; inviteId: string | null; memberUntil: number | null; state: \"waiting\" | \"member\" | \"expired\" | \"removed\"; }[]",
+          "doc": "In order of joining. `memberUntil` is in Unix seconds, or null for no end."
+        },
+        {
+          "name": "invitations",
+          "signature": "{ inviteId: string; expiresAt: number; memberDays: number | null; }[]",
+          "doc": "Invitations not used yet."
+        }
+      ]
+    },
+    {
+      "name": "MembershipCheck",
+      "kind": "type",
+      "signature": "MembershipCheck",
+      "doc": "The answer of checkMembership.",
+      "members": [
+        {
+          "name": "gate",
+          "signature": "GateInfo",
+          "doc": "The gate as read from BNB testnet."
+        },
+        {
+          "name": "member",
+          "signature": "boolean",
+          "doc": "The credential is in the current group."
+        },
+        {
+          "name": "size",
+          "signature": "number",
+          "doc": "Credentials in the current group. A small group hides its members less well."
+        }
+      ]
     },
     {
       "name": "MembershipRequest",
@@ -2908,7 +3773,7 @@
         {
           "name": "members",
           "signature": "string[]",
-          "doc": "Commitments to seed at creation (fictional demo members)."
+          "doc": "Commitments to seed at creation. With none, the group starts with a placeholder nobody can use."
         }
       ]
     },
@@ -2935,6 +3800,50 @@
       "kind": "function",
       "signature": "openRecord<T>(secret: Uint8Array, record: SealedRecord): Promise<T>",
       "doc": "Decrypts a sealed record. Throws BAD_PASSPHRASE for another credential or an altered record."
+    },
+    {
+      "name": "Organiser",
+      "kind": "type",
+      "signature": "Organiser",
+      "doc": "An organiser, as the owner sees them.",
+      "members": [
+        {
+          "name": "id",
+          "signature": "string",
+          "doc": "Identifier."
+        },
+        {
+          "name": "label",
+          "signature": "string",
+          "doc": "The name the key was given."
+        },
+        {
+          "name": "createdAt",
+          "signature": "number",
+          "doc": "Unix time in seconds."
+        },
+        {
+          "name": "suspended",
+          "signature": "boolean",
+          "doc": "The key and those of their helpers are refused."
+        },
+        {
+          "name": "limits",
+          "signature": "{ groups: number; publicationsPerDay: number; claims: number; }",
+          "doc": "What they may use."
+        },
+        {
+          "name": "used",
+          "signature": "{ groups: number; publicationsPerDay: number; claims: number; }",
+          "doc": "What they do use."
+        }
+      ]
+    },
+    {
+      "name": "placeholderCommitment",
+      "kind": "constant",
+      "signature": "(gateId: Hex): bigint",
+      "doc": "The leaf that keeps a group with no members from having a root of zero, which the registry refuses. It is a hash of the gate identifier, so anyone can recognise it, and nobody holds a secret for it."
     },
     {
       "name": "Policy",
@@ -3117,7 +4026,7 @@
         },
         {
           "name": "reason",
-          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
+          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
           "doc": ""
         },
         {
@@ -3291,8 +4200,13 @@
         },
         {
           "name": "enroll",
-          "signature": "(input: { invite: string; secret: Uint8Array; }): Promise<{ gateId: Hex; status: \"awaiting-issuer-publication\"; }>",
-          "doc": "Enrolment tells the issuer that this invitation now has this commitment."
+          "signature": "(input: { invite: string; secret: Uint8Array; }): Promise<{ gateId: Hex; status: \"awaiting-issuer-publication\"; memberUntil?: number | null; }>",
+          "doc": "Enrolment tells the issuer that this invitation now has this commitment. It also renews a membership that ends. `memberUntil` is when it ends, in Unix seconds, or null."
+        },
+        {
+          "name": "checkMembership",
+          "signature": "(input: { gateId: Hex; commitment: string; }): Promise<MembershipCheck>",
+          "doc": "Whether a credential is in the current group, and how many there are. The whole group is downloaded and searched in this browser, so nobody is told which credential was looked for."
         }
       ]
     },

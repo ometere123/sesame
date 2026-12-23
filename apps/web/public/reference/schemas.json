@@ -599,7 +599,6 @@
         }
       },
       "members": {
-        "minItems": 1,
         "maxItems": 1024,
         "type": "array",
         "items": {

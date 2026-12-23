@@ -8,8 +8,10 @@ import { useTask } from '@/lib/hooks';
 import { useRuntime } from '@/lib/runtime';
 
 interface Findings {
-  leaves: number;
+  members: number;
   revoked: number;
+  /** An empty group holds one leaf that nobody knows a secret for. */
+  placeholder: boolean;
   actions: Array<{ id: string; title: string; redeemed: number; capacity: number; deadline: number }>;
 }
 
@@ -27,7 +29,10 @@ export function Explorer() {
       for (const action of gate.policy.actions) {
         actions.push({ id: action.id, title: action.title, ...(await withClient((client) => client.readAction(gate.gateId, action.id))) });
       }
-      setFound({ leaves: group.members.length, revoked: group.members.filter((m) => m === 0n).length, actions });
+      const { placeholderCommitment } = await import('@saesame/sdk');
+      const placeholder = group.members.includes(placeholderCommitment(gate.gateId));
+      const revoked = group.members.filter((m) => m === 0n).length;
+      setFound({ members: group.members.length - revoked - (placeholder ? 1 : 0), revoked, placeholder, actions });
     }, [gate, withClient])
   );
   useEffect(() => setFound(null), [gate]);
@@ -52,7 +57,7 @@ export function Explorer() {
             <div className="tablewrap" tabIndex={0}>
               <table>
                 <tbody>
-                  <tr><th>Current members</th><td>{found.leaves - found.revoked}</td></tr>
+                  <tr><th>Current members</th><td>{found.members}{found.placeholder && ', besides one placeholder nobody can use'}</td></tr>
                   <tr><th>Revoked leaves</th><td>{found.revoked}</td></tr>
                   <tr><th>Epoch</th><td>{gate.epoch}</td></tr>
                   <tr><th>Audiences</th><td>{gate.policy.audiences.join(', ')}</td></tr>
