@@ -56,3 +56,27 @@ The project rules in [CLAUDE.md](../CLAUDE.md) stand. The owner approved the exc
 **Limitation people are told about.** People in the chat see the account. In a small group the time of joining can give a member away. Somebody who stops being a member can stay until the next monthly check.
 
 **Tests.** `tests/integration/door.test.ts`, `tests/e2e/console.local.ts`.
+
+## 4. Wallet use at joining
+
+**Rule it departs from.** No wallet address of a member reaches the service.
+
+**What was built.** An organiser can let in wallets that hold a minimum of tBNB, or of an ERC-20, ERC-721 or ERC-1155 token on BNB testnet. The member's wallet signs one message, once, to put a card on the waiting list. Everything after that uses only the card. Joining by invitation is unchanged and needs no wallet.
+
+**Invariants.**
+
+- A signed message is good once, for ten minutes, and only for the web site, group, card, chain and wallet named in it. The service fixes all of them except the wallet when it makes the message, and rebuilds the text itself.
+- The signature is checked for a key or, by ERC-1271, for a contract wallet. That check and the balance are read at one finalized block. If the chain cannot be read, nobody is added.
+- A wallet brings one card into a group. The service keeps `HMAC(key, chain, group, wallet)` and `HMAC(key, chain, group, wallet, card)`, in a table without row numbers or times. It stores and logs no address, and tells the organiser none.
+- It only adds to the waiting list. An organiser's Publish lets people in.
+- The page talks to wallets that the browser injects (EIP-6963, or `window.ethereum`), only after a press on the button, and only with `eth_requestAccounts` and `personal_sign`. There is no wallet relay and no code from a wallet company.
+
+**Threats.** The service sees the wallet and the card together while it handles the request, and members trust it to forget that. Whoever has both the database and `ISSUER_SIGNING_KEY` can test whether a known address brought a card, and which. A token can move to another wallet and bring a second card. A token contract chosen by the organiser can answer whatever it likes; it can admit people to that organiser's group and nothing else.
+
+**Events.** `audit_log`: `wallet.rule`, with the kind of token or `none`. Nothing is written when somebody joins.
+
+**Failure and recovery.** A lost answer is repeated with the same wallet and card, which succeeds without adding anybody twice. A lost card cannot be replaced with the same wallet; the organiser sends an invitation instead. Changing `ISSUER_SIGNING_KEY` would let every wallet bring a card again.
+
+**Limitation people are told about.** The wallet is visible to the service at joining, and the wallet's own connections do not use Nym. Holdings are checked at joining and at renewal, not in between.
+
+**Tests.** `tests/integration/wallet.test.ts` with real tokens and a contract wallet on a local chain, `tests/e2e/console.local.ts` with an injected test wallet. No wallet product was tried.

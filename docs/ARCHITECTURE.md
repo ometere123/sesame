@@ -104,6 +104,16 @@ An organiser can connect one Telegram chat to a group. `apps/api/src/doors.ts` h
 
 An organiser connects a chat with a one-time code that an administrator of the chat posts there. The bot first checks that it may invite and remove people. The owner registers the webhook from the console.
 
+## Joining with a wallet
+
+An organiser can set a rule: at least so much tBNB, or so much of one token. `apps/api/src/wallet.ts` holds it, `packages/types/src/wallet.ts` the message.
+
+1. The browser asks for a nonce for its card, over Nym. The service stores its hash with the group, card, web site, rule and end.
+2. The wallet signs a Sign-In with Ethereum message (EIP-4361) that names the site, wallet, chain 97, nonce, end, group and card.
+3. The browser sends the wallet's address and the signature, over Nym. The service rebuilds the message, checks the signature (by key, else ERC-1271) and the balance at the finalized block, and adds the card to the waiting list in one transaction with the use of the nonce and the keyed hash of the wallet.
+
+From there it is a card like any other. The same wallet and card can come again to renew a membership that ends. Changing the rule makes open messages useless.
+
 ## Membership updates
 
 Creating a gate, revoking members and publishing enrolments each read one view of the gate, then write the snapshot file, the epoch row, the member changes and the queued transaction in one D1 transaction that applies only if no other update was queued in between. A unique index allows one pending update per gate, and an epoch marked as anchored cannot be rewritten. A refused caller sees `UPDATE_IN_PROGRESS` and nothing has changed.
@@ -130,13 +140,15 @@ Anonymous routes cannot be limited per person. Each contested resource has a sma
 | Pass hash and nullifier of a door | D1 | The hash 30 minutes at most, wiped when used; the nullifier until the month is over |
 | Telegram account ids let in by a door, with their last month | D1, in tables without times or row order | Until removed or lapsed, see [EXCEPTIONS.md](EXCEPTIONS.md) |
 | Numbers of Telegram updates already handled | D1 | One to two days |
+| Which wallets brought a card: keyed hashes, one per group | D1, in a table without times or row order | Life of the gate |
+| Nonce hash of a message to sign, with the card it is for | D1 | Until used, or deleted within an hour or so after its ten minutes |
 | Names of members | The organiser's browser only, encrypted with a passphrase | Until the organiser erases them |
 | Challenge: nonce hash, audience, epoch | D1 | Deleted about an hour after expiry |
 | Pending redemption proof | D1 outbox | Deleted when the operation is final |
 | Snapshots, content | R2 | Life of the gate; demo gates purged a week after expiry |
 | Request logs | None | Worker observability is off |
 
-The verification tables hold no member, address or account column.
+No table holds a wallet address.
 
 ## Events
 

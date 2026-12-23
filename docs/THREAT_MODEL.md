@@ -4,7 +4,7 @@ Saesame has not been independently audited. This table is the design claim and w
 
 | Threat | Defence | What remains | Shown by |
 | --- | --- | --- | --- |
-| Verifier tries to learn which member logged in | The proof reveals only membership. No wallet, account or stable identifier is sent. Grants carry no subject. | Small groups, timing, browser fingerprint | Integration: claims in a grant; no member linkage in verification tables |
+| Verifier tries to learn which member logged in | The proof reveals only membership. No wallet, account or stable identifier is sent with it. Grants carry no subject. | Small groups, timing, browser fingerprint | Integration: claims in a grant; no member linkage in verification tables |
 | Verifier repeats its challenge to link two logins | The login scope and message include 32 random bytes the holder's client chooses for each proof. The verifier cannot set them. | A modified client could reuse them; a member controls that for themselves only | Integration with real proofs: identical challenge, different nullifiers; SDK against a server that replays a challenge |
 | Verifier serves one person a different group | Snapshot must match the hash and root anchored on chain; same bytes for all | An issuer can publish a tiny group. The count is visible. | Integration: identical bytes; SDK refuses mismatches |
 | Network observer links holder to service | Protected requests use Nym or are refused | The entry gateway and your provider see that you use Nym; a global observer is out of scope | Routing report |
@@ -32,6 +32,10 @@ Saesame has not been independently audited. This table is the design claim and w
 | The service ties a card to a Telegram account | The browser sends only the hash of the pass; the scope is separate from logins and claims; the hash is wiped as the account is added; no times and no row order | The service sees both within minutes, and a small group can guess from the time. See [EXCEPTIONS.md](EXCEPTIONS.md) | Integration: every table searched for the account; no row numbers |
 | The bot removes the wrong people | Only accounts it let in; never administrators; a reminder and seven days first; nobody while Telegram, the chain or a right is missing | Telegram's own administrators can remove anybody | Integration: each case |
 | Somebody connects a chat they do not run, or takes over a group's door | A one-time code from the organiser, posted by an administrator of that chat; one chat per group | None known | Integration: member, linked channel, expired code, suspended organiser |
+| A wallet signature is replayed, or used for another card, group, site, chain or wallet | Single-use nonce of ten minutes; the service rebuilds the signed text from what it fixed itself | A person can still be talked into signing on a page they trust | Integration: each part changed, repeated, late |
+| Somebody claims a wallet that is not theirs, or holds too little | Signature by key or ERC-1271, and balance, at one finalized block; closed when the chain cannot be read | The organiser's token contract decides what a balance is | Integration: thief, contract wallet, short by the smallest unit, not yet final |
+| One wallet brings many cards | One row per keyed hash of group and wallet, checked in the statement that adds the card | Tokens can move to another wallet | Integration: second card, three at once |
+| A wallet is tied to later visits | It is in no later request; no address is stored or logged; the organiser is told only that a wallet was used | The service sees both at joining. See [EXCEPTIONS.md](EXCEPTIONS.md) | Integration: every table searched for the address. Browser test: storage searched |
 | Administration token theft | Only its hash is stored; kept in memory in the console; rotate by replacing the hash | Full control of the service's issuer operations and organisers until rotated | Integration: refusals |
 | Flood of anonymous requests against one gate | Invalid requests are refused before any capacity is counted; a free lane, then proof of work; three proof checks per challenge. Never by address or device | A flood that pays for its work can fill a gate's minute. Holders retry in the next one | Integration: floods, junk proofs, replayed puzzles |
 | Public demo used up before reviewers arrive | Proof of work and hourly and daily caps on the public lane; single-use passes into reserved capacity and reserved relayer budget | The public lane can still be used up by someone who pays for it | Integration: exhausted public quota, reserved lane still open |
@@ -41,6 +45,6 @@ Saesame has not been independently audited. This table is the design claim and w
 
 ## Claims made and not made
 
-Made: supported holder requests to the service and BNB RPC go through Nym or are refused; membership is verified without a wallet address or stable identifier in the proof flow; the root and policy are authenticated against BNB testnet.
+Made: supported holder requests to the service and BNB RPC go through Nym or are refused; membership is verified without a wallet address or stable identifier in the proof flow (a wallet is shown once, at joining, only in groups that ask for one); the root and policy are authenticated against BNB testnet.
 
 Not made: full anonymity; that the issuer cannot identify anyone; that every network request is hidden; that nothing is visible on chain; any identity or KYC assurance.

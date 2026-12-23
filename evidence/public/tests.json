@@ -1,7 +1,7 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-23T20:07:05.794Z",
- "commit": "ab80088e21ff6537fa43b76afbe4b2e2bbf42fb1",
+ "generatedAt": "2026-12-23T20:27:23.532Z",
+ "commit": "a350debd0717f1bea169018e0993fc9a797804be",
  "workingTreeClean": false,
  "runner": "local",
  "node": "v22.24.0",
@@ -238,25 +238,25 @@
   {
    "name": "integration",
    "command": "pnpm test:integration",
-   "passed": 192,
+   "passed": 211,
    "failed": 0,
    "skipped": 0,
    "files": [
     {
      "file": "tests/integration/claims.test.ts",
-     "seconds": 99
+     "seconds": 102
     },
     {
      "file": "tests/integration/concurrency.test.ts",
-     "seconds": 16
+     "seconds": 17
     },
     {
      "file": "tests/integration/demo.test.ts",
-     "seconds": 28
+     "seconds": 27
     },
     {
      "file": "tests/integration/door.test.ts",
-     "seconds": 16
+     "seconds": 20
     },
     {
      "file": "tests/integration/evidence.test.ts",
@@ -264,11 +264,11 @@
     },
     {
      "file": "tests/integration/independent.test.ts",
-     "seconds": 7
+     "seconds": 9
     },
     {
      "file": "tests/integration/membership.test.ts",
-     "seconds": 54
+     "seconds": 57
     },
     {
      "file": "tests/integration/migration.test.ts",
@@ -280,23 +280,27 @@
     },
     {
      "file": "tests/integration/roles.test.ts",
-     "seconds": 7
+     "seconds": 8
     },
     {
      "file": "tests/integration/sdk.test.ts",
-     "seconds": 16
+     "seconds": 14
     },
     {
      "file": "tests/integration/security.test.ts",
-     "seconds": 30
+     "seconds": 52
     },
     {
      "file": "tests/integration/wake.test.ts",
      "seconds": 0
     },
     {
+     "file": "tests/integration/wallet.test.ts",
+     "seconds": 24
+    },
+    {
      "file": "tests/integration/worker.test.ts",
-     "seconds": 69
+     "seconds": 74
     }
    ],
    "tests": [
@@ -857,6 +861,16 @@
     },
     {
      "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /gates/:gateId/wallet-rule",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /gates/:gateId/wallet-rule",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
      "name": "every role against every route GET /telegram",
      "status": "passed"
     },
@@ -1128,6 +1142,91 @@
     {
      "file": "tests/integration/wake.test.ts",
      "name": "waking the relayer backs off while nothing moves, and then stops",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the rule is shown to members, and only groups that have one can be joined with a wallet",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the rule has to name a token that exists and is of that kind",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "joining puts the card of an eligible wallet on the waiting list, and lets it in only when published",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "joining refuses a wallet that holds too little at a finalized block",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "joining works for each kind of token",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "joining accepts a contract wallet whose owner signs, and nobody else for it",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the message says what is signed in words, with the group, card, chain and end",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the message works once",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the message cannot be used for another card, group, web site or wallet, or after its time",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the message allows three tries, then a new one is needed",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the message stops counting when the organiser changes or removes the rule",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "one card per wallet and group refuses a second card, also when both come at once, and allows another group",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "one card per wallet and group keeps no address anywhere, and a different hash in each group",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "one card per wallet and group renews a membership that ends with the same card, and never brings back a removed one",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "when something is down lets nobody in while the chain cannot be read, and the message stays good",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "when something is down asks for work when many messages are requested",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "when something is down forgets messages nobody signed",
      "status": "passed"
     },
     {

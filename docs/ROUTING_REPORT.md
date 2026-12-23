@@ -29,6 +29,7 @@ After F6 the service's relayer sends the transaction. Its chain calls go to a re
 | Nym topology lookup | Nym validator | Visitor address, and that they use Nym |
 | Gateway WebSocket | A Nym entry gateway | Visitor address and traffic volume, not destination |
 | Block explorer links | BscScan | An ordinary visit, only if clicked |
+| A browser wallet's own connections | Servers its maker chose | Visitor address and that the wallet was opened here; only in groups that let wallets in, and only after pressing the button |
 | Telegram links | `t.me` and the Telegram app | Visitor address, their Telegram account and the one-time pass in the link, only if clicked |
 | DNS | Visitor's resolver | Names of the frontend and Nym hosts |
 
@@ -42,7 +43,9 @@ Between servers, and carrying nothing about a holder's network:
 | Gate service to `api.telegram.org`, and Telegram to its webhook | The Telegram door, an approved exception. Telegram account and chat ids only; no proof, card or pass |
 | Scheduled jobs | Upkeep by the service; they grant no access |
 
-No analytics, third-party fonts or wallet connection are used.
+A wallet signs inside the browser; the page itself makes no request to a wallet service. The wallet's address and signature go to the gate service through Nym as part of F2.
+
+No analytics, third-party fonts or wallet relay are used.
 
 ## Source address
 

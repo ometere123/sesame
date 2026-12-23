@@ -20,7 +20,9 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 - A membership ends when the hourly job has removed it on chain, not at the minute it runs out. The job handles three groups per run. End dates are not public, but everybody can see that places in a group became empty.
 - **Telegram door.** People in the chat see each other's Telegram accounts, and Telegram sees everybody's address: it does not use Nym. The service keeps no link between a card and an account, but it sees the proof and then the account, and in a small group anybody can guess from the time. Somebody removed from the group keeps their place in the chat until the next monthly check.
 - The bot has to be an administrator of the chat, and Telegram sends an administrator every message. The service reads its own commands and drops the rest without storing it.
-- Redemption receipts are seal under the credential secret (HKDF, AES-256-GCM). They are readable to page code while the credential is unlocked, and the guided demo keeps its throwaway secrets in `sessionStorage` for the life of the tab.
+- **Joining with a wallet.** The service sees the wallet and the card together once. It keeps keyed hashes and no address, but it has to be trusted to do so, and whoever has its database and its signing key can test a known address. The wallet's maker sees that it was opened on this site; that connection does not use Nym.
+- One card per wallet is not one card per person. The same tokens can move to another wallet and bring another card. What a wallet holds is checked when it joins and when it renews, not in between.
+- Redemption receipts are sealed under the credential secret (HKDF, AES-256-GCM). They are readable to page code while the credential is unlocked, and the guided demo keeps its throwaway secrets in `sessionStorage` for the life of the tab.
 
 ## Reliability and performance
 
@@ -34,6 +36,13 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 - A step that writes to the chain (a new gate, a redemption, a removal) takes tens of seconds. In the last live run (commit 33054bf) redemption took 23 to 33 seconds and removal 30 to 38 seconds as the journeys saw them; an earlier run that met a failing exit gateway needed 96 seconds for its first one.
 - The relayer has a fixed testnet gas budget, shared by all its keys. When it is spent, new gates, updates and redemptions are refused. The owner's console warns before that.
 - Claims that arrive together are sent together, so their order on chain says nothing about who asked first, and which key sent one is public. At most 150 claims may wait at once over all gates; more are refused until some are final.
+
+## Joining with a wallet
+
+- Tested with real token contracts and a contract wallet on a local chain, and with a stand-in for a browser wallet. No wallet product was tried.
+- Only wallets that inject themselves into the page work. A phone needs the wallet's own browser.
+- Contract wallets work once they are deployed. Signatures for one that is not deployed yet (ERC-6492) are refused.
+- A card that was lost cannot be replaced with the same wallet. The organiser has to send an invitation.
 
 ## Telegram door
 
