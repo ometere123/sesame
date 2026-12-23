@@ -4,10 +4,6 @@ name: cold-starts
 # service's public health page. It signs in nowhere and causes no transaction. No secrets.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/cold-starts.yml
-      - tests/routing/cold-starts.mjs
 
 permissions:
   contents: read

@@ -50,12 +50,14 @@ if (mode === 'measure') {
   const parts = rest.map((file) => JSON.parse(readFileSync(file, 'utf8')));
   const samples = parts.flatMap((p) => p.samples).sort((a, b) => a.at.localeCompare(b.at));
   const [first] = parts;
+  const runs = [...new Map(parts.map((p) => [p.runUrl, { runUrl: p.runUrl, commit: p.commit }])).values()];
   const result = {
     kind: 'saesame.cold-starts',
     startedAt: samples[0].at,
     finishedAt: samples.at(-1).at,
     commit: first.commit,
     runUrl: first.runUrl,
+    runs,
     runner: first.runner,
     machines: parts.length,
     browser: first.browser,

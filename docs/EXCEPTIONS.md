@@ -71,7 +71,7 @@ The project rules in [CLAUDE.md](../CLAUDE.md) stand. The owner approved the exc
 - It only adds to the waiting list. An organiser's Publish lets people in.
 - The page talks to wallets that the browser injects (EIP-6963, or `window.ethereum`), only after a press on the button, and only with `eth_requestAccounts` and `personal_sign`. There is no wallet relay and no code from a wallet company.
 
-**Threats.** The service sees the wallet and the card together while it handles the request, and members trust it to forget that. Whoever has both the database and `ISSUER_SIGNING_KEY` can test whether a known address brought a card, and which. A token can move to another wallet and bring a second card. A token contract chosen by the organiser can answer whatever it likes; it can admit people to that organiser's group and nothing else.
+**Threats.** The service sees the wallet and the card together while it handles the request, and members trust it to forget that. Whoever has both the database and `ISSUER_SIGNING_KEY` can test whether a known address brought a card, and which. D1's point-in-time history lets the owner of the Cloudflare account compare the states before and after a wallet joined, which shows the keyed hash and the card that came together, but not the address. A token can move to another wallet and bring a second card. A token contract chosen by the organiser can answer whatever it likes; it can admit people to that organiser's group and nothing else.
 
 **Events.** `audit_log`: `wallet.rule`, with the kind of token or `none`. Nothing is written when somebody joins.
 

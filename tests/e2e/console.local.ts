@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { JARGON } from '../../apps/web/src/lib/jargon.ts';
 import { BOT, fakeTelegram, TOKEN } from '../integration/support/telegram.ts';
 import { APP, checks, SHOTS, startWeb } from './support/web.ts';
-import { launch, PHONE } from './support/engine.ts';
+import { launch, PHONE, PHONE_WIDTHS } from './support/engine.ts';
 
 const telegram = fakeTelegram();
 const web = await startWeb({ chainPort: 8983, webPort: 3983, options: { bindings: { TELEGRAM_BOT_TOKEN: TOKEN }, outbound: telegram.outbound } });
@@ -459,8 +459,13 @@ try {
     const group = links[1]!.match(/gate=0x[0-9a-f]{64}/)![0];
     const wide: string[] = [];
     const measure = async (what: string) => {
-      const over = await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      if (over > 0) wide.push(`${what}: ${over}px`);
+      const size = phone.viewportSize()!;
+      for (const width of PHONE_WIDTHS) {
+        await phone.setViewportSize({ width, height: size.height });
+        const over = await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        if (over > 0) wide.push(`${what} at ${width}: ${over}px`);
+      }
+      await phone.setViewportSize(size);
     };
     await phone.goto(links[1]!);
     await connect(phone);

@@ -17,7 +17,18 @@ Every one uses the single strict transport (`@nymproject/mix-fetch` 3.1.2 over H
 
 Before F1, the application and Field Library send one `GET /v1/health` through the new tunnel to check that it carries traffic. It holds no holder data. If nothing answers in 20 seconds, the tunnel is closed and the page asks for a reload.
 
-Field Library also sends its grant to its own server (`/api/desk`) through the same transport, and leaves that path out of its `connect-src`. Practice sessions and issuer console calls use the same transport. 
+Field Library also sends its grant to its own server (`/api/desk`) through the same transport, and leaves that path out of its `connect-src`. Practice sessions and issuer console calls use the same transport, and so do these newer calls:
+
+| Call | Flow | Sent | What the service sees |
+| --- | --- | --- | --- |
+| Joining from a link: enrolment, then asking whether the card is on the list yet | F2 | Invitation or card commitment | Exit address, one commitment |
+| A wallet's challenge and enrolment | F2 | Card commitment; then the wallet's address and signature, once | Exit address, the wallet and the card together |
+| A pass for the Telegram door | F4 | A proof with a scope of its own and the hash of the pass | Exit address; no account |
+| Following a claim: sent, on chain, final | F6 | Status token | Exit address |
+| Console: organisers, helpers, web sites, relayer funds | F2 | Access key | Exit address; the caller is a known party |
+
+The break-in page makes no new kind of call. Its attempt to go around Nym is stopped by the browser, and the page then shows that nothing arrived.
+
 After F6 the service's relayer sends the transaction. Its chain calls go to a relay (`relay/`, on Vercel) that sends them on to the RPC node through its own Nym tunnel, so the node sees a mixnet exit for them too. The Worker reaches the relay over ordinary HTTPS; a relay accepts only the listed relayer keys' calls to these contracts. If its tunnel does not answer, the Worker asks the next configured relay. If none answers, the write waits: every configured address is a Nym relay and there is no direct route. After a call the relay keeps that tunnel in use for up to a minute, so the calls of one transaction and the next share one exit.
 
 ## Outside the mixnet
@@ -56,6 +67,8 @@ The benchmark asked an echo service what address it saw, directly and through Ny
 | Direct | 68.x.x.x |
 | Through Nym | 137.x.x.x |
 
+The exit address was looked up, unmasked, in the Nym network's own list of nodes during the run and matched a listed Nym node (`sourceIp.exitListedAsNymNode: true` in `routing-benchmark.json`). Only the masked form was written down.
+
 ## What else the destination receives
 
 The probe asked a header echo what arrived, from a browser set to a marker user agent (`SaesameProbeMarker/1.0`) and the French locale.
@@ -84,11 +97,23 @@ So through Nym the service is not told which browser, language or site a request
 | F5 | protected content | 330 | 414 | 1032 | 1347 |
 | F6 | redemption status | 93 | 137 | 738 | 945 |
 
-Cold tunnel setup in this run: 5.4 s (up to 19 s in other runs). Local proof generation, not a network step: 480 ms median. Times through the mixnet differ a good deal from run to run with the gateway and exit chosen.
+Cold tunnel setup in this run: 5.4 s. One run says little about that, so it is measured on its own below. Local proof generation, not a network step: 480 ms median. Times through the mixnet differ a good deal from run to run with the gateway and exit chosen.
 
 F6 submission is measured once per run, not 30 times, because each credential can redeem only once; the live journeys show it succeeding through Nym.
 
 Source: `evidence/public/routing-benchmark.json`, commit `3b269b3`, [run](https://github.com/ometere123/sesame/actions/runs/51159926290). Method and script: `tests/routing/bench.mjs`. The direct baseline is a test page with web security off; the application has no direct mode.
+
+## The first connection
+
+Timed from connecting to the first answer through the tunnel, in a new browser each time, with the Nym code already loaded and the application's own settings (up to 10 exits, 15 seconds each). A failure is counted and not repeated; the application would reload and try again, at most twice.
+
+| Tries | Connected | Median | 95th percentile | Fastest | Slowest | Did not connect |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 120 | 110 | 13.8 s | 21.3 s | 8.5 s | 41.7 s | 10 |
+
+Two runs on one evening, on eight GitHub-hosted machines with Chromium. Source: `evidence/public/cold-starts.json`, with every try. Method and script: `tests/routing/cold-starts.mjs`. It signs in nowhere and causes no transaction.
+
+Nothing here comes from a home or phone connection. The finished demo offers a report that can be added as such a result (`pnpm evidence:add-report`): its transactions are looked up on chain, only known fields are kept, and no address enters. None has been added yet.
 
 ## Fail closed
 
@@ -120,5 +145,6 @@ An earlier version allowed `'strict-dynamic'`, which let an injected script elem
 ```bash
 pnpm install && pnpm build
 pnpm test:routing                 # any network
-node tests/routing/bench.mjs      # needs a network that can reach Nym gateways
+node tests/routing/bench.mjs      # needs a network that can reach Nym gateways; makes one demo group and one claim
+node tests/routing/cold-starts.mjs measure 15 part.json   # the same network; reads only
 ```

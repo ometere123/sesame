@@ -1,8 +1,8 @@
 # Demonstration script
 
-One story on the live site: an eligible member proves membership, opens what only members can, claims
-a one-time benefit, is refused a second claim, loses access on removal, and sends nothing once the
-mixnet is gone. Then the evidence for where those requests went.
+One story on the live site. An association gives each member one confidential hour with a lawyer; one
+member claims it and nobody is told who. The member proves membership, opens what only members can, claims
+once, is refused a second claim, loses access on removal, and sends nothing once the mixnet is gone. Then the evidence for where those requests went.
 
 Automated recordings of the live sites (no narration, waits included) come from two workflows and are
 kept with their runs: `e2e-live` (the guided demo) and `e2e-library` with `record` (Field Library).
@@ -18,7 +18,7 @@ The narrated video is not recorded yet.
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00 | Landing page, first screen | Get in without saying who you are. The service learns that you qualify. It does not get your name, your wallet or your internet address. |
+| 0:00 | Landing page, first screen | Claim what is yours without saying who you are. Here is an association, a fictional one. It learns that a member used the benefit, not which member. No name, no wallet, no internet address. |
 | 0:15 | `/demo`, press **Run every step for me** | No wallet and no account. First the browser builds a tunnel through the Nym mixnet. Without it, nothing is sent. |
 | 0:30 | Steps 1 and 2 | A secret is made here. A group of twenty, this one and nineteen fictional others, is recorded on BNB testnet. |
 | 0:45 | Steps 3 and 4 | The proof is built in the browser. It says a member is asking, not which one. Now the members' note opens. |
@@ -33,4 +33,7 @@ The narrated video is not recorded yet.
 Field Library (https://saesame-consumer.vercel.app) shows the same guarantees as a product on its own
 origin, built only on the published SDK. It is our own reference; no outside team has integrated it.
 
-Do not say: fully anonymous, untraceable, audited, or anything about users or adoption.
+The break-in page (`/break-in`) is a good ending if there is time: one button, six attempts, each with the name
+of whoever refused it. It makes a demo group of its own unless the guided demo is finished in the same tab.
+
+Do not say: first, fully anonymous, untraceable, audited, or anything about users or adoption.

@@ -2,13 +2,14 @@
 
 **Prove access. Conceal the trail.**
 
-**Privacy-preserving access to member-only community resources and benefits, without revealing which eligible member is asking.** Saesame lets a service check that someone is eligible without learning who. The holder's browser builds a zero-knowledge membership proof, the eligible group is anchored on BNB Smart Chain testnet, and every protected request goes through the Nym mixnet or is not sent.
+**A member claims what is theirs, once, and the organisation is not told which member it was.** Saesame lets a service check that someone is eligible without learning who. The holder's browser builds a zero-knowledge membership proof, the eligible group is anchored on BNB Smart Chain testnet, and every protected request goes through the Nym mixnet or is not sent.
 
 | | |
 | --- | --- |
 | Application | https://saesame.vercel.app |
 | Guided demo (no wallet; the recorded runs took 2 min 24 s and 2 min 41 s) | https://saesame.vercel.app/demo |
 | Developer portal | https://saesame.vercel.app/developers |
+| Try to break in: six attempts that must be refused | https://saesame.vercel.app/break-in (from the next release) |
 | Evidence | https://saesame.vercel.app/evidence |
 | Field Library, an application built on the SDK (own origin and server) | https://saesame-consumer.vercel.app |
 | SDK on npm | https://www.npmjs.com/package/@saesame/sdk |
@@ -18,10 +19,13 @@ Testnet only. Not independently audited. SDK 0.2.1 and earlier had a login-linka
 
 ## What it is
 
-The lead use case is a community: members read protected resources and claim a benefit once each, the organiser can remove a member, and nobody, the organiser's server included, is told which member is at the door. The demo and Field Library groups are fictional; no community or company uses it yet.
+The example the application opens with: a professional association gives every member one confidential hour with a lawyer. A member claims it. The association learns that a member used one and cannot use another; it is not told who. The association, the member, the demo and the Field Library groups are fictional; no community or company uses Saesame yet.
+
+What is on the `main` branch is deployed. The rest of this list is built and tested on local copies and waits for its release: several organisers with helpers, joining links and private names, memberships that end, the Telegram door, joining with a BNB wallet, approved web sites, several relayer keys and a second relay, the break-in page, and SDK 0.5.0. [REPORT.md](REPORT.md) says what each was tested against.
 
 - **App**: holder onboarding, credential backup and recovery, proofs, protected content, one-use redemption.
-- **Issuer console**: create gates, invite, publish, revoke, pause, edit protected content, watch transactions.
+- **Console** for the owner, organisers and their helpers: create groups, invite by link, publish, remove, pause, edit protected content, approve web sites, watch transactions and gas.
+- **Doors**: a one-time pass from an anonymous proof into a Telegram group, and joining a group with a BNB wallet that holds enough.
 - **SDK** (`packages/sdk`): the same client the app uses. [`npm install @saesame/sdk`](https://www.npmjs.com/package/@saesame/sdk).
 - **Protocol**: `GateRegistry` and `ActionGate` contracts, the Semaphore verifier, and a gate service that cannot name a holder.
 - **Field Library** ([repository](https://github.com/ometere123/saesame-field-library), generated from `examples/external-host`): a members' library on its own origin that installs the SDK from npm. A first-party reference, not third-party adoption.
@@ -53,14 +57,17 @@ pnpm lint && pnpm typecheck
 pnpm test               # unit
 pnpm test:integration   # real proofs, real contracts on a local chain, the real Worker in Miniflare
 pnpm contracts:test     # Foundry
+pnpm test:web           # the application in a browser: first minute, break-in page, phone widths (BROWSER=firefox or webkit)
+pnpm test:console       # organisers, helpers, joining, the Telegram door and wallets in a browser
 pnpm test:library       # Field Library in a browser against the real Worker and contracts; Nym driver replaced
 pnpm exec tsx scripts/verify-bnb-live.ts  # reads and simulations against the deployed contracts
 pnpm test:external-sdk  # the packed SDK installed outside the monorepo
 pnpm test:routing       # tries to get around the mixnet on the deployed applications
 pnpm evidence:verify    # re-derives the published evidence
+pnpm selfhost --dry-run # what a guided setup of your own testnet service would do
 ```
 
-`pnpm test:routing` and `pnpm evidence:verify` need network access. Tests that need a live Nym tunnel run in GitHub Actions (`.github/workflows/routing.yml`, `e2e-live.yml`, `e2e-library.yml`).
+`pnpm test:routing` and `pnpm evidence:verify` need network access. Tests that need a live Nym tunnel run in GitHub Actions (`.github/workflows/routing.yml`, `e2e-live.yml`, `e2e-library.yml`, `cold-starts.yml`). The first three use the deployed service and cause testnet transactions, so they are started by hand.
 
 ## Layout
 

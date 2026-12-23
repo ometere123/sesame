@@ -15,6 +15,7 @@ summary: What changed in each release.
 - A group can let in people whose BNB wallet holds something. The wallet signs once, when they join; later visits use only the card.
 - An organiser can ask for their own web site, and the owner of the service allows it. Members can then use the group there.
 - One command sets up a service of your own on testnet, and tells you what is left to do.
+- A page that tries six ways to break in, and says who refused each one.
 - Several paying accounts and several Nym relays, so that one of either can fail.
 
 ## 0.4.1 — testnet

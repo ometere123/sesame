@@ -67,22 +67,31 @@
  },
  "coldStarts": {
   "startedAt": "2026-12-23T20:57:56.340Z",
-  "finishedAt": "2026-12-23T21:05:40.174Z",
-  "runUrl": "https://github.com/ometere123/sesame/actions/runs/51436376918",
-  "machines": 4,
+  "finishedAt": "2026-12-23T21:28:20.683Z",
+  "runs": [
+   {
+    "runUrl": "https://github.com/ometere123/sesame/actions/runs/51436376918",
+    "commit": "ef2d6a209a7fc7d96fe599ad7b1138fa5c07b319"
+   },
+   {
+    "runUrl": "https://github.com/ometere123/sesame/actions/runs/51440879025",
+    "commit": "c52937e1d6249d0d96ec624405c2acd491b8f8f0"
+   }
+  ],
+  "machines": 8,
   "browser": "chromium 153.0.8010.12",
   "settings": "the transport’s defaults: 10 exits, 15 s each",
   "method": "A new browser each time, with the Nym code already loaded. Timed from connect to the first answer through the tunnel. A failure is counted, not repeated.",
-  "attempts": 60,
-  "connected": 55,
-  "failed": 5,
-  "medianMs": 14900,
-  "p95Ms": 21821,
+  "attempts": 120,
+  "connected": 110,
+  "failed": 10,
+  "medianMs": 13787,
+  "p95Ms": 21270,
   "fastestMs": 8495,
   "slowestMs": 41669
  },
  "normalConnection": null,
- "generatedAt": "2026-12-23T21:15:44.616Z",
+ "generatedAt": "2026-12-23T21:32:28.051Z",
  "manifest": [
   {
    "name": "bnb-live.json",
@@ -107,12 +116,12 @@
   {
    "name": "chain.json",
    "bytes": 8181,
-   "sha256": "8ccfb4275f778f363479b9712d2ef3c17dd27cbdcce32263303792ce16cbfb0a",
+   "sha256": "09fab7b76f0cbbd00e269f0ed345ea756c9691354444402aeb06780e4f769e78",
    "kind": "saesame.chain",
    "status": null,
    "commit": null,
    "runUrl": null,
-   "recordedAt": "2026-12-23T21:15:44.614Z"
+   "recordedAt": "2026-12-23T21:32:28.050Z"
   },
   {
    "name": "claims-benchmark.json",
@@ -126,13 +135,13 @@
   },
   {
    "name": "cold-starts.json",
-   "bytes": 5501,
-   "sha256": "44cd2af02e07a2941c666b01ab6094d0569693ceda12994fd08d59c3e2525554",
+   "bytes": 10531,
+   "sha256": "a6d5b9d91b7015684b720b275691a821cf6cec3d0322449413dc8394ce9a234e",
    "kind": "saesame.cold-starts",
    "status": null,
    "commit": "ef2d6a209a7fc7d96fe599ad7b1138fa5c07b319",
    "runUrl": "https://github.com/ometere123/sesame/actions/runs/51436376918",
-   "recordedAt": "2026-12-23T21:05:40.174Z"
+   "recordedAt": "2026-12-23T21:28:20.683Z"
   },
   {
    "name": "comparison.json",

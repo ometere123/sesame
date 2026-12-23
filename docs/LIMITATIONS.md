@@ -12,9 +12,10 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 
 - Anonymity is only as large as the group. Demo gates have 20 members, 19 of them fictional.
 - The issuer knows which commitment belongs to whom. Redemption times are public on chain.
-- One tunnel serves a visit, so its login, reads and claims share a mixnet exit and arrive close together. The service can tell they were one visit, though not whose.
+- One tunnel serves a visit, so its login, reads, claims and Telegram pass share a mixnet exit and arrive close together. The service can tell they were one visit, though not whose.
 - Loading the site, the circuit files, the Nym topology lookup and the gateway connection are ordinary connections that reveal the visitor's address to those hosts.
 - The page policy does not cover navigation or DNS. It allows WebSockets to any host on port 9001, because Nym gateways have no fixed names. A gateway on another port cannot be used; the page gives it up and tries another. Browser extensions are outside the page's control.
+- The service deletes what would tie a card to a wallet or a Telegram account, but its database keeps a history: whoever has the Cloudflare account can restore an earlier minute (Cloudflare keeps up to 30 days, 7 on the free plan) and compare two moments. Neither table says who belongs to whom, but in a quiet minute one new row in each would.
 - "Once per credential" is not "once per person".
 - The service stores which invitation let in which commitment. It holds no names: those are encrypted in the organiser's browser, and are lost if the passphrase is.
 - A membership ends when the hourly job has removed it on chain, not at the minute it runs out. The job handles three groups per run. End dates are not public, but everybody can see that places in a group became empty.
@@ -27,7 +28,7 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 ## Reliability and performance
 
 - A Nym tunnel can be built through a gateway that then carries nothing; automated runs hit this several times. Each new tunnel is checked with one request, and a dead one is closed with a request to reload. Each load uses a new Nym identity, so a reload is not tied to the same gateway. The check cannot prevent a gateway failing later, and a random gateway may again be a bad one.
-- In the latest benchmark a round trip through the mixnet took 0.7 to 2.0 seconds at the median and up to 5.4 seconds at the 95th percentile. A cold tunnel has taken 5 to 19 seconds in recorded runs.
+- In the latest benchmark a round trip through the mixnet took 0.7 to 2.0 seconds at the median and up to 5.4 seconds at the 95th percentile. Of 120 first connections in new browsers on CI machines, 110 came up: half within 13.8 seconds, 95 in 100 within 21.3, the slowest after 41.7. Ten did not come up; the page then reloads itself and tries again, at most twice.
 - The service runs on the Cloudflare **Workers Free** plan (10 ms of CPU per request). Some routes use more: creating a demo gate has a median of 55 ms, revocation 17 ms, and others exceed 10 ms in the tail (`evidence/public/worker-cpu.json`). None of 250 measured requests failed under eight concurrent journeys, but Cloudflare can stop a Worker that exceeds the limit persistently (error 1102). The smallest remedy is Workers Paid, from US$5 a month, which needs the owner's approval.
 - Public demo sessions need a few seconds of proof of work on a phone and are limited to 10 a minute, 60 an hour and 200 a day, across all visitors. A burst beyond that is refused until the window ends. Reviewers with a pass use a separate reserve of 100 a day.
 - Holders are anonymous and share mixnet exits, so capacity cannot be divided per person. Proof of work makes a flood cost something; it does not stop an attacker with enough computing power from filling one gate's minute (600 challenges, 150 redemptions).
@@ -51,6 +52,11 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 - An account that the bot let in, that left, and that an administrator then added by hand still counts as let in by the bot.
 - An organiser who disconnects a chat leaves everybody in it. If it is connected again, the bot no longer knows whom it had let in and will not remove them.
 - About 25 reminders or 6 removals are sent every five minutes over all chats.
+
+## Browsers and phones
+
+- The application's own tests pass in Chromium, Firefox and WebKit builds on Linux, with the Nym driver replaced, and every public page fits windows of 320 to 430 pixels. That is not Safari, and not a phone: nothing was run on a physical one.
+- Runs over the real mixnet were made in Chromium only.
 
 ## Scope
 

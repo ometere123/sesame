@@ -7,8 +7,10 @@
 | Contracts `GateRegistry` and `ActionGate`, with Foundry tests | `packages/contracts` |
 | Strict mixnet transport: allowlist, fail closed, no fallback | `packages/nym-transport` |
 | Holder and issuer SDK, credential vault | `packages/sdk` |
-| Gate service: verification, relayer outbox, reconciliation, demo, jobs | `apps/api` |
-| Application, issuer console, developer portal, evidence pages | `apps/web` |
+| Gate service: verification, relayer outbox with several keys, roles, expiry, Telegram door, wallet joining, approved sites, demo, jobs | `apps/api` |
+| Application, console, break-in page, developer portal, evidence pages | `apps/web` |
+| Nym relay for the service's own chain calls | `relay` |
+| Guided setup and starter site | `scripts/setup.mjs`, `examples/quickstart` |
 | Independent consumer and samples | `examples` |
 | Routing bypass test, benchmark, evidence collection and verification | `tests`, `scripts` |
 

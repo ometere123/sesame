@@ -6,6 +6,7 @@
  * that hands requests to the test, because a test machine cannot join the mixnet. The application
  * itself has no switch for this. Routing is shown only by the live runs.
  */
+import { ENGINE } from './engine.ts';
 import { type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { execFileSync, spawn } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -178,6 +179,9 @@ export async function startWeb({ chainPort, webPort, options = {} }: { chainPort
       page.on('console', (m) => {
         // One check opens a socket to a gateway that does not exist, to see that the page policy lets it.
         if (m.text().includes('wss://gateway.saesame.test:9001/')) return;
+        // WebKit reports two things the others keep to themselves: that the made-up address of this copy
+        // has no DNS entry, and prefetches of its own pages dropped when a page is left.
+        if (ENGINE === 'webkit' && (/^Failed to preconnect to https:\/\/app\.saesame\.test\//.test(m.text()) || /app\.saesame\.test\/\S*[?&]_rsc=\S* due to access control checks/.test(m.text()))) return;
         if (m.type() === 'error' && !/Content Security Policy|violates the following|Fetch API cannot load|Failed to fetch|Failed to load resource|Content-Security-Policy|Cross-Origin Request Blocked/i.test(m.text())) seen.consoleErrors.push(m.text().slice(0, 300));
       });
     });

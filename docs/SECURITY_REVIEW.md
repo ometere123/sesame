@@ -21,6 +21,27 @@ came out of the review that followed. Each fix has a test in `tests/integration`
 | 9 | Low | Concurrent content edits by an issuer could delete the file the record pointed to. | Every write gets a new file name. | By construction |
 | 10 | Low | A tab opening at the same moment as another could delete the other's new Nym store. | Stores are listed before locks are read. | `nym-transport` unit test |
 
+## Later findings
+
+Found while building the parts added since the security release, and then attacking them. The fixes are on the same branch as those parts and are not deployed yet.
+
+| # | Severity | Finding | Fix | Shown by |
+| --- | --- | --- | --- | --- |
+| 11 | Medium | **The page policy let an injected script open a socket to any host**, as `wss:` had no limit. | Sockets only to port 9001, which gateways use and the service and chain node do not. | `web.local.ts`, a socket to the service is refused; `pnpm test:routing` after release |
+| 12 | Low | Claims of one group ran one at a time, so one slow claim held up everybody, and a relayer pass that was cut off kept its key for 45 seconds. | Claims run side by side; changes to the group keep their place; a key is free again after 15 seconds. | `claims.test.ts` |
+| 13 | Low | A demo report downloaded after a reload had lost its transactions, so nothing in it could be checked. | They are kept with the demo session. | `web.local.ts` |
+
+### What was attacked
+
+| Target | Tried | Result |
+| --- | --- | --- |
+| Roles and ownership | Every registered route with every role; another organiser's groups, helpers and logs; suspended and replaced keys; limits reached by requests sent together; a group moved between organisers | Another's group answers exactly like one that does not exist. A test fails for any route it does not know. `roles.test.ts` |
+| Claims at once | 25 members of one group over up to three keys; more claims than tickets; a removal or pause in between; lost broadcasts; a stolen lease; an empty key; a spent budget; both relays down | No nonce used twice, no ticket too many, no direct route. `claims.test.ts` |
+| Telegram door | Forged, unsigned and repeated updates; stolen, raced, replaced, expired and last month's passes; proofs for another door, month or pass; Telegram, the chain or a right missing at removal time | One card, one account, one month; nobody removed while something is down. `door.test.ts` |
+| Joining with a wallet | A signature used again, late, or for another card, group, site or wallet; a thief's signature; a balance not yet final; two cards at once | Refused. `wallet.test.ts` |
+| Approved sites | A site nobody approved, one approved for another organiser, a withdrawn one with a grant still open, a group handed over | Refused at the next request. `websites.test.ts` |
+| Links between a member and what they do | Every table searched for a Telegram account, a wallet address and a name; row order and times compared; proofs of one card for login, claim and door compared | Nothing found in the tables. Two things remain and are written down in [LIMITATIONS.md](LIMITATIONS.md): requests of one visit share an exit, and the database's history can be compared minute by minute by whoever has the Cloudflare account |
+
 ## Who is affected by finding 1
 
 The hosted service before protocol 2, and `@saesame/sdk` 0.1.0 (never published), 0.2.0 and 0.2.1.

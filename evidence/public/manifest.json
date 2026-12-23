@@ -1,7 +1,7 @@
 {
  "kind": "saesame.evidence.manifest",
- "generatedAt": "2026-12-23T21:15:44.616Z",
- "commit": "1a1f7ee45acffeab316602f713068d82cd67ca1d",
+ "generatedAt": "2026-12-23T21:32:28.051Z",
+ "commit": "06a18dccc7e6d342a2ab8fe2e3d9ee83a52d10d8",
  "files": [
   {
    "name": "bnb-live.json",
@@ -26,12 +26,12 @@
   {
    "name": "chain.json",
    "bytes": 8181,
-   "sha256": "8ccfb4275f778f363479b9712d2ef3c17dd27cbdcce32263303792ce16cbfb0a",
+   "sha256": "09fab7b76f0cbbd00e269f0ed345ea756c9691354444402aeb06780e4f769e78",
    "kind": "saesame.chain",
    "status": null,
    "commit": null,
    "runUrl": null,
-   "recordedAt": "2026-12-23T21:15:44.614Z"
+   "recordedAt": "2026-12-23T21:32:28.050Z"
   },
   {
    "name": "claims-benchmark.json",
@@ -45,13 +45,13 @@
   },
   {
    "name": "cold-starts.json",
-   "bytes": 5501,
-   "sha256": "44cd2af02e07a2941c666b01ab6094d0569693ceda12994fd08d59c3e2525554",
+   "bytes": 10531,
+   "sha256": "a6d5b9d91b7015684b720b275691a821cf6cec3d0322449413dc8394ce9a234e",
    "kind": "saesame.cold-starts",
    "status": null,
    "commit": "ef2d6a209a7fc7d96fe599ad7b1138fa5c07b319",
    "runUrl": "https://github.com/ometere123/sesame/actions/runs/51436376918",
-   "recordedAt": "2026-12-23T21:05:40.174Z"
+   "recordedAt": "2026-12-23T21:28:20.683Z"
   },
   {
    "name": "comparison.json",

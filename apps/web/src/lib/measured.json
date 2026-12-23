@@ -10,9 +10,9 @@
   "maxMs": 160921
  },
  "cold": {
-  "attempts": 60,
-  "failed": 5,
-  "medianMs": 14900,
-  "p95Ms": 21821
+  "attempts": 120,
+  "failed": 10,
+  "medianMs": 13787,
+  "p95Ms": 21270
  }
 }

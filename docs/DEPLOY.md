@@ -124,6 +124,22 @@ pnpm build && pnpm --filter @saesame/web exec next start -p 3000
 
 To deploy, use **Create Deployment** in the Vercel dashboard with the `main` commit you want, or `vercel deploy --prod` from a checkout linked to the project. The live journeys and `pnpm test:routing` run against the deployed sites, so deploy before running them.
 
+## A release, in order
+
+1. Secrets that are new. 2. Second relayer key, if wanted, and its testnet BNB. 3. `wrangler d1 migrations list saesame-db --remote`, then `apply`. 4. The Worker. 5. The relays. 6. The two applications. 7. The SDK. 8. **Start listening** for Telegram. The Worker goes before the applications, because the new pages call routes the old one does not have; the old pages work with the new Worker.
+
+## Going back
+
+| Part | How | Mind |
+| --- | --- | --- |
+| Applications, relays | Promote the previous deployment in Vercel | The previous pages work with the new Worker |
+| Worker | `wrangler rollback <version id>` | First wait until `/v1/health` reports `relayer=idle open=0`. The previous version sends one claim per group at a time and knows one key; it would leave a second key's transactions unfinished |
+| Database | Leave it | Migrations only add. The previous Worker ignores what is new. Restoring an earlier state would forget used invitations, spent passes and sent transactions |
+| Telegram | Delete the secret `TELEGRAM_BOT_TOKEN` | People stay in their chats and nobody is removed |
+| SDK | `npm deprecate @saesame/sdk@0.5.0 "Use 0.4.1"` | A published version cannot be replaced |
+
+The previous Worker does not know roles, end dates or approved sites. Groups that use them keep working for members, but only the owner's token opens the console, and memberships do not end until the new Worker is back.
+
 ## After deploying
 
 ```bash

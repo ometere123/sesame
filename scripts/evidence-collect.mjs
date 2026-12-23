@@ -83,7 +83,7 @@ const costs = {
 const cold = read('cold-starts.json');
 const summary = {
   costs,
-  coldStarts: cold && { startedAt: cold.startedAt, finishedAt: cold.finishedAt, runUrl: cold.runUrl, machines: cold.machines, browser: cold.browser, settings: cold.settings, method: cold.method, ...cold.summary },
+  coldStarts: cold && { startedAt: cold.startedAt, finishedAt: cold.finishedAt, runs: cold.runs, machines: cold.machines, browser: cold.browser, settings: cold.settings, method: cold.method, ...cold.summary },
   normalConnection: normal,
   generatedAt: manifest.generatedAt,
   manifest: manifest.files,

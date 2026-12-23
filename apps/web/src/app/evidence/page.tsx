@@ -173,7 +173,8 @@ export default function Evidence() {
                 </table>
               </div>
               <p className="small muted">
-                {cold.method} The times are of the tries that connected. On {cold.machines} CI machines with {cold.browser}, between {day(cold.startedAt)} and {cold.finishedAt.slice(11, 16)}: one short stretch of one day, from data centres. <a className="textlink" href={cold.runUrl} rel="noreferrer">CI run ↗</a>
+                {cold.method} The times are of the tries that connected. On {cold.machines} CI machines with {cold.browser}, between {day(cold.startedAt)} and {day(cold.finishedAt)}, from data centres only.{' '}
+                {cold.runs.map((r, i) => <span key={r.runUrl}>{i > 0 && ', '}<a className="textlink" href={r.runUrl} rel="noreferrer">CI run {i + 1} ↗</a></span>)}
               </p>
             </>
           ) : <p className="muted">Not recorded.</p>}

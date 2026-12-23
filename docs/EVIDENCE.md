@@ -20,8 +20,10 @@ Every file is produced by a script or a CI run; `evidence/public/manifest.json` 
 | `e2e-reviewer.json` | `e2e-library` workflow with `reviewer` | A single-use reviewer pass admitting a Field Library card through the mixnet |
 | `bnb-live.json` | `scripts/verify-bnb-live.ts` | The deployed contracts, by reads and simulations; no transaction sent |
 | `claims-benchmark.json` | `pnpm perf:claims` | 1, 10 and 25 members of one group claiming together, before and after, on a local chain with a stand-in relay. Not a measurement of the deployed service |
+| `cold-starts.json` | `cold-starts` workflow | Time to a working tunnel in a new browser each time, failures counted. Reads only |
+| `normal-connection.json` | `pnpm evidence:add-report <file> --normal-connection` | A demo report downloaded by a person on an ordinary connection, once one is added. Its transactions are checked on chain; addresses and free text are left out |
 | `worker-cpu.json` | `wrangler tail` during a live run | Deployed CPU time per route |
-| `chain.json` | `pnpm evidence:collect` | Each recorded transaction read back from BNB testnet |
+| `chain.json` | `pnpm evidence:collect` | Each recorded transaction read back from BNB testnet with its fee, and what the relayer has spent |
 
 ## Reproduce
 
@@ -31,7 +33,7 @@ pnpm evidence:verify           # hashes, benchmark summary, contract code and tr
 pnpm test:routing              # against the live sites
 ```
 
-To rerun the mixnet measurements, fork the repository and run the `routing`, `e2e-live` and `e2e-library` workflows.
+To rerun the mixnet measurements, fork the repository and run the `routing`, `e2e-live`, `e2e-library` and `cold-starts` workflows. The first three make a demo group and a claim on the deployed service, so each run sends testnet transactions; they start only by hand.
 
 ## Rules
 
