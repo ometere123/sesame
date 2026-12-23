@@ -22,7 +22,7 @@ const root = fileURLToPath(new URL('../../..', import.meta.url));
 export const SHOTS = join(root, 'evidence/private/web');
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const STAND_IN = {
+export const STAND_IN = {
   'mix-fetch.js': `
 export async function setupMixTunnel(options) { const reply = await window.__mix({ kind: 'setup', options }); if (reply.error) throw new Error(reply.error); window.__mixUp = true; }
 export async function mixFetch(url, init) {
