@@ -1,7 +1,6 @@
-import type { Metadata } from 'next';
-import { Onboarding } from './view';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Get started' };
+/** The former address of the joining page. The browser carries the part after the # along. */
 export default function Page() {
-  return <Onboarding />;
+  redirect('/join');
 }

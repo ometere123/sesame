@@ -13,9 +13,25 @@ export function downloadText(name: string, text: string) {
   URL.revokeObjectURL(link.href);
 }
 
-/** Get an unlocked credential: unlock the saved one, make a new one, or borrow the shared demo member. */
+export function BackupButton({ variant = 'line', onSaved }: { variant?: 'line' | 'primary'; onSaved?(): void }) {
+  const { sealed, credential } = useRuntime();
+  return (
+    <Button
+      variant={variant}
+      disabled={!sealed}
+      onClick={() => {
+        downloadText('saesame-card.json', credential.backup());
+        onSaved?.();
+      }}
+    >
+      Download encrypted backup
+    </Button>
+  );
+}
+
+/** Get an unlocked card: unlock the saved one, make a new one, or borrow a shared demo card. */
 export function CredentialPanel({ allowDemo = true }: { allowDemo?: boolean }) {
-  const { hydrated, secret, sealed, credential } = useRuntime();
+  const { hydrated, secret, sealed, borrowed, credential } = useRuntime();
   const [passphrase, setPassphrase] = useState('');
   const [confirm, setConfirm] = useState('');
   const demoMembers = demo.credentials as Array<{ label: string; secret: string }>;
@@ -36,8 +52,8 @@ export function CredentialPanel({ allowDemo = true }: { allowDemo?: boolean }) {
     return (
       <div className="panel row row--between">
         <div>
-          <Status tone="ok">Credential unlocked</Status>
-          <p className="small muted" style={{ marginTop: 4 }}>The secret is in this tab’s memory only.</p>
+          <Status tone="ok">{borrowed ? 'Demo card unlocked' : 'Card unlocked'}</Status>
+          <p className="small muted" style={{ marginTop: 4 }}>{borrowed ? 'It is public and shared by every visitor.' : 'Its secret is in this tab’s memory only.'}</p>
         </div>
         <Button small variant="line" onClick={() => credential.lock()}>Lock</Button>
       </div>
@@ -52,11 +68,11 @@ export function CredentialPanel({ allowDemo = true }: { allowDemo?: boolean }) {
         void submit.run();
       }}
     >
-      <h2 className="h3">{sealed ? 'Unlock your credential' : 'Create a credential'}</h2>
+      <h2 className="h3">{sealed ? 'Unlock your card' : 'Make your card'}</h2>
       <p className="muted small">
         {sealed
           ? 'It is stored encrypted on this device. The passphrase never leaves your browser.'
-          : 'A random secret, generated here and stored encrypted with your passphrase. Nobody can recover it for you: download a backup afterwards.'}
+          : 'A card is a random secret made here and stored encrypted with your passphrase. It has no name on it. Nobody can get it back for you, so download a backup afterwards.'}
       </p>
       <Field label="Passphrase" hint={sealed ? undefined : 'At least 8 characters.'}>
         <input type="password" value={passphrase} minLength={8} required autoComplete={sealed ? 'current-password' : 'new-password'} onChange={(e) => setPassphrase(e.target.value)} />
@@ -68,11 +84,11 @@ export function CredentialPanel({ allowDemo = true }: { allowDemo?: boolean }) {
       )}
       <Failure error={submit.error} />
       <div className="row">
-        <Button type="submit" variant="primary" busy={submit.busy}>{sealed ? 'Unlock' : 'Create credential'}</Button>
+        <Button type="submit" variant="primary" busy={submit.busy}>{sealed ? 'Unlock' : 'Make my card'}</Button>
       </div>
       {allowDemo && demoMembers.length > 0 && (
-        <Notice tone="warn" title="Or borrow a demo member">
-          These credentials are public and fictional, shared by every visitor. Use them to try the flows; a one-use action may already be taken.
+        <Notice tone="warn" title="Or borrow a demo card">
+          These cards are public and fictional, shared by every visitor. Use them to look around. Another visitor may already have claimed with one.
           <div className="row" style={{ marginTop: 10 }}>
             {demoMembers.slice(0, 4).map((member) => (
               <Button key={member.label} small variant="line" onClick={() => void credential.useDemo(member.secret)}>{member.label}</Button>
