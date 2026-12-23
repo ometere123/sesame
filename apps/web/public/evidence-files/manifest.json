@@ -1,7 +1,7 @@
 {
  "kind": "saesame.evidence.manifest",
- "generatedAt": "2026-12-23T21:58:19.680Z",
- "commit": "cd5fb763cae9aba37510d3a76577fd11339ba4f8",
+ "generatedAt": "2026-12-23T22:47:11.505Z",
+ "commit": "6af896ef75a71c53622ec0a66769bf09f51e7d4b",
  "files": [
   {
    "name": "bnb-live.json",
@@ -26,12 +26,12 @@
   {
    "name": "chain.json",
    "bytes": 8181,
-   "sha256": "9df42df292d251b73d55b219aca7daabf55dae51c7d73165de27644c7a44eff9",
+   "sha256": "66d116a6260e4c05279542280a0f64efb6240bc31733b1e60cd0e60a90690114",
    "kind": "saesame.chain",
    "status": null,
    "commit": null,
    "runUrl": null,
-   "recordedAt": "2026-12-23T21:58:19.678Z"
+   "recordedAt": "2026-12-23T22:47:11.504Z"
   },
   {
    "name": "claims-benchmark.json",
@@ -125,13 +125,13 @@
   },
   {
    "name": "external-sdk.json",
-   "bytes": 1315,
-   "sha256": "adf4a8b55745fe970bb8842d2ca4ea797eac9ff411ecd1feae0f268e2190a7c9",
+   "bytes": 1319,
+   "sha256": "4284daad3f64586bd8e502ae67b894a4b1b153b95a7ec2db49dfc646027a8a01",
    "kind": "saesame.external-sdk",
    "status": "passed",
-   "commit": "27f0c63726483eabfd22a6fc4ffd3514c244efff",
+   "commit": "6af896ef75a71c53622ec0a66769bf09f51e7d4b",
    "runUrl": null,
-   "recordedAt": "2026-12-23T21:37:00.023Z"
+   "recordedAt": "2026-12-23T22:40:06.711Z"
   },
   {
    "name": "load.json",
@@ -215,13 +215,13 @@
   },
   {
    "name": "tests.json",
-   "bytes": 54138,
-   "sha256": "8494eac07b9b021b8e51f3e04e16f4d317b5aaf5158f88ce5033c3d49ab654fa",
+   "bytes": 56339,
+   "sha256": "72e87eac7b86fe542569653dde1336e9f84ee30d09d7c40577ec20eab86875c0",
    "kind": "saesame.tests",
    "status": "passed",
-   "commit": "27f0c63726483eabfd22a6fc4ffd3514c244efff",
+   "commit": "6af896ef75a71c53622ec0a66769bf09f51e7d4b",
    "runUrl": null,
-   "recordedAt": "2026-12-23T21:34:38.515Z"
+   "recordedAt": "2026-12-23T22:39:31.282Z"
   },
   {
    "name": "worker-cpu.json",

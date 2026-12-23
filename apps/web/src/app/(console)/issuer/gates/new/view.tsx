@@ -32,6 +32,10 @@ function Form() {
   const [actionTitle, setActionTitle] = useState('');
   const [capacity, setCapacity] = useState(10);
   const [days, setDays] = useState(30);
+  const [question, setQuestion] = useState('');
+  const [options, setOptions] = useState('');
+  const [voters, setVoters] = useState(100);
+  const [voteDays, setVoteDays] = useState(7);
   const [demoCount, setDemoCount] = useState(0);
   const [commitments, setCommitments] = useState('');
   const [created, setCreated] = useState<`0x${string}` | null>(null);
@@ -52,6 +56,10 @@ function Form() {
       const members = [...given, ...demo.map((s) => sdk.commitmentOf(s).toString())];
       const name = slug(title);
       if (name.length < 3) throw new Error('Give the group a longer name.');
+      const until = (count: number) => Math.floor(Date.now() / 1000) + count * 86_400;
+      const choices = options.split('\n').map((o) => o.trim()).filter(Boolean);
+      if (question.trim() && (choices.length < 2 || choices.length > 8 || new Set(choices).size < choices.length)) throw new Error('Give the question two to eight different answers.');
+      if (question.trim() && slug(actionTitle) === 'question') throw new Error('Give the benefit another title.');
       const result = await withIssuer((issuer) =>
         issuer.createGate({
           name,
@@ -59,13 +67,16 @@ function Form() {
           audiences: origins,
           issuerStatement: statement,
           resources: body.trim() ? [{ id: `${name}-doc`.slice(0, 64), title: resourceTitle, audiences: origins, body }] : [],
-          actions: actionTitle.trim() ? [{ name: slug(actionTitle), title: actionTitle, deadline: Math.floor(Date.now() / 1000) + days * 86_400, capacity }] : [],
+          actions: [
+            ...(actionTitle.trim() ? [{ name: slug(actionTitle), title: actionTitle, deadline: until(days), capacity }] : []),
+            ...(question.trim() ? [{ name: 'question', title: question.trim(), deadline: until(voteDays), capacity: voters, choices }] : [])
+          ],
           members
         })
       );
       if (demo.length) downloadText(`${name}-demo-members.json`, JSON.stringify({ gateId: result.gateId, warning: 'Fictional test members', secrets: demo.map(hex) }, null, 2));
       setCreated(result.gateId);
-    }, [actionTitle, body, capacity, commitments, days, demoCount, origins, resourceTitle, statement, title, withIssuer])
+    }, [actionTitle, body, capacity, commitments, days, demoCount, options, origins, question, resourceTitle, statement, title, voteDays, voters, withIssuer])
   );
 
   if (created) {
@@ -111,6 +122,17 @@ function Form() {
         <div className="row">
           <Field label="Places"><input type="number" min={1} max={10000} value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} /></Field>
           <Field label="Open for days"><input type="number" min={1} max={365} value={days} onChange={(e) => setDays(Number(e.target.value))} /></Field>
+        </div>
+      </div>
+      <div className="panel stack">
+        <h2 className="h3">A question each member can answer once</h2>
+        <Field label="Question" hint="Leave empty for none. Members answer without their names. Nobody sees a count before it closes, and then everyone can check it."><input value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={120} /></Field>
+        <Field label="Answers to choose from" hint="Two to eight, one per line. They cannot be changed later.">
+          <textarea value={options} onChange={(e) => setOptions(e.target.value)} maxLength={700} />
+        </Field>
+        <div className="row">
+          <Field label="Votes at most" hint="At least as many as the group will have members."><input type="number" min={1} max={1024} value={voters} onChange={(e) => setVoters(Number(e.target.value))} /></Field>
+          <Field label="Vote open for days"><input type="number" min={1} max={365} value={voteDays} onChange={(e) => setVoteDays(Number(e.target.value))} /></Field>
         </div>
       </div>
       <div className="panel stack">

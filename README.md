@@ -17,14 +17,19 @@
 
 Testnet only. Not independently audited. SDK 0.2.1 and earlier had a login-linkability flaw, fixed in 0.3.0 ([security review](docs/SECURITY_REVIEW.md)). Read [limitations](docs/LIMITATIONS.md) before relying on any of it.
 
+![The first page: a member claims one hour with a lawyer, and the association is not told who](docs/images/landing.png)
+
+The page as built from this branch; the live site gets it with the next release.
+
 ## What it is
 
 The example the application opens with: a professional association gives every member one confidential hour with a lawyer. A member claims it. The association learns that a member used one and cannot use another; it is not told who. The association, the member, the demo and the Field Library groups are fictional; no community or company uses Saesame yet.
 
-What is on the `main` branch is deployed. The rest of this list is built and tested on local copies and waits for its release: several organisers with helpers, joining links and private names, memberships that end, the Telegram door, joining with a BNB wallet, approved web sites, several relayer keys and a second relay, the break-in page, and SDK 0.5.0. [REPORT.md](REPORT.md) says what each was tested against.
+What is on the `main` branch is deployed. The rest of this list is built and tested on local copies and waits for its release: several organisers with helpers, joining links and private names, memberships that end, the Telegram door, joining with a BNB wallet, questions that members answer once, approved web sites, several relayer keys and a second relay, the break-in page, and SDK 0.5.0. [REPORT.md](REPORT.md) says what each was tested against.
 
 - **App**: holder onboarding, credential backup and recovery, proofs, protected content, one-use redemption.
 - **Console** for the owner, organisers and their helpers: create groups, invite by link, publish, remove, pause, edit protected content, approve web sites, watch transactions and gas.
+- **Questions**: every member of a group answers once, no count before it closes, and anyone can count again from the chain (`pnpm votes:recount`).
 - **Doors**: a one-time pass from an anonymous proof into a Telegram group, and joining a group with a BNB wallet that holds enough.
 - **SDK** (`packages/sdk`): the same client the app uses. [`npm install @saesame/sdk`](https://www.npmjs.com/package/@saesame/sdk).
 - **Protocol**: `GateRegistry` and `ActionGate` contracts, the Semaphore verifier, and a gate service that cannot name a holder.

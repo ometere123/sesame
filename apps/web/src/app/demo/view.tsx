@@ -429,7 +429,7 @@ export function Demo() {
     session: (
       <>
         {full && !running && <p className="small">What it shows has been recorded, with the transactions: <Link className="textlink" href="/evidence" prefetch={false}>see the evidence</Link>.</p>}
-        {tunnelUp && (saved || full) && <SharedGate waiting={running?.id === 'session'} full={full} />}
+        {tunnelUp && (saved || full || running?.id === 'session') && <SharedGate waiting={running?.id === 'session'} full={full} auto={all} />}
       </>
     ),
     read: note && (

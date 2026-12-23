@@ -5,6 +5,7 @@ import { RequireTunnel } from '@/components/connection';
 import { ClaimProgress } from '@/components/claim-progress';
 import { CredentialPanel } from '@/components/credential';
 import { GatePicker, GateSummary, useGate } from '@/components/gate';
+import { Question } from '@/components/question';
 import { Sequence, type Stage } from '@/components/sequence';
 import { Button, Empty, ExplorerLink, Failure, Hash, Notice, PageHead, Status } from '@/components/ui';
 import { explain } from '@/lib/errors';
@@ -16,7 +17,7 @@ import { operationLabel } from '@/components/operations';
 const STAGES: Stage[] = [
   { id: 'Read gate root from BNB testnet', title: 'Read the group and the places left', note: 'Both come from the chain, not from the service' },
   { id: 'Download the whole group snapshot', title: 'Download the whole member list', note: 'Everybody downloads the same one' },
-  { id: 'local-proof', title: 'Make a proof for this ticket', note: 'Good for this ticket only, so nobody can take it over' },
+  { id: 'local-proof', title: 'Make a proof for this ticket', note: 'Good for this ticket only, and for your answer if it is a question, so nobody can take it over' },
   { id: 'Submit the redemption', title: 'Hand it in', note: 'You need no wallet and pay nothing' }
 ];
 
@@ -26,6 +27,8 @@ interface ActionRow {
   deadline: number;
   capacity: number;
   redeemed: number;
+  /** The options, if this is a question. */
+  choices?: string[] | undefined;
 }
 
 const FINAL = new Set(['confirmed', 'rejected']);
@@ -78,6 +81,7 @@ function Receipt({ entry }: { entry: StoredClaim }) {
         <Status tone={tone}>{operationLabel(entry.status)}</Status>
       </div>
       <dl className="kv">
+        {entry.choice && (<><dt>Your vote</dt><dd>{entry.choice}</dd></>)}
         <dt>Your ticket secret</dt>
         <dd><Hash value={entry.claim.ticketSecret} /></dd>
         <dt>Public number of the ticket</dt>
@@ -112,7 +116,7 @@ export function Redeem() {
       const rows: ActionRow[] = [];
       for (const action of gate.policy.actions) {
         const onChain = await withClient((client) => client.readAction(gate.gateId, action.id));
-        rows.push({ id: action.id, title: action.title, ...onChain });
+        rows.push({ id: action.id, title: action.title, choices: action.choices, ...onChain });
       }
       setActions(rows);
     }, [gate, withClient])
@@ -129,13 +133,13 @@ export function Redeem() {
 
   const redeem = useTask(
     useCallback(
-      async (action: ActionRow) => {
+      async (action: ActionRow, choice?: number) => {
         if (!gate || !secret) return;
         setSince(Date.now());
         setProving(false);
         setDone(false);
-        const claim = await withClient((client) => client.prepareClaim({ gateId: gate.gateId, actionId: action.id, secret, onProving: () => setProving(true) }));
-        const entry: StoredClaim = { claim, gateName: gate.policy.name, actionTitle: action.title, createdAt: Date.now() };
+        const claim = await withClient((client) => client.prepareClaim({ gateId: gate.gateId, actionId: action.id, secret, ...(choice === undefined ? {} : { choice }), onProving: () => setProving(true) }));
+        const entry: StoredClaim = { claim, gateName: gate.policy.name, actionTitle: action.title, createdAt: Date.now(), ...(choice === undefined ? {} : { choice: action.choices![choice]! }) };
         // Saved before submitting, so a lost connection never loses the ticket.
         await receipts.save(entry);
         try {
@@ -156,7 +160,7 @@ export function Redeem() {
   return (
     <>
       <PageHead eyebrow="Claim" title="Claim a benefit once">
-        Every card can claim each benefit one time. The claim is written to BNB testnet, where anyone can see that a member made it, and when. Nobody can see which member.
+        Every card can claim each benefit one time. The claim is written to BNB testnet, where anyone can see that a member made it, and when. Nobody can see which member. Some groups also ask a question here, which every card can answer once.
       </PageHead>
       <RequireTunnel>
         <div className="grid2">
@@ -168,6 +172,7 @@ export function Redeem() {
             <Failure error={loadActions.error} />
             {actions?.length === 0 && <Empty title="No benefits">This group has nothing to claim.</Empty>}
             {actions?.map((action) => {
+              if (action.choices) return <Question key={action.id} gate={gate!} action={{ ...action, choices: action.choices }} stamp={confirmed} busy={redeem.busy} onVote={(choice) => void redeem.run(action, choice)} />;
               const closed = action.deadline * 1000 < Date.now();
               const full = action.redeemed >= action.capacity;
               return (

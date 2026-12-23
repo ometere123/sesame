@@ -25,7 +25,7 @@ Organisers have limits on the number of groups, on changes per day and on the to
 
 ## Make a group
 
-Give it a name, say who it is for, and add the text only members can read. Optionally add a benefit each member can claim once, with a number of places and a closing date. The name, the description, the web sites and the benefits are fixed on BNB testnet and cannot change. People read the description before they join, so say honestly who decides.
+Give it a name, say who it is for, and add the text only members can read. Optionally add a benefit each member can claim once, with a number of places and a closing date. You can also ask one question with two to eight answers: each member answers once, nobody, you included, is shown a count before it closes, and then everyone can check it. Allow at least as many votes as the group will have members. The name, the description, the web sites, the benefits and the question are fixed on BNB testnet and cannot change. People read the description before they join, so say honestly who decides.
 
 A group can start with nobody in it. The network accepts no empty list, so the service puts one labelled placeholder in it. Nobody holds a secret for it, and it is in no count of members.
 

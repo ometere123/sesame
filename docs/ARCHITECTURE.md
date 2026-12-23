@@ -53,6 +53,20 @@ Static application ◄── Vercel (not a protected path)
 
 A unique index in D1 and the contract's nullifier record each prevent a second redemption independently. The redemption scope deliberately has no random part: it must be the same every time.
 
+### Questions
+
+An action with `choices` in the policy is a question (`apps/api/src/votes.ts`). The claim's ticket secret is `keccak256(tag, gate, action, choice, salt)`, so the ticket commitment on chain seals the answer. The contracts are unchanged.
+
+| Rule | How it is kept |
+| --- | --- |
+| One vote per card, in one group | The redemption scope names gate and action and nothing that changes; a member added later has one vote, nobody gets a second from a new epoch |
+| A vote for everyone | Capacity may not be below the number of members a group starts with. Members added later need room too: the organiser sets it |
+| Nothing is relayed that cannot be counted | The opening comes with the claim and must give its ticket and a valid option |
+| No early count | `GET /v1/gates/:gateId/votes/:actionId` answers `votes: null` until the deadline on chain, to everybody |
+| A count anyone can repeat | Afterwards it lists every opening whose claim is final; `recount` compares each with `ticketOf` and the total with the contract's counter |
+
+A claim that the contract refuses leaves its opening unpublished; the member can vote again. One sent to the contract without the service has no opening and is reported as missing.
+
 ## The relayer
 
 `apps/api/src/relayer.ts` works off the `operations` table. Up to four keys (`RELAYER_PRIVATE_KEY`, `_2` to `_4`) work side by side and share one gas budget.
@@ -152,6 +166,7 @@ Anonymous routes cannot be limited per person. Each contested resource has a sma
 | Names of members | The organiser's browser only, encrypted with a passphrase | Until the organiser erases them |
 | Challenge: nonce hash, audience, epoch | D1 | Deleted about an hour after expiry |
 | Pending redemption proof | D1 outbox | Deleted when the operation is final |
+| Answers to a question: option and salt, by nullifier | D1, in a table without times or row order | Life of the gate; public once the question has closed |
 | Snapshots, content | R2 | Life of the gate; demo gates purged a week after expiry |
 | Request logs | None | Worker observability is off |
 

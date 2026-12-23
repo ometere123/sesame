@@ -13,7 +13,7 @@ Every one uses the single strict transport (`@nymproject/mix-fetch` 3.1.2 over H
 | F3 | Whole group download | Gate service | Gate identifier, epoch | Exit address; identical bytes for every holder |
 | F4 | Proof verification | Gate service | Proof and public values | Exit address; no secret, position or wallet |
 | F5 | Protected content | Gate service | Five-minute grant | Exit address |
-| F6 | Redemption and status | Gate service | Proof, nullifier, ticket commitment; status token | Exit address |
+| F6 | Redemption and status | Gate service | Proof, nullifier, ticket commitment, and for a question the sealed answer; status token | Exit address |
 
 Before F1, the application and Field Library send one `GET /v1/health` through the new tunnel to check that it carries traffic. It holds no holder data. If nothing answers in 20 seconds, the tunnel is closed and the page asks for a reload.
 
@@ -25,6 +25,7 @@ Field Library also sends its grant to its own server (`/api/desk`) through the s
 | A wallet's challenge and enrolment | F2 | Card commitment; then the wallet's address and signature, once | Exit address, the wallet and the card together |
 | A pass for the Telegram door | F4 | A proof with a scope of its own and the hash of the pass | Exit address; no account |
 | Following a claim: sent, on chain, final | F6 | Status token | Exit address |
+| Reading the answers of a closed question, and checking each one on chain | F6, F1 | Group and question, then the public number of each vote, the same for everybody | Exit address |
 | Console: organisers, helpers, web sites, relayer funds | F2 | Access key | Exit address; the caller is a known party |
 
 The break-in page makes no new kind of call. Its attempt to go around Nym is stopped by the browser, and the page then shows that nothing arrived.
@@ -37,8 +38,8 @@ After F6 the service's relayer sends the transaction. Its chain calls go to a re
 | --- | --- | --- |
 | Page, scripts, fonts | Vercel | Visitor address and page. Gate identifiers stay after the `#` and are not sent. |
 | Proving circuit files | Vercel (same origin) | That someone opened a page that can prove; fetched as the page opens, never during a proof; identical for everyone |
-| Nym topology lookup | Nym validator | Visitor address, and that they use Nym |
-| Gateway WebSocket | A Nym entry gateway | Visitor address and traffic volume, not destination |
+| Nym topology lookup | Nym's directory, `https://validator.nymtech.net` | Visitor address, and that they use Nym. The client needs it to choose its route, so it cannot go through the route |
+| Gateway WebSocket | A Nym entry gateway, `wss://` on port 9001 | Visitor address and traffic volume, not destination. This is the way into the mixnet |
 | Block explorer links | BscScan | An ordinary visit, only if clicked |
 | A browser wallet's own connections | Servers its maker chose | Visitor address and that the wallet was opened here; only in groups that let wallets in, and only after pressing the button |
 | Telegram links | `t.me` and the Telegram app | Visitor address, their Telegram account and the one-time pass in the link, only if clicked |
@@ -60,7 +61,7 @@ No analytics, third-party fonts or wallet relay are used.
 
 ## Source address
 
-The benchmark asked an echo service what address it saw, directly and through Nym, from the same machine.
+The benchmark asked the echo service `https://api.ipify.org`, which answers with the address it sees, directly and through Nym, from the same machine (`tests/routing/bench.mjs`).
 
 | Route | Address (masked) |
 | --- | --- |
@@ -71,7 +72,7 @@ The exit address was looked up, unmasked, in the Nym network's own list of nodes
 
 ## What else the destination receives
 
-The probe asked a header echo what arrived, from a browser set to a marker user agent (`SaesameProbeMarker/1.0`) and the French locale.
+The probe asked the header echo `https://httpbin.org/headers` what arrived, from a browser set to a marker user agent (`SaesameProbeMarker/1.0`) and the French locale.
 
 | Header | Sent directly | Sent through Nym |
 | --- | --- | --- |
@@ -97,7 +98,7 @@ So through Nym the service is not told which browser, language or site a request
 | F5 | protected content | 330 | 414 | 1032 | 1347 |
 | F6 | redemption status | 93 | 137 | 738 | 945 |
 
-Cold tunnel setup in this run: 5.4 s. One run says little about that, so it is measured on its own below. Local proof generation, not a network step: 480 ms median. Times through the mixnet differ a good deal from run to run with the gateway and exit chosen.
+**Tunnel setup, once per page and not part of any figure above:** 5.4 s in this run. One run says little about that, so it is measured on its own below. Local proof generation, not a network step: 480 ms median. Times through the mixnet differ a good deal from run to run with the gateway and exit chosen.
 
 F6 submission is measured once per run, not 30 times, because each credential can redeem only once; the live journeys show it succeeding through Nym.
 
@@ -128,7 +129,7 @@ Nothing here comes from a home or phone connection. The finished demo offers a r
 
 ## Trying to get around it
 
-`pnpm test:routing` runs against the deployed application and Field Library and injects direct requests from the page.
+The mechanism is the browser's: a Content-Security-Policy whose `connect-src` leaves out the service and the RPC, on top of one transport in the code and a lint rule against any other. `pnpm test:routing` runs against the deployed application and Field Library and injects direct requests from the page.
 
 | Vector | Result |
 | --- | --- |
@@ -138,7 +139,11 @@ Nothing here comes from a home or phone connection. The finished demo offers a r
 | Protected resource without a grant | `401` |
 | Source code using another network call | None outside the listed allowlist |
 
+What this does not cover: top-level navigation, DNS, WebSockets to other hosts on port 9001, browser extensions, and anything outside the page. It holds against code in the page, not against a changed browser or a host that serves another policy.
+
 An earlier version allowed `'strict-dynamic'`, which let an injected script element load from the service. The test found it, the directive was removed, and it now shows as blocked. See `evidence/public/bypass.json`.
+
+Two developer tools use the ordinary connection of whoever runs them and carry nothing of a member's: `pnpm votes:recount`, which reads published votes and the chain, and the evidence scripts.
 
 ## Repeat it
 

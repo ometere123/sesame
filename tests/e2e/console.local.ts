@@ -399,7 +399,8 @@ try {
     await expect(organiser.locator('tr[data-state="removed"]')).toHaveCount(1, slow);
     // Whoever waits stays outside when somebody else is removed.
     await expect(organiser.getByRole('heading', { name: '1 person is waiting' })).toBeVisible(slow);
-    // The member comes back later.
+    // The member comes back later, once the chain has the new list.
+    await web.stack.drain();
     await grace.goto(`${APP}/credentials`);
     await grace.getByLabel('Passphrase', { exact: true }).fill(PASS);
     await grace.getByRole('button', { name: 'Unlock' }).click();
@@ -408,6 +409,62 @@ try {
     await nav(organiser, 'Activity');
     await expect(organiser.getByRole('row', { name: /Front desk.*Created invitations.*Harbour/ })).toBeVisible(slow);
     await organiser.screenshot({ path: join(SHOTS, 'console-activity.png'), fullPage: true });
+  });
+
+  await check('an organiser asks a question when making a group', async () => {
+    await nav(owner, 'Groups');
+    await owner.getByRole('link', { name: 'New group' }).click();
+    await owner.getByLabel('Name', { exact: true }).fill('Harbour builders');
+    await owner.getByLabel('Who it is for').fill('People who built something at the harbour.');
+    await owner.getByLabel('Question').fill('Shall we meet again?');
+    await owner.getByLabel('Answers to choose from').fill('Yes\nNo');
+    await owner.screenshot({ path: join(SHOTS, 'console-question.png'), fullPage: true });
+    await owner.getByRole('button', { name: 'Create the group' }).click();
+    await expect(owner.getByText('Your group is on its way')).toBeVisible(slow);
+    await web.stack.drain();
+    await owner.getByRole('link', { name: 'Manage the group' }).click();
+    await owner.getByRole('link', { name: 'See the answers' }).click(slow);
+    await expect(owner).toHaveURL(/\/redeem#gate=0x/);
+    await owner.goto(`${APP}/issuer`);
+    await connect(owner);
+    await signIn(owner, web.stack.adminToken);
+  });
+
+  await check('members answer once without a name, and anyone can count again after closing', async () => {
+    const { commitmentOf } = await import('../../packages/sdk/src/index.ts');
+    const closes = Math.floor(Date.now() / 1000) + 40;
+    const made = await web.stack.call<{ gateId: string }>('POST', '/v1/issuer/gates', {
+      token: web.stack.adminToken,
+      body: {
+        name: 'fair', title: 'Fair', audiences: [APP], issuerStatement: 'Fictional members.', resources: [],
+        actions: [{ name: 'question', title: 'Was the review fair?', deadline: closes, capacity: 4, choices: ['Yes', 'No'] }],
+        members: web.demo.credentials.map((c) => commitmentOf(Uint8Array.from(Buffer.from(c.secret, 'hex'))).toString())
+      }
+    });
+    await web.stack.drain();
+    const voter = await (await web.open(browser, PHONE)).newPage();
+    await voter.goto(`${APP}/redeem#gate=${made.data.gateId}`);
+    await connect(voter);
+    const question = voter.getByRole('region', { name: 'Was the review fair?' });
+    await voter.getByRole('button', { name: 'Demo member A' }).click(slow);
+    await question.getByLabel('No', { exact: true }).check(slow);
+    await question.getByRole('button', { name: 'Vote', exact: true }).click();
+    await expect(question).toContainText('1 vote on BNB testnet so far. The answers stay sealed', slow);
+    await expect(voter.locator('.kv', { hasText: 'Your vote' })).toBeVisible();
+    await voter.screenshot({ path: join(SHOTS, 'vote-open.png'), fullPage: true });
+    // The same card again, with the other answer.
+    await question.getByLabel('Yes', { exact: true }).check();
+    await question.getByRole('button', { name: 'Vote', exact: true }).click();
+    await expect(voter.getByText('Already claimed')).toBeVisible(slow);
+    // The page notices by itself that the question has closed.
+    await expect(question).toContainText('1 vote on BNB testnet, 1 published here.', { timeout: 90_000 });
+    await question.getByRole('button', { name: 'Count again from the chain' }).click();
+    await expect(question).toContainText('It is right: 1 vote, each found once on BNB testnet, and none missing.', slow);
+    expect(await voter.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    expect((await read(voter)).match(JARGON)).toBeNull();
+    await voter.screenshot({ path: join(SHOTS, 'vote-closed.png'), fullPage: true });
+    expect(await voter.evaluate(() => JSON.stringify(window.localStorage))).not.toContain('Was the review fair');
+    await voter.context().close();
   });
 
   await check('no page for members or organisers uses protocol terms', async () => {

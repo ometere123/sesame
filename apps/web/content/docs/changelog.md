@@ -16,6 +16,8 @@ summary: What changed in each release.
 - An organiser can ask for their own web site, and the owner of the service allows it. Members can then use the group there.
 - One command sets up a service of your own on testnet, and tells you what is left to do.
 - A page that tries six ways to break in, and says who refused each one.
+- A group can ask a question. Each member answers once, nobody can ask for a count before it closes, and afterwards every answer is published so that anyone can count again (`readVotes`, `recountVotes`, `pnpm votes:recount`). A group with a question needs this SDK version; earlier ones refuse its policy.
+- “Run every step” in the demo opens a note with the shared card while your own group is made.
 - Several paying accounts and several Nym relays, so that one of either can fail.
 
 ## 0.4.1 — testnet

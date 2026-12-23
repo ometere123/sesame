@@ -41,6 +41,8 @@ You need a wallet extension, or on a phone the wallet’s own browser.
 
 [Claim a benefit](/redeem) takes one place. Each card can claim each benefit once, for good. The page shows three steps: sent, on chain, final. You can close it and come back. The ticket is locked with your card: whoever can show it can use it, so keep it to yourself.
 
+Some groups ask a question on the same page. You choose an answer and press Vote; it cannot be changed. The answers are published once the question has closed, without saying whose they are, and a button there counts them again from the chain. The service can read them earlier, though not whose they are.
+
 ## 7. Join the Telegram group
 
 If your group has one, its panel under **Your groups** offers it. You get a pass that works once and for 30 minutes, and lets in one Telegram account for this month. Open it in Telegram, press **Start**, and follow the link the bot sends you. Next month, do the same again to stay.

@@ -13,7 +13,7 @@ const COPY: Record<string, [string, string]> = {
   STALE_ROOT: ['The group changed while you were proving', 'Prove again. The new member list is used by itself.'],
   POLICY_CHANGED: ['The group’s description changed', 'Reload the page and try again.'],
   GATE_PAUSED: ['The organiser paused this group', 'Try again once it is open.'],
-  NULLIFIER_USED: ['Already claimed', 'This card has already used this benefit. That is the one-use rule working.'],
+  NULLIFIER_USED: ['Already claimed', 'This card has already used this benefit or answered this question. Each card can do that once.'],
   CAPACITY_REACHED: ['No places left', 'All of them have been claimed.'],
   ACTION_CLOSED: ['Closed', 'The last day to claim this has passed.'],
   CHALLENGE_USED: ['That question was already answered', 'Start again to get a new one.'],

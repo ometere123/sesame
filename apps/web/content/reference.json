@@ -261,7 +261,7 @@
       "title": "Submit a redemption",
       "flow": "F6",
       "auth": "none",
-      "description": "Checks the proof with the verifier contract, then queues one relayed transaction. Repeating the same request returns the same operation and never a second transaction. Keep the status token; send only its SHA-256.",
+      "description": "Checks the proof with the verifier contract, then queues one relayed transaction. Repeating the same request returns the same operation and never a second transaction. Keep the status token; send only its SHA-256. Where the action has `choices`, `vote` is required and must open the ticket to one of them; elsewhere it is refused.",
       "response": "202 { operationId, status: \"queued\" }, or 200 with the existing operation",
       "errors": [
         "INVALID_REQUEST",
@@ -345,6 +345,25 @@
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
           },
+          "vote": {
+            "type": "object",
+            "properties": {
+              "choice": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
+              },
+              "salt": {
+                "type": "string",
+                "pattern": "^0x[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "choice",
+              "salt"
+            ],
+            "additionalProperties": false
+          },
           "work": {
             "type": "object",
             "properties": {
@@ -390,6 +409,21 @@
       "errors": [
         "UNAUTHORIZED",
         "NOT_FOUND"
+      ]
+    },
+    {
+      "id": "get-votes",
+      "group": "Holder",
+      "method": "GET",
+      "path": "/v1/gates/:gateId/votes/:actionId",
+      "title": "Read the votes of a question",
+      "flow": "F6",
+      "auth": "none",
+      "description": "For an action whose policy has `choices`. `votes` is null until the deadline on chain has passed, for everyone, the issuer included. Afterwards it holds the opening of every finalized vote, ordered by nullifier. Compare it with the contract: `recountVotes`, or `pnpm votes:recount`.",
+      "response": "{ choices, closesAt, votes: [{ nullifier, choice, salt }] | null }",
+      "errors": [
+        "NOT_FOUND",
+        "CHAIN_UNAVAILABLE"
       ]
     },
     {
@@ -1139,6 +1173,16 @@
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 10000
+                },
+                "choices": {
+                  "minItems": 2,
+                  "maxItems": 8,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
                 }
               },
               "required": [
@@ -2448,6 +2492,16 @@
               "title": {
                 "type": "string",
                 "maxLength": 120
+              },
+              "choices": {
+                "minItems": 2,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                }
               }
             },
             "required": [
@@ -2829,6 +2883,25 @@
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
         },
+        "vote": {
+          "type": "object",
+          "properties": {
+            "choice": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7
+            },
+            "salt": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "choice",
+            "salt"
+          ],
+          "additionalProperties": false
+        },
         "work": {
           "type": "object",
           "properties": {
@@ -2966,6 +3039,16 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 10000
+              },
+              "choices": {
+                "minItems": 2,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                }
               }
             },
             "required": [
@@ -3189,6 +3272,11 @@
           "name": "operationId",
           "signature": "string | undefined",
           "doc": "Set once the service accepted the claim."
+        },
+        {
+          "name": "vote",
+          "signature": "{ choice: number; salt: `0x${string}`; } | undefined",
+          "doc": "What the ticket seals, if the action is a question. Sent with the claim, published when the question closes."
         }
       ]
     },
@@ -3604,7 +3692,7 @@
       "members": [
         {
           "name": "getPolicy",
-          "signature": "(gateId: Hex): Promise<{ v: 1; gateId: `0x${string}`; name: string; audiences: string[]; resources: { id: string; title: string; audiences: string[]; }[]; actions: { id: `0x${string}`; title: string; }[]; issuerStatement: string; }>",
+          "signature": "(gateId: Hex): Promise<{ v: 1; gateId: `0x${string}`; name: string; audiences: string[]; resources: { id: string; title: string; audiences: string[]; }[]; actions: { id: `0x${string}`; title: string; choices?: string[] | undefined; }[]; issuerStatement: string; }>",
           "doc": "The gate policy, checked against the hash anchored on chain."
         },
         {
@@ -3684,8 +3772,8 @@
         },
         {
           "name": "prepareClaim",
-          "signature": "(input: { gateId: Hex; actionId: Hex; secret: Uint8Array; onProving?: () => void; }): Promise<Claim>",
-          "doc": "Builds a redemption proof bound to a new ticket. Store the result before submitting it."
+          "signature": "(input: { gateId: Hex; actionId: Hex; secret: Uint8Array; choice?: number; onProving?: () => void; }): Promise<Claim>",
+          "doc": "Builds a redemption proof bound to a new ticket. Store the result before submitting it. An action with `choices` in the policy needs a `choice`, counted from 0: the ticket then seals it."
         },
         {
           "name": "submitClaim",
@@ -3706,6 +3794,16 @@
           "name": "isTicketOnChain",
           "signature": "(claim: Pick<Claim, \"gateId\" | \"actionId\" | \"nullifier\" | \"ticketCommitment\">): Promise<boolean>",
           "doc": "Confirms the ticket independently of the service, from finalized chain state."
+        },
+        {
+          "name": "readVotes",
+          "signature": "(gateId: Hex, actionId: Hex): Promise<VoteList>",
+          "doc": "A question: its options, when it closes and how many votes are on chain. `votes` is null until it closes; then it holds every opening the service has. Options and deadline come from the chain. The list is the service's word until `recountVotes` has compared it with the contract."
+        },
+        {
+          "name": "recountVotes",
+          "signature": "(list: VoteList, onProgress?: (checked: number) => void): Promise<Recount>",
+          "doc": "Reads the ticket of every published vote from the finalized contract and counts again. `wrong` lists votes the contract does not have, `missing` counts votes on chain that nobody opened."
         },
         {
           "name": "enroll",
@@ -3914,7 +4012,7 @@
         },
         {
           "name": "policy",
-          "signature": "{ v: 1; gateId: `0x${string}`; name: string; audiences: string[]; resources: { id: string; title: string; audiences: string[]; }[]; actions: { id: `0x${string}`; title: string; }[]; issuerStatement: string; }",
+          "signature": "{ v: 1; gateId: `0x${string}`; name: string; audiences: string[]; resources: { id: string; title: string; audiences: string[]; }[]; actions: { id: `0x${string}`; title: string; choices?: string[] | undefined; }[]; issuerStatement: string; }",
           "doc": "Audiences, resources, actions and the issuer statement."
         },
         {
@@ -4348,7 +4446,7 @@
         },
         {
           "name": "policy",
-          "signature": "{ v: 1; gateId: `0x${string}`; name: string; audiences: string[]; resources: { id: string; title: string; audiences: string[]; }[]; actions: { id: `0x${string}`; title: string; }[]; issuerStatement: string; }",
+          "signature": "{ v: 1; gateId: `0x${string}`; name: string; audiences: string[]; resources: { id: string; title: string; audiences: string[]; }[]; actions: { id: `0x${string}`; title: string; choices?: string[] | undefined; }[]; issuerStatement: string; }",
           "doc": "The published policy."
         },
         {
@@ -4378,7 +4476,7 @@
         },
         {
           "name": "actions",
-          "signature": "{ id: Hex; title: string; deadline: number | null; capacity: number | null; redeemed: number; }[]",
+          "signature": "{ id: Hex; title: string; choices?: string[]; deadline: number | null; capacity: number | null; redeemed: number; }[]",
           "doc": "One-use actions, with redemptions counted by the contract."
         },
         {
@@ -4641,7 +4739,7 @@
         },
         {
           "name": "actions",
-          "signature": "{ name: string; title: string; deadline: number; capacity: number; }[]",
+          "signature": "{ name: string; title: string; deadline: number; capacity: number; choices?: string[] | undefined; }[]",
           "doc": ""
         },
         {
@@ -4674,6 +4772,29 @@
       "kind": "function",
       "signature": "openRecord<T>(secret: Uint8Array, record: SealedRecord): Promise<T>",
       "doc": "Decrypts a sealed record. Throws BAD_PASSPHRASE for another credential or an altered record."
+    },
+    {
+      "name": "OpenVote",
+      "kind": "type",
+      "signature": "OpenVote",
+      "doc": "One vote as published after closing. `nullifier` finds its ticket on chain; it names nobody.",
+      "members": [
+        {
+          "name": "nullifier",
+          "signature": "string",
+          "doc": ""
+        },
+        {
+          "name": "choice",
+          "signature": "number",
+          "doc": ""
+        },
+        {
+          "name": "salt",
+          "signature": "`0x${string}`",
+          "doc": ""
+        }
+      ]
     },
     {
       "name": "Organiser",
@@ -4752,8 +4873,8 @@
         },
         {
           "name": "actions",
-          "signature": "{ id: `0x${string}`; title: string; }[]",
-          "doc": ""
+          "signature": "{ id: `0x${string}`; title: string; choices?: string[] | undefined; }[]",
+          "doc": "With `choices`, claiming is voting: the ticket seals one of them."
         },
         {
           "name": "issuerStatement",
@@ -4867,6 +4988,40 @@
       ]
     },
     {
+      "name": "recount",
+      "kind": "function",
+      "signature": "recount(input: { gateId: Hex; actionId: Hex; choices: readonly string[]; votes: readonly OpenVote[]; cast: number; ticketOf: (nullifier: string) => Hex | undefined; }): { counts: number[]; wrong: string[]; missing: number; ok: boolean; }",
+      "doc": "Counts again. `tickets` holds what the contract has recorded for each nullifier, and `cast` how many votes it counted. A list is right when nothing in it is wrong and nothing on chain is missing from it."
+    },
+    {
+      "name": "Recount",
+      "kind": "type",
+      "signature": "Recount",
+      "doc": "What a recount against the chain found.",
+      "members": [
+        {
+          "name": "counts",
+          "signature": "number[]",
+          "doc": "Valid votes for each option, in the order of `choices`."
+        },
+        {
+          "name": "wrong",
+          "signature": "string[]",
+          "doc": "Nullifiers in the list that are repeated, or whose ticket on chain seals something else."
+        },
+        {
+          "name": "missing",
+          "signature": "number",
+          "doc": "Votes on chain without a valid opening."
+        },
+        {
+          "name": "ok",
+          "signature": "boolean",
+          "doc": "Nothing wrong and nothing missing."
+        }
+      ]
+    },
+    {
       "name": "RedemptionStatus",
       "kind": "type",
       "signature": "\"queued\" | \"submitted\" | \"confirmed\" | \"rejected\" | \"reconciling\"",
@@ -4974,7 +5129,7 @@
       "members": [
         {
           "name": "getPolicy",
-          "signature": "(gateId: Hex): Promise<{ v: 1; gateId: `0x${string}`; name: string; audiences: string[]; resources: { id: string; title: string; audiences: string[]; }[]; actions: { id: `0x${string}`; title: string; }[]; issuerStatement: string; }>",
+          "signature": "(gateId: Hex): Promise<{ v: 1; gateId: `0x${string}`; name: string; audiences: string[]; resources: { id: string; title: string; audiences: string[]; }[]; actions: { id: `0x${string}`; title: string; choices?: string[] | undefined; }[]; issuerStatement: string; }>",
           "doc": "The gate policy, checked against the hash anchored on chain."
         },
         {
@@ -5054,8 +5209,8 @@
         },
         {
           "name": "prepareClaim",
-          "signature": "(input: { gateId: Hex; actionId: Hex; secret: Uint8Array; onProving?: () => void; }): Promise<Claim>",
-          "doc": "Builds a redemption proof bound to a new ticket. Store the result before submitting it."
+          "signature": "(input: { gateId: Hex; actionId: Hex; secret: Uint8Array; choice?: number; onProving?: () => void; }): Promise<Claim>",
+          "doc": "Builds a redemption proof bound to a new ticket. Store the result before submitting it. An action with `choices` in the policy needs a `choice`, counted from 0: the ticket then seals it."
         },
         {
           "name": "submitClaim",
@@ -5076,6 +5231,16 @@
           "name": "isTicketOnChain",
           "signature": "(claim: Pick<Claim, \"gateId\" | \"actionId\" | \"nullifier\" | \"ticketCommitment\">): Promise<boolean>",
           "doc": "Confirms the ticket independently of the service, from finalized chain state."
+        },
+        {
+          "name": "readVotes",
+          "signature": "(gateId: Hex, actionId: Hex): Promise<VoteList>",
+          "doc": "A question: its options, when it closes and how many votes are on chain. `votes` is null until it closes; then it holds every opening the service has. Options and deadline come from the chain. The list is the service's word until `recountVotes` has compared it with the contract."
+        },
+        {
+          "name": "recountVotes",
+          "signature": "(list: VoteList, onProgress?: (checked: number) => void): Promise<Recount>",
+          "doc": "Reads the ticket of every published vote from the finalized contract and counts again. `wrong` lists votes the contract does not have, `missing` counts votes on chain that nobody opened."
         },
         {
           "name": "enroll",
@@ -5518,6 +5683,86 @@
       "kind": "function",
       "signature": "verifySnapshot(text: string, trusted: TrustedState): { snapshot: Snapshot; group: Group; }",
       "doc": "Accepts a downloaded snapshot only if it is exactly the bytes anchored on chain and rebuilds to the anchored root. `trusted` must come from the registry, not from the API."
+    },
+    {
+      "name": "VoteList",
+      "kind": "type",
+      "signature": "VoteList",
+      "doc": "A question with the votes on chain and, once it has closed, their openings.",
+      "members": [
+        {
+          "name": "gateId",
+          "signature": "`0x${string}`",
+          "doc": ""
+        },
+        {
+          "name": "actionId",
+          "signature": "`0x${string}`",
+          "doc": ""
+        },
+        {
+          "name": "choices",
+          "signature": "string[]",
+          "doc": ""
+        },
+        {
+          "name": "closesAt",
+          "signature": "number",
+          "doc": "Unix time in seconds."
+        },
+        {
+          "name": "cast",
+          "signature": "number",
+          "doc": "Votes recorded by the contract."
+        },
+        {
+          "name": "votes",
+          "signature": "OpenVote[] | null",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "VoteOpening",
+      "kind": "type",
+      "signature": "VoteOpening",
+      "doc": "",
+      "members": [
+        {
+          "name": "choice",
+          "signature": "number",
+          "doc": ""
+        },
+        {
+          "name": "salt",
+          "signature": "`0x${string}`",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "voteTicket",
+      "kind": "function",
+      "signature": "voteTicket(input: { gateId: Hex; actionId: Hex; choice: number; salt: Hex; }): VoteTicket",
+      "doc": "The ticket that seals this choice. `choice` counts from 0."
+    },
+    {
+      "name": "VoteTicket",
+      "kind": "type",
+      "signature": "VoteTicket",
+      "doc": "",
+      "members": [
+        {
+          "name": "ticketSecret",
+          "signature": "`0x${string}`",
+          "doc": ""
+        },
+        {
+          "name": "ticketCommitment",
+          "signature": "`0x${string}`",
+          "doc": "What the claim records on chain."
+        }
+      ]
     },
     {
       "name": "WalletRule",

@@ -57,6 +57,14 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 
 - The guided demo makes a group per visitor, so it takes at most 10 a minute, 60 an hour and 200 a day. When it has no place left it says so, and a note can still be opened with a shared, public card. Reviewer passes have 100 places a day of their own.
 
+## Questions
+
+- The service holds the answers until a question closes and could read them. It cannot change one or say whose it is.
+- A member can show others how they voted, so buying or forcing votes is not prevented.
+- One vote per card, not per person. In a small group the time of a vote can give a member away, and with a unanimous result everybody knows what everybody answered.
+- If more members are added than there are votes, the last ones cannot vote. The number is fixed when the group is made.
+- `ReadersChoice`, the example contract, counts one vote per group for every group of the library's issuer, practice groups included. Somebody who makes several can vote several times. It shows how a contract checks a proof and is not a poll.
+
 ## Browsers and phones
 
 - The application's own tests pass in Chromium, Firefox and WebKit builds on Linux, with the Nym driver replaced, and every public page fits windows of 320 to 430 pixels. That is not Safari, and not a phone: nothing was run on a physical one.

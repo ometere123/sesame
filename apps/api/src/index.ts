@@ -12,6 +12,7 @@ import { doors } from './doors.ts';
 import { wallet } from './wallet.ts';
 import { ApiError, randomHex, sameDigest, sha256Hex, type Env, type JobMessage } from './env.ts';
 import { holder } from './holder.ts';
+import { votes } from './votes.ts';
 import { bearer, failure, ok, type App } from './http.ts';
 import { issuer } from './issuer.ts';
 import { isJobName, jobStatus, runJob, type JobName } from './jobs.ts';
@@ -72,6 +73,7 @@ app.post('/v1/internal/jobs/:job', async (c) => {
 app.route('/v1/issuer', issuer);
 app.route('/v1/demo', demo);
 app.route('/v1', holder);
+app.route('/v1', votes);
 app.route('/v1', doors);
 app.route('/v1', wallet);
 

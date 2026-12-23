@@ -3,6 +3,7 @@ import { keccak256, toBytes, type Address, type Hex } from 'viem';
 import { z } from 'zod';
 import { CHAIN_ID, MAX_MEMBERS, MAX_SNAPSHOT_BYTES, TREE_DEPTH } from './protocol.ts';
 import { address, bytes32, fieldElement } from './primitives.ts';
+import { choices } from './vote.ts';
 
 export const snapshotSchema = z.strictObject({
   v: z.literal(1),
@@ -41,7 +42,8 @@ export const policySchema = z.strictObject({
   audiences: z.array(z.url()).min(1).max(8),
   /** resourceId to the audiences allowed to read it. */
   resources: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]{1,64}$/), title: z.string().max(120), audiences: z.array(z.url()).min(1) })).max(16),
-  actions: z.array(z.strictObject({ id: bytes32, title: z.string().max(120) })).max(8),
+  /** With `choices`, claiming is voting: the ticket seals one of them. */
+  actions: z.array(z.strictObject({ id: bytes32, title: z.string().max(120), choices: choices.optional() })).max(8),
   /** Who decides eligibility, shown to holders before they enrol. */
   issuerStatement: z.string().max(400)
 });

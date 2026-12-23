@@ -1,4 +1,5 @@
 /** Wire contract of the Worker API. Request objects are strict: unknown fields are rejected. */
+import { choices, voteOpening } from './vote.ts';
 import { z } from 'zod';
 import { admissionWork } from './admission.ts';
 import type { WalletRule } from './wallet.ts';
@@ -82,6 +83,8 @@ export const redemptionRequest = z.strictObject({
   points,
   /** Hex SHA-256 of a status token the client generates and keeps. */
   statusHash: z.string().regex(/^[0-9a-f]{64}$/),
+  /** What the ticket seals. Required where the action is a question, refused elsewhere. */
+  vote: voteOpening.optional(),
   work: admissionWork.optional()
 });
 export const enrollmentRequest = z.strictObject({ invite: z.string().regex(/^[A-Za-z0-9_-]{43}$/), commitment });
@@ -92,7 +95,13 @@ export const createGateRequest = z.strictObject({
   audiences: z.array(z.url()).min(1).max(8),
   issuerStatement: z.string().min(1).max(400),
   resources: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]{1,64}$/), title: z.string().max(120), audiences: z.array(z.url()).min(1), body: z.string().min(1).max(32_000) })).max(16),
-  actions: z.array(z.strictObject({ name: z.string().regex(/^[a-z0-9-]{3,40}$/), title: z.string().max(120), deadline: z.number().int().positive(), capacity: z.number().int().min(1).max(10_000) })).max(8),
+  actions: z
+    .array(
+      z
+        .strictObject({ name: z.string().regex(/^[a-z0-9-]{3,40}$/), title: z.string().max(120), deadline: z.number().int().positive(), capacity: z.number().int().min(1).max(10_000), choices: choices.optional() })
+        .refine((a) => !a.choices || a.capacity <= MAX_MEMBERS, 'more votes than members')
+    )
+    .max(8),
   /** Commitments to seed at creation. With none, the group starts with a placeholder nobody can use. */
   members: z.array(commitment).max(MAX_MEMBERS)
 });

@@ -71,7 +71,7 @@ const endpoints: Endpoint[] = [
   },
   {
     id: 'create-redemption', group: 'Holder', method: 'POST', path: '/v1/redemptions', title: 'Submit a redemption', flow: 'F6', auth: 'none',
-    description: 'Checks the proof with the verifier contract, then queues one relayed transaction. Repeating the same request returns the same operation and never a second transaction. Keep the status token; send only its SHA-256.',
+    description: 'Checks the proof with the verifier contract, then queues one relayed transaction. Repeating the same request returns the same operation and never a second transaction. Keep the status token; send only its SHA-256. Where the action has `choices`, `vote` is required and must open the ticket to one of them; elsewhere it is refused.',
     request: redemptionRequest,
     response: '202 { operationId, status: "queued" }, or 200 with the existing operation',
     errors: ['INVALID_REQUEST', 'NOT_FOUND', 'NULLIFIER_USED', 'GATE_PAUSED', 'STALE_ROOT', 'ACTION_CLOSED', 'CAPACITY_REACHED', 'BAD_PROOF', 'ADMISSION_REQUIRED', 'RATE_LIMITED', 'CHAIN_UNAVAILABLE']
@@ -81,6 +81,12 @@ const endpoints: Endpoint[] = [
     description: 'Status of one operation: queued, submitted, reconciling, confirmed or rejected, and the stage a person sees: waiting, sent, on-chain, final or refused. Confirmed and final mean the receipt is in a finalized block. A wrong token is indistinguishable from an unknown operation.',
     response: '{ operationId, status, stage, txHash?, route?, reason? }',
     errors: ['UNAUTHORIZED', 'NOT_FOUND']
+  },
+  {
+    id: 'get-votes', group: 'Holder', method: 'GET', path: '/v1/gates/:gateId/votes/:actionId', title: 'Read the votes of a question', flow: 'F6', auth: 'none',
+    description: 'For an action whose policy has `choices`. `votes` is null until the deadline on chain has passed, for everyone, the issuer included. Afterwards it holds the opening of every finalized vote, ordered by nullifier. Compare it with the contract: `recountVotes`, or `pnpm votes:recount`.',
+    response: '{ choices, closesAt, votes: [{ nullifier, choice, salt }] | null }',
+    errors: ['NOT_FOUND', 'CHAIN_UNAVAILABLE']
   },
   {
     id: 'enroll', group: 'Holder', method: 'POST', path: '/v1/enrollments', title: 'Enrol with an invitation', flow: 'F2', auth: 'none',
@@ -384,10 +390,10 @@ function checkRoutes(): void {
   if (missing.length || extra.length) throw new Error(`API reference out of step. Undocumented: ${missing.join(', ') || 'none'}. Unknown: ${extra.join(', ') || 'none'}.`);
 }
 function appRoutes(): string[] {
-  const prefix: Record<string, string> = { 'apps/api/src/index.ts': '', 'apps/api/src/holder.ts': '/v1', 'apps/api/src/issuer.ts': '/v1/issuer', 'apps/api/src/staff.ts': '/v1/issuer', 'apps/api/src/demo.ts': '/v1/demo', 'apps/api/src/doors.ts': '/v1', 'apps/api/src/wallet.ts': '/v1', 'apps/api/src/websites.ts': '/v1' };
+  const prefix: Record<string, string> = { 'apps/api/src/index.ts': '', 'apps/api/src/holder.ts': '/v1', 'apps/api/src/votes.ts': '/v1', 'apps/api/src/issuer.ts': '/v1/issuer', 'apps/api/src/staff.ts': '/v1/issuer', 'apps/api/src/demo.ts': '/v1/demo', 'apps/api/src/doors.ts': '/v1', 'apps/api/src/wallet.ts': '/v1', 'apps/api/src/websites.ts': '/v1' };
   const source = Object.keys(prefix);
   return source.flatMap((file) =>
-    [...read(file).matchAll(/^(app|holder|issuer|staff|demo|doors|doorAdmin|wallet|walletAdmin|websiteAdmin)\.(get|post|put|patch|delete)\('([^']+)'/gm)].map((m) => `${m[2]!.toUpperCase()} ${m[1]!.endsWith('Admin') ? '/v1/issuer' : prefix[file]}${m[3]}`)
+    [...read(file).matchAll(/^(app|holder|votes|issuer|staff|demo|doors|doorAdmin|wallet|walletAdmin|websiteAdmin)\.(get|post|put|patch|delete)\('([^']+)'/gm)].map((m) => `${m[2]!.toUpperCase()} ${m[1]!.endsWith('Admin') ? '/v1/issuer' : prefix[file]}${m[3]}`)
   );
 }
 

@@ -123,9 +123,9 @@ export default function Evidence() {
         <Anchor id="routing" weight="Routing report · 25%" title="Source address, latency and bypass">
           {bench?.sourceIp ? (
             <div className="ev__ips">
-              <div><span>The service sees, connecting directly</span><strong>{bench.sourceIp.direct}</strong></div>
-              <div><span>The service sees, through Nym</span><strong>{bench.sourceIp.nym}</strong></div>
-              <p className="muted small">{bench.sourceIp.exitListedAsNymNode ? 'The second address is one the Nym network lists for one of its nodes.' : 'The exit address could not be matched to a listed Nym node.'} Measured on a CI runner; addresses are masked before anything is written.</p>
+              <div><span>The echo service sees, connecting directly</span><strong>{bench.sourceIp.direct}</strong></div>
+              <div><span>The echo service sees, through Nym</span><strong>{bench.sourceIp.nym}</strong></div>
+              <p className="muted small">{bench.sourceIp.exitListedAsNymNode ? 'The second address is one the Nym network lists for one of its nodes.' : 'The exit address could not be matched to a listed Nym node.'} Asked of api.ipify.org from a CI runner; addresses are masked before anything is written.</p>
             </div>
           ) : <p className="muted">No source-address comparison has been recorded.</p>}
 

@@ -92,9 +92,9 @@ export function newOperation<K extends OperationKind>(env: Env, input: Operation
   return { id, statement };
 }
 
-export async function createOperation<K extends OperationKind>(env: Env, input: OperationInput<K>): Promise<string> {
+export async function createOperation<K extends OperationKind>(env: Env, input: OperationInput<K>, alongside: D1PreparedStatement[] = []): Promise<string> {
   const { id, statement } = newOperation(env, input);
-  await statement.run();
+  await env.DB.batch([statement, ...alongside]);
   await wake(env);
   return id;
 }

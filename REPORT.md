@@ -21,6 +21,7 @@
 | Demo that resumes after a reload or a dead gateway, a shared card to use while waiting, a calm end, sockets limited to port 9001, share card | Real Worker and contracts on a local chain, in a browser; Nym driver replaced |
 | Claims of one group side by side, several relayer keys, a second relay, visible claim steps, relayer funds | The same; stand-in relays |
 | Owner, organisers and helpers; joining links; private names; empty groups; memberships that end | Every route with every role; browser |
+| A question that each member answers once, with a recount from the chain | Real proofs and contracts on a local chain; browser |
 | Telegram door | A stand-in for the Bot API that follows its documentation. Not Telegram |
 | Joining with a BNB wallet | Real token and contract-wallet code on a local chain, a stand-in for a browser wallet. No wallet product |
 | Approved web sites, starter site, guided setup, SDK 0.5.0 | A separate origin in a browser; a pretend Cloudflare account; the packed package outside the repository |
@@ -30,7 +31,7 @@
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| Unit, integration and contract tests | 295 (44, 225 and 26) passed, none skipped | `tests.json` |
+| Unit, integration and contract tests | 307 (44, 237 and 26) passed, none skipped | `tests.json` |
 | The application in Chromium, Firefox and WebKit, phone widths from 320 to 430 pixels | Passed; not Safari and not phones | `pnpm test:web`, `pnpm test:console`, CI job `engines` |
 | Journeys on the deployed sites over the real mixnet | All steps passed; no direct responses | `e2e-*.json`, of the deployed release |
 | First connection to Nym in a new browser | 110 of 120 connected; median 13.8 s, 95th percentile 21.3 s | `cold-starts.json` |

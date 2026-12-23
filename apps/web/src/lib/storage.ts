@@ -17,6 +17,8 @@ export interface StoredClaim {
   txHash?: string;
   reason?: string;
   onChain?: boolean;
+  /** For a vote: the option as it was worded. */
+  choice?: string;
 }
 
 /** A group this card was put forward for. Whether it is in is always asked of the chain. */

@@ -106,7 +106,7 @@ function Detail({ gateId }: { gateId: `0x${string}` }) {
             <tbody>
               {data.actions.map((a) => (
                 <tr key={a.id}>
-                  <td>{a.title}</td>
+                  <td>{a.title}{a.choices && <><br /><Link className="textlink small" prefetch={false} href={`/redeem#gate=${data.gateId}`}>See the answers</Link></>}</td>
                   <td>
                     <span className="mono">{a.redeemed}{a.capacity ? ` of ${a.capacity}` : ''}</span>
                     {a.capacity ? <div className="meter" role="img" aria-label={`${a.redeemed} of ${a.capacity} claimed`}><i style={{ width: `${Math.min(100, (a.redeemed / a.capacity) * 100)}%` }} /></div> : null}

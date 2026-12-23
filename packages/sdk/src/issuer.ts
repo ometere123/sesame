@@ -87,7 +87,7 @@ export interface IssuerGateDetail {
   /** A membership update is waiting for the chain. */
   pending: boolean;
   /** One-use actions, with redemptions counted by the contract. */
-  actions: Array<{ id: Hex; title: string; deadline: number | null; capacity: number | null; redeemed: number }>;
+  actions: Array<{ id: Hex; title: string; choices?: string[]; deadline: number | null; capacity: number | null; redeemed: number }>;
   /** Protected documents and the hash of their current text. */
   resources: Array<{ id: string; title: string; audiences: string[]; sha256: string | null }>;
   /** Newest first. */

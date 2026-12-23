@@ -1,8 +1,8 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-23T21:34:38.515Z",
- "commit": "27f0c63726483eabfd22a6fc4ffd3514c244efff",
- "workingTreeClean": true,
+ "generatedAt": "2026-12-23T22:39:31.282Z",
+ "commit": "6af896ef75a71c53622ec0a66769bf09f51e7d4b",
+ "workingTreeClean": false,
  "runner": "local",
  "node": "v22.24.0",
  "suites": [
@@ -238,13 +238,13 @@
   {
    "name": "integration",
    "command": "pnpm test:integration",
-   "passed": 225,
+   "passed": 237,
    "failed": 0,
    "skipped": 0,
    "files": [
     {
      "file": "tests/integration/claims.test.ts",
-     "seconds": 110
+     "seconds": 118
     },
     {
      "file": "tests/integration/concurrency.test.ts",
@@ -252,11 +252,11 @@
     },
     {
      "file": "tests/integration/demo.test.ts",
-     "seconds": 31
+     "seconds": 34
     },
     {
      "file": "tests/integration/door.test.ts",
-     "seconds": 13
+     "seconds": 22
     },
     {
      "file": "tests/integration/evidence.test.ts",
@@ -264,11 +264,11 @@
     },
     {
      "file": "tests/integration/independent.test.ts",
-     "seconds": 7
+     "seconds": 8
     },
     {
      "file": "tests/integration/membership.test.ts",
-     "seconds": 54
+     "seconds": 57
     },
     {
      "file": "tests/integration/migration.test.ts",
@@ -276,7 +276,7 @@
     },
     {
      "file": "tests/integration/proofs-onchain.test.ts",
-     "seconds": 8
+     "seconds": 12
     },
     {
      "file": "tests/integration/roles.test.ts",
@@ -284,11 +284,15 @@
     },
     {
      "file": "tests/integration/sdk.test.ts",
-     "seconds": 13
+     "seconds": 17
     },
     {
      "file": "tests/integration/security.test.ts",
-     "seconds": 23
+     "seconds": 58
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "seconds": 47
     },
     {
      "file": "tests/integration/wake.test.ts",
@@ -296,7 +300,7 @@
     },
     {
      "file": "tests/integration/wallet.test.ts",
-     "seconds": 21
+     "seconds": 22
     },
     {
      "file": "tests/integration/websites.test.ts",
@@ -304,7 +308,7 @@
     },
     {
      "file": "tests/integration/worker.test.ts",
-     "seconds": 85
+     "seconds": 92
     }
    ],
    "tests": [
@@ -1151,6 +1155,66 @@
     {
      "file": "tests/integration/security.test.ts",
      "name": "demo capacity limits how many redemptions one practice gate can send",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "a question has two to eight different options, and a vote for everyone who is in from the start",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "a question is in the policy that the chain holds the hash of, and needs one of its answers",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "while it is open relays nothing whose opening is missing, invalid or not what the ticket seals",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "while it is open takes one vote per card, also after the member list has changed",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "while it is open shows how many votes are on chain, and neither an answer nor a count",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "after closing refuses a late vote",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "after closing publishes every opening, and a recount names the vote that nobody opened",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "after closing is caught by a recount when the list was changed",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "after closing can be counted by anybody with the script, which names what is missing",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "after closing is right when every vote on chain has its opening",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "after closing keeps no time and nothing about a member with an opening",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "after closing answers nothing for an ordinary benefit",
      "status": "passed"
     },
     {

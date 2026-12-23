@@ -83,7 +83,8 @@ export interface NewGate {
   audiences: string[];
   members: bigint[];
   resources: Array<{ id: string; title: string; body: string; audiences: string[] }>;
-  actions: Array<{ name: string; title: string; deadline: number; capacity: number }>;
+  /** With `choices`, a question that each member answers once. */
+  actions: Array<{ name: string; title: string; deadline: number; capacity: number; choices?: string[] | undefined }>;
   /** Who asked, for the activity log. */
   actor: string;
   /** The organiser it belongs to; null is the owner of the service. */
@@ -120,6 +121,8 @@ export async function createGate(env: Env, input: NewGate, alongside?: (gate: { 
   const placeholder = placeholderCommitment(gateId);
   const real = input.members;
   if (real.some((m) => m === 0n || m === placeholder) || new Set(real).size !== real.length || real.length > MAX_MEMBERS) throw new ApiError('INVALID_REQUEST');
+  // A question has a vote for everybody who is in from the start.
+  if (input.actions.some((a) => a.choices && a.capacity < real.length)) throw new ApiError('INVALID_REQUEST');
   const members = real.length ? real : [placeholder];
   const capacity = input.actions.reduce((total, a) => total + a.capacity, 0);
   const exists = () => env.DB.prepare('SELECT 1 AS one FROM gates WHERE gate_id = ?1 OR name = ?2').bind(gateId, name).first();
@@ -137,7 +140,7 @@ export async function createGate(env: Env, input: NewGate, alongside?: (gate: { 
     name: input.title,
     audiences: input.audiences,
     resources: input.resources.map(({ id, title, audiences }) => ({ id, title, audiences })),
-    actions: actions.map(({ id, title }) => ({ id, title })),
+    actions: actions.map(({ id, title, choices }) => ({ id, title, ...(choices ? { choices } : {}) })),
     issuerStatement: input.issuerStatement
   };
   const policy = encodePolicy(document);

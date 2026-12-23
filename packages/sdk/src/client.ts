@@ -7,8 +7,8 @@ import { actionGateAbi, gateRegistryAbi } from '@saesame/contracts';
 import { TransportError, type PrivacyTransport } from '@saesame/nym-transport';
 import { ARTIFACT_SHA256, buildGroup, commitmentOf, proveMembership, verifySnapshot, ProofError } from '@saesame/proofs';
 import {
-  CHAIN_ID, claimStage, contractMessage, contractScope, documentHash, doorMessage, doorScope, LOGIN_PROTOCOL, monthOf, WALLET_MESSAGE_SECONDS, walletMessage, loginMessage, loginScope, placeholderCommitment, policySchema, redeemMessage, redeemScope,
-  type ChallengeView, type ClaimStage, type DoorPassView, type DoorView, type WalletChallengeView, type WalletRule, type GrantView, type Policy, type RedemptionView, type ResourceView
+  CHAIN_ID, claimStage, contractMessage, contractScope, documentHash, doorMessage, doorScope, LOGIN_PROTOCOL, monthOf, WALLET_MESSAGE_SECONDS, walletMessage, loginMessage, loginScope, placeholderCommitment, policySchema, recount, redeemMessage, redeemScope, voteTicket,
+  type ChallengeView, type ClaimStage, type DoorPassView, type DoorView, type WalletChallengeView, type WalletRule, type GrantView, type OpenVote, type Policy, type VoteOpening, type VotesView, type RedemptionView, type ResourceView
 } from '@saesame/types';
 import { createPublicClient, keccak256, type Address, type Hex, type PublicClient } from 'viem';
 import { SaesameError } from './errors.ts';
@@ -146,6 +146,8 @@ export interface Claim {
   statusToken: string;
   /** Set once the service accepted the claim. */
   operationId?: string;
+  /** What the ticket seals, if the action is a question. Sent with the claim, published when the question closes. */
+  vote?: VoteOpening;
 }
 
 /** Where a claim stands, with what this browser has checked itself. */
@@ -153,6 +155,30 @@ export interface ClaimProgress extends RedemptionView {
   stage: ClaimStage;
   /** This browser read the ticket back from the finalized contract. */
   onChain: boolean;
+}
+
+/** A question with the votes on chain and, once it has closed, their openings. */
+export interface VoteList {
+  gateId: Hex;
+  actionId: Hex;
+  choices: string[];
+  /** Unix time in seconds. */
+  closesAt: number;
+  /** Votes recorded by the contract. */
+  cast: number;
+  votes: OpenVote[] | null;
+}
+
+/** What a recount against the chain found. */
+export interface Recount {
+  /** Valid votes for each option, in the order of `choices`. */
+  counts: number[];
+  /** Nullifiers in the list that are repeated, or whose ticket on chain seals something else. */
+  wrong: string[];
+  /** Votes on chain without a valid opening. */
+  missing: number;
+  /** Nothing wrong and nothing missing. */
+  ok: boolean;
 }
 
 function causeOf<T>(error: unknown, type: abstract new (...args: never[]) => T): T | undefined {
@@ -364,16 +390,23 @@ export function createSaesameClient(config: ClientConfig) {
     return { deadline: Number(action.deadline), capacity: action.capacity, redeemed: action.redeemed };
   }
 
-  /** Builds a redemption proof bound to a new ticket. Store the result before submitting it. */
-  async function prepareClaim(input: { gateId: Hex; actionId: Hex; secret: Uint8Array; onProving?: () => void }): Promise<Claim> {
+  /**
+   * Builds a redemption proof bound to a new ticket. Store the result before submitting it. An action
+   * with `choices` in the policy needs a `choice`, counted from 0: the ticket then seals it.
+   */
+  async function prepareClaim(input: { gateId: Hex; actionId: Hex; secret: Uint8Array; choice?: number; onProving?: () => void }): Promise<Claim> {
     const gate = await readGate(input.gateId);
+    const options = gate.policy.actions.find((a) => a.id === input.actionId)?.choices;
+    const { choice } = input;
+    if (options ? choice === undefined || !Number.isInteger(choice) || choice < 0 || choice >= options.length : choice !== undefined) throw new SaesameError('INVALID_REQUEST', 'Choose one of the options.');
     if (gate.paused) throw new SaesameError('GATE_PAUSED');
     const action = await readAction(input.gateId, input.actionId);
     if (action.deadline === 0) throw new SaesameError('NOT_FOUND', 'No such action.');
     if (action.deadline <= Math.floor(Date.now() / 1000)) throw new SaesameError('ACTION_CLOSED');
     if (action.redeemed >= action.capacity) throw new SaesameError('CAPACITY_REACHED');
     const { group } = await readGroup(gate);
-    const ticketSecret = randomHex(32);
+    const vote: VoteOpening | undefined = choice === undefined ? undefined : { choice, salt: randomHex(32) };
+    const ticketSecret = vote ? voteTicket({ gateId: input.gateId, actionId: input.actionId, ...vote }).ticketSecret : randomHex(32);
     const ticketCommitment = keccak256(ticketSecret);
     const context = {
       chainId: CHAIN_ID,
@@ -395,7 +428,8 @@ export function createSaesameClient(config: ClientConfig) {
       ticketSecret,
       ticketCommitment,
       points: [...proof.points],
-      statusToken: randomHex(32).slice(2)
+      statusToken: randomHex(32).slice(2),
+      ...(vote ? { vote } : {})
     };
   }
 
@@ -411,7 +445,8 @@ export function createSaesameClient(config: ClientConfig) {
           nullifier: claim.nullifier,
           ticketCommitment: claim.ticketCommitment,
           points: claim.points,
-          statusHash
+          statusHash,
+          ...(claim.vote ? { vote: claim.vote } : {})
         }
       })
     );
@@ -423,8 +458,11 @@ export function createSaesameClient(config: ClientConfig) {
     step(onStep, 'F6', 'Check redemption status', () => api.call<RedemptionView>(`/v1/redemptions/${claim.operationId}`, { token: claim.statusToken }));
 
   /** Confirms the ticket independently of the service, from finalized chain state. */
-  async function isTicketOnChain(claim: Pick<Claim, 'gateId' | 'actionId' | 'nullifier' | 'ticketCommitment'>): Promise<boolean> {
-    const ticket = await chainRead('Confirm the ticket on BNB testnet', () =>
+  const isTicketOnChain = async (claim: Pick<Claim, 'gateId' | 'actionId' | 'nullifier' | 'ticketCommitment'>): Promise<boolean> =>
+    (await ticketOf(claim)) === claim.ticketCommitment;
+
+  function ticketOf(claim: Pick<Claim, 'gateId' | 'actionId' | 'nullifier'>): Promise<Hex> {
+    return chainRead('Confirm the ticket on BNB testnet', () =>
       rpc.readContract({
         address: config.contracts.actionGate,
         abi: actionGateAbi,
@@ -433,7 +471,39 @@ export function createSaesameClient(config: ClientConfig) {
         blockTag: 'finalized'
       })
     );
-    return ticket === claim.ticketCommitment;
+  }
+
+  /**
+   * A question: its options, when it closes and how many votes are on chain. `votes` is null until it
+   * closes; then it holds every opening the service has. Options and deadline come from the chain. The
+   * list is the service's word until `recountVotes` has compared it with the contract.
+   */
+  async function readVotes(gateId: Hex, actionId: Hex): Promise<VoteList> {
+    const choices = (await readGate(gateId)).policy.actions.find((a) => a.id === actionId)?.choices;
+    if (!choices) throw new SaesameError('NOT_FOUND', 'No such question.');
+    const [{ votes }, action] = await Promise.all([
+      step(onStep, 'F6', 'Read the votes', () => api.call<VotesView>(`/v1/gates/${gateId}/votes/${actionId}`)),
+      readAction(gateId, actionId)
+    ]);
+    return { gateId, actionId, choices, closesAt: action.deadline, cast: action.redeemed, votes };
+  }
+
+  /**
+   * Reads the ticket of every published vote from the finalized contract and counts again. `wrong`
+   * lists votes the contract does not have, `missing` counts votes on chain that nobody opened.
+   */
+  async function recountVotes(list: VoteList, onProgress?: (checked: number) => void): Promise<Recount> {
+    const votes = list.votes ?? [];
+    const tickets = new Map<string, Hex>();
+    const waiting = [...new Set(votes.map((v) => v.nullifier))];
+    const worker = async () => {
+      for (let nullifier = waiting.pop(); nullifier !== undefined; nullifier = waiting.pop()) {
+        tickets.set(nullifier, await ticketOf({ gateId: list.gateId, actionId: list.actionId, nullifier }));
+        onProgress?.(tickets.size);
+      }
+    };
+    await Promise.all(Array.from({ length: 4 }, worker));
+    return recount({ ...list, votes, ticketOf: (nullifier) => tickets.get(nullifier) });
   }
 
   /**
@@ -575,6 +645,8 @@ export function createSaesameClient(config: ClientConfig) {
     getRedemptionStatus,
     followClaim,
     isTicketOnChain,
+    readVotes,
+    recountVotes,
     enroll,
     joinWithWallet,
     checkMembership

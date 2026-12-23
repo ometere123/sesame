@@ -1,6 +1,6 @@
 {
  "kind": "saesame.chain",
- "readAt": "2026-12-23T21:58:19.678Z",
+ "readAt": "2026-12-23T22:47:11.504Z",
  "chainId": 97,
  "contracts": [
   {
@@ -239,9 +239,9 @@
  ],
  "relayer": {
   "address": "0x88e51B869c8cC219408cdC0E92C92178C0d94223",
-  "transactions": 431,
+  "transactions": 435,
   "fundedWei": "100000000000000000",
-  "balanceWei": "93110343265115694",
-  "spentWei": "6889656734884306"
+  "balanceWei": "93049566265115694",
+  "spentWei": "6950433734884306"
  }
 }

@@ -15,6 +15,7 @@ import { gateRecord, membershipEnd } from './gates.ts';
 import { bearer, body, ok, rateLimit, type App } from './http.ts';
 import { createOperation, type OperationRow } from './relayer.ts';
 import { splitPoints } from './points.ts';
+import { assertVote, keepOpening } from './votes.ts';
 import { walletRuleOf } from './wallet.ts';
 import { assertAudience, siteAllowed } from './websites.ts';
 
@@ -175,6 +176,7 @@ holder.post('/redemptions', async (c) => {
   const input = await body(c, redemptionRequest);
   const record = await gateRecord(c.env, input.gateId);
   if (!record.parsed.actions.some((a) => a.id === input.actionId)) throw new ApiError('NOT_FOUND');
+  assertVote(record.parsed, input);
 
   // The client keeps the status token; only its hash arrives here. A copied proof cannot claim it.
   const statusHash = input.statusHash;
@@ -233,6 +235,7 @@ holder.post('/redemptions', async (c) => {
   if ((open?.n ?? 0) >= MAX_OPEN_CLAIMS) throw new ApiError('RATE_LIMITED');
 
   try {
+    const { vote } = input;
     const operationId = await createOperation(c.env, {
       kind: 'redeem',
       gateId: input.gateId,
@@ -241,7 +244,7 @@ holder.post('/redemptions', async (c) => {
       ticketCommitment: input.ticketCommitment,
       statusTokenHash: statusHash,
       payload: { actionId: input.actionId, epoch: input.epoch, nullifier: input.nullifier, ticketCommitment: input.ticketCommitment, points: [...input.points] }
-    });
+    }, vote && [keepOpening(c.env, { ...input, vote })]);
     return ok(c, { operationId, status: 'queued' as const }, 202);
   } catch (error) {
     // The unique index settles a concurrent submission.

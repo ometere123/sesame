@@ -4,7 +4,7 @@
  * the same kind of note, with a card that is published in this site's source. It leaves the shared
  * group's one-use action alone, because one visitor would use it up for the next.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Failure, Status } from '@/components/ui';
 import demo from '@/lib/demo.json';
 import { explain, type Explained } from '@/lib/errors';
@@ -13,7 +13,8 @@ import { withoutTitle } from '@/lib/text';
 
 const bytes = (hex: string) => Uint8Array.from(hex.match(/../g) ?? [], (b) => parseInt(b, 16));
 
-export function SharedGate({ waiting, full = false }: { waiting: boolean; full?: boolean }) {
+/** With `auto` the note opens by itself, once, as part of a run of every step. */
+export function SharedGate({ waiting, full = false, auto = false }: { waiting: boolean; full?: boolean; auto?: boolean }) {
   const { withClient } = useRuntime();
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ title: string; body: string } | null>(null);
@@ -34,6 +35,13 @@ export function SharedGate({ waiting, full = false }: { waiting: boolean; full?:
       setBusy(null);
     }
   }
+
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!auto || !waiting || opened.current) return;
+    opened.current = true;
+    void open();
+  });
 
   // Offered while there is something to wait for, or when the demo has no place for another group. What was opened stays readable.
   if (!waiting && !full && !note && !busy) return null;
