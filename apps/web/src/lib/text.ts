@@ -25,3 +25,6 @@ export function readInvitation(text: string): { gateId: string | null; invite: s
   const invite = named.get('invite') ?? (part.includes('=') ? null : part);
   return { gateId: gate && /^0x[0-9a-f]{64}$/.test(gate) ? gate : null, invite: invite && /^[A-Za-z0-9_-]{43}$/.test(invite) ? invite : null };
 }
+
+/** A UTC month such as 202612 in words. */
+export const monthName = (month: number): string => new Date(Date.UTC(Math.floor(month / 100), (month % 100) - 1, 1)).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' });

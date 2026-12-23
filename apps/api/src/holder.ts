@@ -9,6 +9,7 @@ import type { Hex } from 'viem';
 import { admit, type Lanes } from './admission.ts';
 import { issueCapability, verifyCapability } from './capability.ts';
 import { actionState, contractsOf, finalizedGate, read, rpc, verifyProofOnChain } from './chain.ts';
+import { doorOf } from './doors.ts';
 import { ApiError, now, randomHex, sameDigest, sha256Hex } from './env.ts';
 import { allowedOrigins, membershipEnd } from './gates.ts';
 import { bearer, body, ok, rateLimit, type App } from './http.ts';
@@ -54,7 +55,8 @@ holder.get('/gates/:gateId', async (c) => {
     policyHash: state.policyHash,
     paused: state.paused,
     policy: record.policy,
-    actions
+    actions,
+    door: await doorOf(c.env, gateId)
   });
 });
 

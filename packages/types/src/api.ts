@@ -33,6 +33,9 @@ export const ERRORS = {
   ALREADY_ENROLLED: [409, false, 'This credential is already in the group.'],
   GATE_FULL: [409, false, 'This group is full.'],
   PASS_INVALID: [403, false, 'This access pass is unknown, used or expired.'],
+  DOOR_USED: [409, false, 'This credential already let in a Telegram account this month.'],
+  DOOR_CONNECTED: [409, false, 'This gate already has a Telegram group.'],
+  TELEGRAM_UNAVAILABLE: [503, true, 'Telegram did not answer. Nothing was changed.'],
   UPDATE_IN_PROGRESS: [409, true, 'A membership update is already waiting for the chain.'],
   CHAIN_UNAVAILABLE: [503, true, 'BNB testnet could not be read. Access stays closed.'],
   NOT_CONFIGURED: [503, false, 'The service is not fully configured.'],
@@ -63,6 +66,8 @@ export type MembershipProof = z.infer<typeof proofSchema>;
 
 export const challengeRequest = z.strictObject({ gateId: bytes32, audience: z.url(), purpose: z.literal('login'), protocol: z.literal(LOGIN_PROTOCOL), work: admissionWork.optional() });
 export const verifyRequest = z.strictObject({ gateId: bytes32, challengeId: bytes32, nonce: bytes32, holderNonce, audience: z.url(), proof: proofSchema });
+/** A proof for a Telegram group. `passHash` is the SHA-256 of a pass that stays in the browser. */
+export const doorPassRequest = z.strictObject({ gateId: bytes32, month: z.number().int().min(202601).max(999912), epoch: z.number().int().positive(), passHash: z.string().regex(/^[0-9a-f]{64}$/), proof: proofSchema, work: admissionWork.optional() });
 export const redemptionRequest = z.strictObject({
   gateId: bytes32,
   actionId: bytes32,
@@ -129,6 +134,21 @@ export interface GateView {
   /** Canonical policy bytes. The holder hashes these and compares with the chain. */
   policy: string;
   actions: Array<{ id: `0x${string}`; deadline: number; capacity: number; redeemed: number }>;
+  /** The Telegram group that members can join, if there is one. The service says so, not the chain. */
+  door: DoorView | null;
+}
+
+export interface DoorView {
+  id: `0x${string}`;
+  /** Username of the bot that lets people in. */
+  bot: string;
+  /** The current UTC month, for example 202612. */
+  month: number;
+}
+
+export interface DoorPassView {
+  /** Unix time in seconds after which the pass no longer works. */
+  expiresAt: number;
 }
 
 export interface ChallengeView {

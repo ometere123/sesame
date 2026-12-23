@@ -597,6 +597,7 @@ li[data-state='busy'] .demo__n { border-color: #d18a16; color: var(--warn); }
 }
 .ev td.mono { white-space: nowrap; }
 .confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border: 1px solid var(--line-2); border-radius: var(--radius); }
+.list { list-style: disc; padding-left: 20px; display: grid; gap: 6px; }
 .subhead { font-size: 1.25rem; padding-top: 12px; }
 .meter { height: 6px; max-width: 160px; margin-top: 6px; border-radius: 3px; background: var(--wash-2); overflow: hidden; }
 .meter i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }

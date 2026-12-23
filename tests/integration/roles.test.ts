@@ -87,6 +87,12 @@ const CASES: Case[] = [
   { route: 'POST /organisers', body: () => ({ label: 'new', limits: LIMITS }), expect: reached(OWNER_ONLY, 201) },
   { route: 'POST /organisers/:id', path: () => '/organisers/org_0000000000000000', body: () => ({}), expect: reached(OWNER_ONLY, 'NOT_FOUND') },
   { route: 'POST /organisers/:id/key', path: () => '/organisers/org_0000000000000000/key', body: () => ({}), expect: reached(OWNER_ONLY, 'NOT_FOUND') },
+  // This service has no bot token, which is what an allowed caller is told.
+  { route: 'GET /telegram', expect: OWNER_ONLY },
+  { route: 'POST /telegram/webhook', body: () => ({}), expect: reached(OWNER_ONLY, 'NOT_CONFIGURED') },
+  { route: 'GET /gates/:gateId/door', path: (g) => `/gates/${g}/door`, expect: NO_GROUP },
+  { route: 'POST /gates/:gateId/door', path: (g) => `/gates/${g}/door`, body: () => ({}), expect: reached(NO_GROUP, 'NOT_CONFIGURED') },
+  { route: 'POST /gates/:gateId/door/remove', path: (g) => `/gates/${g}/door/remove`, body: () => ({}), expect: reached(NO_GROUP, 'NOT_FOUND') },
   { route: 'GET /helpers', expect: NO_HELPERS },
   { route: 'POST /helpers', body: (g) => ({ label: 'x', gateIds: [g] }), expect: { owner: 'NOT_FOUND', ada: 201, ben: 'NOT_FOUND', helper: 'FORBIDDEN', idle: 'FORBIDDEN' } },
   { route: 'POST /helpers/:id', path: () => `/helpers/${ids.idle}`, body: () => ({ label: 'nobody' }), expect: { owner: 'NOT_FOUND', ada: 200, ben: 'NOT_FOUND', helper: 'FORBIDDEN', idle: 'FORBIDDEN' } },

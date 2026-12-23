@@ -7,6 +7,7 @@ import type { Hex } from 'viem';
 import { documentHash } from '@saesame/types';
 import { assertDeploymentIdentity, finalizedGate, rpc, relayerRoute } from './chain.ts';
 import { purgeDemoSessions } from './demo.ts';
+import { tendDoors } from './doors.ts';
 import { ApiError, now, type Env } from './env.ts';
 import { removeExpired } from './gates.ts';
 import { advance, wake } from './relayer.ts';
@@ -77,7 +78,9 @@ async function sync(env: Env): Promise<string> {
       .run();
     counts[status] = (counts[status] ?? 0) + 1;
   }
-  return `checked=${gates.results.length} ${Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(' ')}`.trim();
+  // Reached only when the chain could be read. A failure here must not fail the checks above.
+  const doors = await tendDoors(env).catch(() => 'failed');
+  return `checked=${gates.results.length} ${Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(' ')} doors=${doors}`.replace('  ', ' ');
 }
 
 async function cleanup(env: Env): Promise<string> {

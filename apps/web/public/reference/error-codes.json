@@ -189,6 +189,27 @@
     "message": "This access pass is unknown, used or expired."
   },
   {
+    "code": "DOOR_USED",
+    "origin": "Service",
+    "status": 409,
+    "retryable": false,
+    "message": "This credential already let in a Telegram account this month."
+  },
+  {
+    "code": "DOOR_CONNECTED",
+    "origin": "Service",
+    "status": 409,
+    "retryable": false,
+    "message": "This gate already has a Telegram group."
+  },
+  {
+    "code": "TELEGRAM_UNAVAILABLE",
+    "origin": "Service",
+    "status": 503,
+    "retryable": true,
+    "message": "Telegram did not answer. Nothing was changed."
+  },
+  {
     "code": "UPDATE_IN_PROGRESS",
     "origin": "Service",
     "status": 409,

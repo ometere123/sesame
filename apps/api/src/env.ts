@@ -34,6 +34,8 @@ export interface Env {
   CAPABILITY_SIGNING_PRIVATE_KEY?: string;
   /** Hex SHA-256 of the admin bearer token. The token itself is never stored here. */
   ADMIN_AUTH_SECRET?: string;
+  /** Token of the Telegram bot. Without it there is no Telegram door and nothing else changes. */
+  TELEGRAM_BOT_TOKEN?: string;
   /** Bearer token the external scheduler sends to /v1/internal/jobs. */
   SCHEDULER_AUTH_TOKEN?: string;
 }

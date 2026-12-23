@@ -73,6 +73,7 @@ function Group({ group }: { group: JoinedGroup }) {
       <div className="row">
         {inside && <Link href={`/verify#gate=${group.gateId}`} prefetch={false} className="btn btn--small btn--primary">Open the group</Link>}
         {inside && found.gate.policy.actions.length > 0 && <Link href={`/redeem#gate=${group.gateId}`} prefetch={false} className="btn btn--small">Claim a benefit</Link>}
+        {inside && found.gate.door && <Link href={`/telegram#gate=${group.gateId}`} prefetch={false} className="btn btn--small">Join the Telegram group</Link>}
         {!inside && tunnelUp && <Button small variant="line" busy={busy} onClick={() => void run()}>Check now</Button>}
         {!inside && <Button small onClick={() => void keepJoined(group.gateId, null)}>Remove from this list</Button>}
       </div>

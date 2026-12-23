@@ -8,9 +8,11 @@ import { join } from 'node:path';
 import { parseEther } from 'viem';
 import { readFileSync } from 'node:fs';
 import { JARGON } from '../../apps/web/src/lib/jargon.ts';
+import { BOT, fakeTelegram, TOKEN } from '../integration/support/telegram.ts';
 import { APP, checks, PHONE, SHOTS, startWeb } from './support/web.ts';
 
-const web = await startWeb({ chainPort: 8983, webPort: 3983 });
+const telegram = fakeTelegram();
+const web = await startWeb({ chainPort: 8983, webPort: 3983, options: { bindings: { TELEGRAM_BOT_TOKEN: TOKEN }, outbound: telegram.outbound } });
 const { seen } = web;
 const slow = { timeout: 60_000 };
 const browser = await chromium.launch();
@@ -306,6 +308,51 @@ try {
     await desk.context().close();
   });
 
+  await check('an organiser connects a Telegram group and a member gets a pass for it', async () => {
+    const CHAT = -1005;
+    await nav(owner, 'Overview');
+    const bot = owner.locator('.panel', { has: owner.getByRole('heading', { name: 'Telegram' }) });
+    await expect(bot).toContainText('Not listening yet', slow);
+    await bot.getByRole('button', { name: 'Start listening' }).click();
+    await expect(bot).toContainText('Telegram sends its messages to this service', slow);
+
+    telegram.chat(CHAT, { 41: 'creator' }, { title: 'Harbour readers' }).members.set(BOT.id, { status: 'administrator', can_invite_users: true, can_restrict_members: true });
+    await nav(organiser, 'Groups');
+    await organiser.getByRole('link', { name: 'Manage', exact: true }).first().click(slow);
+    const panel = organiser.locator('[data-telegram]');
+    await panel.getByRole('button', { name: 'Connect a Telegram group' }).click(slow);
+    const line = await panel.getByLabel('Line to post').inputValue(slow);
+    expect(await panel.getByRole('link', { name: /^Add @/ }).getAttribute('href')).toContain(`https://t.me/${BOT.username}?startgroup=`);
+    await telegram.deliver(web.stack, { message: { chat: { id: CHAT, type: 'supergroup' }, from: { id: 41 }, text: line } });
+    await panel.getByRole('button', { name: 'See whether it is connected' }).click();
+    await expect(panel).toContainText('Harbour readers', slow);
+    await expect(panel).toContainText('Working');
+    await organiser.screenshot({ path: join(SHOTS, 'console-telegram.png'), fullPage: true });
+
+    await nav(grace, 'My card');
+    await grace.getByRole('button', { name: 'Check now' }).click({ timeout: 3_000 }).catch(() => undefined);
+    await grace.locator('[data-group]').getByRole('link', { name: 'Join the Telegram group' }).click(slow);
+    await expect(grace.getByRole('heading', { name: /Harbour reading group on Telegram/ })).toBeVisible(slow);
+    await expect(grace.getByText('People in that group see your Telegram account')).toBeVisible();
+    await expect(grace.getByText('Telegram does not go through Nym')).toBeVisible();
+    await expect(grace.getByText('In a small group people can still guess it')).toBeVisible();
+    await expect(grace.getByText('until the next monthly check')).toBeVisible();
+    await grace.getByRole('button', { name: 'Get my pass' }).click();
+    const open = grace.getByRole('link', { name: 'Open Telegram' });
+    await expect(open).toBeVisible(slow);
+    await grace.screenshot({ path: join(SHOTS, 'telegram-pass.png'), fullPage: true });
+    const pass = new URL((await open.getAttribute('href'))!).searchParams.get('start')!;
+    expect(pass).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(await everythingStored()).not.toContain(pass);
+    expect(await grace.evaluate(() => JSON.stringify([window.localStorage, window.sessionStorage]))).not.toContain(pass);
+
+    await telegram.deliver(web.stack, { message: { chat: { id: 77, type: 'private' }, from: { id: 77 }, text: `/start ${pass}` } });
+    expect(telegram.said(77).at(-1)).toContain('can join the Telegram group of Harbour reading group');
+    await grace.getByRole('button', { name: 'Make a new pass' }).click();
+    await expect(grace.getByText('This card already let somebody in this month')).toBeVisible(slow);
+    await expect(grace.getByRole('link', { name: 'Open the bot' })).toHaveAttribute('href', `https://t.me/${BOT.username}`);
+  });
+
   await check('a removed member is told so, and a renewal is for later', async () => {
     await nav(organiser, 'Members');
     const row = organiser.locator('tr[data-state="member"]');
@@ -359,6 +406,10 @@ try {
       await nav(visitor, label);
       await look(visitor, path);
     }
+    await visitor.goto(`${APP}/telegram#${gate}`);
+    await connect(visitor);
+    await expect(visitor.getByText('Before you go on')).toBeVisible(slow);
+    await look(visitor, '/telegram');
     await visitor.getByRole('button', { name: /^Requests/ }).click();
     await look(visitor, 'the list of requests');
     await visitor.close();
@@ -382,6 +433,7 @@ try {
 
   await check('the new pages fit a phone', async () => {
     const phone = await (await web.open(browser, PHONE)).newPage();
+    const group = links[1]!.match(/gate=0x[0-9a-f]{64}/)![0];
     const wide: string[] = [];
     const measure = async (what: string) => {
       const over = await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -392,6 +444,11 @@ try {
     await expect(phone.getByLabel('The group')).toContainText('Members of the Harbour', slow);
     await measure('/join');
     await phone.screenshot({ path: join(SHOTS, 'join-phone.png'), fullPage: true });
+    await phone.goto(`${APP}/telegram#${group}`);
+    await connect(phone);
+    await expect(phone.getByRole('heading', { name: 'Before you go on' }).or(phone.getByText('Before you go on'))).toBeVisible(slow);
+    await measure('/telegram');
+    await phone.screenshot({ path: join(SHOTS, 'telegram-phone.png'), fullPage: true });
     await phone.goto(`${APP}/issuer/members`);
     await connect(phone);
     await signIn(phone, keys.ada);

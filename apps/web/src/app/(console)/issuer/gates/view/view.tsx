@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { IssuerOnly, useIssuerData } from '@/components/issuer';
 import { bnb, Operations } from '@/components/operations';
+import { TelegramGroup } from '@/components/telegram';
 import { Button, ConfirmButton, Empty, ExplorerLink, Failure, Field, Hash, Notice, PageHead, Status } from '@/components/ui';
 import { isGateId, useFragmentGate, useTask } from '@/lib/hooks';
 import { useRuntime } from '@/lib/runtime';
@@ -123,6 +124,8 @@ function Detail({ gateId }: { gateId: `0x${string}` }) {
         <Content key={resource.id} gateId={data.gateId} resource={resource} onSaved={reload} />
       ))}
 
+      <TelegramGroup gateId={data.gateId} />
+
       <h2 className="subhead">Versions of the member list</h2>
       <div className="tablewrap" tabIndex={0}>
         <table>
@@ -198,7 +201,6 @@ function Content({ gateId, resource, onSaved }: { gateId: `0x${string}`; resourc
     <div className="panel stack">
       <div className="row row--between">
         <h2 className="h3">{resource.title}</h2>
-        
       </div>
       <p className="small muted">Opens on {resource.audiences.join(', ')}. The title and the web sites are fixed on BNB testnet; the text can change.</p>
       <Field label="Replacement text">

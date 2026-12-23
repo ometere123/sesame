@@ -8,6 +8,7 @@ import { CHAIN_ID } from '@saesame/types';
 import { capabilityPublicJwk } from './capability.ts';
 import { assertDeploymentIdentity, contractsOf, rpc, relayerRoute } from './chain.ts';
 import { demo } from './demo.ts';
+import { doors } from './doors.ts';
 import { ApiError, randomHex, sameDigest, sha256Hex, type Env, type JobMessage } from './env.ts';
 import { holder } from './holder.ts';
 import { bearer, failure, ok, type App } from './http.ts';
@@ -70,6 +71,7 @@ app.post('/v1/internal/jobs/:job', async (c) => {
 app.route('/v1/issuer', issuer);
 app.route('/v1/demo', demo);
 app.route('/v1', holder);
+app.route('/v1', doors);
 
 app.notFound((c) => failure(c, 'NOT_FOUND'));
 app.onError((error, c) => {

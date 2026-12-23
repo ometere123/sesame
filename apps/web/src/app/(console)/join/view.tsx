@@ -60,20 +60,36 @@ export function Join() {
   }, [keep]);
 
   const { gateId, invite } = pending;
+  /** A link can be opened before its new group has reached the chain. */
+  const [early, setEarly] = useState(false);
   const look = useTask(
     useCallback(async () => {
       if (!gateId) return;
       const number = secret ? (await import('@saesame/sdk')).commitmentOf(secret).toString() : '0';
-      setGroup(await withClient((client) => client.checkMembership({ gateId, commitment: number })));
+      try {
+        setGroup(await withClient((client) => client.checkMembership({ gateId, commitment: number })));
+        setEarly(false);
+      } catch (error) {
+        const missing = (error as { code?: string }).code === 'NOT_FOUND';
+        setEarly(missing);
+        if (!missing) throw error;
+      }
     }, [gateId, secret, withClient])
   );
   const { run: runLook } = look;
   useEffect(() => {
     setGroup(null);
+    setEarly(false);
   }, [gateId]);
   useEffect(() => {
     if (tunnelUp && gateId) void runLook();
   }, [tunnelUp, gateId, runLook]);
+
+  useEffect(() => {
+    if (!early || look.busy || !tunnelUp) return;
+    const again = setTimeout(() => void runLook(), 10_000);
+    return () => clearTimeout(again);
+  }, [early, look.busy, tunnelUp, runLook]);
 
   const join = useTask(async () => {
     if (!secret || !invite) return;
@@ -124,7 +140,7 @@ export function Join() {
             <RequireTunnel>
               <div className="panel stack" aria-label="The group">
                 <div className="row row--between">
-                  <h3 className="h3">{group ? group.gate.policy.name : gateId ? 'Reading the group…' : 'An invitation without a group address'}</h3>
+                  <h3 className="h3">{group ? group.gate.policy.name : early ? 'Looking for the group…' : gateId ? 'Reading the group…' : 'An invitation without a group address'}</h3>
                   {group?.gate.paused ? <Status tone="bad">Paused</Status> : group && <Status tone="ok">Open</Status>}
                 </div>
                 {group && <p className="muted">{group.gate.policy.issuerStatement}</p>}
@@ -136,6 +152,7 @@ export function Join() {
                 )}
                 {!gateId && <p className="small muted">You will see which group it is for once you have joined.</p>}
                 <Failure error={look.error} />
+                {early && <p className="small muted" role="status">It is not on BNB testnet. A new group takes about a minute to appear, so this page looks again by itself. If it stays like this, the link is incomplete.</p>}
                 {look.error && <div className="row"><Button small variant="line" onClick={() => void runLook()}>Read it again</Button></div>}
               </div>
             </RequireTunnel>

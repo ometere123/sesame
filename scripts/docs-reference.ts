@@ -11,7 +11,7 @@ import ts from 'typescript';
 import { z } from 'zod';
 import { actionGateAbi, gateRegistryAbi } from '../packages/contracts/generated/index.ts';
 import {
-  challengeRequest, changeHelperRequest, changeOrganiserRequest, createGateRequest, createHelperRequest, createOrganiserRequest, enrollmentRequest,
+  challengeRequest, changeHelperRequest, changeOrganiserRequest, createGateRequest, createHelperRequest, createOrganiserRequest, doorPassRequest, enrollmentRequest,
   ERRORS, inviteRequest, redemptionRequest, renewalRequest, transferRequest, updateResourceRequest, verifyRequest,
   admissionWork, bytes32, decimal, policySchema, proofSchema, snapshotSchema
 } from '../packages/types/src/index.ts';
@@ -20,7 +20,7 @@ const root = new URL('../', import.meta.url);
 const at = (path: string) => new URL(path, root);
 const read = (path: string) => readFileSync(at(path), 'utf8');
 
-type Auth = 'none' | 'capability' | 'status-token' | 'owner' | 'organiser' | 'helper' | 'scheduler' | 'session';
+type Auth = 'none' | 'telegram' | 'capability' | 'status-token' | 'owner' | 'organiser' | 'helper' | 'scheduler' | 'session';
 interface Endpoint {
   id: string;
   group: 'Holder' | 'Issuer' | 'Demo' | 'Service';
@@ -40,7 +40,7 @@ const endpoints: Endpoint[] = [
   {
     id: 'get-gate', group: 'Holder', method: 'GET', path: '/v1/gates/:gateId', title: 'Read a gate', flow: 'F2', auth: 'none',
     description: 'Returns the gate’s current finalized chain state, the canonical policy bytes and each action’s counters. The policy is a string so that a client can hash the exact bytes and compare them with the hash on chain. Do not take the root from this response: read it from the registry yourself.',
-    response: '{ gateId, issuer, epoch, root, snapshotHash, policyHash, paused, policy, actions: [{ id, deadline, capacity, redeemed }] }',
+    response: '{ gateId, issuer, epoch, root, snapshotHash, policyHash, paused, policy, actions: [{ id, deadline, capacity, redeemed }], door: { id, bot, month } | null }',
     errors: ['NOT_FOUND', 'CHAIN_UNAVAILABLE']
   },
   {
@@ -88,6 +88,49 @@ const endpoints: Endpoint[] = [
     request: enrollmentRequest,
     response: '201 { gateId, status: "awaiting-issuer-publication", memberUntil }',
     errors: ['INVALID_REQUEST', 'INVITE_INVALID', 'ALREADY_ENROLLED', 'GATE_FULL', 'RATE_LIMITED']
+  },
+  {
+    id: 'door-pass', group: 'Holder', method: 'POST', path: '/v1/doors/:doorId/passes', title: 'Get a Telegram pass accepted', flow: 'F4', auth: 'none',
+    description: 'Only for gates whose `door` is not null. Your client makes a random pass, proves membership for the scope of that door and UTC month, and sends the SHA-256 of the pass. The person then opens `https://t.me/<bot>?start=<pass>`. One credential lets in one account a month: an unused pass is replaced by asking again, and after it is used the answer is DOOR_USED.',
+    request: doorPassRequest,
+    response: '201 { expiresAt }',
+    errors: ['INVALID_REQUEST', 'NOT_FOUND', 'INVALID_CHALLENGE', 'GATE_PAUSED', 'STALE_ROOT', 'BAD_PROOF', 'DOOR_USED', 'PASS_INVALID', 'ADMISSION_REQUIRED', 'RATE_LIMITED', 'CHAIN_UNAVAILABLE']
+  },
+  {
+    id: 'telegram-webhook', group: 'Service', method: 'POST', path: '/v1/telegram/webhook', title: 'Receive updates from Telegram', flow: null, auth: 'telegram',
+    description: 'Called by Telegram, never by your client. Every call has to carry the secret that `setWebhook` was given, which follows from the bot token. A repeated update does nothing. Messages that are not commands for the bot are dropped unread. An error answer makes Telegram send the update again.',
+    response: '{}',
+    errors: ['NOT_FOUND', 'UNAUTHORIZED', 'TELEGRAM_UNAVAILABLE']
+  },
+  {
+    id: 'issuer-telegram', group: 'Issuer', method: 'GET', path: '/v1/issuer/telegram', title: 'Read the state of the Telegram bot', flow: null, auth: 'owner',
+    description: 'Asks Telegram who the bot is and whether it sends updates to this service.',
+    response: '{ configured, bot?, listening?, pending?, lastErrorAt? }',
+    errors: ['UNAUTHORIZED', 'SUSPENDED', 'FORBIDDEN', 'RATE_LIMITED', 'TELEGRAM_UNAVAILABLE']
+  },
+  {
+    id: 'issuer-telegram-webhook', group: 'Issuer', method: 'POST', path: '/v1/issuer/telegram/webhook', title: 'Register the Telegram webhook', flow: null, auth: 'owner',
+    description: 'Tells Telegram to send messages and join requests to this service, with the secret described above. Safe to repeat.',
+    response: '201 { bot }',
+    errors: ['UNAUTHORIZED', 'SUSPENDED', 'FORBIDDEN', 'RATE_LIMITED', 'NOT_CONFIGURED', 'TELEGRAM_UNAVAILABLE']
+  },
+  {
+    id: 'issuer-door', group: 'Issuer', method: 'GET', path: '/v1/issuer/gates/:gateId/door', title: 'Read the Telegram group of a gate', flow: null, auth: 'organiser',
+    description: 'Whether a chat is connected and what the bot lacks to do its work. Gives the number of accounts it has let in, never which.',
+    response: '{ available, connected, title?, public?, missing?: string[], joined?, unreachable? }',
+    errors: ['UNAUTHORIZED', 'SUSPENDED', 'FORBIDDEN', 'RATE_LIMITED', 'INVALID_REQUEST', 'NOT_FOUND']
+  },
+  {
+    id: 'issuer-door-connect', group: 'Issuer', method: 'POST', path: '/v1/issuer/gates/:gateId/door', title: 'Make a code that connects a Telegram group', flow: null, auth: 'organiser',
+    description: 'A one-time code, valid for 30 minutes. An administrator of the chat posts `command` there, or opens `addUrl`, which adds the bot with the two rights it needs and posts the code. A gate has one chat and a chat one gate.',
+    response: '201 { bot, command, addUrl, expiresAt }',
+    errors: ['UNAUTHORIZED', 'SUSPENDED', 'FORBIDDEN', 'RATE_LIMITED', 'INVALID_REQUEST', 'NOT_FOUND', 'DOOR_CONNECTED', 'NOT_CONFIGURED', 'TELEGRAM_UNAVAILABLE']
+  },
+  {
+    id: 'issuer-door-remove', group: 'Issuer', method: 'POST', path: '/v1/issuer/gates/:gateId/door/remove', title: 'Disconnect a Telegram group', flow: null, auth: 'organiser',
+    description: 'Forgets the chat and every account. Nobody is removed from the chat.',
+    response: '{ gateId }',
+    errors: ['UNAUTHORIZED', 'SUSPENDED', 'FORBIDDEN', 'RATE_LIMITED', 'INVALID_REQUEST', 'NOT_FOUND']
   },
   {
     id: 'issuer-me', group: 'Issuer', method: 'GET', path: '/v1/issuer/me', title: 'Who this key belongs to', flow: null, auth: 'helper',
@@ -294,10 +337,10 @@ function checkRoutes(): void {
   if (missing.length || extra.length) throw new Error(`API reference out of step. Undocumented: ${missing.join(', ') || 'none'}. Unknown: ${extra.join(', ') || 'none'}.`);
 }
 function appRoutes(): string[] {
-  const prefix: Record<string, string> = { 'apps/api/src/index.ts': '', 'apps/api/src/holder.ts': '/v1', 'apps/api/src/issuer.ts': '/v1/issuer', 'apps/api/src/staff.ts': '/v1/issuer', 'apps/api/src/demo.ts': '/v1/demo' };
+  const prefix: Record<string, string> = { 'apps/api/src/index.ts': '', 'apps/api/src/holder.ts': '/v1', 'apps/api/src/issuer.ts': '/v1/issuer', 'apps/api/src/staff.ts': '/v1/issuer', 'apps/api/src/demo.ts': '/v1/demo', 'apps/api/src/doors.ts': '/v1' };
   const source = Object.keys(prefix);
   return source.flatMap((file) =>
-    [...read(file).matchAll(/^(?:app|holder|issuer|staff|demo)\.(get|post|put|patch|delete)\('([^']+)'/gm)].map((m) => `${m[1]!.toUpperCase()} ${prefix[file]}${m[2]}`)
+    [...read(file).matchAll(/^(app|holder|issuer|staff|demo|doors|doorAdmin)\.(get|post|put|patch|delete)\('([^']+)'/gm)].map((m) => `${m[2]!.toUpperCase()} ${m[1] === 'doorAdmin' ? '/v1/issuer' : prefix[file]}${m[3]}`)
   );
 }
 

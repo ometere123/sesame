@@ -191,6 +191,47 @@ export interface RelayerFunds {
   /** The Nym relays. `unlisted` names relayer keys a relay would refuse. */
   relays: Array<{ host: string; ok: boolean; unlisted: Hex[] }>;
 }
+/** The Telegram bot of the service. */
+export interface TelegramStatus {
+  /** False: the service has no bot token, and there is no Telegram door. */
+  configured: boolean;
+  /** Its username. */
+  bot?: string;
+  /** Telegram sends its updates to this service. */
+  listening?: boolean;
+  /** Updates Telegram could not deliver yet. */
+  pending?: number;
+  /** When a delivery last failed, in Unix seconds. */
+  lastErrorAt?: number | null;
+}
+/** The Telegram group of a gate, as its organiser sees it. */
+export interface DoorStatus {
+  /** The service has a bot. */
+  available: boolean;
+  /** A chat is connected. */
+  connected: boolean;
+  /** Title of the chat. */
+  title?: string;
+  /** Anybody can join without a pass. */
+  public?: boolean;
+  /** What the bot still needs, in words. Empty when it can invite and remove people. */
+  missing?: string[];
+  /** Accounts the bot has let in and still looks after. */
+  joined?: number;
+  /** Telegram did not answer, so the rest is unknown. */
+  unreachable?: boolean;
+}
+/** Connects one chat, once. */
+export interface DoorCode {
+  /** Username of the bot. */
+  bot: string;
+  /** What an administrator of the chat posts there. */
+  command: string;
+  /** Adds the bot to a chat with the rights it needs and posts the code. */
+  addUrl: string;
+  /** Unix time in seconds. */
+  expiresAt: number;
+}
 /** Request body for creating a gate. See the CreateGateRequest schema. */
 export type NewGate = z.infer<typeof createGateRequest>;
 
@@ -206,6 +247,16 @@ export function createIssuerClient(config: { transport: PrivacyTransport; apiUrl
   type NewKey = { id: string; key: string };
   const invite = (gateId: Hex, count: number, options: InviteOptions = {}) => call<{ invites: string[]; inviteIds: string[]; expiresAt: number }>('/invites', { gateId, count, ...options });
   return {
+    /** The Telegram bot. Owner only. */
+    getTelegram: () => call<TelegramStatus>('/telegram'),
+    /** Tells Telegram to send updates to this service. Owner only, safe to repeat. */
+    registerTelegram: () => call<{ bot: string }>('/telegram/webhook', {}),
+    /** The Telegram group of a gate. */
+    getDoor: (gateId: Hex) => call<DoorStatus>(`/gates/${gateId}/door`),
+    /** Makes a one-time code that connects a Telegram group. */
+    connectDoor: (gateId: Hex) => call<DoorCode>(`/gates/${gateId}/door`, {}),
+    /** Forgets the Telegram group and its accounts. Nobody is removed from it. */
+    removeDoor: (gateId: Hex) => call<{ gateId: Hex }>(`/gates/${gateId}/door/remove`, {}),
     /** Whose key this is, and what it may use. */
     getAccount: () => call<IssuerAccount>('/me'),
     /** Gates with member counts. */

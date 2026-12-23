@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { IssuerOnly, useIssuerData } from '@/components/issuer';
 import { bnb, Operations } from '@/components/operations';
 import { ReviewerPasses } from '@/components/reviewer-passes';
+import { TelegramBot } from '@/components/telegram';
 import { Button, ExplorerLink, Failure, Notice, PageHead, Status } from '@/components/ui';
 import { useTask } from '@/lib/hooks';
 import { useRuntime } from '@/lib/runtime';
@@ -143,6 +144,7 @@ function Panels() {
       )}
       {data?.funds && <Gas funds={data.funds} />}
       {role === 'owner' && <ReviewerPasses />}
+      {role === 'owner' && <TelegramBot />}
       {role === 'owner' && <Health />}
       {data && role !== 'helper' && (
         <>

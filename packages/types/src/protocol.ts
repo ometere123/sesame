@@ -156,3 +156,46 @@ export function contractMessage(c: ContractActionContext & { epoch: number; root
     )
   );
 }
+
+/** Proofs that open a Telegram group. Separate from logins, claims and contracts. */
+const DOOR_SCOPE = tag('DOOR_SCOPE');
+const DOOR_MESSAGE = tag('DOOR_MESSAGE');
+
+/** A UTC month as a number, for example 202612. */
+export function monthOf(seconds: number): number {
+  const date = new Date(seconds * 1000);
+  return date.getUTCFullYear() * 100 + date.getUTCMonth() + 1;
+}
+
+export interface DoorContext {
+  chainId: number;
+  registry: Address;
+  gateId: Hex;
+  doorId: Hex;
+  /** UTC month, see monthOf. */
+  month: number;
+}
+
+/** Stable for a member, door and month, so one card lets in one account a month. */
+export function doorScope(c: DoorContext): bigint {
+  return BigInt(
+    keccak256(
+      encodeAbiParameters(
+        [{ type: 'bytes32' }, { type: 'bytes32' }, { type: 'uint256' }, { type: 'address' }, { type: 'bytes32' }, { type: 'bytes32' }, { type: 'uint32' }],
+        [PROTOCOL, DOOR_SCOPE, BigInt(c.chainId), c.registry, c.gateId, c.doorId, c.month]
+      )
+    )
+  );
+}
+
+/** Binds the proof to the current group and to one pass, of which the service gets the hash only. */
+export function doorMessage(c: DoorContext & { epoch: number; root: bigint; passHash: Hex }): bigint {
+  return BigInt(
+    keccak256(
+      encodeAbiParameters(
+        [{ type: 'bytes32' }, { type: 'bytes32' }, { type: 'uint256' }, { type: 'address' }, { type: 'bytes32' }, { type: 'bytes32' }, { type: 'uint32' }, { type: 'uint64' }, { type: 'uint256' }, { type: 'bytes32' }],
+        [PROTOCOL, DOOR_MESSAGE, BigInt(c.chainId), c.registry, c.gateId, c.doorId, c.month, BigInt(c.epoch), c.root, c.passHash]
+      )
+    )
+  );
+}

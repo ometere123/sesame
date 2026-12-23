@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { privateKeyToAccount } from 'viem/accounts';
 import { commitmentOf, newHolderSecret } from '../../../packages/proofs/src/index.ts';
-import { API, APP, CONSUMER, hex, startStack } from '../../integration/support/stack.ts';
+import { API, APP, CONSUMER, hex, startStack, type StackOptions } from '../../integration/support/stack.ts';
 
 export { API, APP, CONSUMER };
 export const RPC = 'https://rpc.saesame.test';
@@ -65,9 +65,9 @@ export async function serve(dir: string, port: number) {
   return { url, stop: () => void server.kill() };
 }
 
-export async function startWeb({ chainPort, webPort }: { chainPort: number; webPort: number }) {
+export async function startWeb({ chainPort, webPort, options = {} }: { chainPort: number; webPort: number; options?: StackOptions }) {
   mkdirSync(SHOTS, { recursive: true });
-  const stack = await startStack(chainPort);
+  const stack = await startStack(chainPort, options);
 
   // The shared demo group, as it exists on the live deployment.
   const secrets = Array.from({ length: 5 }, () => newHolderSecret());

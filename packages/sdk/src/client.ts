@@ -7,8 +7,8 @@ import { actionGateAbi, gateRegistryAbi } from '@saesame/contracts';
 import { TransportError, type PrivacyTransport } from '@saesame/nym-transport';
 import { ARTIFACT_SHA256, buildGroup, commitmentOf, proveMembership, verifySnapshot, ProofError } from '@saesame/proofs';
 import {
-  CHAIN_ID, claimStage, contractMessage, contractScope, documentHash, LOGIN_PROTOCOL, loginMessage, loginScope, placeholderCommitment, policySchema, redeemMessage, redeemScope,
-  type ChallengeView, type ClaimStage, type GrantView, type Policy, type RedemptionView, type ResourceView
+  CHAIN_ID, claimStage, contractMessage, contractScope, documentHash, doorMessage, doorScope, LOGIN_PROTOCOL, monthOf, loginMessage, loginScope, placeholderCommitment, policySchema, redeemMessage, redeemScope,
+  type ChallengeView, type ClaimStage, type DoorPassView, type DoorView, type GrantView, type Policy, type RedemptionView, type ResourceView
 } from '@saesame/types';
 import { createPublicClient, keccak256, type Address, type Hex, type PublicClient } from 'viem';
 import { SaesameError } from './errors.ts';
@@ -64,6 +64,18 @@ export interface GateInfo {
   policy: Policy;
   /** The finalized block the values were read at. */
   blockNumber: bigint;
+  /** The Telegram group members can join. The service says so; it is not on the chain. */
+  door: DoorView | null;
+}
+
+/** Permission for one Telegram account, for one month. Made in this browser. */
+export interface DoorPass {
+  /** Opens the bot in Telegram with the pass. Whoever opens it first uses it up, so keep it private. */
+  url: string;
+  /** Unix time in seconds. */
+  expiresAt: number;
+  /** The UTC month it is for, for example 202612. */
+  month: number;
 }
 
 /** The answer of checkMembership. */
@@ -191,7 +203,7 @@ export function createSaesameClient(config: ClientConfig) {
     });
     const { gate } = chain;
     if (!trusted.has(gate.issuer.toLowerCase())) throw new SaesameError('ISSUER_UNTRUSTED');
-    const view = await step(onStep, 'F2', 'Fetch gate policy', () => api.call<{ policy: string }>(`/v1/gates/${gateId}`));
+    const view = await step(onStep, 'F2', 'Fetch gate policy', () => api.call<{ policy: string; door?: DoorView | null }>(`/v1/gates/${gateId}`));
     if (documentHash(view.policy) !== gate.policyHash) {
       throw new SaesameError('POLICY_DIGEST_MISMATCH', 'The policy does not match the hash on chain.');
     }
@@ -206,7 +218,8 @@ export function createSaesameClient(config: ClientConfig) {
       snapshotHash: gate.snapshotHash,
       policyHash: gate.policyHash,
       policy,
-      blockNumber: chain.blockNumber
+      blockNumber: chain.blockNumber,
+      door: view.door ?? null
     };
   }
 
@@ -276,6 +289,30 @@ export function createSaesameClient(config: ClientConfig) {
       api.call<GrantView>('/v1/verify', { body: { gateId: input.gateId, challengeId: issued.challengeId, nonce: issued.nonce, holderNonce, audience: config.audience, proof } })
     );
     return { gateId: input.gateId, capability: grant.capability, expiresAt: grant.expiresAt, resources: grant.resources };
+  }
+
+  /**
+   * Proves membership for the group's Telegram chat and returns a link that lets one account in for
+   * this month. The pass is made here and only its hash is sent. Until it is used, calling this
+   * again replaces it; after that the service answers DOOR_USED until next month.
+   */
+  async function openDoor(input: { gateId: Hex; secret: Uint8Array; onProving?: () => void }): Promise<DoorPass> {
+    const gate = await readGate(input.gateId);
+    if (gate.paused) throw new SaesameError('GATE_PAUSED');
+    if (!gate.door) throw new SaesameError('NOT_FOUND', 'This gate has no Telegram group.');
+    const { id: doorId, bot, month } = gate.door;
+    // The month decides the nullifier, so the service may not choose just any. A day allows for clocks.
+    const today = Math.floor(Date.now() / 1000);
+    if (![today - 86_400, today, today + 86_400].some((t) => monthOf(t) === month)) throw new SaesameError('INVALID_CHALLENGE', 'The clock of this device or of the service is wrong.');
+    if (!/^0x[0-9a-f]{64}$/.test(doorId) || !/^[A-Za-z0-9_]{4,32}$/.test(bot)) throw new SaesameError('INTERNAL');
+    const { group } = await readGroup(gate);
+    const pass = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+    const passHash = await sha256Hex(pass);
+    const context = { chainId: CHAIN_ID, registry: config.contracts.registry, gateId: input.gateId, doorId, month };
+    input.onProving?.();
+    const proof = await prove(input.secret, group, doorScope(context), doorMessage({ ...context, epoch: gate.epoch, root: gate.root, passHash: `0x${passHash}` }));
+    const { expiresAt } = await step(onStep, 'F4', 'Verify the proof', () => api.call<DoorPassView>(`/v1/doors/${doorId}/passes`, { body: { gateId: input.gateId, month, epoch: gate.epoch, passHash, proof } }));
+    return { url: `https://t.me/${bot}?start=${pass}`, expiresAt, month };
   }
 
   /**
@@ -508,6 +545,7 @@ export function createSaesameClient(config: ClientConfig) {
     readGroup,
     readAction,
     proveAccess,
+    openDoor,
     presentMembership,
     presentToContract,
     /** A viem public client whose every request goes through the tunnel. */

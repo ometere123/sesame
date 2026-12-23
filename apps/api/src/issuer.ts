@@ -8,6 +8,7 @@ import type { Hex } from 'viem';
 import { bytes32, createGateRequest, decimal, inviteRequest, MAX_MEMBERS, renewalRequest, updateResourceRequest, type Policy } from '@saesame/types';
 import { gateFor, identifyCaller, only, visibleGates } from './access.ts';
 import { actionState, finalizedGate, rpc } from './chain.ts';
+import { doorAdmin } from './doors.ts';
 import { ApiError, now, randomHex, randomToken, sha256Hex } from './env.ts';
 import { audit, auditEntry, createGate, expectedRoot, publishedLeaves, publishNextEpoch, renewMembers, shownName, usage, waits, withinDailyLimit } from './gates.ts';
 import { body, ok, type App } from './http.ts';
@@ -18,6 +19,7 @@ export const issuer = new Hono<App>();
 
 issuer.use('*', identifyCaller);
 issuer.route('/', staff);
+issuer.route('/', doorAdmin);
 
 /** Who this key belongs to and what it may use. */
 issuer.get('/me', async (c) => {

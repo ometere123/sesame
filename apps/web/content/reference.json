@@ -9,7 +9,7 @@
       "flow": "F2",
       "auth": "none",
       "description": "Returns the gate’s current finalized chain state, the canonical policy bytes and each action’s counters. The policy is a string so that a client can hash the exact bytes and compare them with the hash on chain. Do not take the root from this response: read it from the registry yourself.",
-      "response": "{ gateId, issuer, epoch, root, snapshotHash, policyHash, paused, policy, actions: [{ id, deadline, capacity, redeemed }] }",
+      "response": "{ gateId, issuer, epoch, root, snapshotHash, policyHash, paused, policy, actions: [{ id, deadline, capacity, redeemed }], door: { id, bot, month } | null }",
       "errors": [
         "NOT_FOUND",
         "CHAIN_UNAVAILABLE"
@@ -428,6 +428,268 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "id": "door-pass",
+      "group": "Holder",
+      "method": "POST",
+      "path": "/v1/doors/:doorId/passes",
+      "title": "Get a Telegram pass accepted",
+      "flow": "F4",
+      "auth": "none",
+      "description": "Only for gates whose `door` is not null. Your client makes a random pass, proves membership for the scope of that door and UTC month, and sends the SHA-256 of the pass. The person then opens `https://t.me/<bot>?start=<pass>`. One credential lets in one account a month: an unused pass is replaced by asking again, and after it is used the answer is DOOR_USED.",
+      "response": "201 { expiresAt }",
+      "errors": [
+        "INVALID_REQUEST",
+        "NOT_FOUND",
+        "INVALID_CHALLENGE",
+        "GATE_PAUSED",
+        "STALE_ROOT",
+        "BAD_PROOF",
+        "DOOR_USED",
+        "PASS_INVALID",
+        "ADMISSION_REQUIRED",
+        "RATE_LIMITED",
+        "CHAIN_UNAVAILABLE"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "gateId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 202601,
+            "maximum": 999912
+          },
+          "epoch": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "passHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "proof": {
+            "type": "object",
+            "properties": {
+              "merkleTreeDepth": {
+                "type": "number",
+                "const": 10
+              },
+              "merkleTreeRoot": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              },
+              "nullifier": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              },
+              "message": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              },
+              "scope": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,77})$"
+              },
+              "points": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,77})$"
+                  }
+                ],
+                "items": false,
+                "minItems": 8,
+                "maxItems": 8
+              }
+            },
+            "required": [
+              "merkleTreeDepth",
+              "merkleTreeRoot",
+              "nullifier",
+              "message",
+              "scope",
+              "points"
+            ],
+            "additionalProperties": false
+          },
+          "work": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "nonce": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{1,48}$"
+              }
+            },
+            "required": [
+              "window",
+              "nonce"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "gateId",
+          "month",
+          "epoch",
+          "passHash",
+          "proof"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "telegram-webhook",
+      "group": "Service",
+      "method": "POST",
+      "path": "/v1/telegram/webhook",
+      "title": "Receive updates from Telegram",
+      "flow": null,
+      "auth": "telegram",
+      "description": "Called by Telegram, never by your client. Every call has to carry the secret that `setWebhook` was given, which follows from the bot token. A repeated update does nothing. Messages that are not commands for the bot are dropped unread. An error answer makes Telegram send the update again.",
+      "response": "{}",
+      "errors": [
+        "NOT_FOUND",
+        "UNAUTHORIZED",
+        "TELEGRAM_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "issuer-telegram",
+      "group": "Issuer",
+      "method": "GET",
+      "path": "/v1/issuer/telegram",
+      "title": "Read the state of the Telegram bot",
+      "flow": null,
+      "auth": "owner",
+      "description": "Asks Telegram who the bot is and whether it sends updates to this service.",
+      "response": "{ configured, bot?, listening?, pending?, lastErrorAt? }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "TELEGRAM_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "issuer-telegram-webhook",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/telegram/webhook",
+      "title": "Register the Telegram webhook",
+      "flow": null,
+      "auth": "owner",
+      "description": "Tells Telegram to send messages and join requests to this service, with the secret described above. Safe to repeat.",
+      "response": "201 { bot }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "NOT_CONFIGURED",
+        "TELEGRAM_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "issuer-door",
+      "group": "Issuer",
+      "method": "GET",
+      "path": "/v1/issuer/gates/:gateId/door",
+      "title": "Read the Telegram group of a gate",
+      "flow": null,
+      "auth": "organiser",
+      "description": "Whether a chat is connected and what the bot lacks to do its work. Gives the number of accounts it has let in, never which.",
+      "response": "{ available, connected, title?, public?, missing?: string[], joined?, unreachable? }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
+        "NOT_FOUND"
+      ]
+    },
+    {
+      "id": "issuer-door-connect",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/gates/:gateId/door",
+      "title": "Make a code that connects a Telegram group",
+      "flow": null,
+      "auth": "organiser",
+      "description": "A one-time code, valid for 30 minutes. An administrator of the chat posts `command` there, or opens `addUrl`, which adds the bot with the two rights it needs and posts the code. A gate has one chat and a chat one gate.",
+      "response": "201 { bot, command, addUrl, expiresAt }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
+        "NOT_FOUND",
+        "DOOR_CONNECTED",
+        "NOT_CONFIGURED",
+        "TELEGRAM_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "issuer-door-remove",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/gates/:gateId/door/remove",
+      "title": "Disconnect a Telegram group",
+      "flow": null,
+      "auth": "organiser",
+      "description": "Forgets the chat and every account. Nobody is removed from the chat.",
+      "response": "{ gateId }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
+        "NOT_FOUND"
+      ]
     },
     {
       "id": "issuer-me",
@@ -1628,6 +1890,27 @@
       "message": "This access pass is unknown, used or expired."
     },
     {
+      "code": "DOOR_USED",
+      "origin": "Service",
+      "status": 409,
+      "retryable": false,
+      "message": "This credential already let in a Telegram account this month."
+    },
+    {
+      "code": "DOOR_CONNECTED",
+      "origin": "Service",
+      "status": 409,
+      "retryable": false,
+      "message": "This gate already has a Telegram group."
+    },
+    {
+      "code": "TELEGRAM_UNAVAILABLE",
+      "origin": "Service",
+      "status": 503,
+      "retryable": true,
+      "message": "Telegram did not answer. Nothing was changed."
+    },
+    {
       "code": "UPDATE_IN_PROGRESS",
       "origin": "Service",
       "status": 409,
@@ -2588,7 +2871,7 @@
         },
         {
           "name": "reason",
-          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
+          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"DOOR_USED\" | \"DOOR_CONNECTED\" | \"TELEGRAM_UNAVAILABLE\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
           "doc": ""
         },
         {
@@ -2661,7 +2944,7 @@
     {
       "name": "ClientErrorCode",
       "kind": "type",
-      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"ARTIFACT_MISMATCH\" | \"SNAPSHOT_INVALID\" | \"SNAPSHOT_DIGEST_MISMATCH\" | \"POLICY_DIGEST_MISMATCH\" | \"WRONG_CHAIN\" | \"BAD_PASSPHRASE\"",
+      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"DOOR_USED\" | \"DOOR_CONNECTED\" | \"TELEGRAM_UNAVAILABLE\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"ARTIFACT_MISMATCH\" | \"SNAPSHOT_INVALID\" | \"SNAPSHOT_DIGEST_MISMATCH\" | \"POLICY_DIGEST_MISMATCH\" | \"WRONG_CHAIN\" | \"BAD_PASSPHRASE\"",
       "doc": "Service error codes plus the checks the client makes itself."
     },
     {
@@ -2744,6 +3027,31 @@
       "signature": "createIssuerClient(config: { transport, apiUrl, adminToken }): IssuerClient",
       "doc": "Creates an issuer client. `adminToken` is the owner's token or the access key of an organiser or helper; the service decides what it may do. It uses the same transport, so the service needs no cross-origin access.",
       "members": [
+        {
+          "name": "getTelegram",
+          "signature": "(): Promise<TelegramStatus>",
+          "doc": "The Telegram bot. Owner only."
+        },
+        {
+          "name": "registerTelegram",
+          "signature": "(): Promise<{ bot: string; }>",
+          "doc": "Tells Telegram to send updates to this service. Owner only, safe to repeat."
+        },
+        {
+          "name": "getDoor",
+          "signature": "(gateId: Hex): Promise<DoorStatus>",
+          "doc": "The Telegram group of a gate."
+        },
+        {
+          "name": "connectDoor",
+          "signature": "(gateId: Hex): Promise<DoorCode>",
+          "doc": "Makes a one-time code that connects a Telegram group."
+        },
+        {
+          "name": "removeDoor",
+          "signature": "(gateId: Hex): Promise<{ gateId: Hex; }>",
+          "doc": "Forgets the Telegram group and its accounts. Nobody is removed from it."
+        },
         {
           "name": "getAccount",
           "signature": "(): Promise<IssuerAccount>",
@@ -2971,6 +3279,11 @@
           "doc": "Proves membership locally and exchanges the proof for a short access grant (F1 to F4)."
         },
         {
+          "name": "openDoor",
+          "signature": "(input: { gateId: Hex; secret: Uint8Array; onProving?: () => void; }): Promise<DoorPass>",
+          "doc": "Proves membership for the group's Telegram chat and returns a link that lets one account in for this month. The pass is made here and only its hash is sent. Until it is used, calling this again replaces it; after that the service answers DOOR_USED until next month."
+        },
+        {
           "name": "presentMembership",
           "signature": "(input: { gateId: Hex; secret: Uint8Array; request?: MembershipRequest; onProving?: () => void; }): Promise<Presentation>",
           "doc": "Proves membership to an application that checks it itself with `@saesame/sdk/verify`; the service is not asked. Pass the request that application issued. Without one, the client makes its own, valid for two minutes, which only a verifier that accepts that will take."
@@ -3040,15 +3353,132 @@
       "doc": "keccak256 of a canonical document, as anchored on chain."
     },
     {
+      "name": "DoorCode",
+      "kind": "type",
+      "signature": "DoorCode",
+      "doc": "Connects one chat, once.",
+      "members": [
+        {
+          "name": "bot",
+          "signature": "string",
+          "doc": "Username of the bot."
+        },
+        {
+          "name": "command",
+          "signature": "string",
+          "doc": "What an administrator of the chat posts there."
+        },
+        {
+          "name": "addUrl",
+          "signature": "string",
+          "doc": "Adds the bot to a chat with the rights it needs and posts the code."
+        },
+        {
+          "name": "expiresAt",
+          "signature": "number",
+          "doc": "Unix time in seconds."
+        }
+      ]
+    },
+    {
+      "name": "DoorPass",
+      "kind": "type",
+      "signature": "DoorPass",
+      "doc": "Permission for one Telegram account, for one month. Made in this browser.",
+      "members": [
+        {
+          "name": "url",
+          "signature": "string",
+          "doc": "Opens the bot in Telegram with the pass. Whoever opens it first uses it up, so keep it private."
+        },
+        {
+          "name": "expiresAt",
+          "signature": "number",
+          "doc": "Unix time in seconds."
+        },
+        {
+          "name": "month",
+          "signature": "number",
+          "doc": "The UTC month it is for, for example 202612."
+        }
+      ]
+    },
+    {
+      "name": "DoorStatus",
+      "kind": "type",
+      "signature": "DoorStatus",
+      "doc": "The Telegram group of a gate, as its organiser sees it.",
+      "members": [
+        {
+          "name": "available",
+          "signature": "boolean",
+          "doc": "The service has a bot."
+        },
+        {
+          "name": "connected",
+          "signature": "boolean",
+          "doc": "A chat is connected."
+        },
+        {
+          "name": "title",
+          "signature": "string | undefined",
+          "doc": "Title of the chat."
+        },
+        {
+          "name": "public",
+          "signature": "boolean | undefined",
+          "doc": "Anybody can join without a pass."
+        },
+        {
+          "name": "missing",
+          "signature": "string[] | undefined",
+          "doc": "What the bot still needs, in words. Empty when it can invite and remove people."
+        },
+        {
+          "name": "joined",
+          "signature": "number | undefined",
+          "doc": "Accounts the bot has let in and still looks after."
+        },
+        {
+          "name": "unreachable",
+          "signature": "boolean | undefined",
+          "doc": "Telegram did not answer, so the rest is unknown."
+        }
+      ]
+    },
+    {
+      "name": "DoorView",
+      "kind": "type",
+      "signature": "DoorView",
+      "doc": "",
+      "members": [
+        {
+          "name": "id",
+          "signature": "`0x${string}`",
+          "doc": ""
+        },
+        {
+          "name": "bot",
+          "signature": "string",
+          "doc": "Username of the bot that lets people in."
+        },
+        {
+          "name": "month",
+          "signature": "number",
+          "doc": "The current UTC month, for example 202612."
+        }
+      ]
+    },
+    {
       "name": "ErrorCode",
       "kind": "type",
-      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\"",
+      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"DOOR_USED\" | \"DOOR_CONNECTED\" | \"TELEGRAM_UNAVAILABLE\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\"",
       "doc": "A service error code."
     },
     {
       "name": "ERRORS",
       "kind": "constant",
-      "signature": "{ readonly INVALID_REQUEST: readonly [400, false, \"The request is not valid.\"]; readonly UNAUTHORIZED: readonly [401, false, \"Not authorised.\"]; readonly CAPABILITY_EXPIRED: readonly [401, true, \"Your access expired. Prove eligibility again.\"]; readonly FORBIDDEN: readonly [403, false, \"This access does not allow that.\"]; readonly ISSUER_UNTRUSTED: readonly [403, false, \"The gate issuer does not match the trusted issuer.\"]; readonly SUSPENDED: readonly [403, false, \"This access key is suspended.\"]; readonly LIMIT_REACHED: readonly [403, false, \"This would pass a limit the owner of the service has set.\"]; readonly NOT_FOUND: readonly [404, false, \"Not found.\"]; readonly BAD_PROOF: readonly [422, false, \"The membership proof did not verify.\"]; readonly PROOF_UNSUPPORTED: readonly [422, false, \"This proof format is not supported.\"]; readonly INVALID_CHALLENGE: readonly [422, true, \"The challenge is unknown or expired. Request a new one.\"]; readonly CHALLENGE_USED: readonly [409, false, \"This challenge was already used.\"]; readonly STALE_ROOT: readonly [409, true, \"Membership changed. Refresh and prove again.\"]; readonly POLICY_CHANGED: readonly [409, true, \"The gate policy changed. Refresh.\"]; readonly REVOKED: readonly [403, false, \"This credential is not in the current group.\"]; readonly GATE_PAUSED: readonly [423, true, \"The issuer paused this gate.\"]; readonly NULLIFIER_USED: readonly [409, false, \"This credential already redeemed this action.\"]; readonly ACTION_CLOSED: readonly [409, false, \"This action is closed.\"]; readonly CAPACITY_REACHED: readonly [409, false, \"This action is full.\"]; readonly BUDGET_EXHAUSTED: readonly [503, false, \"The relayer reached its testnet gas budget.\"]; readonly INVITE_INVALID: readonly [403, false, \"The invitation is unknown or already used.\"]; readonly RATE_LIMITED: readonly [429, true, \"Too many requests. Try again shortly.\"]; readonly ADMISSION_REQUIRED: readonly [429, true, \"The service is busy. It accepts this request with a short proof of work.\"]; readonly CLIENT_UPGRADE_REQUIRED: readonly [426, false, \"This client uses an outdated login protocol that lets a server link your logins. Upgrade to @saesame/sdk 0.3.0 or later.\"]; readonly ALREADY_ENROLLED: readonly [409, false, \"This credential is already in the group.\"]; readonly GATE_FULL: readonly [409, false, \"This group is full.\"]; readonly PASS_INVALID: readonly [403, false, \"This access pass is unknown, used or expired.\"]; readonly UPDATE_IN_PROGRESS: readonly [409, true, \"A membership update is already waiting for the chain.\"]; readonly CHAIN_UNAVAILABLE: readonly [503, true, \"BNB testnet could not be read. Access stays closed.\"]; readonly NOT_CONFIGURED: readonly [503, false, \"The service is not fully configured.\"]; readonly INTERNAL: readonly [500, true, \"Something failed. Nothing was granted.\"]; }",
+      "signature": "{ readonly INVALID_REQUEST: readonly [400, false, \"The request is not valid.\"]; readonly UNAUTHORIZED: readonly [401, false, \"Not authorised.\"]; readonly CAPABILITY_EXPIRED: readonly [401, true, \"Your access expired. Prove eligibility again.\"]; readonly FORBIDDEN: readonly [403, false, \"This access does not allow that.\"]; readonly ISSUER_UNTRUSTED: readonly [403, false, \"The gate issuer does not match the trusted issuer.\"]; readonly SUSPENDED: readonly [403, false, \"This access key is suspended.\"]; readonly LIMIT_REACHED: readonly [403, false, \"This would pass a limit the owner of the service has set.\"]; readonly NOT_FOUND: readonly [404, false, \"Not found.\"]; readonly BAD_PROOF: readonly [422, false, \"The membership proof did not verify.\"]; readonly PROOF_UNSUPPORTED: readonly [422, false, \"This proof format is not supported.\"]; readonly INVALID_CHALLENGE: readonly [422, true, \"The challenge is unknown or expired. Request a new one.\"]; readonly CHALLENGE_USED: readonly [409, false, \"This challenge was already used.\"]; readonly STALE_ROOT: readonly [409, true, \"Membership changed. Refresh and prove again.\"]; readonly POLICY_CHANGED: readonly [409, true, \"The gate policy changed. Refresh.\"]; readonly REVOKED: readonly [403, false, \"This credential is not in the current group.\"]; readonly GATE_PAUSED: readonly [423, true, \"The issuer paused this gate.\"]; readonly NULLIFIER_USED: readonly [409, false, \"This credential already redeemed this action.\"]; readonly ACTION_CLOSED: readonly [409, false, \"This action is closed.\"]; readonly CAPACITY_REACHED: readonly [409, false, \"This action is full.\"]; readonly BUDGET_EXHAUSTED: readonly [503, false, \"The relayer reached its testnet gas budget.\"]; readonly INVITE_INVALID: readonly [403, false, \"The invitation is unknown or already used.\"]; readonly RATE_LIMITED: readonly [429, true, \"Too many requests. Try again shortly.\"]; readonly ADMISSION_REQUIRED: readonly [429, true, \"The service is busy. It accepts this request with a short proof of work.\"]; readonly CLIENT_UPGRADE_REQUIRED: readonly [426, false, \"This client uses an outdated login protocol that lets a server link your logins. Upgrade to @saesame/sdk 0.3.0 or later.\"]; readonly ALREADY_ENROLLED: readonly [409, false, \"This credential is already in the group.\"]; readonly GATE_FULL: readonly [409, false, \"This group is full.\"]; readonly PASS_INVALID: readonly [403, false, \"This access pass is unknown, used or expired.\"]; readonly DOOR_USED: readonly [409, false, \"This credential already let in a Telegram account this month.\"]; readonly DOOR_CONNECTED: readonly [409, false, \"This gate already has a Telegram group.\"]; readonly TELEGRAM_UNAVAILABLE: readonly [503, true, \"Telegram did not answer. Nothing was changed.\"]; readonly UPDATE_IN_PROGRESS: readonly [409, true, \"A membership update is already waiting for the chain.\"]; readonly CHAIN_UNAVAILABLE: readonly [503, true, \"BNB testnet could not be read. Access stays closed.\"]; readonly NOT_CONFIGURED: readonly [503, false, \"The service is not fully configured.\"]; readonly INTERNAL: readonly [500, true, \"Something failed. Nothing was granted.\"]; }",
       "doc": "Service error codes with HTTP status, whether a retry can help, and a message."
     },
     {
@@ -3107,6 +3537,11 @@
           "name": "blockNumber",
           "signature": "bigint",
           "doc": "The finalized block the values were read at."
+        },
+        {
+          "name": "door",
+          "signature": "DoorView | null",
+          "doc": "The Telegram group members can join. The service says so; it is not on the chain."
         }
       ]
     },
@@ -3223,6 +3658,31 @@
       "signature": "IssuerClient",
       "doc": "The client returned by createIssuerClient.",
       "members": [
+        {
+          "name": "getTelegram",
+          "signature": "(): Promise<TelegramStatus>",
+          "doc": "The Telegram bot. Owner only."
+        },
+        {
+          "name": "registerTelegram",
+          "signature": "(): Promise<{ bot: string; }>",
+          "doc": "Tells Telegram to send updates to this service. Owner only, safe to repeat."
+        },
+        {
+          "name": "getDoor",
+          "signature": "(gateId: Hex): Promise<DoorStatus>",
+          "doc": "The Telegram group of a gate."
+        },
+        {
+          "name": "connectDoor",
+          "signature": "(gateId: Hex): Promise<DoorCode>",
+          "doc": "Makes a one-time code that connects a Telegram group."
+        },
+        {
+          "name": "removeDoor",
+          "signature": "(gateId: Hex): Promise<{ gateId: Hex; }>",
+          "doc": "Forgets the Telegram group and its accounts. Nobody is removed from it."
+        },
         {
           "name": "getAccount",
           "signature": "(): Promise<IssuerAccount>",
@@ -3557,7 +4017,7 @@
         },
         {
           "name": "reason",
-          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"REVERTED\" | null",
+          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"DOOR_USED\" | \"DOOR_CONNECTED\" | \"TELEGRAM_UNAVAILABLE\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"REVERTED\" | null",
           "doc": "Why it was rejected."
         },
         {
@@ -4026,7 +4486,7 @@
         },
         {
           "name": "reason",
-          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
+          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"DOOR_USED\" | \"DOOR_CONNECTED\" | \"TELEGRAM_UNAVAILABLE\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
           "doc": ""
         },
         {
@@ -4152,6 +4612,11 @@
           "name": "proveAccess",
           "signature": "(input: { gateId: Hex; secret: Uint8Array; onProving?: () => void; }): Promise<Access>",
           "doc": "Proves membership locally and exchanges the proof for a short access grant (F1 to F4)."
+        },
+        {
+          "name": "openDoor",
+          "signature": "(input: { gateId: Hex; secret: Uint8Array; onProving?: () => void; }): Promise<DoorPass>",
+          "doc": "Proves membership for the group's Telegram chat and returns a link that lets one account in for this month. The pass is made here and only its hash is sent. Until it is used, calling this again replaces it; after that the service answers DOOR_USED until next month."
         },
         {
           "name": "presentMembership",
@@ -4399,6 +4864,39 @@
       "kind": "type",
       "signature": "(event: StepEvent) => void",
       "doc": "Receives step events."
+    },
+    {
+      "name": "TelegramStatus",
+      "kind": "type",
+      "signature": "TelegramStatus",
+      "doc": "The Telegram bot of the service.",
+      "members": [
+        {
+          "name": "configured",
+          "signature": "boolean",
+          "doc": "False: the service has no bot token, and there is no Telegram door."
+        },
+        {
+          "name": "bot",
+          "signature": "string | undefined",
+          "doc": "Its username."
+        },
+        {
+          "name": "listening",
+          "signature": "boolean | undefined",
+          "doc": "Telegram sends its updates to this service."
+        },
+        {
+          "name": "pending",
+          "signature": "number | undefined",
+          "doc": "Updates Telegram could not deliver yet."
+        },
+        {
+          "name": "lastErrorAt",
+          "signature": "number | null | undefined",
+          "doc": "When a delivery last failed, in Unix seconds."
+        }
+      ]
     },
     {
       "name": "TransportConfig",

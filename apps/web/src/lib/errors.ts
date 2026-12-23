@@ -41,6 +41,9 @@ const COPY: Record<string, [string, string]> = {
   ALREADY_ENROLLED: ['You are already in', 'This card is already in the group. The invitation has not been used.'],
   GATE_FULL: ['The group is full', 'Nobody else can be added. The invitation has not been used.'],
   PASS_INVALID: ['That reviewer pass cannot be used', 'It was already used, has expired or was mistyped. Press Retry to use the public demo instead.'],
+  DOOR_USED: ['This card already let somebody in this month', 'One card lets in one Telegram account a month. You can do it again next month.'],
+  DOOR_CONNECTED: ['Already connected', 'This group has a Telegram group. Disconnect it before connecting another.'],
+  TELEGRAM_UNAVAILABLE: ['Telegram did not answer', 'Nothing was changed. Try again shortly.'],
   NOT_CONFIGURED: ['The service is not set up for this', 'Its owner has to finish the setup.'],
   REVERTED: ['BNB testnet refused it', 'Nothing was changed. Try again.'],
   INTERNAL: ['Something failed at the service', 'Nothing was granted. Try again shortly.']
