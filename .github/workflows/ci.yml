@@ -28,6 +28,7 @@ jobs:
         run: pnpm test:report
       - run: pnpm test:external-sdk
       - run: pnpm test:selfhost
+      - run: pnpm test:evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:

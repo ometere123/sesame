@@ -1,5 +1,88 @@
 {
- "generatedAt": "2026-12-22T21:13:32.282Z",
+ "costs": {
+  "runs": [
+   {
+    "recordedAt": "2026-12-22T20:15:50.415Z",
+    "runUrl": "https://github.com/ometere123/sesame/actions/runs/51157524793"
+   },
+   {
+    "recordedAt": "2026-12-22T20:18:17.807Z",
+    "runUrl": "https://github.com/ometere123/sesame/actions/runs/51157524793"
+   }
+  ],
+  "rows": {
+   "create": {
+    "transactions": 2,
+    "gasUsed": [
+     146556,
+     146580
+    ],
+    "feeWei": "14658000000000",
+    "waitedMs": []
+   },
+   "action": {
+    "transactions": 2,
+    "gasUsed": [
+     69254,
+     69254
+    ],
+    "feeWei": "6925400000000",
+    "waitedMs": [
+     54741,
+     45218
+    ]
+   },
+   "claim": {
+    "transactions": 3,
+    "gasUsed": [
+     297251,
+     297275
+    ],
+    "feeWei": "29727500000000",
+    "waitedMs": [
+     33204,
+     22972
+    ]
+   },
+   "removal": {
+    "transactions": 2,
+    "gasUsed": [
+     94649,
+     94673
+    ],
+    "feeWei": "9467300000000",
+    "waitedMs": [
+     29731,
+     38427
+    ]
+   }
+  },
+  "relayer": {
+   "address": "0x88e51B869c8cC219408cdC0E92C92178C0d94223",
+   "transactions": 431,
+   "fundedWei": "100000000000000000",
+   "balanceWei": "93110343265115694",
+   "spentWei": "6889656734884306"
+  }
+ },
+ "coldStarts": {
+  "startedAt": "2026-12-23T20:57:56.340Z",
+  "finishedAt": "2026-12-23T21:05:40.174Z",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/51436376918",
+  "machines": 4,
+  "browser": "chromium 153.0.8010.12",
+  "settings": "the transport’s defaults: 10 exits, 15 s each",
+  "method": "A new browser each time, with the Nym code already loaded. Timed from connect to the first answer through the tunnel. A failure is counted, not repeated.",
+  "attempts": 60,
+  "connected": 55,
+  "failed": 5,
+  "medianMs": 14900,
+  "p95Ms": 21821,
+  "fastestMs": 8495,
+  "slowestMs": 41669
+ },
+ "normalConnection": null,
+ "generatedAt": "2026-12-23T21:15:44.616Z",
  "manifest": [
   {
    "name": "bnb-live.json",
@@ -23,13 +106,33 @@
   },
   {
    "name": "chain.json",
-   "bytes": 6003,
-   "sha256": "2206cf7788e5b1660a188bc4e3f57febf30d52edf4bc2c2b7308657266e664af",
+   "bytes": 8181,
+   "sha256": "8ccfb4275f778f363479b9712d2ef3c17dd27cbdcce32263303792ce16cbfb0a",
    "kind": "saesame.chain",
    "status": null,
    "commit": null,
    "runUrl": null,
-   "recordedAt": "2026-12-22T21:13:32.281Z"
+   "recordedAt": "2026-12-23T21:15:44.614Z"
+  },
+  {
+   "name": "claims-benchmark.json",
+   "bytes": 3680,
+   "sha256": "853ddd80969e1f387526a3b0eeb384900958219aa4cc172bb67b8fd8c6f52521",
+   "kind": "saesame.evidence.claims-benchmark",
+   "status": null,
+   "commit": null,
+   "runUrl": null,
+   "recordedAt": "2026-12-23"
+  },
+  {
+   "name": "cold-starts.json",
+   "bytes": 5501,
+   "sha256": "44cd2af02e07a2941c666b01ab6094d0569693ceda12994fd08d59c3e2525554",
+   "kind": "saesame.cold-starts",
+   "status": null,
+   "commit": "ef2d6a209a7fc7d96fe599ad7b1138fa5c07b319",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/51436376918",
+   "recordedAt": "2026-12-23T21:05:40.174Z"
   },
   {
    "name": "comparison.json",
@@ -103,13 +206,13 @@
   },
   {
    "name": "external-sdk.json",
-   "bytes": 1317,
-   "sha256": "3027fb00bf88e563ae70af6a65ef6a951744b8c1fe05b0ee81880bb4f00ad22b",
+   "bytes": 1318,
+   "sha256": "3ee879e92542dbe79d18de096081d18046f85613a4dbab9cd83da2efc476043e",
    "kind": "saesame.external-sdk",
    "status": "passed",
-   "commit": "2e094ae1fea16a8d0922de22679049cb1d6abdbb",
+   "commit": "b51af3d742a2921ea1d82fa104f82cfd5acc9ae3",
    "runUrl": null,
-   "recordedAt": "2026-12-22T21:12:13.293Z"
+   "recordedAt": "2026-12-23T20:46:24.854Z"
   },
   {
    "name": "load.json",
@@ -193,13 +296,13 @@
   },
   {
    "name": "tests.json",
-   "bytes": 27093,
-   "sha256": "a34fed2b19424a9ee6fdbab9e6565b712cd7fc811bed7722769bdbe31dd1d7c4",
+   "bytes": 53975,
+   "sha256": "2c2353d2c9d64a267d8e494a5e200b1c9c97137736132615471622a3d3619b6f",
    "kind": "saesame.tests",
    "status": "passed",
-   "commit": "2e094ae1fea16a8d0922de22679049cb1d6abdbb",
+   "commit": "b51af3d742a2921ea1d82fa104f82cfd5acc9ae3",
    "runUrl": null,
-   "recordedAt": "2026-12-22T21:07:55.916Z"
+   "recordedAt": "2026-12-23T20:45:55.532Z"
   },
   {
    "name": "worker-cpu.json",
@@ -260,7 +363,8 @@
     "block": 149857288,
     "from": "0xe7ddfc3244c1fe0a619a7a8b763d872b9154313b",
     "to": "0x00e1e9621b390e9c72262f83546c021af9eb525d",
-    "gasUsed": 3715999
+    "gasUsed": 3715999,
+    "feeWei": "371599900000000"
    }
   },
   {
@@ -272,7 +376,8 @@
     "block": 149857299,
     "from": "0xe7ddfc3244c1fe0a619a7a8b763d872b9154313b",
     "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
-    "gasUsed": 1074792
+    "gasUsed": 1074792,
+    "feeWei": "107479200000000"
    }
   },
   {
@@ -284,7 +389,8 @@
     "block": 149857310,
     "from": "0xe7ddfc3244c1fe0a619a7a8b763d872b9154313b",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
-    "gasUsed": 1330166
+    "gasUsed": 1330166,
+    "feeWei": "133016600000000"
    }
   },
   {
@@ -296,7 +402,8 @@
     "block": 149857968,
     "from": "0xe7ddfc3244c1fe0a619a7a8b763d872b9154313b",
     "to": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
-    "gasUsed": 21000
+    "gasUsed": 21000,
+    "feeWei": "2100000000000"
    }
   },
   {
@@ -308,7 +415,8 @@
     "block": 149882517,
     "from": "0xe7ddfc3244c1fe0a619a7a8b763d872b9154313b",
     "to": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
-    "gasUsed": 21000
+    "gasUsed": 21000,
+    "feeWei": "2100000000000"
    }
   },
   {
@@ -320,7 +428,8 @@
     "block": 149989939,
     "from": "0xe7ddfc3244c1fe0a619a7a8b763d872b9154313b",
     "to": "0x73adb9fc4e14cd0bc928be0f7e27e65c3ea00310",
-    "gasUsed": 737850
+    "gasUsed": 737850,
+    "feeWei": "73785000000000"
    }
   },
   {
@@ -332,7 +441,8 @@
     "block": 150021992,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
-    "gasUsed": 146556
+    "gasUsed": 146556,
+    "feeWei": "14655600000000"
    }
   },
   {
@@ -344,7 +454,8 @@
     "block": 150022037,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
-    "gasUsed": 69254
+    "gasUsed": 69254,
+    "feeWei": "6925400000000"
    }
   },
   {
@@ -356,7 +467,8 @@
     "block": 150022176,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
-    "gasUsed": 297251
+    "gasUsed": 297251,
+    "feeWei": "29725100000000"
    }
   },
   {
@@ -368,7 +480,60 @@
     "block": 150022301,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
-    "gasUsed": 94649
+    "gasUsed": 94649,
+    "feeWei": "9464900000000"
+   }
+  },
+  {
+   "hash": "0x4a9a2e82422b4d4fd0cd7567b60bc00d8e4cc0ef00c54e3fd68ad95f9abcbfb0",
+   "purpose": "create a gate with its first root",
+   "source": "e2e-mobile.json",
+   "receipt": {
+    "status": "success",
+    "block": 150022444,
+    "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
+    "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
+    "gasUsed": 146580,
+    "feeWei": "14658000000000"
+   }
+  },
+  {
+   "hash": "0xbe66376ab6e8a80fbd3ad21b68a908955c131f0f1ab12003d55eee24c218623c",
+   "purpose": "register a one-use action",
+   "source": "e2e-mobile.json",
+   "receipt": {
+    "status": "success",
+    "block": 150022467,
+    "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
+    "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
+    "gasUsed": 69254,
+    "feeWei": "6925400000000"
+   }
+  },
+  {
+   "hash": "0x8a9297aac73fbc5cee9051d8205653b423c429d81008683c68154c0c19d8f0ca",
+   "purpose": "redeem a one-use ticket",
+   "source": "e2e-mobile.json",
+   "receipt": {
+    "status": "success",
+    "block": 150022560,
+    "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
+    "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
+    "gasUsed": 297251,
+    "feeWei": "29725100000000"
+   }
+  },
+  {
+   "hash": "0xf0515035d407979c231923536d6789cb27ae98a7ed71a604f33c6faadb758664",
+   "purpose": "publish a new root (revocation)",
+   "source": "e2e-mobile.json",
+   "receipt": {
+    "status": "success",
+    "block": 150022654,
+    "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
+    "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
+    "gasUsed": 94673,
+    "feeWei": "9467300000000"
    }
   },
   {
@@ -380,7 +545,8 @@
     "block": 150021785,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
-    "gasUsed": 297275
+    "gasUsed": 297275,
+    "feeWei": "29727500000000"
    }
   }
  ],
@@ -1197,20 +1363,20 @@
  ],
  "tests": {
   "status": "passed",
-  "commit": "2e094ae1fea16a8d0922de22679049cb1d6abdbb",
-  "recordedAt": "2026-12-22T21:07:55.916Z",
+  "commit": "b51af3d742a2921ea1d82fa104f82cfd5acc9ae3",
+  "recordedAt": "2026-12-23T20:45:55.532Z",
   "suites": [
    {
     "name": "unit",
     "command": "pnpm test",
-    "passed": 28,
+    "passed": 44,
     "failed": 0,
     "skipped": 0
    },
    {
     "name": "integration",
     "command": "pnpm test:integration",
-    "passed": 93,
+    "passed": 224,
     "failed": 0,
     "skipped": 0
    },

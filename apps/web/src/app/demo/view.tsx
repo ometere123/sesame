@@ -41,6 +41,8 @@ interface Saved {
   session: DemoSession;
   claim?: Claim;
   results: Partial<Record<StepId, Result>>;
+  /** The group's transactions, so that a report downloaded after a reload still names them. */
+  operations?: DemoOperation[];
 }
 
 const STORE = 'saesame.demo.v1';
@@ -128,6 +130,7 @@ export function Demo() {
       const kept = STEPS.every((s) => restored.results[s.id]?.ok) ? restored.results : rest;
       persist({ ...restored, results: kept });
       setResults(kept);
+      setOperations(restored.operations ?? []);
     }
   }, [persist]);
 
@@ -161,8 +164,9 @@ export function Demo() {
     const current = savedRef.current!;
     const view = await protectedCall('F2', 'Check the demo session', (t) => demoStatus(t, current.session.sessionId, current.token));
     setOperations(view.operations);
+    if (savedRef.current) persist({ ...savedRef.current, operations: view.operations });
     return view;
-  }, [protectedCall]);
+  }, [persist, protectedCall]);
 
   /** Waits for chain work to finish. One failed poll is not a failed step. */
   const waitFor = useCallback(

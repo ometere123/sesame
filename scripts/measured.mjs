@@ -15,5 +15,6 @@ export function measured(dir) {
   ].filter((ms) => typeof ms === 'number');
   const totals = demos.map((r) => r.session.steps.reduce((sum, s) => sum + s.ms, 0));
   const range = (values) => (values.length ? { runs: values.length, minMs: Math.min(...values), maxMs: Math.max(...values) } : null);
-  return { tunnel: range(tunnels), demo: range(totals) };
+  const cold = read('cold-starts.json')?.summary;
+  return { tunnel: range(tunnels), demo: range(totals), cold: cold ? { attempts: cold.attempts, failed: cold.failed, medianMs: cold.medianMs, p95Ms: cold.p95Ms } : null };
 }

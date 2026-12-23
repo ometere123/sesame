@@ -1,7 +1,7 @@
 {
  "kind": "saesame.evidence.manifest",
- "generatedAt": "2026-12-22T21:13:32.282Z",
- "commit": "5fe21382a4915bb060824b4a51073b0a4bbff8dd",
+ "generatedAt": "2026-12-23T21:15:44.616Z",
+ "commit": "1a1f7ee45acffeab316602f713068d82cd67ca1d",
  "files": [
   {
    "name": "bnb-live.json",
@@ -25,13 +25,33 @@
   },
   {
    "name": "chain.json",
-   "bytes": 6003,
-   "sha256": "2206cf7788e5b1660a188bc4e3f57febf30d52edf4bc2c2b7308657266e664af",
+   "bytes": 8181,
+   "sha256": "8ccfb4275f778f363479b9712d2ef3c17dd27cbdcce32263303792ce16cbfb0a",
    "kind": "saesame.chain",
    "status": null,
    "commit": null,
    "runUrl": null,
-   "recordedAt": "2026-12-22T21:13:32.281Z"
+   "recordedAt": "2026-12-23T21:15:44.614Z"
+  },
+  {
+   "name": "claims-benchmark.json",
+   "bytes": 3680,
+   "sha256": "853ddd80969e1f387526a3b0eeb384900958219aa4cc172bb67b8fd8c6f52521",
+   "kind": "saesame.evidence.claims-benchmark",
+   "status": null,
+   "commit": null,
+   "runUrl": null,
+   "recordedAt": "2026-12-23"
+  },
+  {
+   "name": "cold-starts.json",
+   "bytes": 5501,
+   "sha256": "44cd2af02e07a2941c666b01ab6094d0569693ceda12994fd08d59c3e2525554",
+   "kind": "saesame.cold-starts",
+   "status": null,
+   "commit": "ef2d6a209a7fc7d96fe599ad7b1138fa5c07b319",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/51436376918",
+   "recordedAt": "2026-12-23T21:05:40.174Z"
   },
   {
    "name": "comparison.json",
@@ -105,13 +125,13 @@
   },
   {
    "name": "external-sdk.json",
-   "bytes": 1317,
-   "sha256": "3027fb00bf88e563ae70af6a65ef6a951744b8c1fe05b0ee81880bb4f00ad22b",
+   "bytes": 1318,
+   "sha256": "3ee879e92542dbe79d18de096081d18046f85613a4dbab9cd83da2efc476043e",
    "kind": "saesame.external-sdk",
    "status": "passed",
-   "commit": "2e094ae1fea16a8d0922de22679049cb1d6abdbb",
+   "commit": "b51af3d742a2921ea1d82fa104f82cfd5acc9ae3",
    "runUrl": null,
-   "recordedAt": "2026-12-22T21:12:13.293Z"
+   "recordedAt": "2026-12-23T20:46:24.854Z"
   },
   {
    "name": "load.json",
@@ -195,13 +215,13 @@
   },
   {
    "name": "tests.json",
-   "bytes": 27093,
-   "sha256": "a34fed2b19424a9ee6fdbab9e6565b712cd7fc811bed7722769bdbe31dd1d7c4",
+   "bytes": 53975,
+   "sha256": "2c2353d2c9d64a267d8e494a5e200b1c9c97137736132615471622a3d3619b6f",
    "kind": "saesame.tests",
    "status": "passed",
-   "commit": "2e094ae1fea16a8d0922de22679049cb1d6abdbb",
+   "commit": "b51af3d742a2921ea1d82fa104f82cfd5acc9ae3",
    "runUrl": null,
-   "recordedAt": "2026-12-22T21:07:55.916Z"
+   "recordedAt": "2026-12-23T20:45:55.532Z"
   },
   {
    "name": "worker-cpu.json",

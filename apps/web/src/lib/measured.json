@@ -8,5 +8,11 @@
   "runs": 2,
   "minMs": 143824,
   "maxMs": 160921
+ },
+ "cold": {
+  "attempts": 60,
+  "failed": 5,
+  "medianMs": 14900,
+  "p95Ms": 21821
  }
 }

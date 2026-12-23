@@ -162,6 +162,8 @@ export async function startWeb({ chainPort, webPort, options = {} }: { chainPort
     await context.route('**/*', async (route) => {
       const request = route.request();
       const url = new URL(request.url());
+      // Scripts the page made itself, for its workers. WebKit reports them as requests.
+      if (url.protocol === 'blob:') return route.fallback();
       if (url.origin !== APP) {
         seen.escaped.push(url.href);
         return route.abort();

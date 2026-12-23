@@ -9,15 +9,10 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
-import { percentile } from './stats.mjs';
+import { summariseConnections } from './stats.mjs';
 
 const HEALTH = 'https://saesame-api.delealufejoel.workers.dev/v1/health';
 const [mode, ...rest] = process.argv.slice(2);
-
-export function summary(samples) {
-  const times = samples.filter((s) => s.ok).map((s) => s.ms).sort((a, b) => a - b);
-  return { attempts: samples.length, connected: times.length, failed: samples.length - times.length, medianMs: percentile(times, 50), p95Ms: percentile(times, 95), fastestMs: times[0] ?? null, slowestMs: times.at(-1) ?? null };
-}
 
 if (mode === 'measure') {
   const { build } = await import('esbuild');
@@ -67,7 +62,7 @@ if (mode === 'measure') {
     sdk: '@nymproject/mix-fetch@3.1.2',
     settings: 'the transport’s defaults: 10 exits, 15 s each',
     method: 'A new browser each time, with the Nym code already loaded. Timed from connect to the first answer through the tunnel. A failure is counted, not repeated.',
-    summary: summary(samples),
+    summary: summariseConnections(samples),
     samples
   };
   writeFileSync('evidence/public/cold-starts.json', `${JSON.stringify(result, null, 1)}\n`);

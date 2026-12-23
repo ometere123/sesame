@@ -4,7 +4,9 @@
  *   pnpm test:web
  */
 import { expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { cleanReport } from '../../scripts/normal-report.mjs';
 import { JARGON } from '../../apps/web/src/lib/jargon.ts';
 import { people } from '../integration/support/people.ts';
 import { APP, checks, SHOTS, startWeb } from './support/web.ts';
@@ -91,6 +93,19 @@ try {
     await page.reload();
     await expect(progress(page)).toHaveAttribute('aria-valuenow', '11');
     await expect(page.getByRole('heading', { name: 'All 11 checks passed' })).toBeVisible();
+  });
+
+  await check('the downloaded report is one the evidence script accepts', async () => {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download report' }).first().click()]);
+    const report = JSON.parse(readFileSync(await download.path(), 'utf8')) as { site: string; contracts: Record<string, string> };
+    const own = Object.fromEntries(Object.entries(report.contracts).map(([name, address]) => [name, { address }]));
+    // It names this test's own contracts, so it could never enter the real evidence.
+    const deployed = JSON.parse(readFileSync('deployments/bsc-testnet.json', 'utf8')) as { contracts: Record<string, { address: string }> };
+    if (Object.values(own).every((c) => !Object.values(deployed.contracts).some((d) => d.address.toLowerCase() === c.address.toLowerCase()))) expect(() => cleanReport(report, deployed.contracts)).toThrow('other contracts');
+    const clean = cleanReport(report, own);
+    expect(clean.steps.every((s) => s.ok)).toBe(true);
+    expect(clean.transactions.map((t) => t.kind)).toEqual(['create_gate', 'register_action', 'redeem', 'advance_root']);
+    expect(clean.requests.some((r) => r.flow === 'F4' && r.ok)).toBe(true);
   });
 
   await check('two gateways that fail are replaced by themselves, and the run goes on', async () => {

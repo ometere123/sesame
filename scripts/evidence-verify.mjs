@@ -2,7 +2,7 @@
 // the benchmark summary recomputed from its raw samples, every transaction and contract read back
 // from BNB testnet, and no unmasked address anywhere. --offline skips the chain and says so.
 import { existsSync, readFileSync } from 'node:fs';
-import { summarise } from '../tests/routing/stats.mjs';
+import { summarise, summariseConnections as summary } from '../tests/routing/stats.mjs';
 import { codeHash, DIR, PUBLIC_COPY, rawIpAddresses, receipt, sha256 } from './evidence-lib.mjs';
 
 const offline = process.argv.includes('--offline');
@@ -33,6 +33,11 @@ if (manifest.files.some((f) => f.name === 'routing-benchmark.json')) {
   }
   check(bench.sourceIp.differ === true, 'the service sees a different address over Nym than directly');
 } else check(false, 'routing benchmark is recorded');
+
+if (manifest.files.some((f) => f.name === 'cold-starts.json')) {
+  const cold = read('cold-starts.json');
+  check(JSON.stringify(summary(cold.samples)) === JSON.stringify(cold.summary), `cold connection summary recomputed from ${cold.samples.length} samples`);
+}
 
 for (const name of ['bypass.json', 'e2e-live.json', 'e2e-demo.json', 'e2e-consumer.json', 'tests.json', 'external-sdk.json']) {
   check(manifest.files.some((f) => f.name === name && f.status === 'passed'), `${name} records a pass`);
