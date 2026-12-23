@@ -27,6 +27,7 @@ jobs:
       - name: Unit, integration and contract tests
         run: pnpm test:report
       - run: pnpm test:external-sdk
+      - run: pnpm test:selfhost
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -53,4 +54,5 @@ jobs:
       - run: pnpm test:web
       - run: pnpm test:console
       - run: pnpm test:preload
+      - run: pnpm test:quickstart
       - run: pnpm test:library
