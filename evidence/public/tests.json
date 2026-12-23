@@ -1,7 +1,7 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-23T15:53:07.623Z",
- "commit": "ebcd33daf8949e685c55714463c62d257b3e6111",
+ "generatedAt": "2026-12-23T19:38:07.813Z",
+ "commit": "82d729fc5e9417d829443a8c87b5d6b21d57a5cc",
  "workingTreeClean": false,
  "runner": "local",
  "node": "v22.24.0",
@@ -9,10 +9,25 @@
   {
    "name": "unit",
    "command": "pnpm test",
-   "passed": 39,
+   "passed": 44,
    "failed": 0,
    "skipped": 0,
    "tests": [
+    {
+     "file": "apps/web/src/lib/errors.test.ts",
+     "name": "what people are told has words for every answer the service can give, and none of them are protocol terms",
+     "status": "passed"
+    },
+    {
+     "file": "apps/web/src/lib/names.test.ts",
+     "name": "private names come back only with the passphrase, and the file says nothing about them",
+     "status": "passed"
+    },
+    {
+     "file": "apps/web/src/lib/names.test.ts",
+     "name": "private names refuses other files, short passphrases and anything that is not a name",
+     "status": "passed"
+    },
     {
      "file": "apps/web/src/lib/recovery.test.ts",
      "name": "automatic reloads stops after two, however many pages fail",
@@ -41,6 +56,16 @@
     {
      "file": "apps/web/src/lib/text.test.ts",
      "name": "text shown to members says the day, not only the hour",
+     "status": "passed"
+    },
+    {
+     "file": "apps/web/src/lib/text.test.ts",
+     "name": "text shown to members names the last full day of a membership that ends at midnight",
+     "status": "passed"
+    },
+    {
+     "file": "apps/web/src/lib/text.test.ts",
+     "name": "text shown to members reads an invitation from a link, its last part or the code alone",
      "status": "passed"
     },
     {
@@ -213,9 +238,63 @@
   {
    "name": "integration",
    "command": "pnpm test:integration",
-   "passed": 110,
+   "passed": 160,
    "failed": 0,
    "skipped": 0,
+   "files": [
+    {
+     "file": "tests/integration/claims.test.ts",
+     "seconds": 107
+    },
+    {
+     "file": "tests/integration/concurrency.test.ts",
+     "seconds": 18
+    },
+    {
+     "file": "tests/integration/demo.test.ts",
+     "seconds": 39
+    },
+    {
+     "file": "tests/integration/evidence.test.ts",
+     "seconds": 0
+    },
+    {
+     "file": "tests/integration/independent.test.ts",
+     "seconds": 12
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "seconds": 63
+    },
+    {
+     "file": "tests/integration/migration.test.ts",
+     "seconds": 9
+    },
+    {
+     "file": "tests/integration/proofs-onchain.test.ts",
+     "seconds": 11
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "seconds": 8
+    },
+    {
+     "file": "tests/integration/sdk.test.ts",
+     "seconds": 15
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "seconds": 38
+    },
+    {
+     "file": "tests/integration/wake.test.ts",
+     "seconds": 0
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "seconds": 64
+    }
+   ],
    "tests": [
     {
      "file": "tests/integration/claims.test.ts",
@@ -403,6 +482,76 @@
      "status": "passed"
     },
     {
+     "file": "tests/integration/membership.test.ts",
+     "name": "a group with nobody in it starts on a placeholder that is counted nowhere and that nobody can remove, join as or renew",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "a group with nobody in it can lose its only member, although the chain refuses an empty root",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "people who wait are counted until the organiser publishes, and are named by the id of their invitation",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "people who wait are not let in when somebody else is removed",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "people who wait can be turned away without a transaction, also while a publication is being prepared",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "memberships that end end at midnight, and say so to the member and the organiser but never in the public group file",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "memberships that end are removed together by the scheduled job, without letting in anybody who waits",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "memberships that end looks after a bounded number of groups in one run, and all of them in the end",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "memberships that end tries again when a removal never reached the chain",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "memberships that end can be renewed before the end by the organiser or with a new invitation",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "memberships that end come back after the end with the same card, which still cannot claim twice",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/migration.test.ts",
+     "name": "groups and cards from the deployed release keep working for members",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/migration.test.ts",
+     "name": "groups and cards from the deployed release belong to the owner and know who was waiting",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/migration.test.ts",
+     "name": "groups and cards from the deployed release accept an invitation made before, let people in, and can be given to an organiser",
+     "status": "passed"
+    },
+    {
      "file": "tests/integration/proofs-onchain.test.ts",
      "name": "login proofs verified by eth_call accepts a member and gives unlinkable nullifiers across challenges",
      "status": "passed"
@@ -455,6 +604,186 @@
     {
      "file": "tests/integration/proofs-onchain.test.ts",
      "name": "snapshot verification (CR-20, CR-21) fails closed on wrong, truncated, oversized or re-encoded bytes",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route knows every route there is",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /me",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /gates",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /gates",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /gates/:gateId",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /gates/:gateId/members",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /gates/:gateId/renewals",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /gates/:gateId/resources/:resourceId",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /gates/:gateId/owner",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /roots/:gateId",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /operations",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /activity",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /relayers",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /invites",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /demo-passes",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /publish",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /revocations",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /pause",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /organisers",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /organisers",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /organisers/:id",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /organisers/:id/key",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /helpers",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /helpers",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /helpers/:id",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /helpers/:id/key",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route answers for another organiser’s group exactly as for one that does not exist",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "what each role sees lists only the groups that are theirs, and to a helper only what inviting needs",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "what each role sees keeps transactions and the activity log to their own groups",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "what each role sees records who acted",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "access keys stores hashes only",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "access keys stops at once when suspended, with the helpers, and comes back",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "access keys replaces a key, and the old one is unknown from then on",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "limits counts groups, publications and places, even when requests arrive together",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "moving a group takes it from one organiser and their helpers and gives it to another",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "moving a group refuses a move past the new organiser’s limits, to somebody suspended or unknown",
      "status": "passed"
     },
     {
