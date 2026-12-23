@@ -1,0 +1,37 @@
+name: cold-starts
+
+# How long the first connection takes, over many new browsers. It builds tunnels and reads the
+# service's public health page. It signs in nowhere and causes no transaction. No secrets.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/cold-starts.yml
+      - tests/routing/cold-starts.mjs
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node tests/routing/cold-starts.mjs measure 15 cold-starts-${{ matrix.part }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cold-starts-${{ matrix.part }}
+          path: cold-starts-${{ matrix.part }}.json
