@@ -99,6 +99,13 @@ function Manage({ gateId, title, waiting, reloadGroups }: { gateId: Hex; title: 
     return next;
   });
 
+  // Shown in one piece, so that nothing moves under the pointer when the list arrives.
+  if (!helper && !list) {
+    return load.error
+      ? <div className="stack"><Failure error={load.error} /><div className="row"><Button small variant="line" busy={load.busy} onClick={() => void loadList()}>Try again</Button></div></div>
+      : <p className="muted" role="status"><span className="spinner" aria-hidden="true" /> Loading the members…</p>;
+  }
+
   return (
     <>
       <div className="panel stack" aria-label="Waiting">
