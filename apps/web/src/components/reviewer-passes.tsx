@@ -6,37 +6,21 @@ import { useRuntime } from '@/lib/runtime';
 import { CopyField } from './issuer';
 import { Button, Failure, Field } from './ui';
 
-interface Issued {
-  passes: string[];
-  expiresAt: number;
-}
-
 /**
  * Single-use links into the capacity kept for reviewers, for both applications. The service stores
  * only their hashes, so this is the one time they can be read. A pass travels in the link's
  * fragment, which a browser never sends to a server.
  */
 export function ReviewerPasses() {
-  const { adminToken, protectedCall } = useRuntime();
+  const { withIssuer } = useRuntime();
   const [count, setCount] = useState('3');
   const [days, setDays] = useState('7');
-  const [issued, setIssued] = useState<Issued | null>(null);
+  const [issued, setIssued] = useState<{ passes: string[]; expiresAt: number } | null>(null);
 
   const create = useTask(
     useCallback(async () => {
-      setIssued(
-        await protectedCall('F2', 'Create reviewer passes', async (transport) => {
-          const response = await transport.privacyFetch(`${DEPLOYMENT.apiUrl}/v1/issuer/demo-passes`, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json', authorization: `Bearer ${adminToken}` },
-            body: JSON.stringify({ count: Number(count), ttlHours: Number(days) * 24 })
-          });
-          const reply = (await response.json()) as { ok: boolean; data?: Issued; error?: { code: string; message: string } };
-          if (!reply.ok || !reply.data) throw Object.assign(new Error(reply.error?.message ?? 'The request failed.'), { code: reply.error?.code ?? 'INTERNAL' });
-          return reply.data;
-        })
-      );
-    }, [adminToken, count, days, protectedCall])
+      setIssued(await withIssuer((issuer) => issuer.createDemoPasses(Number(count), Number(days) * 24)));
+    }, [count, days, withIssuer])
   );
 
   return (

@@ -237,6 +237,8 @@ export function createIssuerClient(config: { transport: PrivacyTransport; apiUrl
     revoke: (gateId: Hex, commitments: string[]) => call<Published>('/revocations', { gateId, commitments }),
     /** Sets how many days from today memberships last, or null for no end. Removed members wait to be let back in. */
     renew: (gateId: Hex, commitments: string[], memberDays: number | null) => call<{ renewed: number }>(`/gates/${gateId}/renewals`, { commitments, memberDays }),
+    /** Owner only: single-use passes into the demo capacity kept for reviewers. Shown once. */
+    createDemoPasses: (count: number, ttlHours: number) => call<{ passes: string[]; expiresAt: number }>('/demo-passes', { count, ttlHours }),
     /** Pauses or resumes a gate on chain. */
     setPaused: (gateId: Hex, paused: boolean) => call<{ operationId: string }>('/pause', { gateId, paused }),
     /** Who did what, newest first. */
