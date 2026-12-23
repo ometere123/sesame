@@ -38,6 +38,12 @@ export const audienceHash = (origin: string): Hex => tag(origin);
 export const fieldHash = (value: bigint): bigint =>
   BigInt(keccak256(encodeAbiParameters([{ type: 'uint256' }], [value]))) >> 8n;
 
+/**
+ * The leaf that keeps a group with no members from having a root of zero, which the registry refuses.
+ * It is a hash of the gate identifier, so anyone can recognise it, and nobody holds a secret for it.
+ */
+export const placeholderCommitment = (gateId: Hex): bigint => fieldHash(BigInt(tag(`saesame.placeholder:${gateId.toLowerCase()}`)));
+
 export interface LoginContext {
   chainId: number;
   registry: Address;
