@@ -47,6 +47,10 @@ Each wallet brings one card. You see that a card came with a wallet, not which w
 
 You can write down who each link is for. The names are encrypted in your browser with a passphrase and are never sent to the service, which knows people only by a random number. To use them in another browser, download the encrypted file and add it there. If you forget the passphrase, the names are gone; the group is not affected.
 
+### Use the group on your own web site
+
+Ask for your site under **Web sites**. Whoever runs the service looks at it and allows it or not. Then make the group and tick the site: a group’s sites cannot be changed later. The person who builds the site starts from the [quickstart](/developers/quickstart).
+
 ## Let people in
 
 People who used their link are waiting. **Members** shows how many, with one **Publish** button. It lets all of them in and writes the new member list to BNB testnet. Their page notices by itself.

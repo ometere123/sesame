@@ -12,7 +12,7 @@ summary: Invite, publish, renew and revoke from your own operator tool.
 | --- | --- |
 | `helper` | `getAccount`, `listGates`, `createInvitations` for the gates assigned to it |
 | `organiser` | Everything about its own gates and helpers, within its limits |
-| `owner` | Everything, plus organisers, transfers, relayers and reviewer passes |
+| `owner` | Everything, plus organisers, transfers, web sites, relayers and reviewer passes |
 
 A gate that belongs to somebody else answers `NOT_FOUND`, the same as one that was never made. A key without the right gets `FORBIDDEN`, a suspended one `SUSPENDED`, and a used-up limit `LIMIT_REACHED`.
 

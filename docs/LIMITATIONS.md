@@ -57,7 +57,8 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 - BNB testnet only. No independent audit of the contracts or the service.
 - No third party has integrated the SDK yet; the separate consumer application is first-party, and its server accepts the visitor's own practice gate.
 - Groups are limited to 1,024 members.
-- The hosted service issues logins only for the two published applications as audiences. This is not an origin check: requests through the mixnet carry no `Origin` header.
+- An organiser's own web site has to be allowed by the owner, who can only judge it by eye. The audience is not an origin check: requests through the mixnet carry no `Origin` header, so other software can name any allowed site. A proof made for one site is still useless at another.
+- The guided setup was tested against a pretend Cloudflare account and offline with the real tool, not on a new account.
 - Several organisers share one deployment and one issuer key. Roles are enforced by the service, not by the contracts: on chain every group has the same issuer, and whoever holds the deployment's keys can change any of them.
 - An access key is a bearer secret. Whoever has it can act in that role until it is replaced or suspended.
 - The frontend host is trusted to serve the code you run.

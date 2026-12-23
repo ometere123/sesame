@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.0
+
+Works with gate services from the same release. Against an older service, the calls below answer `NOT_FOUND`;
+everything 0.4 could do works as before. Upgrading needs no code change.
+
+- **Connecting.** Ten exits are tried, 15 seconds each, and the overall limit follows from both
+  (`iprMaxAttempts`, `iprAttemptTimeoutMs`). `prepare()` also loads the Nym client, without contacting Nym.
+- **Claims.** A redemption status has a `stage`: `waiting`, `sent`, `on-chain`, `final` or `refused`.
+  `client.followClaim` reports each until the end, also for a claim made before the page was closed.
+- **Joining.** `client.checkMembership` says whether a card is in the group and how many are, without the
+  placeholder of an empty group. `client.joinWithWallet` joins a group that asks for a BNB testnet balance;
+  you pass the function that signs, so no wallet library is included.
+- **Telegram.** `client.openDoor` proves membership for one month and returns a one-time pass.
+- **Organisers.** `createIssuerClient` accepts the key of the owner, an organiser or a helper. New calls for
+  organisers, helpers, activity, waiting members, renewals, end dates, web sites, wallet rules, the
+  Telegram door and the state of the relayer.
+- New error codes, all listed in `ERRORS`.
+
 ## 0.4.1
 
 - Documentation only: a contract that inherits `SaesameGated` also needs `@semaphore-protocol/contracts@4.14.5`

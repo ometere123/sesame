@@ -13,6 +13,7 @@ summary: Changes to the HTTP API, SDK and contracts.
 - **Expiry.** `POST /v1/issuer/invites` takes `validDays` and `memberDays` and returns `inviteIds` and `expiresAt`. `GET /v1/issuer/gates/:gateId/members`, `POST /v1/issuer/gates/:gateId/renewals`, and `memberUntil` in the answer to an enrolment.
 - **Empty groups.** `POST /v1/issuer/gates` accepts no members and places `placeholderCommitment(gateId)` in the group. `client.checkMembership` returns the size without it.
 - `POST /v1/issuer/revocations` returns `operationId: null` when nobody it removed was in the published group.
+- **Web sites.** `GET` and `POST /v1/issuer/websites`, `POST /v1/issuer/websites/:id`; `issuer.listWebsites`, `requestWebsite`, `decideWebsite`. An audience the owner allowed for an organiser works for that organiser's gates.
 - `GET /v1/health` adds `relayers`. `relayer` was always one address; the SDK's type now says so.
 
 ## v1 · SDK 0.4.1

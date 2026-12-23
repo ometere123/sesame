@@ -28,7 +28,7 @@ const known = new Set([
   ...content.docs.map((a) => `/docs/${a.slug}`),
   ...content.developers.map((a) => `/developers/${a.slug}`),
   ...['api', 'sdk', 'contracts', 'errors', 'schemas', 'downloads', 'deployment', 'explorer'].map((s) => `/developers/${s}`),
-  ...['/docs', '/docs/threat-model', '/developers', '/verify', '/credentials', '/join', '/redeem', '/settings', '/issuer', '/routing', '/access', '/evidence']
+  ...['/docs', '/docs/threat-model', '/developers', '/verify', '/credentials', '/join', '/redeem', '/settings', '/issuer', '/issuer/websites', '/routing', '/access', '/evidence']
 ]);
 for (const article of [...content.docs, ...content.developers]) {
   for (const [, href] of article.body.matchAll(/\]\((\/[^)#\s]*)/g)) {

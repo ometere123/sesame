@@ -25,7 +25,11 @@ npm run build
 
 That repository is generated from `examples/external-host` in the Saesame repository, so there is one maintained copy.
 
-To use your own origin, add it to a gate's audiences and to the service's `APP_ALLOWED_ORIGINS`, which means running your own service.
+To put it on your own origin, ask for that origin under [Web sites](/issuer/websites). See the [quickstart](/developers/quickstart).
+
+## The smallest site
+
+`examples/quickstart` is one page that opens a group's content for its members. `pnpm test:quickstart` builds it from the packed SDK, serves it on an address of its own and checks that it is refused before the owner allows it and works after.
 
 ## Scripts
 

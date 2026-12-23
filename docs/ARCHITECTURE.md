@@ -93,6 +93,12 @@ Creating a group that can be claimed from went from 19.6 s to 3.8 s. Most of the
 
 The contracts are unchanged and know one issuer. Roles divide the work of one deployment; they do not divide its trust. See [EXCEPTIONS.md](EXCEPTIONS.md).
 
+## Web sites
+
+An audience is allowed for a gate if it is in `APP_ALLOWED_ORIGINS`, or if the owner approved it for the gate's organiser (`websites`, `apps/api/src/websites.ts`). It is checked when a gate is made, when a challenge is issued and when a wallet joins, so taking an approval back counts from the next request. Grants issued before live out their five minutes. A transfer copies the approvals the gate needs to its new organiser.
+
+This limits which site a proof can be bound to. It is not an origin check: requests through the mixnet carry no `Origin` header.
+
 ## The Telegram door
 
 An organiser can connect one Telegram chat to a group. `apps/api/src/doors.ts` holds the rules, `telegram.ts` the calls.
@@ -136,6 +142,7 @@ Anonymous routes cannot be limited per person. Each contested resource has a sma
 | Commitments, their positions, the random id of the invitation each used, and end dates | D1, issuer table | Life of the gate |
 | Organisers and helpers: label, key hash, limits | D1 | Until the owner removes the deployment |
 | Who did what as an organiser | D1, activity log | Life of the deployment |
+| Web sites organisers asked for, and the owner's answer | D1 | Life of the deployment |
 | Telegram chat of a group | D1 | Until the organiser disconnects it |
 | Pass hash and nullifier of a door | D1 | The hash 30 minutes at most, wiped when used; the nullifier until the month is over |
 | Telegram account ids let in by a door, with their last month | D1, in tables without times or row order | Until removed or lapsed, see [EXCEPTIONS.md](EXCEPTIONS.md) |

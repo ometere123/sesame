@@ -13,6 +13,8 @@ summary: What changed in each release.
 - Members of one group can claim at the same time. A claim shows whether it is sent, on chain or final, and can be followed after the page was closed.
 - A group can have a private Telegram chat. A bot lets members in with a one-time pass and removes those who do not renew each month.
 - A group can let in people whose BNB wallet holds something. The wallet signs once, when they join; later visits use only the card.
+- An organiser can ask for their own web site, and the owner of the service allows it. Members can then use the group there.
+- One command sets up a service of your own on testnet, and tells you what is left to do.
 - Several paying accounts and several Nym relays, so that one of either can fail.
 
 ## 0.4.1 — testnet

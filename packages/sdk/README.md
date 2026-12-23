@@ -41,7 +41,7 @@ const client = createSaesameClient({
     registry: '0x74055543c6feb299eec7a2c9e730eddf72d7eba8',
     actionGate: '0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1'
   },
-  audience: location.origin, // must be listed in the gate policy
+  audience: location.origin, // allowed by the service and listed in the gate policy
   trustedIssuers: ['0xC27F0982e0F170412BCE0884D08012bf6b5a05F0'],
   loadArtifacts: async () => ({ wasm: await file('/semaphore-10.wasm'), zkey: await file('/semaphore-10.zkey') })
 });
@@ -70,6 +70,10 @@ async function file(path: string) {
 | `prepareClaim(...)` / `submitClaim(claim)` | The same in two steps, so the claim can be saved first |
 | `getRedemptionStatus(claim)` / `isTicketOnChain(claim)` | Status, and independent confirmation |
 | `enroll({ invite, secret })` | Joins a group with an invitation |
+| `joinWithWallet(...)` | Joins a group that asks for a BNB testnet balance; you pass the signing function |
+| `checkMembership({ gateId, commitment })` | Whether a card is in the group, and how many are |
+| `followClaim(claim, { onChange })` | Reports a claim as sent, on chain and final |
+| `openDoor(...)` | A one-time pass for the group's Telegram chat, once a month |
 | `presentMembership(...)` | A proof your own server checks with `@saesame/sdk/verify` |
 | `presentToContract(...)` | A proof for a contract built on `SaesameGated` |
 | `nymRpcTransport(transport, rpcUrl)` | A viem transport through the mixnet, with `client.chain` ready made |
@@ -81,6 +85,12 @@ A `closed` tunnel cannot be rebuilt in the same page: reload to get another gate
 
 Errors are `SaesameError` or `TransportError`, each with a stable `code`. Every failure means nothing
 was granted. There is no fallback to a direct request.
+
+## Run groups
+
+`createIssuerClient({ transport, apiUrl, adminToken })` creates groups, invites, publishes, removes and renews.
+What a key may do depends on whether it belongs to the owner, an organiser or a helper. To use your own web
+site as an audience, call `requestWebsite(origin)`; the owner of the service allows it.
 
 ## Verify without the service
 

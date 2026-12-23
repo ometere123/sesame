@@ -2,6 +2,32 @@
 
 Testnet only. Nothing here deploys to mainnet.
 
+## Your own service, guided
+
+One command sets up a service of your own. You need Node 22, pnpm, a free Cloudflare account and a Vercel account.
+
+```bash
+git clone https://github.com/ometere123/sesame && cd sesame && pnpm install
+pnpm --filter @saesame/api exec wrangler login
+pnpm selfhost --name harbour --web https://harbour-access.vercel.app --dry-run
+pnpm selfhost --name harbour --web https://harbour-access.vercel.app
+```
+
+It checks what is needed, creates a database, a private bucket, two queues and the Worker, makes the secrets, and ends with a list of what is left for you: testnet BNB for the paying account, and two Vercel projects. For those it writes `.selfhost/harbour/relay.env` and `web.env`, which hold public values only. Run it again after each step, once with `--relay https://<relay project>.vercel.app`, until it says `Done`.
+
+- **Safe to repeat.** What exists is kept. A secret that exists is never replaced.
+- **Stays with its own things.** It touches only `<name>-api`, `-db`, `-content` and `-jobs`, and stops if one of them exists that it did not make.
+- **Secrets are not shown.** They go to wrangler through a pipe. Your access key as the owner is in `.selfhost/<name>/owner-access-key.txt`, readable by you alone. Move it to a password manager and delete the file.
+- **No transaction is sent.** The contracts on BNB testnet are shared. A group belongs to the key that signs for it, and your service has its own.
+- It uses three of the five timers a free Cloudflare account has. If the account has none left, `wrangler deploy` says so and nothing else is lost.
+- `--budget 0.2` changes how much tBNB the paying account may ever spend. The default is 0.1.
+
+`pnpm test:selfhost` runs it against a pretend account and gives its settings to the real wrangler offline. It has not been run against a new Cloudflare account.
+
+To remove it: delete the Worker, the queues, the bucket and the database of that name, then the two Vercel projects.
+
+The rest of this page is how the hosted service was set up by hand.
+
 ## Contracts
 
 ```bash

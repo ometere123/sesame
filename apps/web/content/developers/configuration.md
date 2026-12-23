@@ -50,17 +50,19 @@ There is no option that enables a direct connection. Only GET and POST are sent,
 
 ## Self-hosted service variables
 
+`pnpm selfhost` creates the resources, secrets and settings below. See [Deployment](https://github.com/ometere123/sesame/blob/main/docs/DEPLOY.md).
+
 | Variable | Meaning |
 | --- | --- |
 | `BSC_TESTNET_RPC_URL` | RPC the service reads finalized state from. |
 | `GATE_REGISTRY_ADDRESS`, `ACTION_GATE_ADDRESS`, `SEMAPHORE_VERIFIER_ADDRESS` | Deployed contracts. |
 | `CONTRACT_CODE_HASHES` | Expected runtime code hashes. A mismatch closes access. |
-| `APP_ALLOWED_ORIGINS` | Comma-separated application origins that may appear as an audience. |
+| `APP_ALLOWED_ORIGINS` | Comma-separated application origins that every gate may name as an audience. Organisers ask for others, see [gates and audiences](/developers/gate-configuration). |
 | `LIBRARY_ORIGIN` | Optional. Practice publications of the reference library application are granted to this origin only. |
 | `RELAYER_MAX_GAS_BUDGET_WEI` | Total all relayer keys together may ever spend. |
 | `RELAYER_RPC_ROUTE` | `mixnet` sends the relayer's chain calls through the Nym relays. `direct` is for a local chain. |
 | `RELAY_URL` | One or more Nym relays, separated by commas, tried in turn. Each must be yours: it receives `RELAY_TOKEN`. |
-| `SCHEDULER_DRIVER` | Who calls the scheduled jobs. |
+| `SCHEDULER_DRIVER` | Who calls the scheduled jobs. Reported in `/v1/health` only. |
 
 Secrets, set in the provider and never in the repository:
 

@@ -1,7 +1,7 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-23T20:27:23.532Z",
- "commit": "a350debd0717f1bea169018e0993fc9a797804be",
+ "generatedAt": "2026-12-23T20:45:55.532Z",
+ "commit": "b51af3d742a2921ea1d82fa104f82cfd5acc9ae3",
  "workingTreeClean": false,
  "runner": "local",
  "node": "v22.24.0",
@@ -238,25 +238,25 @@
   {
    "name": "integration",
    "command": "pnpm test:integration",
-   "passed": 211,
+   "passed": 224,
    "failed": 0,
    "skipped": 0,
    "files": [
     {
      "file": "tests/integration/claims.test.ts",
-     "seconds": 102
+     "seconds": 98
     },
     {
      "file": "tests/integration/concurrency.test.ts",
-     "seconds": 17
+     "seconds": 16
     },
     {
      "file": "tests/integration/demo.test.ts",
-     "seconds": 27
+     "seconds": 34
     },
     {
      "file": "tests/integration/door.test.ts",
-     "seconds": 20
+     "seconds": 18
     },
     {
      "file": "tests/integration/evidence.test.ts",
@@ -268,7 +268,7 @@
     },
     {
      "file": "tests/integration/membership.test.ts",
-     "seconds": 57
+     "seconds": 59
     },
     {
      "file": "tests/integration/migration.test.ts",
@@ -280,15 +280,15 @@
     },
     {
      "file": "tests/integration/roles.test.ts",
-     "seconds": 8
+     "seconds": 6
     },
     {
      "file": "tests/integration/sdk.test.ts",
-     "seconds": 14
+     "seconds": 16
     },
     {
      "file": "tests/integration/security.test.ts",
-     "seconds": 52
+     "seconds": 32
     },
     {
      "file": "tests/integration/wake.test.ts",
@@ -296,11 +296,15 @@
     },
     {
      "file": "tests/integration/wallet.test.ts",
-     "seconds": 24
+     "seconds": 23
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "seconds": 9
     },
     {
      "file": "tests/integration/worker.test.ts",
-     "seconds": 74
+     "seconds": 75
     }
    ],
    "tests": [
@@ -841,6 +845,21 @@
     },
     {
      "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /websites",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /websites",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /websites/:id",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
      "name": "every role against every route GET /organisers",
      "status": "passed"
     },
@@ -1230,6 +1249,51 @@
      "status": "passed"
     },
     {
+     "file": "tests/integration/websites.test.ts",
+     "name": "asking takes only the origin of a public site, or localhost",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "asking gives an organiser nothing until the owner approves, and shows it to nobody else",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "asking is limited, and a refusal is not undone by asking again",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "an approved site lets members in there, with a grant that is bound to it",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "an approved site counts for the organiser who asked and for nobody else",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "an approved site cannot be used by a group whose rules do not name it, nor by a site nobody approved",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "an approved site stays approved for the group when it moves to another organiser, and only if it moves",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "an approved site stops at once when the owner takes the approval back, open grants included",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "an approved site is in the activity log with who asked and who decided",
+     "status": "passed"
+    },
+    {
      "file": "tests/integration/worker.test.ts",
      "name": "Worker lifecycle reports health without exposing secrets",
      "status": "passed"
@@ -1307,6 +1371,11 @@
     {
      "file": "tests/integration/worker.test.ts",
      "name": "Worker lifecycle closes access while the gate is paused",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle runs the same jobs from Cloudflare’s own timer, for copies that use it",
      "status": "passed"
     },
     {
