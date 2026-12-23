@@ -126,6 +126,7 @@ demo.post('/sessions', async (c) => {
       {
         name: `demo-${sessionId}`,
         title: 'Practice room',
+        actor: 'visitor',
         issuerStatement: 'A practice gate for one demo session. Every member is fictional.',
         audiences,
         members: shuffle([commitment, ...Array.from({ length: Math.min(FICTIONAL_MEMBERS, MAX_MEMBERS - 1) }, fictionalMember)]),
@@ -188,6 +189,7 @@ demo.post('/sessions/:sessionId/revoke', async (c) => {
   const row = await session(c.env, c.req.param('sessionId'), bearer(c));
   if (row.revoked_at !== null) throw new ApiError('NOT_FOUND');
   const published = await publishNextEpoch(c.env, row.gate_id, 'member.revoke', {
+    actor: 'visitor',
     revoke: [row.commitment],
     alongside: ({ sql, operationId }) => [c.env.DB.prepare(`UPDATE demo_sessions SET revoked_at = ?3 WHERE session_id = ?2 AND ${sql}`).bind(operationId, row.session_id, now())]
   });

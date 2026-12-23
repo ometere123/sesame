@@ -8,6 +8,7 @@ import { documentHash } from '@saesame/types';
 import { assertDeploymentIdentity, finalizedGate, rpc, relayerRoute } from './chain.ts';
 import { purgeDemoSessions } from './demo.ts';
 import { ApiError, now, type Env } from './env.ts';
+import { removeExpired } from './gates.ts';
 import { advance, wake } from './relayer.ts';
 
 const PERIOD_SECONDS = { reconcile: 60, sync: 300, cleanup: 3600 } as const;
@@ -91,7 +92,8 @@ async function cleanup(env: Env): Promise<string> {
   ]);
   const [challenges, counters, invites, passes, expired] = results.map((r) => r.meta.changes);
   const demos = await purgeDemoSessions(env);
-  return `challenges=${challenges} counters=${counters} invites=${invites} passes=${passes} expired=${expired} demos=${demos}`;
+  const memberships = await removeExpired(env);
+  return `challenges=${challenges} counters=${counters} invites=${invites} passes=${passes} expired=${expired} demos=${demos} memberships=${memberships.published}/${memberships.published + memberships.waiting}`;
 }
 
 const JOBS: Record<JobName, (env: Env) => Promise<string>> = { reconcile, sync, cleanup };

@@ -3,13 +3,14 @@ import { Hono } from 'hono';
 import { actionGateAbi } from '@saesame/contracts';
 import {
   challengeRequest, CHAIN_ID, CHALLENGE_TTL_SECONDS, enrollmentRequest, fieldHash, LOGIN_PROTOCOL, loginMessage, loginScope,
-  MAX_MEMBERS, policySchema, redeemMessage, redeemScope, redemptionRequest, verifyRequest, type ClaimStage, type GateView, type Policy
+  MAX_MEMBERS, placeholderCommitment, policySchema, redeemMessage, redeemScope, redemptionRequest, verifyRequest, type ClaimStage, type GateView, type Policy
 } from '@saesame/types';
 import type { Hex } from 'viem';
 import { admit, type Lanes } from './admission.ts';
 import { issueCapability, verifyCapability } from './capability.ts';
 import { actionState, contractsOf, finalizedGate, read, rpc, verifyProofOnChain } from './chain.ts';
 import { ApiError, now, randomHex, sameDigest, sha256Hex } from './env.ts';
+import { allowedOrigins, membershipEnd } from './gates.ts';
 import { bearer, body, ok, rateLimit, type App } from './http.ts';
 import { createOperation, type OperationRow } from './relayer.ts';
 import { splitPoints } from './points.ts';
@@ -31,8 +32,6 @@ async function gateRecord(env: App['Bindings'], gateId: string) {
   if (!row) throw new ApiError('NOT_FOUND');
   return { ...row, parsed: policySchema.parse(JSON.parse(row.policy)) as Policy };
 }
-
-const allowedOrigins = (env: App['Bindings']) => (env.APP_ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 
 function assertAudience(env: App['Bindings'], policy: Policy, audience: string): void {
   if (!allowedOrigins(env).includes(audience) || !policy.audiences.includes(audience)) throw new ApiError('FORBIDDEN');
@@ -289,7 +288,9 @@ async function assertDemoAllowance(env: App['Bindings'], gateId: string): Promis
 }
 
 /**
- * Enrolment reveals to the issuer that this invitation now has this commitment. Disclosed in the UI.
+ * Trades an invitation for a place among those who wait for the organiser. An invitation also
+ * renews a membership that ends, and lets back in a card that was removed. It reveals to the
+ * organiser that this invitation now has this commitment, which the interface says.
  *
  * The invitation is claimed and the member added in one transaction: if adding fails, the
  * invitation is still good, and one invitation can never add two members.
@@ -298,17 +299,21 @@ holder.post('/enrollments', async (c) => {
   const input = await body(c, enrollmentRequest);
   const commitment = BigInt(input.commitment).toString();
   const inviteHash = await sha256Hex(input.invite);
-  const invite = await c.env.DB.prepare('SELECT gate_id, used_at, expires_at FROM issuer_invites WHERE invite_hash = ?1')
+  const invite = await c.env.DB.prepare('SELECT gate_id, used_at, expires_at, member_days FROM issuer_invites WHERE invite_hash = ?1')
     .bind(inviteHash)
-    .first<{ gate_id: string; used_at: number | null; expires_at: number }>();
+    .first<{ gate_id: Hex; used_at: number | null; expires_at: number; member_days: number | null }>();
   if (!invite || invite.expires_at <= now()) throw new ApiError('INVITE_INVALID');
-  const done = () => ok(c, { gateId: invite.gate_id, status: 'awaiting-issuer-publication' as const }, 201);
+  // Nobody can hold it, so nobody may take its place in the list either.
+  if (commitment === placeholderCommitment(invite.gate_id).toString()) throw new ApiError('INVALID_REQUEST');
   const member = () =>
-    c.env.DB.prepare('SELECT revoked_epoch FROM issuer_members WHERE gate_id = ?1 AND commitment = ?2').bind(invite.gate_id, commitment).first<{ revoked_epoch: number | null }>();
+    c.env.DB.prepare('SELECT revoked_epoch, expires_at FROM issuer_members WHERE gate_id = ?1 AND commitment = ?2')
+      .bind(invite.gate_id, commitment)
+      .first<{ revoked_epoch: number | null; expires_at: number | null }>();
+  const done = (memberUntil: number | null) => ok(c, { gateId: invite.gate_id, status: 'awaiting-issuer-publication' as const, memberUntil }, 201);
   // A retry after a lost answer: this invitation is spent and this credential is in. Nothing changes.
   const repeated = async () => {
     const row = await member();
-    if (row && row.revoked_epoch === null) return done();
+    if (row && row.revoked_epoch === null) return done(row.expires_at);
     throw new ApiError('INVITE_INVALID');
   };
   if (invite.used_at !== null) return repeated();
@@ -316,20 +321,30 @@ holder.post('/enrollments', async (c) => {
 
   const claim = randomHex(16);
   const at = now();
+  const memberUntil = invite.member_days === null ? null : membershipEnd(invite.member_days);
   const [claimed] = await c.env.DB.batch([
     c.env.DB.prepare(
       `UPDATE issuer_invites SET used_at = ?2, claim = ?3
        WHERE invite_hash = ?1 AND used_at IS NULL AND expires_at > ?2
-         AND (SELECT COUNT(*) FROM issuer_members m WHERE m.gate_id = issuer_invites.gate_id) < ?4
-         AND NOT EXISTS (SELECT 1 FROM issuer_members m WHERE m.gate_id = issuer_invites.gate_id AND m.commitment = ?5)`
+         AND ((SELECT COUNT(*) FROM issuer_members m WHERE m.gate_id = issuer_invites.gate_id) < ?4
+           OR EXISTS (SELECT 1 FROM issuer_members m WHERE m.gate_id = issuer_invites.gate_id AND m.commitment = ?5))
+         AND NOT EXISTS (SELECT 1 FROM issuer_members m WHERE m.gate_id = issuer_invites.gate_id AND m.commitment = ?5 AND m.revoked_epoch IS NULL AND m.expires_at IS NULL)`
     ).bind(inviteHash, at, claim, MAX_MEMBERS, commitment),
     c.env.DB.prepare(
-      `INSERT INTO issuer_members (gate_id, position, commitment)
-       SELECT i.gate_id, (SELECT COALESCE(MAX(position), -1) + 1 FROM issuer_members m WHERE m.gate_id = i.gate_id), ?3
-       FROM issuer_invites i WHERE i.invite_hash = ?1 AND i.claim = ?2`
-    ).bind(inviteHash, claim, commitment)
+      `INSERT INTO issuer_members (gate_id, position, commitment, invite_id, expires_at)
+       SELECT i.gate_id, (SELECT COALESCE(MAX(position), -1) + 1 FROM issuer_members m WHERE m.gate_id = i.gate_id), ?3, i.invite_id, ?4
+       FROM issuer_invites i WHERE i.invite_hash = ?1 AND i.claim = ?2
+       ON CONFLICT (gate_id, commitment) DO UPDATE SET
+         readmit = CASE WHEN revoked_epoch IS NULL THEN readmit ELSE 1 END, revoked_epoch = NULL, invite_id = excluded.invite_id, expires_at = excluded.expires_at`
+    ).bind(inviteHash, claim, commitment, memberUntil),
+    // A publication under way must notice somebody it had counted as gone.
+    c.env.DB.prepare(
+      `UPDATE gates SET member_version = member_version + 1
+       WHERE gate_id = ?3 AND EXISTS (SELECT 1 FROM issuer_invites WHERE invite_hash = ?1 AND claim = ?2)
+         AND EXISTS (SELECT 1 FROM issuer_members WHERE gate_id = ?3 AND commitment = ?4 AND readmit = 1)`
+    ).bind(inviteHash, claim, invite.gate_id, commitment)
   ]);
-  if (claimed!.meta.changes === 1) return done();
+  if (claimed!.meta.changes === 1) return done(memberUntil);
 
   // Nothing was written. Say why, and leave the invitation as it was.
   if (await member()) {
