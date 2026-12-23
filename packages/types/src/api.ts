@@ -125,6 +125,32 @@ export const createHelperRequest = z.strictObject({ label, gateIds: z.array(byte
 export const changeHelperRequest = z.strictObject({ label: label.optional(), gateIds: z.array(bytes32).max(50).optional(), suspended: z.boolean().optional() });
 export const transferRequest = z.strictObject({ organiserId: z.string().regex(/^org_[0-9a-f]{16}$/).nullable() });
 
+/** An origin exactly as a browser writes it. Plain http only on the developer's own machine. */
+export const websiteOrigin = z.string().max(200).refine((value) => {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  if (url.origin !== value) return false;
+  if (url.protocol === 'http:') return url.hostname === 'localhost';
+  return url.protocol === 'https:' && /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z][a-z0-9-]*$/.test(url.hostname);
+}, 'not the origin of a public web site');
+export const websiteRequest = z.strictObject({ origin: websiteOrigin });
+export const decideWebsiteRequest = z.strictObject({ state: z.enum(['approved', 'refused']) });
+
+/** A web site somebody wants to use groups on. */
+export interface Website {
+  id: string;
+  origin: string;
+  state: 'waiting' | 'approved' | 'refused';
+  /** Unix time in seconds. */
+  requestedAt: number;
+  /** Whose groups it counts for; null is the owner of the service. */
+  organiser: { id: string; label: string } | null;
+}
+
 /** New text for a protected document. Its id, title and audiences are fixed by the policy hash. */
 export const updateResourceRequest = z.strictObject({ body: z.string().min(1).max(32_000) });
 

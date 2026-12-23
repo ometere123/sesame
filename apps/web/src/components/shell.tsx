@@ -17,7 +17,7 @@ const SITE: Item[] = [['/routing', 'Check the connection'], ['/settings', 'Setti
 function organise(role: IssuerAccount['role'] | undefined): Item[] {
   if (role === 'helper') return [['/issuer', 'Overview'], ['/issuer/members', 'Invite people']];
   const all: Item[] = [['/issuer', 'Overview'], ['/issuer/gates', 'Groups'], ['/issuer/members', 'Members']];
-  if (role) all.push(['/issuer/helpers', 'Helpers'], ['/issuer/activity', 'Activity']);
+  if (role) all.push(['/issuer/helpers', 'Helpers'], ['/issuer/websites', 'Web sites'], ['/issuer/activity', 'Activity']);
   if (role === 'owner') all.push(['/issuer/organisers', 'Organisers']);
   return all;
 }

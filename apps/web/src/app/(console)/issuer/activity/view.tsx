@@ -7,6 +7,7 @@ import { useRuntime } from '@/lib/runtime';
 import { dateAndTime } from '@/lib/text';
 
 const WHAT: Record<string, string> = {
+  'website.request': 'Asked for a web site', 'website.approved': 'Allowed a web site', 'website.refused': 'Refused a web site', 'wallet.rule': 'Changed joining with a wallet',
   'gate.create': 'Made the group', 'gate.publish': 'Let people in', 'gate.pause': 'Paused the group', 'gate.resume': 'Opened the group again', 'gate.transfer': 'Handed the group over',
   'invite.create': 'Created invitations', 'member.revoke': 'Removed members', 'member.decline': 'Turned people away', 'member.renew': 'Renewed members', 'member.expire': 'Ended memberships that ran out',
   'resource.update': 'Replaced content', 'demo.passes': 'Created reviewer passes',

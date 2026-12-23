@@ -11,8 +11,8 @@ import ts from 'typescript';
 import { z } from 'zod';
 import { actionGateAbi, gateRegistryAbi } from '../packages/contracts/generated/index.ts';
 import {
-  challengeRequest, changeHelperRequest, changeOrganiserRequest, createGateRequest, createHelperRequest, createOrganiserRequest, doorPassRequest, enrollmentRequest,
-  ERRORS, inviteRequest, redemptionRequest, renewalRequest, walletChallengeRequest, walletEnrollmentRequest, walletRuleRequest, transferRequest, updateResourceRequest, verifyRequest,
+  challengeRequest, changeHelperRequest, changeOrganiserRequest, createGateRequest, createHelperRequest, createOrganiserRequest, decideWebsiteRequest, doorPassRequest, enrollmentRequest,
+  ERRORS, inviteRequest, redemptionRequest, renewalRequest, walletChallengeRequest, walletEnrollmentRequest, walletRuleRequest, websiteRequest, transferRequest, updateResourceRequest, verifyRequest,
   admissionWork, bytes32, decimal, policySchema, proofSchema, snapshotSchema
 } from '../packages/types/src/index.ts';
 
@@ -158,6 +158,26 @@ const endpoints: Endpoint[] = [
     request: walletRuleRequest,
     response: '{ rule }',
     errors: ['UNAUTHORIZED', 'SUSPENDED', 'FORBIDDEN', 'RATE_LIMITED', 'INVALID_REQUEST', 'NOT_FOUND', 'TOKEN_INVALID', 'CHAIN_UNAVAILABLE']
+  },
+  {
+    id: 'issuer-websites', group: 'Issuer', method: 'GET', path: '/v1/issuer/websites', title: 'List web sites', flow: null, auth: 'organiser',
+    description: 'The sites every gate may name (`always`) and those asked for. An organiser sees their own requests, the owner everybody\u2019s.',
+    response: '{ always: string[], websites: [{ id, origin, state: "waiting" | "approved" | "refused", requestedAt, organiser }] }',
+    errors: ['UNAUTHORIZED', 'SUSPENDED', 'FORBIDDEN', 'RATE_LIMITED']
+  },
+  {
+    id: 'issuer-website-request', group: 'Issuer', method: 'POST', path: '/v1/issuer/websites', title: 'Ask for a web site to be allowed', flow: null, auth: 'organiser',
+    description: 'An origin such as `https://members.example.org`, or `http://localhost:5173` while you develop. Once the owner approves it, you can name it in new gates. Ten at most for each organiser. Asking again changes nothing and answers with the present state.',
+    request: websiteRequest,
+    response: '201 { id, state }',
+    errors: ['UNAUTHORIZED', 'SUSPENDED', 'FORBIDDEN', 'RATE_LIMITED', 'INVALID_REQUEST', 'LIMIT_REACHED']
+  },
+  {
+    id: 'issuer-website-decide', group: 'Issuer', method: 'POST', path: '/v1/issuer/websites/:id', title: 'Approve or refuse a web site', flow: null, auth: 'owner',
+    description: 'Counts for the gates of the organiser who asked. Refusing one that was approved stops new proofs, open grants and claims from it at once.',
+    request: decideWebsiteRequest,
+    response: '{ id, state }',
+    errors: ['UNAUTHORIZED', 'SUSPENDED', 'FORBIDDEN', 'RATE_LIMITED', 'INVALID_REQUEST', 'NOT_FOUND']
   },
   {
     id: 'issuer-me', group: 'Issuer', method: 'GET', path: '/v1/issuer/me', title: 'Who this key belongs to', flow: null, auth: 'helper',
@@ -364,10 +384,10 @@ function checkRoutes(): void {
   if (missing.length || extra.length) throw new Error(`API reference out of step. Undocumented: ${missing.join(', ') || 'none'}. Unknown: ${extra.join(', ') || 'none'}.`);
 }
 function appRoutes(): string[] {
-  const prefix: Record<string, string> = { 'apps/api/src/index.ts': '', 'apps/api/src/holder.ts': '/v1', 'apps/api/src/issuer.ts': '/v1/issuer', 'apps/api/src/staff.ts': '/v1/issuer', 'apps/api/src/demo.ts': '/v1/demo', 'apps/api/src/doors.ts': '/v1', 'apps/api/src/wallet.ts': '/v1' };
+  const prefix: Record<string, string> = { 'apps/api/src/index.ts': '', 'apps/api/src/holder.ts': '/v1', 'apps/api/src/issuer.ts': '/v1/issuer', 'apps/api/src/staff.ts': '/v1/issuer', 'apps/api/src/demo.ts': '/v1/demo', 'apps/api/src/doors.ts': '/v1', 'apps/api/src/wallet.ts': '/v1', 'apps/api/src/websites.ts': '/v1' };
   const source = Object.keys(prefix);
   return source.flatMap((file) =>
-    [...read(file).matchAll(/^(app|holder|issuer|staff|demo|doors|doorAdmin|wallet|walletAdmin)\.(get|post|put|patch|delete)\('([^']+)'/gm)].map((m) => `${m[2]!.toUpperCase()} ${m[1]!.endsWith('Admin') ? '/v1/issuer' : prefix[file]}${m[3]}`)
+    [...read(file).matchAll(/^(app|holder|issuer|staff|demo|doors|doorAdmin|wallet|walletAdmin|websiteAdmin)\.(get|post|put|patch|delete)\('([^']+)'/gm)].map((m) => `${m[2]!.toUpperCase()} ${m[1]!.endsWith('Admin') ? '/v1/issuer' : prefix[file]}${m[3]}`)
   );
 }
 

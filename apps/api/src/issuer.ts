@@ -15,6 +15,7 @@ import { body, ok, type App } from './http.ts';
 import { newOperation, relayerFunds, wake } from './relayer.ts';
 import { staff } from './staff.ts';
 import { walletAdmin } from './wallet.ts';
+import { websiteAdmin } from './websites.ts';
 
 export const issuer = new Hono<App>();
 
@@ -22,6 +23,7 @@ issuer.use('*', identifyCaller);
 issuer.route('/', staff);
 issuer.route('/', doorAdmin);
 issuer.route('/', walletAdmin);
+issuer.route('/', websiteAdmin);
 
 /** Who this key belongs to and what it may use. */
 issuer.get('/me', async (c) => {

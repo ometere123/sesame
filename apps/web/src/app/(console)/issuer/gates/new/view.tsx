@@ -1,10 +1,10 @@
 'use client';
 import Link from 'next/link';
+import type { IssuerClient } from '@saesame/sdk';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { downloadText } from '@/components/credential';
-import { IssuerOnly } from '@/components/issuer';
+import { IssuerOnly, useIssuerData } from '@/components/issuer';
 import { Button, Failure, Field, Hash, Notice, PageHead } from '@/components/ui';
-import { DEPLOYMENT } from '@/lib/deployment';
 import { useTask } from '@/lib/hooks';
 import { useRuntime } from '@/lib/runtime';
 
@@ -36,7 +36,13 @@ function Form() {
   const [commitments, setCommitments] = useState('');
   const [created, setCreated] = useState<`0x${string}` | null>(null);
 
-  useEffect(() => setOrigins([...new Set([window.location.origin, DEPLOYMENT.consumerOrigin])]), []);
+  const sites = useIssuerData(useCallback((issuer: IssuerClient) => issuer.listWebsites(), []));
+  const { account } = useRuntime();
+  const always = sites.data?.always;
+  // Once the service has said which sites every group can use.
+  useEffect(() => { if (always) setOrigins((now) => [...new Set([...always, ...now])]); }, [always]);
+  const own = (sites.data?.websites ?? []).filter((w) => w.state === 'approved' && (w.organiser?.id ?? 'owner') === (account?.role === 'owner' ? 'owner' : account?.id)).map((w) => w.origin);
+  const toggle = (origin: string) => setOrigins((now) => (now.includes(origin) ? now.filter((o) => o !== origin) : [...now, origin]));
 
   const submit = useTask(
     useCallback(async () => {
@@ -87,7 +93,9 @@ function Form() {
         </Field>
         <div className="field">
           <span>Web sites where members can use it</span>
-          {origins.map((o) => <code key={o}>{o}</code>)}
+          {origins.filter((o) => !own.includes(o)).map((o) => <code key={o}>{o}</code>)}
+          {own.map((o) => <label key={o} className="check"><input type="checkbox" checked={origins.includes(o)} onChange={() => toggle(o)} /><span><code>{o}</code></span></label>)}
+          <span className="small muted">Fixed once the group is made. To use your own site, <Link className="textlink" prefetch={false} href="/issuer/websites">have it allowed first</Link>.</span>
         </div>
       </div>
       <div className="panel stack">
@@ -115,8 +123,8 @@ function Form() {
           <textarea className="input--mono" value={commitments} onChange={(e) => setCommitments(e.target.value)} spellCheck={false} />
         </Field>
       </div>
-      <Failure error={submit.error} />
-      <div className="row"><Button type="submit" variant="primary" busy={submit.busy}>Create the group</Button></div>
+      <Failure error={submit.error ?? sites.error} />
+      <div className="row"><Button type="submit" variant="primary" busy={submit.busy} disabled={origins.length === 0}>Create the group</Button></div>
     </form>
   );
 }

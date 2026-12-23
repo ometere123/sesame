@@ -313,6 +313,20 @@ describe('Worker lifecycle', () => {
     expect((await challenge()).status).toBe(201);
   });
 
+  it('runs the same jobs from Cloudflare’s own timer, for copies that use it', async () => {
+    const db = await stack.db();
+    const { scheduled } = (await stack.mf.getWorker()) as unknown as { scheduled(event: { cron: string }): Promise<{ outcome: string }> };
+    const runs = async () => (await db.prepare(`SELECT runs FROM job_runs WHERE name = 'cleanup'`).first<{ runs: number }>())!.runs;
+    await db.prepare(`UPDATE job_runs SET last_started = 0, lease_until = 0`).run();
+    const before = await runs();
+    expect((await scheduled({ cron: '23 * * * *' })).outcome).toBe('ok');
+    expect(await runs()).toBe(before + 1);
+    // An unknown time does nothing.
+    expect((await scheduled({ cron: '1 1 1 1 *' })).outcome).toBe('ok');
+    expect(await runs()).toBe(before + 1);
+    await db.prepare(`UPDATE job_runs SET last_started = 0, lease_until = 0`).run();
+  });
+
   it('runs each scheduled job once per window and reports what it did', async () => {
     const run = async (job: string) => (await call<{ outcome: string; detail?: string }>('POST', `/v1/internal/jobs/${job}`, { token: SCHEDULER_TOKEN })).data;
     expect(await run('sync')).toMatchObject({ outcome: 'ran', detail: 'checked=1 in_sync=1' });

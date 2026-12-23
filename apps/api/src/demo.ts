@@ -18,7 +18,8 @@ import { admissionWork, commitment as memberCommitment, MAX_MEMBERS, type Admiss
 import type { Hex } from 'viem';
 import { ApiError, now, randomHex, sameDigest, sha256Hex, type Env } from './env.ts';
 import { admit, countIn } from './admission.ts';
-import { allowedOrigins, createGate, publishNextEpoch } from './gates.ts';
+import { createGate, publishNextEpoch } from './gates.ts';
+import { allowedOrigins } from './websites.ts';
 import { PUBLICATIONS } from './library.ts';
 import { bearer, body, ok, rateLimit, type App } from './http.ts';
 import { nudge, remainingBudget } from './relayer.ts';

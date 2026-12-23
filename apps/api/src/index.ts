@@ -14,7 +14,7 @@ import { ApiError, randomHex, sameDigest, sha256Hex, type Env, type JobMessage }
 import { holder } from './holder.ts';
 import { bearer, failure, ok, type App } from './http.ts';
 import { issuer } from './issuer.ts';
-import { isJobName, jobStatus, runJob } from './jobs.ts';
+import { isJobName, jobStatus, runJob, type JobName } from './jobs.ts';
 import { advance, awake, issuerAddress, relayerAddresses } from './relayer.ts';
 
 const app = new Hono<App>();
@@ -83,8 +83,16 @@ app.onError((error, c) => {
   return failure(c, 'INTERNAL');
 });
 
+/** For copies that use Cloudflare's own timer instead of an external one. See scripts/setup.mjs. */
+const JOB_AT: Record<string, JobName> = { '* * * * *': 'reconcile', '*/5 * * * *': 'sync', '23 * * * *': 'cleanup' };
+
 export default {
   fetch: app.fetch,
+
+  async scheduled(event: ScheduledController, env: Env): Promise<void> {
+    const job = JOB_AT[event.cron];
+    if (job) await runJob(env, job);
+  },
 
   async queue(batch: MessageBatch<JobMessage>, env: Env): Promise<void> {
     // Messages only wake the relayer; the database is authoritative about what to do next.

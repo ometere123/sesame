@@ -6,7 +6,7 @@ export { withAdmission } from './admission.ts';
 export type { Flow, StepEvent, StepListener } from './http.ts';
 export { createPrivacyTransport, TransportError, type PrivacyTransport, type TransportConfig, type TransportEvent, type TunnelStatus, type MixDriver } from '@saesame/nym-transport';
 export { newHolderSecret, commitmentOf, verifySnapshot, ARTIFACT_SHA256 } from '@saesame/proofs';
-export { CHAIN_ID, TREE_DEPTH, MAX_MEMBERS, ERRORS, LOGIN_PROTOCOL, actionIdFor, claimStage, documentHash, placeholderCommitment, solveAdmission, type AdmissionPuzzle, type AdmissionWork, type ClaimStage, type DoorView, type ErrorCode, type Limits, type Policy, type RedemptionStatus, type RedemptionView, type ResourceView, type TokenKind, type WalletRule } from '@saesame/types';
+export { CHAIN_ID, TREE_DEPTH, MAX_MEMBERS, ERRORS, LOGIN_PROTOCOL, actionIdFor, claimStage, documentHash, placeholderCommitment, solveAdmission, type AdmissionPuzzle, type AdmissionWork, type ClaimStage, type DoorView, type ErrorCode, type Limits, type Policy, type RedemptionStatus, type RedemptionView, type ResourceView, type TokenKind, type WalletRule, type Website } from '@saesame/types';
 export { createSaesameVerifier, type MembershipRequest, type Presentation, type SaesameVerifier, type VerifiedMembership, type VerifierConfig } from './verify.ts';
 export { nymRpcTransport } from './nym-rpc.ts';
 export { contractScope, contractMessage, type ContractActionContext } from '@saesame/types';

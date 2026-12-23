@@ -1,6 +1,6 @@
 /** Issuer administration. Uses the same transport, so it needs no cross-origin access to the API. */
 import type { PrivacyTransport } from '@saesame/nym-transport';
-import type { createGateRequest, ErrorCode, Limits, Policy, RedemptionStatus, WalletRule } from '@saesame/types';
+import type { createGateRequest, ErrorCode, Limits, Policy, RedemptionStatus, WalletRule, Website } from '@saesame/types';
 import type { z } from 'zod';
 import type { Hex } from 'viem';
 import { apiCaller } from './http.ts';
@@ -251,6 +251,12 @@ export function createIssuerClient(config: { transport: PrivacyTransport; apiUrl
     getWalletRule: (gateId: Hex) => call<{ rule: WalletRule | null; joined: number }>(`/gates/${gateId}/wallet-rule`),
     /** Sets that rule, or removes it with null. `amount` is as people read it, such as "0.5". */
     setWalletRule: (gateId: Hex, rule: Omit<WalletRule, 'minimum'> | null) => call<{ rule: WalletRule | null }>(`/gates/${gateId}/wallet-rule`, { rule }),
+    /** Web sites groups may be used on: those of the service, and those asked for. */
+    listWebsites: () => call<{ always: string[]; websites: Website[] }>('/websites'),
+    /** Asks the owner to allow your site, given as its origin. The owner's own request is approved at once. */
+    requestWebsite: (origin: string) => call<{ id: string; state: Website['state'] }>('/websites', { origin }),
+    /** Owner only: approves or refuses. Refusing one that was approved stops it at once. */
+    decideWebsite: (id: string, state: 'approved' | 'refused') => call<{ id: string; state: Website['state'] }>(`/websites/${id}`, { state }),
     /** The Telegram bot. Owner only. */
     getTelegram: () => call<TelegramStatus>('/telegram'),
     /** Tells Telegram to send updates to this service. Owner only, safe to repeat. */

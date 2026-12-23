@@ -22,8 +22,9 @@ import { gateFor } from './access.ts';
 import { admit, type Lanes } from './admission.ts';
 import { finalizedGate, read, rpc } from './chain.ts';
 import { ApiError, now, randomHex, sha256Hex, type Env } from './env.ts';
-import { auditEntry, gateRecord, membershipEnd, assertAudience } from './gates.ts';
+import { auditEntry, gateRecord, membershipEnd } from './gates.ts';
 import { body, ok, type App } from './http.ts';
+import { assertAudience } from './websites.ts';
 
 /** Per gate and minute. See admission.ts. */
 export const WALLET_LANES: Lanes = { free: 30, paid: 120, bits: 17 };
@@ -125,7 +126,7 @@ export const wallet = new Hono<App>();
 wallet.post('/wallet/challenges', async (c) => {
   const input = await body(c, walletChallengeRequest);
   const record = await gateRecord(c.env, input.gateId);
-  assertAudience(c.env, record.parsed, input.audience);
+  await assertAudience(c.env, input.gateId, record.parsed, input.audience);
   const rule = await ruleRow(c.env, input.gateId);
   if (!rule) throw new ApiError('NOT_FOUND');
   if (input.commitment === placeholderCommitment(input.gateId).toString()) throw new ApiError('INVALID_REQUEST');
@@ -155,6 +156,8 @@ wallet.post('/wallet/enrollments', async (c) => {
 
   const address = getAddress(input.address);
   const client = rpc(c.env);
+  // The site may have lost its approval since the message was made.
+  await assertAudience(c.env, gateId, (await gateRecord(c.env, gateId)).parsed, input.audience);
   const state = await finalizedGate(c.env, client, gateId);
   const message = walletMessage({ audience: input.audience, address, gateId, commitment, nonce: input.nonce, expiresAt: challenge.expires_at });
   if (!(await signedBy(client, address, message, input.signature, state.blockNumber))) throw new ApiError('SIGNATURE_INVALID');

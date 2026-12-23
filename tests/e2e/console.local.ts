@@ -318,6 +318,26 @@ try {
     await desk.context().close();
   });
 
+  await check('an organiser asks for a web site and can use it once the owner allowed it', async () => {
+    const SITE = 'https://members.harbour.example';
+    await nav(organiser, 'Web sites');
+    // The address of a page is enough.
+    await organiser.getByLabel('Address').fill('members.harbour.example/welcome?x=1');
+    await organiser.getByRole('button', { name: 'Ask', exact: true }).click();
+    const mine = organiser.locator(`[data-website="${SITE}"]`);
+    await expect(mine).toContainText('Waiting for an answer', slow);
+    await expect(mine.getByRole('button')).toHaveCount(0);
+    await nav(owner, 'Web sites');
+    const asked = owner.locator(`[data-website="${SITE}"]`);
+    await expect(asked).toContainText('For the groups of', slow);
+    await asked.getByRole('button', { name: 'Allow' }).click();
+    await asked.getByRole('button', { name: 'Confirm' }).click();
+    await expect(asked).toContainText('Allowed', slow);
+    await nav(organiser, 'Groups');
+    await organiser.getByRole('link', { name: 'New group' }).click();
+    await organiser.getByRole('checkbox', { name: SITE }).check(slow);
+  });
+
   await check('an organiser connects a Telegram group and a member gets a pass for it', async () => {
     const CHAT = -1005;
     await nav(owner, 'Overview');
@@ -415,7 +435,7 @@ try {
     await visitor.getByRole('button', { name: /^Requests/ }).click();
     await look(visitor, 'the list of requests');
     await visitor.close();
-    for (const label of ['Overview', 'Groups', 'Members', 'Helpers', 'Activity', 'Organisers']) {
+    for (const label of ['Overview', 'Groups', 'Members', 'Helpers', 'Web sites', 'Activity', 'Organisers']) {
       await nav(owner, label);
       await expect(owner.getByRole('button', { name: 'Sign out' })).toBeVisible(slow);
       await owner.waitForTimeout(1200);
@@ -458,6 +478,11 @@ try {
     await phone.waitForTimeout(800);
     await measure('/issuer/members');
     await phone.screenshot({ path: join(SHOTS, 'members-phone.png'), fullPage: true });
+    await phone.goto(`${APP}/issuer/websites`);
+    await connect(phone);
+    await signIn(phone, keys.ada);
+    await expect(phone.getByText('https://members.harbour.example').first()).toBeVisible(slow);
+    await measure('/issuer/websites');
     expect(wide).toEqual([]);
     await phone.context().close();
   });

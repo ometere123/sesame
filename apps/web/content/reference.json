@@ -932,6 +932,92 @@
       }
     },
     {
+      "id": "issuer-websites",
+      "group": "Issuer",
+      "method": "GET",
+      "path": "/v1/issuer/websites",
+      "title": "List web sites",
+      "flow": null,
+      "auth": "organiser",
+      "description": "The sites every gate may name (`always`) and those asked for. An organiser sees their own requests, the owner everybody’s.",
+      "response": "{ always: string[], websites: [{ id, origin, state: \"waiting\" | \"approved\" | \"refused\", requestedAt, organiser }] }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED"
+      ]
+    },
+    {
+      "id": "issuer-website-request",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/websites",
+      "title": "Ask for a web site to be allowed",
+      "flow": null,
+      "auth": "organiser",
+      "description": "An origin such as `https://members.example.org`, or `http://localhost:5173` while you develop. Once the owner approves it, you can name it in new gates. Ten at most for each organiser. Asking again changes nothing and answers with the present state.",
+      "response": "201 { id, state }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
+        "LIMIT_REACHED"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "origin"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "issuer-website-decide",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/websites/:id",
+      "title": "Approve or refuse a web site",
+      "flow": null,
+      "auth": "owner",
+      "description": "Counts for the gates of the organiser who asked. Refusing one that was approved stops new proofs, open grants and claims from it at once.",
+      "response": "{ id, state }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
+        "NOT_FOUND"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "refused"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "id": "issuer-me",
       "group": "Issuer",
       "method": "GET",
@@ -3306,6 +3392,21 @@
           "doc": "Sets that rule, or removes it with null. `amount` is as people read it, such as \"0.5\"."
         },
         {
+          "name": "listWebsites",
+          "signature": "(): Promise<{ always: string[]; websites: Website[]; }>",
+          "doc": "Web sites groups may be used on: those of the service, and those asked for."
+        },
+        {
+          "name": "requestWebsite",
+          "signature": "(origin: string): Promise<{ id: string; state: Website[\"state\"]; }>",
+          "doc": "Asks the owner to allow your site, given as its origin. The owner's own request is approved at once."
+        },
+        {
+          "name": "decideWebsite",
+          "signature": "(id: string, state: \"approved\" | \"refused\"): Promise<{ id: string; state: Website[\"state\"]; }>",
+          "doc": "Owner only: approves or refuses. Refusing one that was approved stops it at once."
+        },
+        {
           "name": "getTelegram",
           "signature": "(): Promise<TelegramStatus>",
           "doc": "The Telegram bot. Owner only."
@@ -3955,6 +4056,21 @@
           "name": "setWalletRule",
           "signature": "(gateId: Hex, rule: Omit<WalletRule, \"minimum\"> | null): Promise<{ rule: WalletRule | null; }>",
           "doc": "Sets that rule, or removes it with null. `amount` is as people read it, such as \"0.5\"."
+        },
+        {
+          "name": "listWebsites",
+          "signature": "(): Promise<{ always: string[]; websites: Website[]; }>",
+          "doc": "Web sites groups may be used on: those of the service, and those asked for."
+        },
+        {
+          "name": "requestWebsite",
+          "signature": "(origin: string): Promise<{ id: string; state: Website[\"state\"]; }>",
+          "doc": "Asks the owner to allow your site, given as its origin. The owner's own request is approved at once."
+        },
+        {
+          "name": "decideWebsite",
+          "signature": "(id: string, state: \"approved\" | \"refused\"): Promise<{ id: string; state: Website[\"state\"]; }>",
+          "doc": "Owner only: approves or refuses. Refusing one that was approved stops it at once."
         },
         {
           "name": "getTelegram",
@@ -5438,6 +5554,39 @@
           "name": "memberDays",
           "signature": "number | null",
           "doc": "How many days a membership gained this way lasts, or null for no end."
+        }
+      ]
+    },
+    {
+      "name": "Website",
+      "kind": "type",
+      "signature": "Website",
+      "doc": "A web site somebody wants to use groups on.",
+      "members": [
+        {
+          "name": "id",
+          "signature": "string",
+          "doc": ""
+        },
+        {
+          "name": "origin",
+          "signature": "string",
+          "doc": ""
+        },
+        {
+          "name": "state",
+          "signature": "\"waiting\" | \"refused\" | \"approved\"",
+          "doc": ""
+        },
+        {
+          "name": "requestedAt",
+          "signature": "number",
+          "doc": "Unix time in seconds."
+        },
+        {
+          "name": "organiser",
+          "signature": "{ id: string; label: string; } | null",
+          "doc": "Whose groups it counts for; null is the owner of the service."
         }
       ]
     },

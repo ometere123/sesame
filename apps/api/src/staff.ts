@@ -13,6 +13,7 @@ import { actionState, finalizedGate, rpc } from './chain.ts';
 import { ApiError, now, randomHex, randomToken, sha256Hex, type Env } from './env.ts';
 import { audit, auditEntry, usage } from './gates.ts';
 import { body, ok, type App } from './http.ts';
+import { carrySites } from './websites.ts';
 
 export const staff = new Hono<App>();
 
@@ -90,13 +91,15 @@ staff.post('/gates/:gateId/owner', async (c) => {
     const to = await c.env.DB.prepare(`SELECT max_groups, max_claims FROM staff WHERE staff_id = ?1 AND role = 'organiser' AND suspended_at IS NULL`).bind(organiserId).first<{ max_groups: number; max_claims: number }>();
     if (!to) throw new ApiError('NOT_FOUND');
   }
+  const from = await belongsTo(c.env, gateId);
   const [moved] = await c.env.DB.batch([
     c.env.DB.prepare(
       `UPDATE gates SET organiser_id = ?2, claim_capacity = ?3 WHERE gate_id = ?1 AND organiser_id IS NOT ?2 AND (?2 IS NULL OR EXISTS (SELECT 1 FROM staff s WHERE s.staff_id = ?2
          AND (SELECT COUNT(*) FROM gates g WHERE g.organiser_id = ?2) < s.max_groups
          AND (SELECT COALESCE(SUM(g.claim_capacity), 0) FROM gates g WHERE g.organiser_id = ?2) + ?3 <= s.max_claims))`
     ).bind(gateId, organiserId, capacity),
-    c.env.DB.prepare('DELETE FROM helper_gates WHERE gate_id = ?1 AND staff_id NOT IN (SELECT s.staff_id FROM staff s WHERE s.organiser_id IS (SELECT g.organiser_id FROM gates g WHERE g.gate_id = ?1))').bind(gateId)
+    c.env.DB.prepare('DELETE FROM helper_gates WHERE gate_id = ?1 AND staff_id NOT IN (SELECT s.staff_id FROM staff s WHERE s.organiser_id IS (SELECT g.organiser_id FROM gates g WHERE g.gate_id = ?1))').bind(gateId),
+    carrySites(c.env, gateId, from, organiserId)
   ]);
   if (moved!.meta.changes !== 1) throw new ApiError((await belongsTo(c.env, gateId)) === organiserId ? 'INVALID_REQUEST' : 'LIMIT_REACHED');
   await audit(c.env, owner.id, 'gate.transfer', gateId, organiserId ?? 'owner');

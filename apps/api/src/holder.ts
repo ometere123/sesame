@@ -11,11 +11,12 @@ import { issueCapability, verifyCapability } from './capability.ts';
 import { actionState, contractsOf, finalizedGate, read, rpc, verifyProofOnChain } from './chain.ts';
 import { doorOf } from './doors.ts';
 import { ApiError, now, randomHex, sameDigest, sha256Hex } from './env.ts';
-import { allowedOrigins, assertAudience, gateRecord, membershipEnd } from './gates.ts';
+import { gateRecord, membershipEnd } from './gates.ts';
 import { bearer, body, ok, rateLimit, type App } from './http.ts';
 import { createOperation, type OperationRow } from './relayer.ts';
 import { splitPoints } from './points.ts';
 import { walletRuleOf } from './wallet.ts';
+import { assertAudience, siteAllowed } from './websites.ts';
 
 export const holder = new Hono<App>();
 
@@ -67,7 +68,7 @@ holder.post('/challenges', async (c) => {
   const input = await body(c, challengeRequest, undefined, (value) => value.protocol !== LOGIN_PROTOCOL);
   // Cheap checks first: a request for nothing real takes nobody's place.
   const record = await gateRecord(c.env, input.gateId);
-  assertAudience(c.env, record.parsed, input.audience);
+  await assertAudience(c.env, input.gateId, record.parsed, input.audience);
   await admit(c.env, `challenge:${input.gateId}`, CHALLENGE_LANES, input.work);
   const state = await finalizedGate(c.env, rpc(c.env), input.gateId);
   if (state.paused) throw new ApiError('GATE_PAUSED');
@@ -101,7 +102,7 @@ holder.post('/verify', async (c) => {
   if (attempt.meta.changes !== 1) throw new ApiError('CHALLENGE_USED');
 
   const record = await gateRecord(c.env, input.gateId);
-  assertAudience(c.env, record.parsed, input.audience);
+  await assertAudience(c.env, input.gateId, record.parsed, input.audience);
   const client = rpc(c.env);
   const state = await finalizedGate(c.env, client, input.gateId);
   if (state.paused) throw new ApiError('GATE_PAUSED');
@@ -154,7 +155,7 @@ holder.post('/verify', async (c) => {
 holder.get('/resources/:resourceId', async (c) => {
   const grant = await verifyCapability(c.env, bearer(c));
   const resourceId = c.req.param('resourceId');
-  if (!grant.resources.includes(resourceId) || !allowedOrigins(c.env).includes(grant.audience)) throw new ApiError('FORBIDDEN');
+  if (!grant.resources.includes(resourceId) || !(await siteAllowed(c.env, grant.gateId, grant.audience))) throw new ApiError('FORBIDDEN');
   // Current finalized chain state is checked on every read, not just expiry.
   const state = await finalizedGate(c.env, rpc(c.env), grant.gateId as Hex);
   if (state.paused) throw new ApiError('GATE_PAUSED');
