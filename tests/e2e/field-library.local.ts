@@ -11,6 +11,7 @@
  */
 import { chromium, expect, type BrowserContext, type Page } from '@playwright/test';
 import { build as esbuild } from 'esbuild';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -56,6 +57,8 @@ const STAND_IN: Record<string, string> = {
     export async function disconnectMixTunnel() { window.__mixDown = true; }`
 };
 
+// The circuit files come from the installed SDK, as in the application's own build.
+execFileSync(process.execPath, ['copy-artifacts.mjs'], { cwd: app });
 const vite = (await import(pathToFileURL(join(app, 'node_modules/vite/dist/node/index.js')).href)) as { build: (config: unknown) => Promise<unknown> };
 await vite.build({
   configFile: false,
