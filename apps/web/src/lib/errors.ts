@@ -1,4 +1,4 @@
-/** Turns a failure into what happened and what to do about it. */
+/** Turns a failure into what happened and what to do about it. The code is for reports, not for reading. */
 export interface Explained {
   title: string;
   detail: string;
@@ -6,32 +6,44 @@ export interface Explained {
 }
 
 const COPY: Record<string, [string, string]> = {
-  TUNNEL_UNAVAILABLE: ['Operation failed safely: no Nym tunnel', 'Nothing was sent. Saesame never falls back to a direct connection. Reload the page and connect again.'],
-  TUNNEL_TIMEOUT: ['Operation failed safely: the mixnet did not answer', 'Mixnet paths are sometimes slow. Try again; if it keeps failing, reload to get a new exit.'],
-  DESTINATION_NOT_ALLOWED: ['Blocked destination', 'The request was for a host outside the protected allowlist.'],
-  REVOKED: ['This credential is not in the group', 'The issuer has not added it yet, or has revoked it. If you just enrolled, the issuer still needs to publish.'],
-  STALE_ROOT: ['Membership changed while you were proving', 'Prove again against the new group.'],
-  GATE_PAUSED: ['The issuer paused this gate', 'Try again after the issuer resumes it.'],
-  NULLIFIER_USED: ['Already redeemed', 'This credential has already used this action. That is the one-use rule working.'],
-  CAPACITY_REACHED: ['No places left', 'The action reached its capacity on chain.'],
-  ACTION_CLOSED: ['The action is closed', 'Its deadline has passed.'],
-  CHALLENGE_USED: ['That challenge was already used', 'Start again to get a new one.'],
-  INVALID_CHALLENGE: ['The challenge expired', 'Proving took too long or the challenge was replaced. Start again.'],
-  CAPABILITY_EXPIRED: ['Your access expired', 'Prove eligibility again.'],
-  ISSUER_UNTRUSTED: ['Unknown issuer', 'This application only trusts gates from its configured issuer.'],
-  NOT_FOUND: ['Not found', 'Check the identifier. A new gate takes a few blocks to appear.'],
-  CHAIN_UNAVAILABLE: ['BNB testnet could not be read', 'Access stays closed until the chain answers. Try again shortly.'],
-  BAD_PASSPHRASE: ['Could not open the credential', 'Wrong passphrase, or the file was altered.'],
-  UNAUTHORIZED: ['Not authorised', 'The token was not accepted.'],
-  ARTIFACT_MISMATCH: ['Proving files do not match', 'The circuit served does not match the pinned hash. Do not continue.'],
+  TUNNEL_UNAVAILABLE: ['Stopped safely: there is no Nym tunnel', 'Nothing was sent. Saesame never uses a direct connection instead. Reload the page and connect again.'],
+  TUNNEL_TIMEOUT: ['Stopped safely: Nym did not answer', 'Its paths are sometimes slow. Try again. If it keeps failing, reload to leave the network at another place.'],
+  DESTINATION_NOT_ALLOWED: ['That address is not allowed', 'This page may only talk to the service and to BNB testnet.'],
+  REVOKED: ['This card is not in the group', 'The organiser has not let it in yet, or has removed it. If you just joined, wait for the organiser.'],
+  STALE_ROOT: ['The group changed while you were proving', 'Prove again. The new member list is used by itself.'],
+  POLICY_CHANGED: ['The group’s description changed', 'Reload the page and try again.'],
+  GATE_PAUSED: ['The organiser paused this group', 'Try again once it is open.'],
+  NULLIFIER_USED: ['Already claimed', 'This card has already used this benefit. That is the one-use rule working.'],
+  CAPACITY_REACHED: ['No places left', 'All of them have been claimed.'],
+  ACTION_CLOSED: ['Closed', 'The last day to claim this has passed.'],
+  CHALLENGE_USED: ['That question was already answered', 'Start again to get a new one.'],
+  INVALID_CHALLENGE: ['That took too long', 'The one-time question is only good for three minutes. Start again.'],
+  CAPABILITY_EXPIRED: ['Your access has run out', 'Prove again that you are a member.'],
+  ISSUER_UNTRUSTED: ['Not a group of this service', 'This site only opens groups that its own service has signed.'],
+  BAD_PROOF: ['The proof was not accepted', 'Start again. If it keeps happening, reload the page.'],
+  PROOF_UNSUPPORTED: ['The proof was not accepted', 'Reload the page to get the current version.'],
+  NOT_FOUND: ['Not found', 'Check that it is complete. A new group takes about a minute to appear.'],
+  CHAIN_UNAVAILABLE: ['BNB testnet could not be read', 'Everything stays closed until it answers. Try again shortly.'],
+  BAD_PASSPHRASE: ['That did not open', 'The passphrase is wrong, or the file was changed.'],
+  NAMES_LOCKED: ['Those names did not open', 'The passphrase is wrong, or this is not a file of names from Saesame.'],
+  UNAUTHORIZED: ['That access key is not known', 'Check that it is complete. A replaced key stops working at once.'],
+  FORBIDDEN: ['Your access key does not allow that', 'Ask whoever gave it to you.'],
+  SUSPENDED: ['This access key is suspended', 'Ask whoever gave it to you.'],
+  LIMIT_REACHED: ['That is over your limit', 'The owner of the service sets how many groups, updates a day and places you can use.'],
+  INVALID_REQUEST: ['Something in that was not right', 'Check what you filled in and try again.'],
+  INVITE_INVALID: ['This invitation does not work', 'It was already used, has run out or is incomplete. Ask the organiser for a new one.'],
+  ARTIFACT_MISMATCH: ['A file needed for the proof is not the right one', 'Do not go on. Nothing was sent.'],
   RATE_LIMITED: ['Too many requests', 'Wait a minute and try again.'],
-  BUDGET_EXHAUSTED: ['Relayer budget spent', 'The testnet relayer has no gas budget left.'],
-  UPDATE_IN_PROGRESS: ['An update is still confirming', 'Wait a few seconds for the previous change to reach the chain, then try again.'],
-  ADMISSION_REQUIRED: ['The service is busy', 'Your browser could not finish its admission work in time. Try again.'],
-  CLIENT_UPGRADE_REQUIRED: ['This page is out of date', 'It would use a login format that is no longer accepted. Reload to get the current version.'],
-  ALREADY_ENROLLED: ['Already a member', 'This credential is already in the group. The invitation has not been used.'],
-  GATE_FULL: ['The group is full', 'No more members can be added. The invitation has not been used.'],
-  PASS_INVALID: ['That reviewer pass cannot be used', 'It was already used, has expired or was mistyped. Press Retry to use the public demo instead.']
+  BUDGET_EXHAUSTED: ['The service has no money left for fees', 'It pays the network fee for everybody here. Its owner has to add more.'],
+  UPDATE_IN_PROGRESS: ['The last change is still on its way', 'Wait until it has reached the chain, then try again.'],
+  ADMISSION_REQUIRED: ['The service is busy', 'Your browser could not finish the extra work it asked for in time. Try again.'],
+  CLIENT_UPGRADE_REQUIRED: ['This page is out of date', 'Reload it to get the current version.'],
+  ALREADY_ENROLLED: ['You are already in', 'This card is already in the group. The invitation has not been used.'],
+  GATE_FULL: ['The group is full', 'Nobody else can be added. The invitation has not been used.'],
+  PASS_INVALID: ['That reviewer pass cannot be used', 'It was already used, has expired or was mistyped. Press Retry to use the public demo instead.'],
+  NOT_CONFIGURED: ['The service is not set up for this', 'Its owner has to finish the setup.'],
+  REVERTED: ['BNB testnet refused it', 'Nothing was changed. Try again.'],
+  INTERNAL: ['Something failed at the service', 'Nothing was granted. Try again shortly.']
 };
 
 export function explain(error: unknown): Explained {

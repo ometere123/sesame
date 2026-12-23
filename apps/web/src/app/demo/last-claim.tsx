@@ -65,7 +65,7 @@ export function EarlierClaim({ current }: { current: string | undefined }) {
       <p className="small muted">
         {last.txHash && <>Transaction <ExplorerLink kind="tx" value={last.txHash} />. </>}
         {waiting && !tunnelUp && 'Connect to see how it went. '}
-        The credential that claimed it was gone when its tab closed.
+        The card that claimed it was gone when its tab closed.
       </p>
     </section>
   );

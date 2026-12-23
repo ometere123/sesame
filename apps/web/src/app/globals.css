@@ -159,8 +159,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .empty p { color: var(--muted); max-width: 46ch; margin: 8px auto 18px; }
 
 /* Forms */
-.field { display: grid; gap: 6px; }
-.field > span { font-weight: 550; font-size: 0.875rem; }
+.field, .field > label { display: grid; gap: 6px; }
+.field > span, .field > label > span { font-weight: 550; font-size: 0.875rem; }
 .field > small { color: var(--muted); font-size: 0.8125rem; }
 .input, .field input, .field textarea, .field select {
   width: 100%; min-height: 44px; padding: 10px 13px; border: 1px solid var(--line-2); border-radius: var(--radius);
@@ -604,3 +604,16 @@ li[data-state='busy'] .demo__n { border-color: #d18a16; color: var(--warn); }
 .themetoggle { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; }
 .themetoggle:hover { background: var(--wash); color: var(--ink); }
 :root[data-theme='dark'] pre.code { border: 1px solid var(--night-line); }
+
+/* Forms with several short fields in one line, and lists of people. */
+.row--fields { align-items: end; }
+.row--fields > .field { flex: 1 1 140px; min-width: 0; }
+.row--fields > .field input, .row--fields > .field select { width: 100%; min-width: 0; }
+.copyfield { display: flex; align-items: end; gap: 10px; margin-top: 10px; }
+.copyfield > .field { flex: 1; min-width: 0; }
+.copyfield input { width: 100%; min-width: 0; }
+.check { display: flex; align-items: center; gap: 10px; font-size: 0.9375rem; cursor: pointer; }
+.check input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.checks { border: 0; margin-inline: 0; padding: 0; display: grid; gap: 8px; }
+.checks legend { font-weight: 550; font-size: 0.875rem; padding: 0 0 6px; }
+.namefield { width: 100%; min-width: 150px; padding: 6px 10px; margin-bottom: 4px; }

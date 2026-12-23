@@ -14,10 +14,10 @@ import type { StoredClaim } from '@/lib/storage';
 import { operationLabel } from '@/components/operations';
 
 const STAGES: Stage[] = [
-  { id: 'Read gate root from BNB testnet', title: 'Read the root and the action', note: 'F1 · capacity and deadline come from the chain' },
-  { id: 'Download the whole group snapshot', title: 'Download the whole group', note: 'F3 · identical for every holder' },
-  { id: 'local-proof', title: 'Build an action-bound proof', note: 'Bound to this ticket, so nobody can redirect it' },
-  { id: 'Submit the redemption', title: 'Hand it to the relayer', note: 'F6 · you need no wallet and pay no gas' }
+  { id: 'Read gate root from BNB testnet', title: 'Read the group and the places left', note: 'Both come from the chain, not from the service' },
+  { id: 'Download the whole group snapshot', title: 'Download the whole member list', note: 'Everybody downloads the same one' },
+  { id: 'local-proof', title: 'Make a proof for this ticket', note: 'Good for this ticket only, so nobody can take it over' },
+  { id: 'Submit the redemption', title: 'Hand it in', note: 'You need no wallet and pay nothing' }
 ];
 
 interface ActionRow {
@@ -80,17 +80,17 @@ function Receipt({ entry }: { entry: StoredClaim }) {
       <dl className="kv">
         <dt>Your ticket secret</dt>
         <dd><Hash value={entry.claim.ticketSecret} /></dd>
-        <dt>Ticket commitment (public)</dt>
+        <dt>Public number of the ticket</dt>
         <dd><Hash value={entry.claim.ticketCommitment} /></dd>
         {entry.txHash && (<><dt>Transaction</dt><dd><ExplorerLink kind="tx" value={entry.txHash} /></dd></>)}
-        {entry.reason && (<><dt>Reason</dt><dd>{explain({ code: entry.reason }).title} <span className="mono small">{entry.reason}</span></dd></>)}
+        {entry.reason && (<><dt>Reason</dt><dd>{explain({ code: entry.reason }).title}</dd></>)}
       </dl>
       {operationId ? <ClaimProgress stage={stage} /> : <p className="small muted">Saved in this browser, but not sent yet.</p>}
       <Failure error={error} />
       {pending && (
         <div className="row">
           {!busy && <Button small variant="line" disabled={!tunnelUp} onClick={() => void run()}>{operationId ? 'Check now' : 'Send it again'}</Button>}
-          <span className="small muted">You can close this page. Unlock your credential here later to see how it went.</span>
+          <span className="small muted">You can close this page. Unlock your card here later to see how it went.</span>
         </div>
       )}
     </div>
@@ -155,8 +155,8 @@ export function Redeem() {
 
   return (
     <>
-      <PageHead eyebrow="On-chain redemption" title="Redeem a one-use ticket">
-        One ticket per credential per action, recorded on BNB testnet. The record shows that someone eligible redeemed, and when. It does not show who.
+      <PageHead eyebrow="Claim" title="Claim a benefit once">
+        Every card can claim each benefit one time. The claim is written to BNB testnet, where anyone can see that a member made it, and when. Nobody can see which member.
       </PageHead>
       <RequireTunnel>
         <div className="grid2">
@@ -164,9 +164,9 @@ export function Redeem() {
             <GatePicker state={state} />
             {gate && <GateSummary gate={gate} />}
             {(gate || lockedReceipts > 0) && <CredentialPanel />}
-            {loadActions.busy && <div className="panel row"><span className="spinner" aria-hidden="true" /> Reading actions from the chain…</div>}
+            {loadActions.busy && <div className="panel row"><span className="spinner" aria-hidden="true" /> Reading the places left from the chain…</div>}
             <Failure error={loadActions.error} />
-            {actions?.length === 0 && <Empty title="No actions">This gate has nothing to redeem.</Empty>}
+            {actions?.length === 0 && <Empty title="No benefits">This group has nothing to claim.</Empty>}
             {actions?.map((action) => {
               const closed = action.deadline * 1000 < Date.now();
               const full = action.redeemed >= action.capacity;
@@ -178,8 +178,8 @@ export function Redeem() {
                   </div>
                   <p className="small muted">Closes {new Date(action.deadline * 1000).toLocaleString()}</p>
                   <div className="row">
-                    <Button variant="primary" busy={redeem.busy} disabled={!secret || closed || full || gate?.paused} onClick={() => void redeem.run(action)}>Redeem</Button>
-                    {!secret && <span className="small muted">Unlock a credential first.</span>}
+                    <Button variant="primary" busy={redeem.busy} disabled={!secret || closed || full || gate?.paused} onClick={() => void redeem.run(action)}>Claim</Button>
+                    {!secret && <span className="small muted">Make or unlock your card first.</span>}
                   </div>
                 </div>
               );
@@ -187,20 +187,20 @@ export function Redeem() {
             <Failure error={redeem.error} />
           </div>
           <div className="panel stack">
-            <h2 className="h3">Sequence</h2>
+            <h2 className="h3">Step by step</h2>
             <Sequence stages={STAGES} since={since || Number.MAX_SAFE_INTEGER} proving={proving} done={done} failed={Boolean(redeem.error)} />
           </div>
         </div>
       </RequireTunnel>
       <section className="stack" style={{ marginTop: 40 }}>
-        <h2 style={{ fontSize: '1.5rem' }}>Your receipts</h2>
+        <h2 style={{ fontSize: '1.5rem' }}>Your tickets</h2>
         {lockedReceipts > 0 && (
-          <Notice tone="info" title={`${lockedReceipts} sealed receipt${lockedReceipts === 1 ? '' : 's'}`}>
-            Receipts hold ticket secrets, so they are stored encrypted. Unlock the credential that made them to read them.
+          <Notice tone="info" title={`${lockedReceipts} locked ticket${lockedReceipts === 1 ? '' : 's'}`}>
+            Tickets are stored encrypted. Unlock the card that claimed them to read them.
           </Notice>
         )}
         {claims.length === 0 ? (
-          lockedReceipts === 0 && <Empty title="No tickets yet">Redemptions made in this browser are listed here, encrypted, so you can check them later.</Empty>
+          lockedReceipts === 0 && <Empty title="No tickets yet">What you claim in this browser is listed here, encrypted, so you can come back to it.</Empty>
         ) : (
           claims.map((entry) => <Receipt key={entry.claim.statusToken} entry={entry} />)
         )}

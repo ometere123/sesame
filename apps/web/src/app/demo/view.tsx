@@ -14,7 +14,7 @@ import { ConnectionControl, ReloadButton, RetryNotice, TraceDrawer } from '@/com
 import { Button, ExplorerLink, Hash, Notice } from '@/components/ui';
 import { createDemo, demoStatus, revokeDemo, type DemoOperation, type DemoSession } from '@/lib/demo-session';
 import { DEPLOYMENT } from '@/lib/deployment';
-import { operationLabel } from '@/components/operations';
+import { KIND, operationLabel } from '@/components/operations';
 import { attemptDirect } from '@/lib/direct';
 import { explain } from '@/lib/errors';
 import { useNow } from '@/lib/hooks';
@@ -69,17 +69,17 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const codeOf = (error: unknown) => (error as { code?: string }).code ?? 'INTERNAL';
 
 const STEPS: Array<{ id: StepId; title: string; about: string; button: string; needs: StepId[] }> = [
-  { id: 'connect', title: 'Connect through Nym', about: 'Builds a mixnet tunnel in this tab. Everything that follows goes through it, or is not sent.', button: 'Connect', needs: [] },
-  { id: 'session', title: 'Get a member credential and a gate', about: 'Your browser makes a secret. A gate is created on BNB testnet with that member among nineteen fictional ones. It is yours alone.', button: 'Create my demo', needs: ['connect'] },
-  { id: 'prove', title: 'Prove you are a member', about: 'A zero-knowledge proof is built here, then checked by the verifier contract. It says someone in the group is asking, not who.', button: 'Prove', needs: ['session'] },
-  { id: 'read', title: 'Open the protected content', about: 'The five-minute grant opens a note that is not reachable without it.', button: 'Open', needs: ['prove'] },
-  { id: 'redeem', title: 'Redeem a one-use ticket on chain', about: 'A relayer submits your proof to BNB testnet. You need no wallet and pay no gas.', button: 'Redeem', needs: ['session'] },
-  { id: 'replay', title: 'Try to redeem a second time', about: 'A new ticket with the same credential. It must be refused.', button: 'Try again', needs: ['redeem'] },
-  { id: 'outsider', title: 'Try a credential that is not a member', about: 'A fresh secret that no one admitted. It must get nothing.', button: 'Try an outsider', needs: ['session'] },
-  { id: 'revoke', title: 'Revoke your own membership', about: 'You act as the issuer for your own member only: the group changes and a new root is published on chain.', button: 'Revoke me', needs: ['prove'] },
-  { id: 'after', title: 'Use the old access again', about: 'The grant you held before revocation, and a new proof. Both must be refused.', button: 'Try both', needs: ['revoke'] },
-  { id: 'direct', title: 'Try to skip the mixnet', about: 'The page asks your browser to contact the service directly. The browser must refuse.', button: 'Attempt it', needs: ['session'] },
-  { id: 'disconnect', title: 'Disconnect Nym and try anyway', about: 'With the tunnel gone, a protected read must fail rather than fall back.', button: 'Disconnect', needs: ['session'] }
+  { id: 'connect', title: 'Connect through Nym', about: 'The Nym network hides where you are. Everything that follows goes through it, or is not sent.', button: 'Connect', needs: [] },
+  { id: 'session', title: 'Get a member card and a group', about: 'Your browser makes a card. A group is created on BNB testnet with that card among nineteen fictional ones. It is yours alone.', button: 'Create my demo', needs: ['connect'] },
+  { id: 'prove', title: 'Prove you are a member', about: 'Your browser makes the proof, and a contract on BNB testnet checks it. It says that someone in the group is asking, not who.', button: 'Prove', needs: ['session'] },
+  { id: 'read', title: 'Open the members’ note', about: 'The proof opens a note for five minutes. Nobody reaches it without one.', button: 'Open', needs: ['prove'] },
+  { id: 'redeem', title: 'Claim one ticket on BNB testnet', about: 'The service sends your proof to the chain and pays the fee. You need no wallet.', button: 'Claim', needs: ['session'] },
+  { id: 'replay', title: 'Try to claim a second time', about: 'A new ticket with the same card. It must be refused.', button: 'Try again', needs: ['redeem'] },
+  { id: 'outsider', title: 'Try a card that is not a member', about: 'A new card that nobody let in. It must get nothing.', button: 'Try an outsider', needs: ['session'] },
+  { id: 'revoke', title: 'Remove your own card', about: 'You act as the organiser, for your own card only. The group changes and the new member list is written to the chain.', button: 'Remove me', needs: ['prove'] },
+  { id: 'after', title: 'Use the old access again', about: 'The access you held before you were removed, and a new proof. Both must be refused.', button: 'Try both', needs: ['revoke'] },
+  { id: 'direct', title: 'Try to go around Nym', about: 'The page asks your browser to contact the service directly. The browser must refuse.', button: 'Attempt it', needs: ['session'] },
+  { id: 'disconnect', title: 'Disconnect Nym and try anyway', about: 'Without Nym, a request must fail rather than take the direct way.', button: 'Disconnect', needs: ['session'] }
 ];
 
 function Elapsed({ since }: { since: number }) {
@@ -146,7 +146,7 @@ export function Demo() {
   const connected = results.connect?.ok === true;
   const connecting = running?.id === 'connect';
   useEffect(() => {
-    if (status === 'ready' && !connected && !connecting) record('connect', { ok: true, summary: 'Tunnel ready.', ms: connectMs ?? 0 });
+    if (status === 'ready' && !connected && !connecting) record('connect', { ok: true, summary: 'Connected.', ms: connectMs ?? 0 });
   }, [status, connected, connecting, connectMs, record]);
 
   // A tunnel that drops in the middle is replaced the same way as one that never came up.
@@ -205,8 +205,8 @@ export function Demo() {
       const outcome = await connect();
       // The page is about to be replaced by one that tries another gateway.
       if (outcome === 'retrying') return new Promise(() => {});
-      if (outcome !== 'ready') throw Object.assign(new Error('No working tunnel. Nothing else was sent.'), { code: 'TUNNEL_UNAVAILABLE' });
-      return { ok: true, summary: 'Tunnel ready.' };
+      if (outcome !== 'ready') throw Object.assign(new Error('No connection through Nym. Nothing else was sent.'), { code: 'TUNNEL_UNAVAILABLE' });
+      return { ok: true, summary: 'Connected.' };
     },
     async session() {
       let current = savedRef.current;
@@ -234,10 +234,10 @@ export function Demo() {
         current = { secret: hex(secret), token, session, results: earlier };
         persist(current);
       }
-      progress('Waiting for BNB testnet to finalize the gate…');
+      progress('Waiting until your group on BNB testnet is final…');
       await waitFor('ready');
       const gate = await withClient((client) => client.readGate(current.session.gateId));
-      return { ok: true, summary: `Your gate is on chain at epoch ${gate.epoch}, with a group of 20.` };
+      return { ok: true, summary: `Your group of 20 is on BNB testnet, at block ${gate.blockNumber}.` };
     },
     async prove() {
       const grant = await prove();
@@ -247,7 +247,7 @@ export function Demo() {
       const grant = access.current && access.current.expiresAt * 1000 > Date.now() + 5000 ? access.current : await prove();
       const page = await withClient((client) => client.fetchResource(grant, grant.resources[0]!.id));
       setNote(page);
-      return { ok: true, summary: 'Content received through the mixnet.' };
+      return { ok: true, summary: 'The note arrived through Nym.' };
     },
     async redeem() {
       const current = savedRef.current!;
@@ -260,17 +260,17 @@ export function Demo() {
       }
       const last: LastClaim = { claim: { ...claim, ticketSecret: '0x', points: [] }, stage: 'waiting' };
       rememberClaim(last);
-      progress('Handed to the relayer…');
+      progress('Handed in…');
       const done = await withClient((client) =>
         client.followClaim(claim!, {
           onChange: (at) => {
             setStage(at.stage);
             rememberClaim({ ...last, stage: at.stage, ...(at.txHash ? { txHash: at.txHash } : {}) });
-            progress(at.stage === 'waiting' ? 'Handed to the relayer…' : at.stage === 'sent' ? 'Sent to BNB testnet…' : 'On chain. Waiting for the block to be final…');
+            progress(at.stage === 'waiting' ? 'Handed in…' : at.stage === 'sent' ? 'Sent to BNB testnet…' : 'On chain. Waiting for the block to be final…');
           }
         })
       );
-      if (done.stage === 'refused') throw Object.assign(new Error('The redemption was rejected.'), { code: done.reason ?? 'INTERNAL' });
+      if (done.stage === 'refused') throw Object.assign(new Error('The claim was refused.'), { code: done.reason ?? 'INTERNAL' });
       await checkSession().catch(() => undefined);
       return { ok: true, summary: 'Final. Your browser read your ticket back from the contract.', ...(done.txHash ? { txHash: done.txHash } : {}) };
     },
@@ -280,51 +280,51 @@ export function Demo() {
         withClient(async (client) => client.submitClaim(await client.prepareClaim({ gateId: current.session.gateId, actionId: current.session.actionId, secret: unhex(current.secret), onProving: () => progress('Proving on this device…') })))
       );
       if (code === null) return { ok: false, summary: 'A second ticket was accepted. This is a defect.' };
-      return { ok: code === 'NULLIFIER_USED', code, summary: code === 'NULLIFIER_USED' ? 'Refused: this credential has already redeemed.' : `Refused, but for another reason: ${explain({ code }).title}.` };
+      return { ok: code === 'NULLIFIER_USED', code, summary: code === 'NULLIFIER_USED' ? 'Refused: this card has already claimed.' : `Refused, but for another reason: ${explain({ code }).title}.` };
     },
     async outsider() {
       const current = savedRef.current!;
       const sdk = await import('@saesame/sdk');
       const code = await refused(() => withClient((client) => client.proveAccess({ gateId: current.session.gateId, secret: sdk.newHolderSecret() })));
       if (code === null) return { ok: false, summary: 'An outsider was given access. This is a defect.' };
-      return { ok: code === 'REVOKED', code, summary: code === 'REVOKED' ? 'Refused: no proof can be built for a secret outside the group.' : `Refused, but for another reason: ${explain({ code }).title}.` };
+      return { ok: code === 'REVOKED', code, summary: code === 'REVOKED' ? 'Refused: a card outside the group cannot make a proof.' : `Refused, but for another reason: ${explain({ code }).title}.` };
     },
     async revoke() {
       const current = savedRef.current!;
       const view = await checkSession();
       if (view.stage === 'ready') {
-        progress('Taking a fresh grant to test afterwards…');
+        progress('Opening the note once more, to test that access afterwards…');
         await prove();
-        progress('Publishing the new root…');
+        progress('Writing the new member list…');
         await protectedCall('F2', 'Revoke the demo member', (t) => revokeDemo(t, current.session.sessionId, current.token));
       }
       const done = await waitFor('revoked');
       const tx = done.operations.find((o) => o.kind === 'advance_root')?.txHash;
       const gate = await withClient((client) => client.readGate(current.session.gateId));
-      return { ok: true, summary: `Revoked. The gate is now at epoch ${gate.epoch}.`, ...(tx ? { txHash: tx } : {}) };
+      return { ok: true, summary: `Removed. BNB testnet has version ${gate.epoch} of the member list.`, ...(tx ? { txHash: tx } : {}) };
     },
     async after() {
       const current = savedRef.current!;
       const grant = access.current;
       const old = grant ? await refused(() => withClient((client) => client.fetchResource(grant, grant.resources[0]!.id))) : 'NOT_HELD';
       const again = await refused(() => withClient((client) => client.proveAccess({ gateId: current.session.gateId, secret: unhex(current.secret) })));
-      if (old === null || again === null) return { ok: false, summary: 'Revoked access still worked. This is a defect.' };
-      const first = old === 'NOT_HELD' ? 'No earlier grant was held after the reload.' : `Old grant refused (${old}).`;
-      return { ok: again === 'REVOKED', code: again, summary: `${first} New proof refused: the credential is no longer in the group.` };
+      if (old === null || again === null) return { ok: false, summary: 'Access still worked after the removal. This is a defect.' };
+      const first = old === 'NOT_HELD' ? 'No earlier access was held after the reload.' : 'The old access was refused.';
+      return { ok: again === 'REVOKED', code: again, summary: `${first} A new proof was refused too: the card is no longer in the group.` };
     },
     async direct() {
       const outcome = await attemptDirect();
       return outcome === 'refused'
-        ? { ok: true, code: 'CSP', summary: 'Refused by the browser before anything left: the service is not in the page’s connect-src.' }
+        ? { ok: true, code: 'CSP', summary: 'Refused by the browser before anything left: this page may not contact the service directly.' }
         : { ok: false, summary: 'A direct request was not blocked. Do not rely on this browser for privacy.' };
     },
     async disconnect() {
       const current = savedRef.current!;
       await disconnect();
       const code = await refused(() => withClient((client) => client.readGate(current.session.gateId)));
-      if (code === null) return { ok: false, summary: 'A protected read succeeded without a tunnel. This is a defect.' };
+      if (code === null) return { ok: false, summary: 'A request succeeded without Nym. This is a defect.' };
       setNote(null);
-      return { ok: code === 'TUNNEL_UNAVAILABLE', code, summary: 'Refused: with no tunnel, nothing is sent.' };
+      return { ok: code === 'TUNNEL_UNAVAILABLE', code, summary: 'Refused: without Nym, nothing is sent.' };
     }
   };
 
@@ -425,7 +425,7 @@ export function Demo() {
     redeem: (running?.id === 'redeem' ? stage : results.redeem?.ok && 'final') && <ClaimProgress stage={running?.id === 'redeem' ? stage! : 'final'} />,
     prove: results.prove?.ok && (
       <dl className="demo__seen">
-        <div><dt>The service received</dt><dd>a proof, a one-time challenge, the group root and a nullifier that is new every time, because your browser adds randomness of its own</dd></div>
+        <div><dt>The service received</dt><dd>a proof, the answer to a one-time question, and a number that is new every time, because your browser adds a random part of its own</dd></div>
         <div><dt>It did not receive</dt><dd>your secret, your place in the group, a wallet address or a name</dd></div>
       </dl>
     )
@@ -445,7 +445,7 @@ export function Demo() {
       <main className="demo__main">
         <div className="demo__head">
           <h1>Be a member without giving your name.</h1>
-          <p className="lead">No wallet, no install, no account. The member is fictional. The proof, the mixnet and the testnet transactions are real.</p>
+          <p className="lead">No wallet, no install, no account. The member is fictional. The proof, the Nym network and the testnet transactions are real.</p>
           <div className="demo__progress" role="progressbar" aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={passed} aria-label="Checks passed">
             {STEPS.map((s) => <i key={s.id} data-state={results[s.id] ? (results[s.id]!.ok ? 'ok' : 'bad') : running?.id === s.id ? 'busy' : 'idle'} />)}
           </div>
@@ -465,16 +465,16 @@ export function Demo() {
               const result = results[step.id];
               const active = running?.id === step.id;
               return (
-                <li key={step.id} id={`step-${step.id}`} data-state={active ? 'busy' : result ? (result.ok ? 'ok' : 'bad') : next?.id === step.id ? 'next' : 'idle'}>
+                <li key={step.id} id={`step-${step.id}`} data-code={result?.code} data-state={active ? 'busy' : result ? (result.ok ? 'ok' : 'bad') : next?.id === step.id ? 'next' : 'idle'}>
                   <span className="demo__n" aria-hidden="true">{result ? (result.ok ? '✓' : '!') : i + 1}</span>
                   <div className="demo__body">
                     <h2>{step.title}</h2>
                     <p className="muted">{step.about}</p>
                     <div aria-live="polite">
-                      {active && <p className="small"><span className="spinner" aria-hidden="true" /> {running.note || (step.id === 'connect' ? 'Building the tunnel…' : 'Working through the mixnet…')} <Elapsed since={running.since} /></p>}
+                      {active && <p className="small"><span className="spinner" aria-hidden="true" /> {running.note || (step.id === 'connect' ? 'Connecting…' : 'Working through Nym…')} <Elapsed since={running.since} /></p>}
                       {!active && result && (
                         <p className={result.ok ? 'demo__result' : 'demo__result demo__result--bad'}>
-                          {result.summary} {result.code && result.code !== 'CSP' && <code>{result.code}</code>} <span className="mono small muted">{((step.id === 'connect' && connectMs ? connectMs : result.ms) / 1000).toFixed(1)}s</span>
+                          {result.summary} <span className="mono small muted">{((step.id === 'connect' && connectMs ? connectMs : result.ms) / 1000).toFixed(1)}s</span>
                           {result.txHash && <><br /><span className="small muted">Transaction </span><ExplorerLink kind="tx" value={result.txHash} /></>}
                         </p>
                       )}
@@ -509,21 +509,21 @@ export function Demo() {
               <h3>Your session</h3>
               {saved ? (
                 <dl className="kv">
-                  <dt>Gate</dt>
-                  <dd><Hash value={saved.session.gateId} /></dd>
-                  <dt>Group</dt>
+                  <dt>Your group</dt>
                   <dd>20 members, 19 fictional</dd>
+                  <dt>Its address</dt>
+                  <dd><Hash value={saved.session.gateId} /></dd>
                   <dt>Expires</dt>
                   <dd>{dateAndTime(saved.session.expiresAt)}</dd>
                 </dl>
               ) : (
-                <p className="small muted">Nothing yet. Your credential will exist only in this tab.{reviewer && ' A reviewer pass is ready, so your gate uses reserved capacity.'}</p>
+                <p className="small muted">Nothing yet. Your card will exist only in this tab.{reviewer && ' A reviewer pass is ready, so a place is kept for your group.'}</p>
               )}
               {operations.length > 0 && (
                 <ul className="demo__ops">
                   {operations.map((o, i) => (
                     <li key={i}>
-                      <span>{o.kind.replace('_', ' ')}</span>
+                      <span>{KIND[o.kind] ?? o.kind}</span>
                       {o.txHash ? <ExplorerLink kind="tx" value={o.txHash} /> : <span className="small muted">{operationLabel(o.status)}</span>}
                     </li>
                   ))}
@@ -536,7 +536,7 @@ export function Demo() {
             </section>
             <EarlierClaim current={saved?.claim?.operationId} />
             {status === 'closed' && !retrying && !complete && (
-              <Notice tone={connectError ? 'warn' : 'info'} title={connectError ? 'This gateway did not work' : 'The tunnel is closed'}>
+              <Notice tone={connectError ? 'warn' : 'info'} title={connectError ? 'This gateway did not work' : 'Nym is disconnected'}>
                 {connectError ?? 'Reload the page to connect again.'} Your session and results are kept in this tab.
                 <div className="row"><ReloadButton /></div>
               </Notice>
@@ -547,7 +547,7 @@ export function Demo() {
               </Notice>
             )}
             <p className="small muted">
-              Not hidden: loading this site, the circuit files and the Nym gateway show your address to those hosts. A group of 20 is small. <Link className="textlink" href="/docs/privacy-limitations" prefetch={false}>Limits</Link>
+              Not hidden: this web site’s host and the first Nym machine see your address. A group of 20 is small. <Link className="textlink" href="/docs/privacy-limitations" prefetch={false}>Limits</Link>
             </p>
           </aside>
         </div>

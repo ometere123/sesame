@@ -22,17 +22,17 @@ export function LiveCheck() {
       <div className="panel stack">
         <h2 className="h3">Live check, in this browser</h2>
         <p className="muted">
-          First, try to reach the gate service directly: your browser should refuse before anything leaves. Then ask the same question through the mixnet.
+          First, try to reach the service directly: your browser should refuse before anything leaves. Then ask the same question through Nym.
         </p>
         <div className="row"><Button variant="primary" busy={check.busy} onClick={() => void check.run()}>Run the check</Button></div>
         <Failure error={check.error} />
         {result && (
           <>
             <Notice tone={result.direct === 'refused' ? 'ok' : 'error'} title={result.direct === 'refused' ? 'Direct request: refused by the browser' : 'Direct request was not blocked'}>
-              {result.direct === 'refused' ? 'The page’s security policy does not list the gate service, so no direct connection was opened.' : 'The security policy is not being enforced here. Do not rely on this browser for privacy.'}
+              {result.direct === 'refused' ? 'This page is not allowed to connect to the service directly, so no connection was opened.' : 'This browser does not enforce that rule. Do not rely on it for privacy.'}
             </Notice>
             <Notice tone="ok" title={`Through Nym: answered in ${(result.ms / 1000).toFixed(2)} s`}>
-              The service reports its contract check as “{result.chain}”.
+              {result.chain === 'ok' ? 'The service also found its contracts on BNB testnet as expected.' : 'The service could not check its contracts on BNB testnet.'}
             </Notice>
           </>
         )}

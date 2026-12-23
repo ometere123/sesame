@@ -1,9 +1,11 @@
 'use client';
 import { useState, type ReactNode } from 'react';
+import { explain } from '@/lib/errors';
 import { useNow } from '@/lib/hooks';
 import { TUNNEL_TIMING } from '@/lib/measured';
 import { AUTOMATIC_RELOADS } from '@/lib/recovery';
 import { useRuntime } from '@/lib/runtime';
+import { destination, plainStep } from '@/lib/steps';
 import { Button, Notice, Status } from './ui';
 
 function Elapsed({ since }: { since: number }) {
@@ -87,9 +89,9 @@ export function RequireTunnel({ children }: { children: ReactNode }) {
   }
   return (
     <div className="panel stack">
-      <h2 className="h3">Connect to the Nym mixnet first</h2>
+      <h2 className="h3">Connect to Nym first</h2>
       <p className="muted">
-        This step talks to the gate service and to BNB testnet. Both are reached through a mixnet tunnel, or not at all. {TUNNEL_TIMING} The first request after that is the slowest.
+        This step talks to the service and to BNB testnet. Both are reached through the Nym network, which hides where you are, or not at all. {TUNNEL_TIMING} The first request after that is the slowest.
       </p>
       <RetryNotice />
       {retrying ? null : status === 'connecting' ? (
@@ -125,7 +127,7 @@ export function TraceDrawer() {
         {running && <span className="spinner" aria-hidden="true" />} Requests ({trace.length})
       </Button>
       {open && (
-        <aside className="drawer" aria-label="Protected request trace">
+        <aside className="drawer" aria-label="What this tab sent">
           <header>
             <h2 className="h4">Sent through Nym in this tab</h2>
             <div className="row">
@@ -135,13 +137,13 @@ export function TraceDrawer() {
           </header>
           <div>
             {trace.length === 0 ? (
-              <p className="muted small">No protected requests yet. Each one appears here with its flow number and timing. Paths, identifiers and proofs are never recorded.</p>
+              <p className="muted small">Nothing yet. Each request appears here with where it went and how long it took. What was in it is never written down.</p>
             ) : (
               <ul className="trace">
                 {trace.map((t) => (
-                  <li key={t.id}>
-                    <span className="flow">{t.flow}</span>
-                    <span>{t.label}{t.code ? <span className="mono small" style={{ color: 'var(--error)' }}> {t.code}</span> : null}</span>
+                  <li key={t.id} data-flow={t.flow} data-code={t.code}>
+                    <span className="flow">{destination(t.flow)}</span>
+                    <span>{plainStep(t.label)}{t.code ? <span className="small" style={{ color: 'var(--error)' }}> {explain({ code: t.code }).title}</span> : null}</span>
                     <span className="mono small muted">{t.phase === 'start' ? '…' : `${((t.ms ?? 0) / 1000).toFixed(2)}s`}</span>
                   </li>
                 ))}

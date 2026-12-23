@@ -2,7 +2,7 @@
 import type { ClaimStage } from '@saesame/sdk';
 
 const STEPS = [
-  { id: 'sent', title: 'Sent', note: 'A relayer sends it to BNB testnet and pays the gas.' },
+  { id: 'sent', title: 'Sent', note: 'The service sends it to BNB testnet and pays the fee.' },
   { id: 'on-chain', title: 'On chain', note: 'It is in a block. For a moment that block could still be replaced.' },
   { id: 'final', title: 'Final', note: 'The block can no longer change, and this browser has read your ticket from it.' }
 ] as const;
