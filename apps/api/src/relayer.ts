@@ -14,11 +14,14 @@
  *    bytes; a new transaction is only built once the old one is provably unable to land.
  *  - The budget is checked in the statement that stores the transaction, so lanes cannot jointly
  *    exceed it.
+ *  - A sponsor may pay for a transaction that is alone in its lane. The relayer sets the same money
+ *    aside as if it paid itself. If the sponsor does not deliver in time, the same call goes out again
+ *    under the same nonce at the relayer's cost, so at most one of the two can land.
  *  - An operation is "confirmed" only when its receipt is in a finalized block.
  *  - Proof material is deleted as soon as the operation reaches a terminal state.
  */
 import {
-  BaseError, decodeErrorResult, encodeFunctionData, keccak256, parseEventLogs,
+  BaseError, decodeErrorResult, encodeFunctionData, keccak256, numberToHex, parseEventLogs, parseTransaction,
   type Address, type Hex, type PublicClient
 } from 'viem';
 import { privateKeyToAccount, type PrivateKeyAccount } from 'viem/accounts';
@@ -55,6 +58,10 @@ export interface OperationRow {
   relayer: string | null;
   /** When its receipt was first seen, before the block was final. */
   mined_at: number | null;
+  /** The transaction a sponsor was asked to pay for, also after the relayer replaced it. */
+  sponsored_hash: string | null;
+  /** Until when the sponsor has time; null once the relayer pays. */
+  sponsored_until: number | null;
   created_at: number;
   updated_at: number;
 }
@@ -272,7 +279,7 @@ async function buildCall(env: Env, client: PublicClient, op: OperationRow): Prom
 
 async function finish(env: Env, op: OperationRow, status: 'confirmed' | 'rejected', fields: { reason?: string; spentWei?: bigint } = {}): Promise<void> {
   const update = env.DB.prepare(
-    `UPDATE operations SET status = ?2, reason = ?3, spent_wei = ?4, payload = NULL, raw_tx = NULL, reserved_wei = NULL, lease_until = NULL, updated_at = ?5
+    `UPDATE operations SET status = ?2, reason = ?3, spent_wei = ?4, payload = NULL, raw_tx = NULL, reserved_wei = NULL, lease_until = NULL, sponsored_until = NULL, updated_at = ?5
      WHERE id = ?1 AND status NOT IN ('confirmed','rejected')`
   ).bind(op.id, status, fields.reason ?? null, fields.spentWei === undefined ? op.spent_wei : (BigInt(op.spent_wei ?? 0) + fields.spentWei).toString(), now());
   if (status !== 'confirmed' || (op.kind !== 'advance_root' && op.kind !== 'create_gate')) {
@@ -306,7 +313,7 @@ export async function remainingBudget(env: Env): Promise<bigint> {
 /** Back to the outbox, to be signed again by whichever key is free. */
 async function requeue(env: Env, op: OperationRow, spentWei = 0n): Promise<void> {
   await env.DB.prepare(
-    `UPDATE operations SET status = 'queued', relayer = NULL, tx_hash = NULL, tx_nonce = NULL, raw_tx = NULL, reserved_wei = NULL, mined_at = NULL, spent_wei = ?3, updated_at = ?2
+    `UPDATE operations SET status = 'queued', relayer = NULL, tx_hash = NULL, tx_nonce = NULL, raw_tx = NULL, reserved_wei = NULL, mined_at = NULL, sponsored_hash = NULL, sponsored_until = NULL, spent_wei = ?3, updated_at = ?2
      WHERE id = ?1 AND status IN ('submitted','reconciling')`
   )
     .bind(op.id, now(), op.spent_wei || spentWei ? (BigInt(op.spent_wei ?? 0) + spentWei).toString() : null)
@@ -329,13 +336,18 @@ async function revertOf(env: Env, client: PublicClient, lane: Lane, op: Operatio
 }
 
 /** Looks up everything this key has on its way. True when anything reached an end or was requeued. */
-async function reconcile(env: Env, client: PublicClient, lane: Lane, ops: OperationRow[]): Promise<boolean> {
+async function reconcile(env: Env, client: PublicClient, lane: Lane, holder: string, ops: OperationRow[]): Promise<boolean> {
   if (!ops.length) return false;
-  const receiptOf = (op: OperationRow) =>
-    client.getTransactionReceipt({ hash: op.tx_hash as Hex }).catch((error: Error) => {
+  const receiptFor = (hash: string) =>
+    client.getTransactionReceipt({ hash: hash as Hex }).catch((error: Error) => {
       if (error.name === 'TransactionReceiptNotFoundError') return null;
       throw new ApiError('CHAIN_UNAVAILABLE');
     });
+  const receiptOf = async (op: OperationRow) => {
+    const other = op.sponsored_hash && op.sponsored_hash !== op.tx_hash ? op.sponsored_hash : null;
+    const [own, sponsored] = await Promise.all([receiptFor(op.tx_hash!), other ? receiptFor(other) : null]);
+    return own ?? sponsored;
+  };
   // A key that was taken out of the configuration may still have transactions on their way.
   const senders = [...new Set(ops.map((op) => op.relayer ?? lane.id))];
   const [finalized, receipts, counts] = await read(
@@ -358,6 +370,11 @@ async function reconcile(env: Env, client: PublicClient, lane: Lane, ops: Operat
           await env.DB.prepare('UPDATE operations SET mined_at = COALESCE(mined_at, ?2), updated_at = ?2 WHERE id = ?1').bind(op.id, now()).run();
           return false;
         }
+        if (receipt.transactionHash !== op.tx_hash) {
+          // The sponsor delivered after all, before the replacement could land.
+          op.tx_hash = receipt.transactionHash;
+          await env.DB.prepare('UPDATE operations SET tx_hash = ?2 WHERE id = ?1').bind(op.id, op.tx_hash).run();
+        }
         const spentWei = receipt.gasUsed * receipt.effectiveGasPrice;
         if (receipt.status === 'success') {
           const recorded = op.kind !== 'redeem' || parseEventLogs({ abi: actionGateAbi, logs: receipt.logs, eventName: 'Redeemed' }).length === 1;
@@ -376,11 +393,48 @@ async function reconcile(env: Env, client: PublicClient, lane: Lane, ops: Operat
         return true;
       }
       await env.DB.prepare(`UPDATE operations SET status = 'reconciling', mined_at = NULL, updated_at = ?2 WHERE id = ?1`).bind(op.id, now()).run();
-      await client.sendRawTransaction({ serializedTransaction: op.raw_tx as Hex }).catch(() => undefined);
-      return false;
+      const late = op.sponsored_until !== null && op.sponsored_until <= now() && op.relayer === lane.id;
+      const raw = late ? await payOurselves(env, lane, holder, op) : (op.raw_tx as Hex);
+      if (raw) await client.sendRawTransaction({ serializedTransaction: raw }).catch(() => undefined);
+      return late;
     })
   );
   return moved.some(Boolean);
+}
+
+/** How long a sponsor has to get a transaction into a block, and how long it is left alone if it did not. */
+const SPONSOR_SECONDS = 20;
+const UNSPONSORED_SECONDS = 600;
+
+/**
+ * Whether a sponsor pays for this call. Any doubt or failure is a no. Asked only over the relays, so
+ * the question leaves from a mixnet exit like everything else the relayer sends.
+ */
+async function sponsored(env: Env, client: PublicClient, lane: Lane, call: { to: Address; data: Hex }, gas: bigint): Promise<boolean> {
+  if (env.GAS_SPONSOR !== 'megafuel' || relayerRoute(env) !== 'mixnet') return false;
+  const row = await env.DB.prepare('SELECT unsponsored_until AS until FROM relayer_lanes WHERE address = ?1').bind(lane.id).first<{ until: number }>();
+  if ((row?.until ?? 0) > now()) return false;
+  const params = [{ from: lane.account.address, to: call.to, value: '0x0', data: call.data, gas: numberToHex(gas) }];
+  const answer = await client.request({ method: 'pm_isSponsorable' as never, params: params as never }).catch(() => null);
+  return (answer as { sponsorable?: unknown } | null)?.sponsorable === true;
+}
+
+/**
+ * Signs the call of a transaction the sponsor did not deliver again, with the same nonce, for the
+ * money that was set aside. Null if another worker has the lane by now.
+ */
+async function payOurselves(env: Env, lane: Lane, holder: string, op: OperationRow): Promise<Hex | null> {
+  const tx = parseTransaction(op.raw_tx as Hex);
+  const gasPrice = BigInt(op.reserved_wei!) / tx.gas!;
+  const raw = await lane.account.signTransaction({ chainId: CHAIN_ID, type: 'legacy', to: tx.to!, data: tx.data!, gas: tx.gas!, gasPrice, nonce: op.tx_nonce!, value: 0n });
+  const [stored] = await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE operations SET tx_hash = ?2, raw_tx = ?3, sponsored_until = NULL, updated_at = ?4
+       WHERE id = ?1 AND tx_hash = ?5 AND status IN ('submitted','reconciling') AND EXISTS (SELECT 1 FROM relayer_lanes WHERE address = ?6 AND holder = ?7)`
+    ).bind(op.id, keccak256(raw), raw, now(), op.tx_hash, lane.id, holder),
+    env.DB.prepare('UPDATE relayer_lanes SET unsponsored_until = ?2 WHERE address = ?1').bind(lane.id, now() + UNSPONSORED_SECONDS)
+  ]);
+  return stored!.meta.changes === 1 ? raw : null;
 }
 
 /** True when this exact ticket is already recorded, e.g. a copied proof landed first. */
@@ -461,7 +515,10 @@ async function submit(env: Env, client: PublicClient, lane: Lane, holder: string
   let moved = false;
   let failure: unknown;
   const sent = new Set(inFlight.map((op) => op.id));
-  const broadcast: Hex[] = [];
+  const broadcast: Array<{ raw: Hex; id: string; free: boolean }> = [];
+  // How a sponsor treats several nonces of one sender is not documented, so it gets one at a time.
+  const [only] = prepared;
+  const free = prepared.length === 1 && inFlight.length === 0 && 'call' in only! && (await sponsored(env, client, lane, only.call, only.gas));
 
   for (const item of prepared) {
     const { op } = item;
@@ -476,17 +533,17 @@ async function submit(env: Env, client: PublicClient, lane: Lane, holder: string
       await rest(env, lane, UNFUNDED_SECONDS);
       break;
     }
-    const raw = await lane.account.signTransaction({ chainId: CHAIN_ID, type: 'legacy', to: item.call.to, data: item.call.data, gas: item.gas, gasPrice, nonce, value: 0n });
+    const raw = await lane.account.signTransaction({ chainId: CHAIN_ID, type: 'legacy', to: item.call.to, data: item.call.data, gas: item.gas, gasPrice: free ? 0n : gasPrice, nonce, value: 0n });
     const stored = await env.DB.prepare(
-      `UPDATE operations SET status = 'submitted', tx_hash = ?2, tx_nonce = ?3, raw_tx = ?4, reserved_wei = ?5, attempts = attempts + 1, updated_at = ?6, route = ?7
+      `UPDATE operations SET status = 'submitted', tx_hash = ?2, tx_nonce = ?3, raw_tx = ?4, reserved_wei = ?5, attempts = attempts + 1, updated_at = ?6, route = ?7, sponsored_hash = CASE WHEN ?12 THEN ?2 END, sponsored_until = CASE WHEN ?12 THEN ?6 + ${SPONSOR_SECONDS} END
        WHERE id = ?1 AND status = 'queued' AND relayer = ?8
          AND EXISTS (SELECT 1 FROM relayer_lanes WHERE address = ?8 AND holder = ?9)
          AND (SELECT ${COMMITTED_WEI} FROM operations) + ?10 <= ?11`
     )
-      .bind(op.id, keccak256(raw), nonce, raw, reserved.toString(), now(), relayerRoute(env), lane.id, holder, Number(reserved), Number(budget))
+      .bind(op.id, keccak256(raw), nonce, raw, reserved.toString(), now(), relayerRoute(env), lane.id, holder, Number(reserved), Number(budget), free ? 1 : 0)
       .run();
     if (stored.meta.changes === 1) {
-      broadcast.push(raw);
+      broadcast.push({ raw, id: op.id, free });
       sent.add(op.id);
       left -= reserved;
       nonce += 1;
@@ -499,7 +556,14 @@ async function submit(env: Env, client: PublicClient, lane: Lane, holder: string
     }
   }
   // If this throws or stops here, the next look sends the stored bytes again.
-  await Promise.all(broadcast.map((serializedTransaction) => client.sendRawTransaction({ serializedTransaction }).catch(() => undefined)));
+  await Promise.all(
+    broadcast.map(({ raw, id, free }) =>
+      client.sendRawTransaction({ serializedTransaction: raw }).catch(async () => {
+        // A sponsor that says no is not waited for: the next look pays.
+        if (free) await env.DB.prepare('UPDATE operations SET sponsored_until = 0 WHERE id = ?1 AND sponsored_until IS NOT NULL').bind(id).run();
+      })
+    )
+  );
   if (failure && !moved && !broadcast.length) throw failure;
   return moved || broadcast.length > 0;
 }
@@ -631,7 +695,7 @@ async function runOnce(env: Env, lane: Lane, all: Lane[], holder: string, sends:
   if (inFlight.length || taken.length) {
     const client = relayerRpc(env);
     await assertDeploymentIdentity(env, client);
-    const [settled, sent] = await Promise.allSettled([reconcile(env, client, lane, inFlight), submit(env, client, lane, holder, taken, inFlight)]);
+    const [settled, sent] = await Promise.allSettled([reconcile(env, client, lane, holder, inFlight), submit(env, client, lane, holder, taken, inFlight)]);
     if (settled.status === 'rejected') throw settled.reason;
     if (sent.status === 'rejected') throw sent.reason;
     moved = settled.value || sent.value;

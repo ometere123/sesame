@@ -95,6 +95,17 @@ A claim is **sent** once a transaction is stored, **on chain** when a block hold
 
 Creating a group that can be claimed from went from 19.6 s to 3.8 s. Most of the time was waiting: one operation per gate until finality, three relay round trips one after another, and a queue that came back seconds later. The live service adds Nym's own variation and a cold tunnel.
 
+### A gas sponsor, if there is one
+
+With `GAS_SPONSOR=megafuel` the relayer first asks NodeReal's [MegaFuel](https://docs.nodereal.io/docs/megafuel-overview) whether it pays (BEP-414, `pm_isSponsorable`) and, if so, signs with a gas price of zero. It is off, and needs a policy the owner creates and funds (`scripts/megafuel.mjs`).
+
+| Rule | How it is kept |
+| --- | --- |
+| Never outside Nym | The question and the transaction go through the relay's tunnel. On the direct route the sponsor is not used at all |
+| Never needed | The full fee is set aside first. A no, an error or silence means that the relayer pays; one that takes a transaction and does not deliver is replaced after 20 seconds and left alone for 10 minutes |
+| Never twice | The replacement has the same nonce, so at most one of the two can land. Both hashes are kept until one is final |
+| One at a time | Only a transaction that is alone in its lane is offered, because MegaFuel does not document how it treats several nonces |
+
 ## Roles
 
 | Role | Key | May |

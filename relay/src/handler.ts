@@ -2,13 +2,13 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { CONTRACTS, RELAYERS, TOKEN_SHA256 } from './config.ts';
-import { allowed, rpcBody } from './policy.ts';
+import { allowed, forSponsor, rpcBody, type RpcRequest } from './policy.ts';
 
 const MAX_BODY = 16 * 1024;
 const PROBE_MS = 10 * 60_000;
 
 export interface HandlerOptions {
-  send: (body: string) => Promise<string>;
+  send: (body: string, sponsor?: boolean) => Promise<string>;
   tokenSha256?: string;
   /** Method, duration and outcome of each call. Never parameters or results. */
   log?: (event: Record<string, unknown>) => void;
@@ -57,6 +57,15 @@ export function createHandler({ send, tokenSha256 = TOKEN_SHA256, log = () => {}
     return probe.result;
   }
 
+  /** A sponsor that fails is an answer like any other. It must not make the relay look down. */
+  const askSponsor = async (request: RpcRequest): Promise<unknown> => {
+    try {
+      return JSON.parse(await send(JSON.stringify(request), true));
+    } catch {
+      return { jsonrpc: '2.0', id: request.id, error: { code: -32000, message: 'The gas sponsor did not answer.' } };
+    }
+  };
+
   return async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', 'http://relay');
     if (req.method === 'GET' && url.pathname === '/health') {
@@ -79,7 +88,15 @@ export function createHandler({ send, tokenSha256 = TOKEN_SHA256, log = () => {}
     const started = Date.now();
     try {
       // The node's answer, errors and revert data included, passes through unchanged.
-      const text = await send(JSON.stringify(parsed.data));
+      const sponsored = requests.filter(forSponsor);
+      let text: string;
+      if (!sponsored.length) text = await send(JSON.stringify(parsed.data));
+      else {
+        const rest = requests.filter((r) => !sponsored.includes(r));
+        const [paid, own] = await Promise.all([Promise.all(sponsored.map(askSponsor)), rest.length ? send(JSON.stringify(rest)).then((t) => [JSON.parse(t) as unknown].flat()) : []]);
+        const answers = [...paid, ...own];
+        text = JSON.stringify(Array.isArray(parsed.data) ? answers : answers[0]);
+      }
       log({ event: 'rpc', method, ms: Date.now() - started, ok: true });
       used();
       reply(res, 200, text);

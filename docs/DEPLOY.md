@@ -124,6 +124,15 @@ pnpm build && pnpm --filter @saesame/web exec next start -p 3000
 
 To deploy, use **Create Deployment** in the Vercel dashboard with the `main` commit you want, or `vercel deploy --prod` from a checkout linked to the project. The live journeys and `pnpm test:routing` run against the deployed sites, so deploy before running them.
 
+## A gas sponsor (optional)
+
+1. `NODEREAL_API_KEY=… node --import tsx scripts/megafuel.mjs` shows the policy; with `--apply` it is created. It names the relayer keys in `relay/src/relayers.json`, so run it again, or add the address on NodeReal's page, after adding a key.
+2. Send testnet BNB from the funding address it prints to NodeReal's receiver.
+3. `node --import tsx scripts/megafuel.mjs --check` must say yes for our relayer and no for a stranger.
+4. Deploy the relays first: older ones refuse the new calls, and the relayer then pays itself. Then set `GAS_SPONSOR` to `megafuel` in `wrangler.jsonc` and deploy the Worker.
+
+To stop, remove `GAS_SPONSOR` and deploy. What is on its way is finished by the relayer.
+
 ## A release, in order
 
 1. Secrets that are new. 2. Second relayer key, if wanted, and its testnet BNB. 3. `wrangler d1 migrations list saesame-db --remote`, then `apply`. 4. The Worker. 5. The relays. 6. The two applications. 7. The SDK. 8. **Start listening** for Telegram. The Worker goes before the applications, because the new pages call routes the old one does not have; the old pages work with the new Worker.

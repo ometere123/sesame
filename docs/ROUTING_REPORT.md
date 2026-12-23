@@ -30,7 +30,7 @@ Field Library also sends its grant to its own server (`/api/desk`) through the s
 
 The break-in page makes no new kind of call. Its attempt to go around Nym is stopped by the browser, and the page then shows that nothing arrived.
 
-After F6 the service's relayer sends the transaction. Its chain calls go to a relay (`relay/`, on Vercel) that sends them on to the RPC node through its own Nym tunnel, so the node sees a mixnet exit for them too. The Worker reaches the relay over ordinary HTTPS; a relay accepts only the listed relayer keys' calls to these contracts. If its tunnel does not answer, the Worker asks the next configured relay. If none answers, the write waits: every configured address is a Nym relay and there is no direct route. After a call the relay keeps that tunnel in use for up to a minute, so the calls of one transaction and the next share one exit.
+After F6 the service's relayer sends the transaction. Its chain calls go to a relay (`relay/`, on Vercel) that sends them on to the RPC node through its own Nym tunnel, so the node sees a mixnet exit for them too. The Worker reaches the relay over ordinary HTTPS; a relay accepts only the listed relayer keys' calls to these contracts. If its tunnel does not answer, the Worker asks the next configured relay. If none answers, the write waits: every configured address is a Nym relay and there is no direct route. If a gas sponsor is configured, the same tunnel also carries two kinds of call to `https://bsc-megafuel-testnet.nodereal.io`: the question whether it pays for a transaction, and that transaction. The relay allows them only for the listed keys and these contracts, and the Worker has no other way to that host. It is not configured today. After a call the relay keeps that tunnel in use for up to a minute, so the calls of one transaction and the next share one exit.
 
 ## Outside the mixnet
 
@@ -143,7 +143,7 @@ What this does not cover: top-level navigation, DNS, WebSockets to other hosts o
 
 An earlier version allowed `'strict-dynamic'`, which let an injected script element load from the service. The test found it, the directive was removed, and it now shows as blocked. See `evidence/public/bypass.json`.
 
-Two developer tools use the ordinary connection of whoever runs them and carry nothing of a member's: `pnpm votes:recount`, which reads published votes and the chain, and the evidence scripts.
+Two developer tools use the ordinary connection of whoever runs them and carry nothing of a member's: `pnpm votes:recount`, which reads published votes and the chain, and the evidence scripts. A third, `scripts/megafuel.mjs`, is the owner's: it sets the sponsor's policy up from their own machine and names only public addresses.
 
 ## Repeat it
 

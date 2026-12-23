@@ -22,7 +22,7 @@ Where to resume. Updated 2026-12-23.
 
 ## Waiting for release
 
-In this order: secrets, relayer keys to fund, migrations after the last one applied up to `0010_votes.sql`, Worker, relays,
+In this order: secrets, relayer keys to fund, migrations after the last one applied up to `0011_sponsor.sql`, Worker, relays,
 applications, SDK 0.5.0, Telegram webhook. Steps and how to go back are in `docs/DEPLOY.md`.
 
 ## Check the state

@@ -10,7 +10,7 @@ import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CONTRACTS, RELAYERS } from '../src/config.ts';
 import { createHandler } from '../src/handler.ts';
-import { allowed, createPolicy, isRelayerTransaction } from '../src/policy.ts';
+import { allowed, createPolicy, forSponsor, isRelayerTransaction } from '../src/policy.ts';
 import { createTunnel, type TunnelThread } from '../src/tunnel.ts';
 import { createKeepWarm } from '../src/warm.ts';
 
@@ -32,7 +32,7 @@ const server = createServer(
 
 const post = (body: unknown, token = TOKEN) =>
   fetch(`${base}/rpc`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
-const rpc = (method: string, params: unknown[] = []) => ({ jsonrpc: '2.0', id: 1, method, params });
+const rpc = (method: string, params: unknown[] = []) => ({ jsonrpc: '2.0' as const, id: 1, method, params });
 
 beforeAll(async () => {
   await new Promise<void>((resolve) => server.listen(0, resolve));
@@ -192,5 +192,48 @@ describe('tunnel supervision', () => {
     const { made, spawn } = fakeThreads(['error', 'error']);
     await expect(createTunnel(spawn)('a')).rejects.toThrow('TUNNEL_UNAVAILABLE');
     expect(made).toHaveLength(2);
+  });
+});
+
+describe('the gas sponsor', () => {
+  const data = '0x12345678' as Hex;
+  const key = generatePrivateKey();
+  const account = privateKeyToAccount(key);
+  const mine = createPolicy({ relayers: [account.address], contracts: CONTRACTS });
+  const ask = (over = {}) => rpc('pm_isSponsorable', [{ from: account.address, to: CONTRACTS.actionGate, value: '0x0', data, gas: '0x5208', ...over }]);
+  const sign = (gasPrice: bigint) => account.signTransaction({ chainId: 97, type: 'legacy', to: CONTRACTS.actionGate, data, gas: 500_000n, gasPrice, nonce: 1, value: 0n });
+
+  it('is asked only about the relayer’s own calls to these contracts', async () => {
+    expect(await mine.allowed(ask())).toBe(true);
+    for (const over of [{ from: CONTRACTS.registry }, { to: account.address }, { value: '0x1' }, { extra: 1 }]) expect(await mine.allowed(ask(over))).toBe(false);
+    expect(await mine.allowed(rpc('pm_createPolicy', [{}]))).toBe(false);
+  });
+
+  it('is given a transaction without a fee, and no other', async () => {
+    expect(forSponsor(rpc('eth_sendRawTransaction', [await sign(0n)]))).toBe(true);
+    expect(forSponsor(rpc('eth_sendRawTransaction', [await sign(100_000_000n)]))).toBe(false);
+    expect(forSponsor(rpc('eth_chainId'))).toBe(false);
+  });
+
+  it('that fails neither ends the tunnel nor is tried twice', async () => {
+    let spawned = 0;
+    const messages: Array<{ sponsor?: boolean }> = [];
+    const spawn = (): TunnelThread => {
+      spawned += 1;
+      let answer: (reply: { n: number; text?: string; error?: string }) => void = () => {};
+      return {
+        postMessage: (m) => {
+          messages.push(m);
+          setTimeout(() => answer(m.sponsor ? { n: m.n, error: 'FAILED' } : { n: m.n, text: 'ok' }), 1);
+        },
+        on: (event, listener) => void (event === 'message' && (answer = listener as never)),
+        terminate: () => {}
+      };
+    };
+    const send = createTunnel(spawn);
+    expect(await send('a')).toBe('ok');
+    await expect(send('b', true)).rejects.toThrow('FAILED');
+    expect(await send('c')).toBe('ok');
+    expect([spawned, messages.length]).toEqual([1, 3]);
   });
 });

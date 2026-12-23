@@ -7,6 +7,11 @@ import relayers from './relayers.json' with { type: 'json' };
 import tokenDigest from './token.sha256.json' with { type: 'json' };
 
 export const RPC_URL = 'https://bsc-testnet-rpc.publicnode.com';
+/**
+ * MegaFuel, which can pay the gas of a transaction signed with a gas price of zero. It is asked only
+ * about, and given only, the listed relayers' transactions, through the same tunnel.
+ */
+export const SPONSOR_URL = 'https://bsc-megafuel-testnet.nodereal.io';
 export const CHAIN_ID = 97;
 /** The relayer keys' addresses. Transactions of any other sender are refused. A copy that serves another deployment names its own. */
 export const RELAYERS = (process.env.RELAYERS ? process.env.RELAYERS.split(',').map((a) => a.trim()) : relayers) as Address[];

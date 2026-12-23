@@ -50,7 +50,8 @@ export function createPolicy({ relayers, contracts }: Targets) {
     eth_getBalance: z.tuple([relayer, block]),
     eth_getTransactionCount: z.tuple([relayer, block]),
     eth_getTransactionReceipt: z.tuple([hash]),
-    eth_sendRawTransaction: z.tuple([hex])
+    eth_sendRawTransaction: z.tuple([hex]),
+    pm_isSponsorable: z.tuple([z.strictObject({ from: relayer, to: writable, value: z.literal('0x0'), data: hex, gas: hex })])
   };
 
   /** A signed transaction one of the relayers itself made, on testnet, to a Saesame contract, moving no value. */
@@ -73,6 +74,12 @@ export function createPolicy({ relayers, contracts }: Targets) {
   }
 
   return { allowed, isRelayerTransaction };
+}
+
+/** What goes to the gas sponsor and not to the node: the question, and a transaction that offers no fee. */
+export function forSponsor(request: RpcRequest): boolean {
+  if (request.method === 'pm_isSponsorable') return true;
+  return request.method === 'eth_sendRawTransaction' && (parseTransaction(request.params![0] as Hex).gasPrice ?? 0n) === 0n;
 }
 
 export const { allowed, isRelayerTransaction } = createPolicy({ relayers: RELAYERS, contracts: CONTRACTS });

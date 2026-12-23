@@ -19,6 +19,8 @@ export interface Env {
   RELAYER_RPC_ROUTE?: string;
   /** Comma-separated JSON-RPC addresses of the Nym relays, tried in turn. Required for 'mixnet'. */
   RELAY_URL?: string;
+  /** 'megafuel' asks NodeReal's MegaFuel to pay for a transaction first. Only over the relays. Off if unset. */
+  GAS_SPONSOR?: string;
   SCHEDULER_DRIVER: string;
 
   // Secrets
