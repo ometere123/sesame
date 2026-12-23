@@ -80,22 +80,22 @@ async function step(name: string, work: (page: Page) => Promise<string | void>):
 
 async function restore(secretHex: string): Promise<void> {
   const file = JSON.stringify(await sealCredential(bytes(secretHex), PASSPHRASE));
-  await nav('Credential');
+  await nav('My card');
   await page.locator('input[type=file]').setInputFiles({ name: 'credential.json', mimeType: 'application/json', buffer: Buffer.from(file) });
   await page.getByLabel('Its passphrase').fill(PASSPHRASE);
   await page.getByRole('button', { name: 'Restore' }).click();
-  await see('Credential unlocked');
+  await see('Card unlocked');
 }
 
 async function readDemoGate(): Promise<void> {
-  await page.getByRole('button', { name: 'Use the demo gate' }).click();
-  await see('Policy hash', 180_000);
+  await page.getByRole('button', { name: 'Use the demo group' }).click();
+  await see('Group address', 180_000);
 }
 
 try {
   await step('open verify page', async () => {
     await page.goto(`${base}/verify#gate=${demo.gateId}`, { waitUntil: 'networkidle' });
-    await see('Connect to the Nym mixnet first');
+    await see('Connect to Nym first');
   });
   await step('build nym tunnel', async () => {
     // The page replaces a gateway that carries nothing by reloading itself, twice, and then asks.
@@ -111,21 +111,21 @@ try {
   await step('read gate from chain and service', readDemoGate);
   await step('prove membership with demo member', async () => {
     await page.getByRole('button', { name: 'Demo member A' }).click();
-    await page.getByRole('button', { name: 'Prove eligibility' }).click();
+    await page.getByRole('button', { name: 'Prove membership' }).click();
     await see('Access granted', 300_000);
   });
   await step('fetch protected content', async () => {
-    await page.getByRole('link', { name: 'Open protected content' }).click();
-    await page.getByRole('button', { name: 'Fetch through Nym' }).click();
+    await page.getByRole('link', { name: 'Open members’ content' }).click();
+    await page.getByRole('button', { name: 'Open through Nym' }).click();
     await see('zero-knowledge membership proof', 180_000);
   });
   await step('redeem a one-use ticket', async () => {
     await restore(spare.secret);
-    await nav('Redeem on chain');
+    await nav('Claim a benefit');
     await readDemoGate();
-    await page.getByRole('button', { name: 'Redeem', exact: true }).click({ timeout: 180_000 });
-    const confirmed = page.getByText('Yes: the finalized contract state holds your commitment.');
-    const used = page.getByText('Already redeemed');
+    await page.getByRole('button', { name: 'Claim', exact: true }).click({ timeout: 180_000 });
+    const confirmed = page.locator('.claim[data-stage="final"]');
+    const used = page.getByText('Already claimed');
     await confirmed.or(used).first().waitFor({ timeout: 480_000 });
     if (await used.first().isVisible()) return `${spare.label} had already redeemed in an earlier run`;
     const link = await page.locator('a[href*="/tx/"]').first().getAttribute('href');
@@ -135,33 +135,33 @@ try {
     return `confirmed ${link}; receipt stored encrypted`;
   });
   await step('second redemption is refused', async () => {
-    await page.getByRole('button', { name: 'Redeem', exact: true }).click();
-    await see('Already redeemed', 300_000);
+    await page.getByRole('button', { name: 'Claim', exact: true }).click();
+    await see('Already claimed', 300_000);
   });
   await step(expectRevoked ? 'revoked member is refused' : 'revocable member still has access', async () => {
     await restore(demo.revocable.secret);
-    await nav('Verify eligibility');
+    await nav('Show I’m a member');
     await readDemoGate();
-    await page.getByRole('button', { name: 'Prove eligibility' }).click();
-    await see(expectRevoked ? 'This credential is not in the group' : 'Access granted', 300_000);
+    await page.getByRole('button', { name: 'Prove membership' }).click();
+    await see(expectRevoked ? 'This card is not in the group' : 'Access granted', 300_000);
   });
   await step('live routing check', async () => {
-    await nav('Routing evidence');
+    await nav('Check the connection');
     await page.getByRole('button', { name: 'Run the check' }).click();
     await see('Direct request: refused by the browser', 180_000);
     await see(/Through Nym: answered/, 180_000);
   });
 
-  await step('issuer console refuses a wrong token', async () => {
+  await step('the console refuses an unknown access key', async () => {
     await nav('Overview');
     const wrong = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
-    await page.getByLabel('Issuer token').fill(wrong);
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await see('The token was not accepted.', 180_000);
+    await page.getByLabel('Access key').fill(wrong);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await see('That access key is not known', 180_000);
   });
 
   await page.getByRole('button', { name: /^Requests \(/ }).click();
-  report.trace = (await page.locator('.trace li').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ')).reverse();
+  report.trace = (await page.locator('.trace li').evaluateAll((all) => all.map((li) => `${(li as HTMLElement).dataset.flow} ${(li as HTMLElement).innerText.replace(/\s+/g, ' ')}`))).reverse();
   report.status = report.wire.responsesFromProtectedOrigins === 0 && report.wire.pageErrors.length === 0 ? 'passed' : 'failed';
 } catch (error) {
   report.error = String((error as Error).message).slice(0, 600);

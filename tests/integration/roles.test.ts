@@ -1,9 +1,11 @@
 // Every role against every issuer route, on the real Worker and a local chain.
 import type { Hex } from 'viem';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { issuer as routes } from '../../apps/api/src/issuer.ts';
 import { card, code, group, people } from './support/people.ts';
 import { hex, sha256, startStack, type Stack } from './support/stack.ts';
+
+// Loaded by address, because the Worker's own types do not belong in the tests' project.
+const { issuer: routes } = (await import(new URL('../../apps/api/src/issuer.ts', import.meta.url).href)) as { issuer: { routes: Array<{ method: string; path: string }> } };
 
 let stack: Stack;
 let who: ReturnType<typeof people>;

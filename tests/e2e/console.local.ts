@@ -6,22 +6,42 @@
 import { chromium, expect, type Page } from '@playwright/test';
 import { join } from 'node:path';
 import { parseEther } from 'viem';
-import { APP, checks, SHOTS, startWeb } from './support/web.ts';
+import { readFileSync } from 'node:fs';
+import { JARGON } from '../../apps/web/src/lib/jargon.ts';
+import { APP, checks, PHONE, SHOTS, startWeb } from './support/web.ts';
 
 const web = await startWeb({ chainPort: 8983, webPort: 3983 });
-const { check, results } = checks();
 const { seen } = web;
 const slow = { timeout: 60_000 };
 const browser = await chromium.launch();
+const { check, results } = checks(browser);
 
 const connect = async (page: Page) => {
   await page.getByRole('main').getByRole('button', { name: 'Connect to Nym' }).first().click();
   await expect(page.locator('.topbar')).toContainText('Connected and verified', slow);
 };
 const signIn = async (page: Page, token: string) => {
-  await page.getByLabel('Issuer token').fill(token);
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByLabel('Access key').fill(token);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible(slow);
 };
+/** Moves to another page and waits until it is there. */
+const nav = async (page: Page, name: string) => {
+  const link = page.locator('nav[aria-label="Console"]').getByRole('link', { name, exact: true });
+  await link.click();
+  await expect(link).toHaveAttribute('aria-current', 'page', slow);
+};
+/** Every row the service holds, as text. */
+const everythingStored = async () => {
+  const db = await web.stack.db();
+  const tables = (await db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'`).all<{ name: string }>()).results;
+  return JSON.stringify(await Promise.all(tables.map(async (t) => (await db.prepare(`SELECT * FROM ${t.name}`).all()).results)));
+};
+const save = async (page: Page, button: string): Promise<string> => {
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: button }).click()]);
+  return readFileSync(await file.path(), 'utf8');
+};
+const asFile = (text: string) => ({ name: 'file.json', mimeType: 'application/json', buffer: Buffer.from(text) });
 
 try {
   const context = await web.open(browser);
@@ -32,7 +52,7 @@ try {
     await connect(first);
     await first.getByRole('button', { name: 'Demo member B' }).click();
     await web.chain.hold();
-    await first.getByRole('button', { name: 'Redeem', exact: true }).click(slow);
+    await first.getByRole('button', { name: 'Claim', exact: true }).click(slow);
     const claim = first.locator('.claim');
     const steps = (page: Page) => page.locator('.claim__steps li').evaluateAll((all) => all.map((li) => (li as HTMLElement).dataset.state));
     await expect(claim).toBeVisible(slow);
@@ -46,7 +66,7 @@ try {
     await web.relay();
     const second = await context.newPage();
     await second.goto(`${APP}/redeem`);
-    await expect(second.getByText('1 sealed receipt')).toBeVisible(slow);
+    await expect(second.getByText('1 locked ticket')).toBeVisible(slow);
     await connect(second);
     await second.getByRole('button', { name: 'Demo member B' }).click();
     await expect(second.locator('.claim')).toHaveAttribute('data-stage', 'on-chain', slow);
@@ -85,12 +105,12 @@ try {
     await later.close();
   });
 
-  await check('the owner sees gas, budget and a warning when a key runs low', async () => {
+  await check('the owner sees balance, budget and a warning when an account runs low', async () => {
     const page = await context.newPage();
     await page.goto(`${APP}/issuer`);
     await connect(page);
     await signIn(page, web.stack.adminToken);
-    const gas = page.locator('.panel', { has: page.getByRole('heading', { name: 'Gas' }) });
+    const gas = page.locator('.panel', { has: page.getByRole('heading', { name: 'Network fees' }) });
     await expect(gas).toContainText('claims left', slow);
     await expect(gas).toContainText('tBNB left');
     await expect(gas.locator('.notice')).toHaveCount(0);
@@ -99,12 +119,288 @@ try {
     await set(parseEther('0.001'));
     try {
       await page.getByRole('button', { name: 'Refresh' }).first().click();
-      await expect(gas.locator('.notice')).toContainText('The relayer is running out of gas', slow);
+      await expect(gas.locator('.notice')).toContainText('The paying account is running low', slow);
       await page.screenshot({ path: join(SHOTS, 'console-gas.png'), fullPage: true });
     } finally {
       await set(BigInt(relayers[0]!.balanceWei));
     }
     await page.close();
+  });
+
+  // One organiser, one helper and two members, each in a browser of their own.
+  const owner = await context.newPage();
+  const organiser = await (await web.open(browser)).newPage();
+  const grace = await (await web.open(browser)).newPage();
+  const keys = { ada: '', desk: '' };
+  let links: string[] = [];
+  let card = '';
+  let names = '';
+  const PASS = 'a long test passphrase';
+
+  await check('the owner adds an organiser and the key is shown once', async () => {
+    await owner.goto(`${APP}/issuer/organisers`);
+    await connect(owner);
+    await signIn(owner, web.stack.adminToken);
+    await owner.getByLabel('Name').fill('Ada');
+    await owner.getByRole('button', { name: 'Add and show the key' }).click();
+    keys.ada = await owner.getByLabel('Access key for Ada').inputValue(slow);
+    expect(keys.ada).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    await owner.getByRole('button', { name: 'I have copied it' }).click();
+    await expect(owner.locator('[data-organiser]')).toContainText('0 of 3');
+    expect(await owner.content()).not.toContain(keys.ada);
+  });
+
+  await check('an organiser makes a group with nobody in it and invites people by name', async () => {
+    await organiser.goto(`${APP}/issuer`);
+    await connect(organiser);
+    await signIn(organiser, keys.ada);
+    await expect(organiser.locator('nav[aria-label="Console"]').getByRole('link', { name: 'Organisers' })).toHaveCount(0);
+    await expect(organiser.getByRole('heading', { name: 'Network fees' })).toHaveCount(0);
+    await organiser.getByRole('main').getByRole('link', { name: 'New group' }).click();
+    await expect(organiser.getByLabel('Fictional members')).toHaveValue('0');
+    await organiser.getByLabel('Name', { exact: true }).fill('Harbour reading group');
+    await organiser.getByLabel('Who it is for').fill('Members of the Harbour reading group.');
+    await organiser.getByLabel('Text', { exact: true }).fill('We meet on the first Tuesday.');
+    await organiser.getByLabel('Title').last().fill('Lunch voucher');
+    await organiser.getByRole('button', { name: 'Create the group' }).click();
+    await expect(organiser.getByText('Your group is on its way')).toBeVisible(slow);
+    await organiser.getByRole('link', { name: 'Invite people' }).last().click();
+    await expect(organiser.getByRole('heading', { name: 'Nobody is waiting' })).toBeVisible(slow);
+    await expect(organiser.getByRole('button', { name: 'Publish' })).toBeDisabled();
+
+    await organiser.getByLabel('Choose a passphrase for the names').fill(PASS);
+    await organiser.getByRole('button', { name: 'Start keeping names' }).click();
+    await organiser.getByLabel('Who are they for?').fill('Grace from the harbour\nHenry\n');
+    await organiser.getByLabel('Membership lasts').selectOption('30');
+    await organiser.getByRole('button', { name: 'Create 2 links' }).click();
+    const linkFor = (name: string) => organiser.locator('.copyfield', { hasText: name }).locator('input').inputValue(slow);
+    links = [await linkFor('Grace from the harbour'), await linkFor('Henry')];
+    for (const link of links) expect(link).toMatch(/^https:\/\/[^/]+\/join#gate=0x[0-9a-f]{64}&invite=[A-Za-z0-9_-]{43}$/);
+    await organiser.screenshot({ path: join(SHOTS, 'console-invite.png'), fullPage: true });
+    await organiser.getByRole('button', { name: 'I have copied them' }).click();
+    await expect(organiser.getByText('Invitations nobody has used yet')).toBeVisible(slow);
+    const kept = await organiser.evaluate(() => JSON.stringify(window.localStorage));
+    expect(kept).toContain('saesame.names');
+    expect(kept).not.toMatch(/Grace|Henry|harbour/);
+    expect(await everythingStored()).not.toMatch(/Grace|Henry/);
+  });
+
+  await check('a member joins from the link only after a backup, and is let in while the page waits', async () => {
+    await grace.goto(links[0]!);
+    await expect.poll(() => grace.url()).toBe(`${APP}/join`);
+    const join1 = grace.getByRole('button', { name: 'Join', exact: true });
+    await expect(join1).toBeDisabled();
+    await connect(grace);
+    await expect(grace.getByText('Nobody is in it yet.')).toBeVisible(slow);
+    await expect(grace.getByLabel('The group')).toContainText('Members of the Harbour reading group.');
+    await grace.getByLabel('Passphrase', { exact: true }).fill(PASS);
+    await grace.getByLabel('Repeat passphrase').fill(PASS);
+    await grace.getByRole('button', { name: 'Make my card' }).click();
+    await expect(grace.getByText('Card unlocked')).toBeVisible(slow);
+    await expect(join1).toBeDisabled();
+    await grace.screenshot({ path: join(SHOTS, 'join.png'), fullPage: true });
+    card = await save(grace, 'Download encrypted backup');
+    await expect(join1).toBeEnabled();
+    await join1.click();
+    const row = grace.locator('[data-group]');
+    await expect(row).toContainText('Waiting for the organiser', slow);
+    await expect(row).toContainText('Your membership lasts until');
+    const stored = await grace.evaluate(() => JSON.stringify(window.localStorage) + JSON.stringify(window.sessionStorage));
+    expect(stored).not.toContain('Harbour');
+    expect(stored).not.toContain(new URLSearchParams(links[0]!.split('#')[1]).get('invite'));
+
+    const waiting = organiser.getByLabel('Waiting');
+    await waiting.getByRole('button', { name: 'Refresh' }).click();
+    await expect(waiting).toContainText('1 person is waiting', slow);
+    await expect(organiser.locator('tr[data-state="waiting"]').getByLabel('Name')).toHaveValue('Grace from the harbour');
+    await waiting.getByRole('button', { name: 'Publish' }).click();
+    await expect(waiting).toContainText('Published.', slow);
+    // Nobody touches the member's page.
+    await expect(row).toContainText('You’re in', { timeout: 90_000 });
+    await expect(row).toContainText('You are the only member so far');
+    await grace.screenshot({ path: join(SHOTS, 'join-in.png'), fullPage: true });
+  });
+
+  await check('the backup opens the same membership in another browser', async () => {
+    const other = await (await web.open(browser)).newPage();
+    await other.goto(`${APP}/credentials`);
+    await other.getByLabel('Backup file').setInputFiles(asFile(card));
+    await other.getByLabel('Its passphrase').fill('not the passphrase');
+    await other.getByRole('button', { name: 'Restore' }).click();
+    await expect(other.getByText('That did not open')).toBeVisible(slow);
+    await other.getByLabel('Its passphrase').fill(PASS);
+    await other.getByRole('button', { name: 'Restore' }).click();
+    await expect(other.getByText('Card unlocked')).toBeVisible(slow);
+    await expect(other.getByText('You have downloaded this card, or restored it')).toBeVisible();
+    await nav(other, 'Show I’m a member');
+    await other.getByRole('main').getByRole('button', { name: 'Connect to Nym' }).click();
+    await other.getByLabel('Group link or address').fill(links[0]!.replace(/&invite.*/, ''));
+    await other.getByRole('button', { name: 'Open group' }).click();
+    await other.getByRole('button', { name: 'Prove membership' }).click(slow);
+    await expect(other.getByText('Access granted')).toBeVisible(slow);
+    await other.getByRole('link', { name: 'Open members’ content' }).click();
+    await other.getByRole('button', { name: 'Open through Nym' }).click();
+    await expect(other.getByText('We meet on the first Tuesday.')).toBeVisible(slow);
+    await other.context().close();
+  });
+
+  await check('names move to another browser as an encrypted file', async () => {
+    names = await save(organiser, 'Download encrypted names');
+    expect(names).not.toMatch(/Grace|Henry/);
+    const other = await (await web.open(browser)).newPage();
+    await other.goto(`${APP}/issuer/members`);
+    await connect(other);
+    await signIn(other, keys.ada);
+    await expect(other.locator('tr[data-state="member"]')).toHaveCount(1, slow);
+    await other.getByText('Add names from a file').click();
+    await other.getByLabel('File of names').setInputFiles(asFile(names));
+    await other.getByLabel('Passphrase of the file').fill('not the passphrase');
+    await other.getByRole('button', { name: 'Add names' }).click();
+    await expect(other.getByText('Those names did not open')).toBeVisible(slow);
+    await other.getByLabel('Passphrase of the file').fill(PASS);
+    await other.getByRole('button', { name: 'Add names' }).click();
+    await expect(other.locator('tr[data-state="member"]').getByLabel('Name')).toHaveValue('Grace from the harbour', slow);
+    await expect(other.getByText('Henry')).toBeVisible();
+    await other.context().close();
+  });
+
+  await check('a helper invites and sees who waits, and stops at once when suspended', async () => {
+    await nav(organiser, 'Helpers');
+    await organiser.getByLabel('Name', { exact: true }).fill('Front desk');
+    await organiser.getByRole('checkbox', { name: 'Harbour reading group' }).check(slow);
+    await organiser.getByRole('button', { name: 'Add and show the key' }).click();
+    keys.desk = await organiser.getByLabel('Access key for Front desk').inputValue(slow);
+    const desk = await (await web.open(browser)).newPage();
+    await desk.goto(`${APP}/issuer`);
+    await connect(desk);
+    await signIn(desk, keys.desk);
+    await expect(desk.getByText('Nobody is waiting to be let in.')).toBeVisible(slow);
+    await expect(desk.locator('nav[aria-label="Console"]')).not.toContainText('Activity');
+    await nav(desk, 'Invite people');
+    await expect(desk.getByRole('heading', { name: 'Nobody is waiting' })).toBeVisible(slow);
+    await expect(desk.getByRole('button', { name: 'Publish' })).toHaveCount(0);
+    await expect(desk.getByRole('heading', { name: 'Members', exact: true })).toHaveCount(0);
+    await desk.getByRole('button', { name: 'Create the link' }).click();
+    const link = await desk.getByLabel('Link 1').inputValue(slow);
+
+    // The second member takes the risk instead of the backup.
+    const ivy = await (await web.open(browser)).newPage();
+    await ivy.goto(link);
+    await connect(ivy);
+    await ivy.getByLabel('Passphrase', { exact: true }).fill(PASS);
+    await ivy.getByLabel('Repeat passphrase').fill(PASS);
+    await ivy.getByRole('button', { name: 'Make my card' }).click();
+    await ivy.getByLabel('I accept I may lose access').check(slow);
+    await ivy.getByRole('button', { name: 'Join', exact: true }).click();
+    await expect(ivy.locator('[data-group]')).toContainText('Waiting for the organiser', slow);
+    await ivy.context().close();
+    await desk.getByRole('button', { name: 'Refresh' }).click();
+    await expect(desk.getByRole('heading', { name: '1 person is waiting' })).toBeVisible(slow);
+
+    const row = organiser.locator('[data-helper]');
+    await row.getByRole('button', { name: 'Suspend' }).click();
+    await row.getByRole('button', { name: 'Confirm' }).click();
+    await expect(row).toContainText('Suspended', slow);
+    await desk.getByRole('button', { name: 'Create the link' }).click();
+    await expect(desk.getByText('This access key is suspended')).toBeVisible(slow);
+    await desk.context().close();
+  });
+
+  await check('a removed member is told so, and a renewal is for later', async () => {
+    await nav(organiser, 'Members');
+    const row = organiser.locator('tr[data-state="member"]');
+    await expect(row).toHaveCount(1, slow);
+    await row.getByRole('checkbox').check();
+    await organiser.getByLabel('New length, from today').selectOption('0');
+    await organiser.getByRole('button', { name: 'Renew 1 selected' }).click();
+    await organiser.getByRole('button', { name: 'Confirm' }).click();
+    await expect(row).toContainText('No end', slow);
+    await row.getByRole('checkbox').check();
+    await organiser.getByRole('button', { name: 'Remove 1 selected' }).click();
+    await organiser.getByRole('button', { name: 'Confirm' }).click();
+    await expect(organiser.locator('tr[data-state="removed"]')).toHaveCount(1, slow);
+    // Whoever waits stays outside when somebody else is removed.
+    await expect(organiser.getByRole('heading', { name: '1 person is waiting' })).toBeVisible(slow);
+    // The member comes back later.
+    await grace.goto(`${APP}/credentials`);
+    await grace.getByLabel('Passphrase', { exact: true }).fill(PASS);
+    await grace.getByRole('button', { name: 'Unlock' }).click();
+    await connect(grace);
+    await expect(grace.locator('[data-group]')).toContainText('No longer in this group', slow);
+    await nav(organiser, 'Activity');
+    await expect(organiser.getByRole('row', { name: /Front desk.*Created invitations.*Harbour/ })).toBeVisible(slow);
+    await organiser.screenshot({ path: join(SHOTS, 'console-activity.png'), fullPage: true });
+  });
+
+  await check('no page for members or organisers uses protocol terms', async () => {
+    const gate = links[0]!.match(/gate=0x[0-9a-f]{64}/)![0];
+    const read = async (page: Page) => {
+      await page.waitForTimeout(400);
+      return page.evaluate(() => {
+        const copy = document.body.cloneNode(true) as HTMLElement;
+        copy.querySelectorAll('code, script, style, .hash, .mono').forEach((e) => e.remove());
+        return copy.textContent ?? '';
+      });
+    };
+    const found: string[] = [];
+    const look = async (page: Page, path: string) => {
+      const word = (await read(page)).match(JARGON);
+      if (word) found.push(`${path}: ${word[0]}`);
+    };
+    const visitor = await context.newPage();
+    for (const path of ['/join', '/credentials', '/verify', '/access', '/redeem', '/routing', '/settings', '/issuer', '/demo']) {
+      await visitor.goto(`${APP}${path}`);
+      await look(visitor, `${path}, before connecting`);
+    }
+    await visitor.goto(`${APP}/verify#gate=${web.demo.gateId}`);
+    await connect(visitor);
+    await expect(visitor.getByText('Group address')).toBeVisible(slow);
+    for (const [label, path] of [['Show I’m a member', '/verify'], ['Members’ content', '/access'], ['Claim a benefit', '/redeem'], ['Check the connection', '/routing'], ['Join a group', '/join']] as const) {
+      await nav(visitor, label);
+      await look(visitor, path);
+    }
+    await visitor.getByRole('button', { name: /^Requests/ }).click();
+    await look(visitor, 'the list of requests');
+    await visitor.close();
+    for (const label of ['Overview', 'Groups', 'Members', 'Helpers', 'Activity', 'Organisers']) {
+      await nav(owner, label);
+      await expect(owner.getByRole('button', { name: 'Sign out' })).toBeVisible(slow);
+      await owner.waitForTimeout(1200);
+      await look(owner, label);
+    }
+    await nav(owner, 'Groups');
+    await owner.getByRole('link', { name: 'New group' }).click();
+    await look(owner, 'New group');
+    await nav(owner, 'Groups');
+    await owner.getByRole('link', { name: 'Manage', exact: true }).first().click(slow);
+    await expect(owner.getByRole('heading', { name: 'Who runs it' })).toBeVisible(slow);
+    await look(owner, 'Manage a group');
+    await owner.screenshot({ path: join(SHOTS, 'console-group.png'), fullPage: true });
+    expect(gate).toBeTruthy();
+    expect(found).toEqual([]);
+  });
+
+  await check('the new pages fit a phone', async () => {
+    const phone = await (await web.open(browser, PHONE)).newPage();
+    const wide: string[] = [];
+    const measure = async (what: string) => {
+      const over = await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (over > 0) wide.push(`${what}: ${over}px`);
+    };
+    await phone.goto(links[1]!);
+    await connect(phone);
+    await expect(phone.getByLabel('The group')).toContainText('Members of the Harbour', slow);
+    await measure('/join');
+    await phone.screenshot({ path: join(SHOTS, 'join-phone.png'), fullPage: true });
+    await phone.goto(`${APP}/issuer/members`);
+    await connect(phone);
+    await signIn(phone, keys.ada);
+    await expect(phone.getByRole('heading', { name: '1 person is waiting' })).toBeVisible(slow);
+    await phone.waitForTimeout(800);
+    await measure('/issuer/members');
+    await phone.screenshot({ path: join(SHOTS, 'members-phone.png'), fullPage: true });
+    expect(wide).toEqual([]);
+    await phone.context().close();
   });
 
   await check('nothing left without the mixnet and the console is clean', async () => {

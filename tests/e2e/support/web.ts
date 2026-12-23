@@ -45,6 +45,9 @@ interface Mixed {
   body?: string;
 }
 
+/** What Next.js needs to answer a move between pages with only the part that changed. */
+const routing = (headers: Record<string, string>) => Object.fromEntries(Object.entries(headers).filter(([name]) => name === 'rsc' || name.startsWith('next-')));
+
 async function until(ok: () => Promise<boolean>, what: string): Promise<void> {
   for (let i = 0; i < 200; i++) {
     if (await ok().catch(() => false)) return;
@@ -100,6 +103,7 @@ export async function startWeb({ chainPort, webPort }: { chainPort: number; webP
     .replace(/registry: '0x[0-9a-fA-F]{40}'/, `registry: '${stack.chain.registry}'`)
     .replace(/actionGate: '0x[0-9a-fA-F]{40}'/, `actionGate: '${stack.chain.actionGate}'`)
     .replace(/verifier: '0x[0-9a-fA-F]{40}'/, `verifier: '${stack.chain.verifier}'`)
+    .replace(/consumerOrigin: '[^']*'/, `consumerOrigin: '${CONSUMER}'`)
     .replace(/trustedIssuers: \[[^\]]*\]/, `trustedIssuers: ['${privateKeyToAccount(stack.issuerKey).address}']`);
   writeFileSync(join(app, 'src/lib/deployment.ts'), deployment);
   writeFileSync(join(app, 'src/lib/demo.json'), JSON.stringify(demo));
@@ -161,7 +165,7 @@ export async function startWeb({ chainPort, webPort }: { chainPort: number; webP
         seen.escaped.push(url.href);
         return route.abort();
       }
-      const response = await fetch(`${server.url}${url.pathname}${url.search}`, { method: request.method(), headers: { accept: request.headers().accept ?? '*/*', ...(request.headers().rsc ? { rsc: request.headers().rsc! } : {}) }, redirect: 'manual' });
+      const response = await fetch(`${server.url}${url.pathname}${url.search}`, { method: request.method(), headers: { accept: request.headers().accept ?? '*/*', ...routing(request.headers()) }, redirect: 'manual' });
       const headers = Object.fromEntries([...response.headers].filter(([k]) => !['content-encoding', 'content-length', 'transfer-encoding'].includes(k)));
       await route.fulfill({ status: response.status, headers, body: Buffer.from(await response.arrayBuffer()) });
     });
@@ -219,8 +223,8 @@ export async function startWeb({ chainPort, webPort }: { chainPort: number; webP
 export type Web = Awaited<ReturnType<typeof startWeb>>;
 export const PHONE = devices['Pixel 7'];
 
-/** Runs named checks one after another, keeps going after a failure and reports every one. */
-export function checks() {
+/** Runs named checks one after another, keeps going after a failure and reports every one. Given a browser, it keeps a picture of every open page at a failure. */
+export function checks(browser?: Browser) {
   const results: Array<{ name: string; ok: boolean; ms: number; error?: string }> = [];
   return {
     results,
@@ -234,6 +238,8 @@ export function checks() {
         const message = String((error as Error).message).split('\n').slice(0, 14).join('\n');
         results.push({ name, ok: false, ms: Date.now() - started, error: message });
         console.log(`FAIL ${name} (${Date.now() - started} ms)\n${message}`);
+        const pages = browser?.contexts().flatMap((c) => c.pages()) ?? [];
+        for (const [i, page] of pages.entries()) await page.screenshot({ path: join(SHOTS, `failed-${results.length}-${i}.png`), fullPage: true }).catch(() => {});
       }
     }
   };
