@@ -7,7 +7,7 @@ import { actionGateAbi, gateRegistryAbi } from '@saesame/contracts';
 import { TransportError, type PrivacyTransport } from '@saesame/nym-transport';
 import { ARTIFACT_SHA256, buildGroup, commitmentOf, proveMembership, verifySnapshot, ProofError } from '@saesame/proofs';
 import {
-  CHAIN_ID, claimStage, contractMessage, contractScope, documentHash, LOGIN_PROTOCOL, loginMessage, loginScope, policySchema, redeemMessage, redeemScope,
+  CHAIN_ID, claimStage, contractMessage, contractScope, documentHash, LOGIN_PROTOCOL, loginMessage, loginScope, placeholderCommitment, policySchema, redeemMessage, redeemScope,
   type ChallengeView, type ClaimStage, type GrantView, type Policy, type RedemptionView, type ResourceView
 } from '@saesame/types';
 import { createPublicClient, keccak256, type Address, type Hex, type PublicClient } from 'viem';
@@ -64,6 +64,16 @@ export interface GateInfo {
   policy: Policy;
   /** The finalized block the values were read at. */
   blockNumber: bigint;
+}
+
+/** The answer of checkMembership. */
+export interface MembershipCheck {
+  /** The gate as read from BNB testnet. */
+  gate: GateInfo;
+  /** The credential is in the current group. */
+  member: boolean;
+  /** Credentials in the current group. A small group hides its members less well. */
+  size: number;
 }
 
 /** Public status of the service. Informational only. */
@@ -421,11 +431,26 @@ export function createSaesameClient(config: ClientConfig) {
     }
   }
 
-  /** Enrolment tells the issuer that this invitation now has this commitment. */
+  /**
+   * Enrolment tells the issuer that this invitation now has this commitment. It also renews a
+   * membership that ends. `memberUntil` is when it ends, in Unix seconds, or null.
+   */
   const enroll = (input: { invite: string; secret: Uint8Array }) =>
     step(onStep, 'F2', 'Enrol with an invitation', () =>
-      api.call<{ gateId: Hex; status: 'awaiting-issuer-publication' }>('/v1/enrollments', { body: { invite: input.invite, commitment: commitmentOf(input.secret).toString() } })
+      api.call<{ gateId: Hex; status: 'awaiting-issuer-publication'; memberUntil?: number | null }>('/v1/enrollments', { body: { invite: input.invite, commitment: commitmentOf(input.secret).toString() } })
     );
+
+  /**
+   * Whether a credential is in the current group, and how many there are. The whole group is
+   * downloaded and searched in this browser, so nobody is told which credential was looked for.
+   */
+  async function checkMembership(input: { gateId: Hex; commitment: string }): Promise<MembershipCheck> {
+    const gate = await readGate(input.gateId);
+    const { snapshot } = await readGroup(gate);
+    const nobody = placeholderCommitment(input.gateId).toString();
+    const members = snapshot.members.filter((m) => m !== '0' && m !== nobody);
+    return { gate, member: members.includes(input.commitment), size: members.length };
+  }
 
   /** Public service status, fetched through the same tunnel. Informational only, never an authority. */
   const getServiceHealth = () => step(onStep, 'F2', 'Read service health', () => api.call<ServiceHealth>('/v1/health'));
@@ -493,7 +518,8 @@ export function createSaesameClient(config: ClientConfig) {
     getRedemptionStatus,
     followClaim,
     isTicketOnChain,
-    enroll
+    enroll,
+    checkMembership
   };
 }
 
