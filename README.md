@@ -59,7 +59,7 @@ pnpm test:integration   # real proofs, real contracts on a local chain, the real
 pnpm contracts:test     # Foundry
 pnpm test:web           # the application in a browser: first minute, break-in page, phone widths (BROWSER=firefox or webkit)
 pnpm test:console       # organisers, helpers, joining, the Telegram door and wallets in a browser
-pnpm test:library       # Field Library in a browser against the real Worker and contracts; Nym driver replaced
+pnpm test:library       # Field Library in a browser; first run npm ci in examples/external-host. Nym driver replaced
 pnpm exec tsx scripts/verify-bnb-live.ts  # reads and simulations against the deployed contracts
 pnpm test:external-sdk  # the packed SDK installed outside the monorepo
 pnpm test:routing       # tries to get around the mixnet on the deployed applications

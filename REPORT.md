@@ -30,7 +30,7 @@
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| Unit, integration and contract tests | @@TESTS@@ passed, none skipped | `tests.json` |
+| Unit, integration and contract tests | 295 (44, 225 and 26) passed, none skipped | `tests.json` |
 | The application in Chromium, Firefox and WebKit, phone widths from 320 to 430 pixels | Passed; not Safari and not phones | `pnpm test:web`, `pnpm test:console`, CI job `engines` |
 | Journeys on the deployed sites over the real mixnet | All steps passed; no direct responses | `e2e-*.json`, of the deployed release |
 | First connection to Nym in a new browser | 110 of 120 connected; median 13.8 s, 95th percentile 21.3 s | `cold-starts.json` |
