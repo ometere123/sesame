@@ -66,6 +66,13 @@ export async function serve(dir: string, port: number) {
   return { url, stop: () => void server.kill() };
 }
 
+/**
+ * WebKit reports two things the others keep to themselves: that the made-up address of this copy has
+ * no DNS entry, and prefetches of its own pages that were dropped when a page was left.
+ */
+const noise = (text: string) =>
+  ENGINE === 'webkit' && (/^Failed to preconnect to https:\/\/app\.saesame\.test\//.test(text) || /^\S*\/app\.saesame\.test\/\S*[?&]_rsc=\S* due to access control checks\.$/.test(text));
+
 export async function startWeb({ chainPort, webPort, options = {} }: { chainPort: number; webPort: number; options?: StackOptions }) {
   mkdirSync(SHOTS, { recursive: true });
   const stack = await startStack(chainPort, options);
@@ -175,13 +182,11 @@ export async function startWeb({ chainPort, webPort, options = {} }: { chainPort
     });
     await context.exposeBinding('__mix', (_source, message: Mixed) => carry(message));
     context.on('page', (page: Page) => {
-      page.on('pageerror', (e) => seen.pageErrors.push(e.message.slice(0, 300)));
+      page.on('pageerror', (e) => void (noise(e.message) || seen.pageErrors.push(e.message.slice(0, 300))));
       page.on('console', (m) => {
         // One check opens a socket to a gateway that does not exist, to see that the page policy lets it.
         if (m.text().includes('wss://gateway.saesame.test:9001/')) return;
-        // WebKit reports two things the others keep to themselves: that the made-up address of this copy
-        // has no DNS entry, and prefetches of its own pages dropped when a page is left.
-        if (ENGINE === 'webkit' && (/^Failed to preconnect to https:\/\/app\.saesame\.test\//.test(m.text()) || /app\.saesame\.test\/\S*[?&]_rsc=\S* due to access control checks/.test(m.text()))) return;
+        if (noise(m.text())) return;
         if (m.type() === 'error' && !/Content Security Policy|violates the following|Fetch API cannot load|Failed to fetch|Failed to load resource|Content-Security-Policy|Cross-Origin Request Blocked/i.test(m.text())) seen.consoleErrors.push(m.text().slice(0, 300));
       });
     });
