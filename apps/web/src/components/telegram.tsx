@@ -87,7 +87,7 @@ export function TelegramBot() {
         {data && <Status tone={!data.configured ? 'idle' : data.listening ? 'ok' : 'warn'}>{!data.configured ? 'Off' : data.listening ? 'Working' : 'Not listening yet'}</Status>}
       </div>
       {view}
-      {data && !data.configured && <p className="small muted">Organisers can let members into Telegram groups once the service has a bot. Store its token as the secret <code>TELEGRAM_BOT_TOKEN</code>. Everything else works without it.</p>}
+      {data && !data.configured && <p className="small muted">Organisers can let members into Telegram groups once the service has a bot. It needs the secret <code>TELEGRAM_BOT_TOKEN</code> and the setting <code>TELEGRAM_DOOR</code>. Everything else works without it.</p>}
       {data?.configured && (
         <>
           <p className="small muted">The bot is @{data.bot}. {data.listening ? 'Telegram sends its messages to this service.' : 'Telegram does not send its messages here yet.'}{data.pending ? ` ${data.pending} are waiting.` : ''}{data.lastErrorAt ? ` The last delivery that failed was on ${dateAndTime(data.lastErrorAt)}.` : ''}</p>

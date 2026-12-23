@@ -77,10 +77,14 @@ Commit `relay/src/relayers.json`, deploy every relay, then fund the address. Unt
 
 1. Make a bot with [@BotFather](https://t.me/BotFather). Leave it allowed to join groups.
 2. Store its token with `pnpm exec wrangler secret put TELEGRAM_BOT_TOKEN` in `apps/api`.
-3. Apply the migrations and deploy the Worker.
+3. Apply the migrations, set `TELEGRAM_DOOR` to `on` in `apps/api/wrangler.jsonc` and deploy the Worker.
 4. Sign in to the organiser pages as the owner and press **Start listening** in the Telegram panel. It registers the webhook with a secret that follows from the token, so there is nothing else to store.
 
-After a new token, press it again. To switch the feature off, delete the secret. Members and groups are not affected.
+After a new token, press it again. To switch the feature off, set `TELEGRAM_DOOR` to `off` and deploy. Members and groups are not affected.
+
+### Joining with a BNB wallet (optional)
+
+Off until `WALLET_JOINING` is `on` in `apps/api/wrangler.jsonc`. Organisers then find it on the page of each group.
 
 ## Nym relays (Vercel)
 
@@ -144,7 +148,8 @@ To stop, remove `GAS_SPONSOR` and deploy. What is on its way is finished by the 
 | Applications, relays | Promote the previous deployment in Vercel | The previous pages work with the new Worker |
 | Worker | `wrangler rollback <version id>` | First wait until `/v1/health` reports `relayer=idle open=0`. The previous version sends one claim per group at a time and knows one key; it would leave a second key's transactions unfinished |
 | Database | Leave it | Migrations only add. The previous Worker ignores what is new. Restoring an earlier state would forget used invitations, spent passes and sent transactions |
-| Telegram | Delete the secret `TELEGRAM_BOT_TOKEN` | People stay in their chats and nobody is removed |
+| Telegram | Set `TELEGRAM_DOOR` to `off`, deploy | People stay in their chats and nobody is removed |
+| Joining with a wallet | Set `WALLET_JOINING` to `off`, deploy | Rules wait, members stay |
 | SDK | `npm deprecate @saesame/sdk@0.5.0 "Use 0.4.1"` | A published version cannot be replaced |
 
 The previous Worker does not know roles, end dates or approved sites. Groups that use them keep working for members, but only the owner's token opens the console, and memberships do not end until the new Worker is back.

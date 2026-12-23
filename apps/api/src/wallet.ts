@@ -50,7 +50,9 @@ interface RuleRow {
   amount: string;
   member_days: number | null;
 }
-const ruleRow = (env: Env, gateId: string) => env.DB.prepare('SELECT * FROM wallet_rules WHERE gate_id = ?1').bind(gateId).first<RuleRow>();
+/** Off, no rule applies, and one set earlier waits. People who joined with a wallet stay members. */
+const walletJoining = (env: Env): boolean => env.WALLET_JOINING === 'on';
+const ruleRow = async (env: Env, gateId: string) => !walletJoining(env) ? null : env.DB.prepare('SELECT * FROM wallet_rules WHERE gate_id = ?1').bind(gateId).first<RuleRow>();
 const view = (row: RuleRow): WalletRule => ({ kind: row.kind, token: row.token, tokenId: row.token_id, minimum: row.minimum, amount: row.amount, memberDays: row.member_days });
 
 /** The rule members are shown, or null where joining needs an invitation. */
@@ -215,13 +217,14 @@ export const walletAdmin = new Hono<App>();
 walletAdmin.get('/gates/:gateId/wallet-rule', async (c) => {
   const gateId = await gateFor(c, c.req.param('gateId'), 'manage');
   const joined = await c.env.DB.prepare('SELECT COUNT(*) AS n FROM wallet_cards WHERE gate_id = ?1').bind(gateId).first<{ n: number }>();
-  return ok(c, { rule: await walletRuleOf(c.env, gateId), joined: joined?.n ?? 0 });
+  return ok(c, { available: walletJoining(c.env), rule: await walletRuleOf(c.env, gateId), joined: joined?.n ?? 0 });
 });
 
 /** Sets the rule, or takes it away with null. People already on the list stay on it. */
 walletAdmin.post('/gates/:gateId/wallet-rule', async (c) => {
   const gateId = await gateFor(c, c.req.param('gateId'), 'manage');
   const { rule } = await body(c, walletRuleRequest);
+  if (rule && !walletJoining(c.env)) throw new ApiError('NOT_CONFIGURED');
   if (!rule) {
     await c.env.DB.batch([c.env.DB.prepare('DELETE FROM wallet_rules WHERE gate_id = ?1').bind(gateId), auditEntry(c.env, c.get('actor').id, 'wallet.rule', gateId, 'none')]);
     return ok(c, { rule: null });

@@ -4,6 +4,7 @@ import type { Hex } from 'viem';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { monthOf } from '../../packages/types/src/index.ts';
 import { card, code, group, people } from './support/people.ts';
+import { convertV4MiniflareOptions } from 'miniflare';
 import { sha256, startStack, type Stack } from './support/stack.ts';
 import { BOT, fakeTelegram, TOKEN } from './support/telegram.ts';
 
@@ -43,7 +44,7 @@ const letIn = async (index: number, account: number) => {
 };
 
 beforeAll(async () => {
-  stack = await startStack(8963, { bindings: { TELEGRAM_BOT_TOKEN: TOKEN }, outbound: tg.outbound });
+  stack = await startStack(8963, { bindings: { TELEGRAM_BOT_TOKEN: TOKEN, TELEGRAM_DOOR: 'on' }, outbound: tg.outbound });
   who = people(stack);
   organiser = await who.organiser();
   member = await who.member();
@@ -426,5 +427,16 @@ describe('changes to the chat', () => {
     expect(inChat(701)).toBe(true);
     expect(tg.chats.get(CHAT)!.links.get(link)!.revoked).toBe(true);
     expect((await member.readGate(gateId)).door).toBeNull();
+  });
+});
+
+describe('the switch', () => {
+  it('keeps the door shut although the token is stored', async () => {
+    const calls = tg.calls.length;
+    await stack.mf.setOptions(convertV4MiniflareOptions({ ...stack.options, bindings: { ...stack.options.bindings, TELEGRAM_DOOR: 'off' } }));
+    expect((await stack.call<{ configured: boolean }>('GET', '/v1/issuer/telegram', { token: stack.adminToken })).data).toEqual({ configured: false });
+    expect(await organiser.getDoor(gateId)).toMatchObject({ available: false });
+    expect(await stack.runJob('sync')).not.toContain('doors=');
+    expect(tg.calls).toHaveLength(calls);
   });
 });

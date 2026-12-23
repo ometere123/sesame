@@ -91,7 +91,7 @@
   "slowestMs": 41669
  },
  "normalConnection": null,
- "generatedAt": "2026-12-23T22:57:43.028Z",
+ "generatedAt": "2026-12-23T23:22:03.039Z",
  "manifest": [
   {
    "name": "bnb-live.json",
@@ -116,12 +116,12 @@
   {
    "name": "chain.json",
    "bytes": 8181,
-   "sha256": "45b2801c8c9eb63ac3091fe4f1336162601a8e1287e97588675ce5123f258c63",
+   "sha256": "ac56cce8df9185d79bc30b2cca4ccf643557a819ed0c6d114ad9a16465b881fa",
    "kind": "saesame.chain",
    "status": null,
    "commit": null,
    "runUrl": null,
-   "recordedAt": "2026-12-23T22:57:43.026Z"
+   "recordedAt": "2026-12-23T23:22:03.038Z"
   },
   {
    "name": "claims-benchmark.json",
@@ -215,13 +215,13 @@
   },
   {
    "name": "external-sdk.json",
-   "bytes": 1320,
-   "sha256": "e7ed1c65c83c289dc3be77efa6f73d96b3f4f9a9bc51fcb4dcc7229087214e19",
+   "bytes": 1319,
+   "sha256": "5a112720c5e2f9b54ca7cd1cf340082302e260c3759bfc90ce016c87c2406e51",
    "kind": "saesame.external-sdk",
    "status": "passed",
-   "commit": "a03a5f0ff5257fabe60f89b1577b93aaaebb0b61",
+   "commit": "06ac409040df43a072eb0ca2f47a76944f327ab6",
    "runUrl": null,
-   "recordedAt": "2026-12-23T22:54:14.052Z"
+   "recordedAt": "2026-12-23T23:18:16.082Z"
   },
   {
    "name": "load.json",
@@ -305,13 +305,13 @@
   },
   {
    "name": "tests.json",
-   "bytes": 58665,
-   "sha256": "cc8bef732a2c0a83c1a9cd4b1d9356aa9ff3885fdfd8054ef466646773e06f0a",
+   "bytes": 59003,
+   "sha256": "759d3dc90dc164d835bfade64dc6f021740e61cabec0b4fb709057b53aec840e",
    "kind": "saesame.tests",
    "status": "passed",
-   "commit": "a03a5f0ff5257fabe60f89b1577b93aaaebb0b61",
+   "commit": "06ac409040df43a072eb0ca2f47a76944f327ab6",
    "runUrl": null,
-   "recordedAt": "2026-12-23T22:53:30.677Z"
+   "recordedAt": "2026-12-23T23:17:35.509Z"
   },
   {
    "name": "worker-cpu.json",
@@ -1372,8 +1372,8 @@
  ],
  "tests": {
   "status": "passed",
-  "commit": "a03a5f0ff5257fabe60f89b1577b93aaaebb0b61",
-  "recordedAt": "2026-12-23T22:53:30.677Z",
+  "commit": "06ac409040df43a072eb0ca2f47a76944f327ab6",
+  "recordedAt": "2026-12-23T23:17:35.509Z",
   "suites": [
    {
     "name": "unit",
@@ -1385,7 +1385,7 @@
    {
     "name": "integration",
     "command": "pnpm test:integration",
-    "passed": 244,
+    "passed": 246,
     "failed": 0,
     "skipped": 0
    },

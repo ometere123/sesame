@@ -30,7 +30,7 @@ What is on the `main` branch is deployed. The rest of this list is built and tes
 - **App**: holder onboarding, credential backup and recovery, proofs, protected content, one-use redemption.
 - **Console** for the owner, organisers and their helpers: create groups, invite by link, publish, remove, pause, edit protected content, approve web sites, watch transactions and gas.
 - **Questions**: every member of a group answers once, no count before it closes, and anyone can count again from the chain (`pnpm votes:recount`).
-- **Doors**: a one-time pass from an anonymous proof into a Telegram group, and joining a group with a BNB wallet that holds enough.
+- **Doors**, both switched off on the hosted service until they have been tried with real Telegram and real wallets: a one-time pass from an anonymous proof into a Telegram group, and joining a group with a BNB wallet that holds enough.
 - **SDK** (`packages/sdk`): the same client the app uses. [`npm install @saesame/sdk`](https://www.npmjs.com/package/@saesame/sdk).
 - **Protocol**: `GateRegistry` and `ActionGate` contracts, the Semaphore verifier, and a gate service that cannot name a holder.
 - **Field Library** ([repository](https://github.com/ometere123/saesame-field-library), generated from `examples/external-host`): a members' library on its own origin that installs the SDK from npm. A first-party reference, not third-party adoption.

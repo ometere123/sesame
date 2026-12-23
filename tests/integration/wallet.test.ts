@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { walletMessage } from '../../packages/types/src/index.ts';
 import { holdings } from './support/holdings.ts';
 import { card, code, group, people } from './support/people.ts';
+import { convertV4MiniflareOptions } from 'miniflare';
 import { APP, CONSUMER, startStack, type Stack } from './support/stack.ts';
 
 let stack: Stack;
@@ -46,7 +47,7 @@ const signed = async (p: Person, gate = gateId, audience = APP) => {
 };
 
 beforeAll(async () => {
-  stack = await startStack(8964);
+  stack = await startStack(8964, { bindings: { WALLET_JOINING: 'on' } });
   const who = people(stack);
   organiser = await who.organiser();
   member = await who.member();
@@ -283,5 +284,20 @@ describe('when something is down', () => {
     await run('UPDATE wallet_challenges SET expires_at = 1');
     await stack.runJob('cleanup');
     expect(await all('SELECT * FROM wallet_challenges')).toEqual([]);
+  });
+});
+
+describe('the switch', () => {
+  it('stops joining with a wallet and brings the rule back unchanged', async () => {
+    const before = await member.readGate(gateId);
+    expect(before.wallet).not.toBeNull();
+    const switched = (value: string) => stack.mf.setOptions(convertV4MiniflareOptions({ ...stack.options, bindings: { ...stack.options.bindings, WALLET_JOINING: value } }));
+    await switched('off');
+    expect((await member.readGate(gateId)).wallet).toBeNull();
+    expect((await stack.call('POST', '/v1/wallet/challenges', { body: { gateId, commitment: person().commitment, audience: APP } })).code).toBe('NOT_FOUND');
+    expect(await organiser.getWalletRule(gateId)).toMatchObject({ available: false, rule: null });
+    await expect(organiser.setWalletRule(gateId, { kind: 'native', token: null, tokenId: null, amount: '1', memberDays: null })).rejects.toMatchObject({ code: 'NOT_CONFIGURED' });
+    await switched('on');
+    expect((await member.readGate(gateId)).wallet).toEqual(before.wallet);
   });
 });

@@ -48,7 +48,7 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 
 ## Telegram door
 
-- Tested against a stand-in for the Bot API, not yet against Telegram.
+- Tested against a stand-in for the Bot API, not yet against Telegram. Switched off on the hosted service, and so is joining with a wallet, which no wallet product has been tried with.
 - One card lets in one account a month. That is not one person: somebody with two cards can bring two accounts.
 - An account that the bot let in, that left, and that an administrator then added by hand still counts as let in by the bot.
 - An organiser who disconnects a chat leaves everybody in it. If it is connected again, the bot no longer knows whom it had let in and will not remove them.

@@ -111,7 +111,8 @@ A wallet gate and a signed credential with a status list are simpler and faster,
 5. Connecting wallets that do not inject themselves into the page, which would need a third party's relay.
 6. Contract-level roles: on chain every group of one deployment has the same issuer.
 7. An integration by anybody but us.
-8. A transaction paid by a gas sponsor. The relayer can use MegaFuel, but no policy is funded, so it pays its own gas.
+8. The Telegram door with real Telegram, and joining with a real wallet product. Both are built, tested against stand-ins and switched off.
+9. A transaction paid by a gas sponsor. The relayer can use MegaFuel, but no policy is funded, so it pays its own gas.
 
 ## Still needed from the owner
 

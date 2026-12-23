@@ -3471,7 +3471,7 @@
       "members": [
         {
           "name": "getWalletRule",
-          "signature": "(gateId: Hex): Promise<{ rule: WalletRule | null; joined: number; }>",
+          "signature": "(gateId: Hex): Promise<{ available: boolean; rule: WalletRule | null; joined: number; }>",
           "doc": "The rule for joining with a BNB wallet, and how many wallets have."
         },
         {
@@ -4147,7 +4147,7 @@
       "members": [
         {
           "name": "getWalletRule",
-          "signature": "(gateId: Hex): Promise<{ rule: WalletRule | null; joined: number; }>",
+          "signature": "(gateId: Hex): Promise<{ available: boolean; rule: WalletRule | null; joined: number; }>",
           "doc": "The rule for joining with a BNB wallet, and how many wallets have."
         },
         {

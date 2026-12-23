@@ -34,7 +34,7 @@ function Form() {
   const [days, setDays] = useState(30);
   const [question, setQuestion] = useState('');
   const [options, setOptions] = useState('');
-  const [voters, setVoters] = useState(100);
+  const [voters, setVoters] = useState(1000);
   const [voteDays, setVoteDays] = useState(7);
   const [demoCount, setDemoCount] = useState(0);
   const [commitments, setCommitments] = useState('');
@@ -131,7 +131,7 @@ function Form() {
           <textarea value={options} onChange={(e) => setOptions(e.target.value)} maxLength={700} />
         </Field>
         <div className="row">
-          <Field label="Votes at most" hint="At least as many as the group will have members."><input type="number" min={1} max={1024} value={voters} onChange={(e) => setVoters(Number(e.target.value))} /></Field>
+          <Field label="Votes at most" hint="Leave room for people who join later. It cannot be raised afterwards."><input type="number" min={1} max={1024} value={voters} onChange={(e) => setVoters(Number(e.target.value))} /></Field>
           <Field label="Vote open for days"><input type="number" min={1} max={365} value={voteDays} onChange={(e) => setVoteDays(Number(e.target.value))} /></Field>
         </div>
       </div>

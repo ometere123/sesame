@@ -21,6 +21,10 @@ export interface Env {
   RELAY_URL?: string;
   /** 'megafuel' asks NodeReal's MegaFuel to pay for a transaction first. Only over the relays. Off if unset. */
   GAS_SPONSOR?: string;
+  /** 'on' switches the Telegram door on, which also needs the bot's token. Off if unset. */
+  TELEGRAM_DOOR?: string;
+  /** 'on' lets organisers admit people by what a BNB wallet holds. Off if unset. */
+  WALLET_JOINING?: string;
   SCHEDULER_DRIVER: string;
 
   // Secrets

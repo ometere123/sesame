@@ -248,7 +248,7 @@ export function createIssuerClient(config: { transport: PrivacyTransport; apiUrl
   const invite = (gateId: Hex, count: number, options: InviteOptions = {}) => call<{ invites: string[]; inviteIds: string[]; expiresAt: number }>('/invites', { gateId, count, ...options });
   return {
     /** The rule for joining with a BNB wallet, and how many wallets have. */
-    getWalletRule: (gateId: Hex) => call<{ rule: WalletRule | null; joined: number }>(`/gates/${gateId}/wallet-rule`),
+    getWalletRule: (gateId: Hex) => call<{ available: boolean; rule: WalletRule | null; joined: number }>(`/gates/${gateId}/wallet-rule`),
     /** Sets that rule, or removes it with null. `amount` is as people read it, such as "0.5". */
     setWalletRule: (gateId: Hex, rule: Omit<WalletRule, 'minimum'> | null) => call<{ rule: WalletRule | null }>(`/gates/${gateId}/wallet-rule`, { rule }),
     /** Web sites groups may be used on: those of the service, and those asked for. */

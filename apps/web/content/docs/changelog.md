@@ -11,8 +11,8 @@ summary: What changed in each release.
 - Memberships can end on a date and be renewed. Private names for members stay encrypted in the organiser’s browser.
 - A group can start with nobody in it.
 - Members of one group can claim at the same time. A claim shows whether it is sent, on chain or final, and can be followed after the page was closed.
-- A group can have a private Telegram chat. A bot lets members in with a one-time pass and removes those who do not renew each month.
-- A group can let in people whose BNB wallet holds something. The wallet signs once, when they join; later visits use only the card.
+- A group can have a private Telegram chat. A bot lets members in with a one-time pass and removes those who do not renew each month. Switched off on the hosted service for now.
+- A group can let in people whose BNB wallet holds something. The wallet signs once, when they join; later visits use only the card. Switched off on the hosted service for now.
 - An organiser can ask for their own web site, and the owner of the service allows it. Members can then use the group there.
 - One command sets up a service of your own on testnet, and tells you what is left to do.
 - A page that tries six ways to break in, and says who refused each one.

@@ -10,8 +10,8 @@ import { ApiError, type Env } from './env.ts';
 const API = 'https://api.telegram.org';
 const TOKEN = /^(\d{5,20}):[A-Za-z0-9_-]{30,}$/;
 
-/** Without a token there is no door, and every other part of the service works as before. */
-export const telegramConfigured = (env: Env): boolean => TOKEN.test(env.TELEGRAM_BOT_TOKEN?.trim() ?? '');
+/** Without the switch or a token there is no door, and every other part of the service works as before. */
+export const telegramConfigured = (env: Env): boolean => env.TELEGRAM_DOOR === 'on' && TOKEN.test(env.TELEGRAM_BOT_TOKEN?.trim() ?? '');
 
 /** Telegram answered and refused: the bot was removed, the person blocked it, a right is missing. */
 export class TelegramRefused extends Error {

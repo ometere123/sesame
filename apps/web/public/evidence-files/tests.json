@@ -1,7 +1,7 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-23T22:53:30.677Z",
- "commit": "a03a5f0ff5257fabe60f89b1577b93aaaebb0b61",
+ "generatedAt": "2026-12-23T23:17:35.509Z",
+ "commit": "06ac409040df43a072eb0ca2f47a76944f327ab6",
  "workingTreeClean": false,
  "runner": "local",
  "node": "v22.24.0",
@@ -268,13 +268,13 @@
   {
    "name": "integration",
    "command": "pnpm test:integration",
-   "passed": 244,
+   "passed": 246,
    "failed": 0,
    "skipped": 0,
    "files": [
     {
      "file": "tests/integration/claims.test.ts",
-     "seconds": 139
+     "seconds": 132
     },
     {
      "file": "tests/integration/concurrency.test.ts",
@@ -282,7 +282,7 @@
     },
     {
      "file": "tests/integration/demo.test.ts",
-     "seconds": 32
+     "seconds": 20
     },
     {
      "file": "tests/integration/door.test.ts",
@@ -294,39 +294,39 @@
     },
     {
      "file": "tests/integration/independent.test.ts",
-     "seconds": 9
-    },
-    {
-     "file": "tests/integration/membership.test.ts",
-     "seconds": 54
-    },
-    {
-     "file": "tests/integration/migration.test.ts",
-     "seconds": 6
-    },
-    {
-     "file": "tests/integration/proofs-onchain.test.ts",
      "seconds": 11
     },
     {
+     "file": "tests/integration/membership.test.ts",
+     "seconds": 68
+    },
+    {
+     "file": "tests/integration/migration.test.ts",
+     "seconds": 5
+    },
+    {
+     "file": "tests/integration/proofs-onchain.test.ts",
+     "seconds": 13
+    },
+    {
      "file": "tests/integration/roles.test.ts",
-     "seconds": 8
+     "seconds": 10
     },
     {
      "file": "tests/integration/sdk.test.ts",
-     "seconds": 15
+     "seconds": 19
     },
     {
      "file": "tests/integration/security.test.ts",
-     "seconds": 52
+     "seconds": 54
     },
     {
      "file": "tests/integration/sponsor.test.ts",
-     "seconds": 32
+     "seconds": 22
     },
     {
      "file": "tests/integration/votes.test.ts",
-     "seconds": 49
+     "seconds": 48
     },
     {
      "file": "tests/integration/wake.test.ts",
@@ -334,11 +334,11 @@
     },
     {
      "file": "tests/integration/wallet.test.ts",
-     "seconds": 26
+     "seconds": 28
     },
     {
      "file": "tests/integration/websites.test.ts",
-     "seconds": 7
+     "seconds": 8
     },
     {
      "file": "tests/integration/worker.test.ts",
@@ -634,6 +634,11 @@
     {
      "file": "tests/integration/door.test.ts",
      "name": "changes to the chat forgets every account when the organiser disconnects, and removes nobody",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the switch keeps the door shut although the token is stored",
      "status": "passed"
     },
     {
@@ -1384,6 +1389,11 @@
     {
      "file": "tests/integration/wallet.test.ts",
      "name": "when something is down forgets messages nobody signed",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the switch stops joining with a wallet and brings the rule back unchanged",
      "status": "passed"
     },
     {

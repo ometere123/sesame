@@ -14,7 +14,7 @@ import { APP, checks, SHOTS, startWeb } from './support/web.ts';
 import { launch, PHONE, PHONE_WIDTHS } from './support/engine.ts';
 
 const telegram = fakeTelegram();
-const web = await startWeb({ chainPort: 8983, webPort: 3983, options: { bindings: { TELEGRAM_BOT_TOKEN: TOKEN }, outbound: telegram.outbound } });
+const web = await startWeb({ chainPort: 8983, webPort: 3983, options: { bindings: { TELEGRAM_BOT_TOKEN: TOKEN, TELEGRAM_DOOR: 'on', WALLET_JOINING: 'on' }, outbound: telegram.outbound } });
 const { seen } = web;
 const slow = { timeout: 60_000 };
 const browser = await launch();

@@ -72,6 +72,7 @@ export function WalletRulePanel({ gateId }: { gateId: Hex }) {
     e.preventDefault();
     void change.run({ kind, token: kind === 'native' ? null : (token.trim() as Hex), tokenId: kind === 'erc1155' ? tokenId.trim() : null, amount: amount.trim(), memberDays: days || null });
   };
+  if (data && !data.available) return null;
   return (
     <>
       <h2 className="subhead">Joining with a wallet</h2>
