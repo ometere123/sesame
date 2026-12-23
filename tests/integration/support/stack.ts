@@ -175,11 +175,16 @@ export async function startStack(port: number, extra: StackOptions = {}) {
   const mf = new Miniflare(convertV4MiniflareOptions(options));
   const db = async () => mf.getD1Database('DB');
 
-  const migrations = `${root}/apps/api/migrations`;
-  for (const file of readdirSync(migrations).sort()) {
-    const sql = readFileSync(`${migrations}/${file}`, 'utf8').replace(/^\s*--.*$/gm, '');
-    for (const statement of sql.split(';').map((s) => s.trim()).filter(Boolean)) await (await db()).prepare(statement).run();
+  /** Applies the migrations whose number is in this range. */
+  async function migrate(from = 0, to = Infinity): Promise<void> {
+    const migrations = `${root}/apps/api/migrations`;
+    for (const file of readdirSync(migrations).sort()) {
+      if (Number.parseInt(file) < from || Number.parseInt(file) > to) continue;
+      const sql = readFileSync(`${migrations}/${file}`, 'utf8').replace(/^\s*--.*$/gm, '');
+      for (const statement of sql.split(';').map((s) => s.trim()).filter(Boolean)) await (await db()).prepare(statement).run();
+    }
   }
+  await migrate();
 
   async function call<T = unknown>(method: string, path: string, init: { body?: unknown; token?: string; headers?: Record<string, string> } = {}) {
     const response = await mf.dispatchFetch(`${API}${path}`, {
@@ -218,6 +223,12 @@ export async function startStack(port: number, extra: StackOptions = {}) {
     throw new Error('operations did not settle');
   }
 
+  /** Runs one scheduled job now, whenever it last ran. */
+  async function runJob(name: 'reconcile' | 'sync' | 'cleanup'): Promise<string> {
+    await (await db()).prepare('UPDATE job_runs SET last_started = 0, lease_until = 0 WHERE name = ?1').bind(name).run();
+    return (await call<{ detail?: string }>('POST', `/v1/internal/jobs/${name}`, { token: schedulerToken })).data?.detail ?? '';
+  }
+
   async function stop(): Promise<void> {
     await mf.dispose();
     await rpcProxy.close();
@@ -228,7 +239,7 @@ export async function startStack(port: number, extra: StackOptions = {}) {
   /** The public half of the key that signs access grants, for servers that verify them. */
   const grantKey = await exportJWK(publicKey);
 
-  return { grantKey, chain, rpcProxy, mf, options, db, call, drain, stop, adminToken, schedulerToken, relayerKey, issuerKey };
+  return { grantKey, chain, rpcProxy, mf, options, db, migrate, call, drain, runJob, stop, adminToken, schedulerToken, relayerKey, issuerKey };
 }
 
 export type Stack = Awaited<ReturnType<typeof startStack>>;
