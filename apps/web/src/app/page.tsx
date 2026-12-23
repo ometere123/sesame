@@ -45,35 +45,36 @@ export default function Landing() {
           <div className="hero__grid">
             <div>
               <h1>
-                Get in.
+                Claim what’s yours.
                 <span>Without saying who you are.</span>
               </h1>
             </div>
             <div>
               <p className="lead">
-                Members open what they are entitled to and claim each benefit once. The service learns that you qualify, and receives no name, wallet or internet address with your requests. If the private connection drops, nothing is sent.
+                The Harbour Translators’ Association gives every member one confidential hour with a lawyer. Ada claims hers. The association learns that a member used one, and that this member cannot use another. It is not told that it was Ada.
               </p>
               <div className="row">
-                <Link href="/demo" prefetch={false} className="btn btn--primary">Try it, no wallet needed <span className="arrow">→</span></Link>
-                <Link href="/developers/quickstart" className="btn">Add it to your app</Link>
+                <Link href="/demo" prefetch={false} className="btn btn--primary">Be the member, no wallet needed <span className="arrow">→</span></Link>
+                <Link href="/break-in" prefetch={false} className="btn">Try to break in</Link>
               </div>
+              <p className="small muted">The association and Ada are fictional. What runs behind the button is not: a real proof, the Nym network and BNB testnet.</p>
             </div>
           </div>
           <div className="seen">
             <div>
-              <h2>The service learns</h2>
+              <h2>The association’s service learns</h2>
               <ul>
-                <li>You are on the member list</li>
-                <li>Whether your card has already claimed this benefit</li>
-                <li>What was opened, on a pass that lasts five minutes</li>
+                <li>Someone on the member list is asking</li>
+                <li>Whether that card has already claimed</li>
+                <li>When it was claimed, like everyone who looks at BNB testnet</li>
               </ul>
             </div>
             <div>
               <h2>It does not receive</h2>
               <ul>
-                <li>Which member you are</li>
-                <li>Your name or a wallet address</li>
-                <li>Your internet address with any of it: requests arrive through the Nym mixnet</li>
+                <li>Which member it is</li>
+                <li>A name or a wallet address</li>
+                <li>An internet address: requests arrive through the Nym mixnet, or are not sent</li>
               </ul>
             </div>
           </div>
@@ -87,7 +88,10 @@ export default function Landing() {
             </div>
             <div>
               <p className="lead">You get a fictional membership and do everything for real, including the things that must be refused. {DEMO_TIMING}</p>
-              <Link href="/demo" prefetch={false} className="textlink">Run the demo <span className="arrow">→</span></Link>
+              <p className="row">
+                <Link href="/demo" prefetch={false} className="textlink">Run the demo <span className="arrow">→</span></Link>
+                <Link href="/break-in" prefetch={false} className="textlink">Or attack it: six ways in that must not work <span className="arrow">→</span></Link>
+              </p>
             </div>
           </div>
           <ol className="journey">

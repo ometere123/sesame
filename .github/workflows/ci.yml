@@ -56,3 +56,32 @@ jobs:
       - run: pnpm test:preload
       - run: pnpm test:quickstart
       - run: pnpm test:library
+
+  # The same tests in the two other engines. A phone here is a window of a phone's size, not a phone.
+  engines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm build
+      - run: pnpm test:web
+      - run: pnpm test:console
+        if: success() || failure()
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screens-${{ matrix.browser }}
+          path: evidence/private/web

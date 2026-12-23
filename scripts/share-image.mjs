@@ -24,7 +24,7 @@ p { position: absolute; left: 72px; bottom: 66px; font: 500 21px Mono; color: #9
 svg.scene { position: absolute; inset: 0 }
 </style>
 <div class="brand"><svg width="52" height="52" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1f2723"/><path d="M8 11h6c4 0 4 10 8 10h2M8 21h6c1.6 0 2.5-1.6 3.3-3.4M24 11h-2c-1.5 0-2.4 1.4-3.2 3.1" fill="none" stroke="#d2f562" stroke-width="2.4" stroke-linecap="round"/></svg>Saesame</div>
-<h1>Get in. <span>Without saying who you are.</span></h1>
+<h1>Claim what’s yours. <span>Without saying who you are.</span></h1>
 <p>Membership proofs · BNB testnet · Nym mixnet</p>
 <svg class="scene" width="1200" height="630" fill="none">
   <g stroke="#3a453f" stroke-width="1.5">${lines}</g>

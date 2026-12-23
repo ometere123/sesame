@@ -3,20 +3,21 @@
  *
  *   pnpm test:console
  */
-import { chromium, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { join } from 'node:path';
 import { parseEther } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { readFileSync } from 'node:fs';
 import { JARGON } from '../../apps/web/src/lib/jargon.ts';
 import { BOT, fakeTelegram, TOKEN } from '../integration/support/telegram.ts';
-import { APP, checks, PHONE, SHOTS, startWeb } from './support/web.ts';
+import { APP, checks, SHOTS, startWeb } from './support/web.ts';
+import { launch, PHONE } from './support/engine.ts';
 
 const telegram = fakeTelegram();
 const web = await startWeb({ chainPort: 8983, webPort: 3983, options: { bindings: { TELEGRAM_BOT_TOKEN: TOKEN }, outbound: telegram.outbound } });
 const { seen } = web;
 const slow = { timeout: 60_000 };
-const browser = await chromium.launch();
+const browser = await launch();
 const { check, results } = checks(browser);
 
 const connect = async (page: Page) => {

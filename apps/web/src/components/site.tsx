@@ -53,6 +53,7 @@ export function Footer() {
       <div>
         <h2>Verify us</h2>
         <ul>
+          <li><Link href="/break-in" prefetch={false}>Try to break in</Link></li>
           <li><Link href="/evidence" prefetch={false}>Evidence</Link></li>
           <li><Link href="/routing" prefetch={false}>Live routing check</Link></li>
           <li><Link href="/docs/threat-model">Threat model</Link></li>

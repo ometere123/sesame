@@ -6,7 +6,7 @@
  * that hands requests to the test, because a test machine cannot join the mixnet. The application
  * itself has no switch for this. Routing is shown only by the live runs.
  */
-import { devices, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { execFileSync, spawn } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -91,6 +91,7 @@ export async function startWeb({ chainPort, webPort, options = {} }: { chainPort
     actionId: actionIdFor('workshop-seat'),
     credentials: ['A', 'B', 'C', 'D'].map((l, i) => publicOne(`Demo member ${l}`, i)),
     spares: [],
+    claimed: [{ ...publicOne('Demo member D', 3), txHash: null }],
     revocable: publicOne('Revocation test member', 4)
   };
 
@@ -221,7 +222,6 @@ export async function startWeb({ chainPort, webPort, options = {} }: { chainPort
 }
 
 export type Web = Awaited<ReturnType<typeof startWeb>>;
-export const PHONE = devices['Pixel 7'];
 
 /** Runs named checks one after another, keeps going after a failure and reports every one. Given a browser, it keeps a picture of every open page at a failure. */
 export function checks(browser?: Browser) {

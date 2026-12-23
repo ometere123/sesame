@@ -3,15 +3,18 @@
  *
  *   pnpm test:web
  */
-import { chromium, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { join } from 'node:path';
-import { APP, checks, PHONE, SHOTS, startWeb } from './support/web.ts';
+import { JARGON } from '../../apps/web/src/lib/jargon.ts';
+import { people } from '../integration/support/people.ts';
+import { APP, checks, SHOTS, startWeb } from './support/web.ts';
+import { launch, PHONE, PHONE_WIDTHS } from './support/engine.ts';
 
 const web = await startWeb({ chainPort: 8981, webPort: 3981 });
 const { check, results } = checks();
 const { seen, faults } = web;
 const slow = { timeout: 90_000 };
-const browser = await chromium.launch();
+const browser = await launch();
 
 const progress = (page: Page) => page.getByRole('progressbar', { name: 'Checks passed' });
 const step = (page: Page, id: string) => page.locator(`#step-${id}`);
@@ -161,13 +164,62 @@ try {
     await tab.close();
   });
 
-  await check('the demo fits a phone', async () => {
+  await check('every way in of the break-in page is refused for real, and it says by whom', async () => {
+    // Somebody has used card D before, as on the live deployment.
+    const { gateId, actionId, claimed } = web.demo;
+    const member = await people(web.stack).member();
+    await member.followClaim(await member.submitClaim(await member.prepareClaim({ gateId: gateId as `0x${string}`, actionId, secret: Buffer.from(claimed[0]!.secret, 'hex') })), { intervalMs: 500 });
+    const other = await web.open(browser);
+    const tab = await other.newPage();
+    await tab.goto(`${APP}/`);
+    await expect(tab.getByRole('heading', { level: 1 })).toContainText('Claim what’s yours');
+    await tab.getByRole('link', { name: 'Try to break in' }).first().click();
+    await expect(tab.getByRole('heading', { name: 'Six ways in that must not work.' })).toBeVisible();
+    await tab.getByRole('button', { name: 'Connect to Nym and try all six' }).click();
+    await expect(tab.getByRole('main').getByRole('status').first()).toHaveText('6 of 6 refused', { timeout: 150_000 });
+    const attack = (id: string) => tab.locator(`#attack-${id}`);
+    await expect(attack('second')).toContainText('The contract on BNB testnet');
+    await expect(attack('second')).toContainText('AlreadyRedeemed');
+    await expect(attack('outsider')).toContainText('proof checker on BNB testnet');
+    await expect(attack('removed')).toContainText('You were in a moment ago');
+    await expect(attack('removed').locator('a[href*="/tx/0x"]')).toHaveCount(1);
+    await expect(attack('copied')).toContainText('Refused by: The service');
+    await expect(attack('direct')).toContainText('Your own browser');
+    await expect(attack('tunnel')).toContainText('nothing was sent');
+    expect((await tab.locator('main').innerText()).match(JARGON)).toBeNull();
+    await tab.screenshot({ path: join(SHOTS, 'break-in.png'), fullPage: true });
+    await tab.setViewportSize({ width: 390, height: 844 });
+    expect(await tab.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    await other.close();
+  });
+
+  await check('every public page fits every phone width', async () => {
     const phone = await web.open(browser, PHONE);
     const tab = await phone.newPage();
-    await tab.goto(`${APP}/demo`);
-    const overflow = await tab.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow).toBe(0);
+    const wide: string[] = [];
+    for (const path of ['/', '/demo', '/break-in', '/join', '/credentials', '/verify', '/access', '/redeem', '/routing', '/settings', '/telegram', '/issuer', '/evidence', '/docs', '/docs/issuer-guide', '/developers', '/developers/quickstart', '/developers/api']) {
+      await tab.goto(`${APP}${path}`);
+      for (const width of PHONE_WIDTHS) {
+        await tab.setViewportSize({ width, height: 780 });
+        const over = await tab.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        if (over > 0) wide.push(`${path} at ${width}: ${over}px`);
+      }
+    }
+    expect(wide).toEqual([]);
+    await tab.goto(`${APP}/`);
+    await tab.setViewportSize({ width: 390, height: 780 });
+    await tab.screenshot({ path: join(SHOTS, 'landing-phone.png') });
     await phone.close();
+  });
+
+  await check('the landing page opens with one member claiming one benefit', async () => {
+    const tab = await context.newPage();
+    await tab.goto(`${APP}/`);
+    const text = (await tab.locator('main').innerText()).replaceAll(/\s+/g, ' ');
+    expect(text.slice(0, 500)).toContain('Ada claims hers');
+    expect(text).not.toMatch(/\b(first|untraceable|fully anonymous)\b(?! (one|request|claim))/i);
+    await tab.screenshot({ path: join(SHOTS, 'landing.png') });
+    await tab.close();
   });
 
   await check('nothing left without the mixnet and the console is clean', async () => {

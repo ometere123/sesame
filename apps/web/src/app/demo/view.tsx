@@ -387,6 +387,7 @@ export function Demo() {
     const report = {
       kind: 'saesame.demo.session',
       generatedAt: new Date().toISOString(),
+      site: window.location.origin,
       network: 'BNB Smart Chain testnet (97)',
       contracts: DEPLOYMENT.contracts,
       gateId: saved?.session.gateId ?? null,
@@ -446,6 +447,11 @@ export function Demo() {
         <div className="demo__head">
           <h1>Be a member without giving your name.</h1>
           <p className="lead">No wallet, no install, no account. The member is fictional. The proof, the Nym network and the testnet transactions are real.</p>
+          <ol className="demo__overview" aria-label="In short">
+            <li><strong>Get in</strong><span>Steps 1 to 4. Your browser proves that a member is asking, and a note opens.</span></li>
+            <li><strong>Claim once</strong><span>Steps 5 to 7. You claim a ticket on BNB testnet. A second claim and a stranger are refused.</span></li>
+            <li><strong>Be shut out</strong><span>Steps 8 to 11. You remove yourself, then cut the connection. Nothing works any more, and nothing is sent.</span></li>
+          </ol>
           <div className="demo__progress" role="progressbar" aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={passed} aria-label="Checks passed">
             {STEPS.map((s) => <i key={s.id} data-state={results[s.id] ? (results[s.id]!.ok ? 'ok' : 'bad') : running?.id === s.id ? 'busy' : 'idle'} />)}
           </div>
@@ -496,6 +502,7 @@ export function Demo() {
                   <p className="muted">You closed the connection yourself, so this tab sends nothing more. {results.redeem?.txHash && <>Your ticket stays on BNB testnet: <ExplorerLink kind="tx" value={results.redeem.txHash} /></>}</p>
                   <div className="row">
                     <Button variant="primary" onClick={download}>Download report</Button>
+                    <Link className="textlink" href="/break-in" prefetch={false}>Now try to break in</Link>
                     <Link className="textlink" href="/evidence" prefetch={false}>See the recorded evidence</Link>
                     <a className="textlink" href={DEPLOYMENT.consumerOrigin} rel="noreferrer">See the same thing as a product: Field Library ↗</a>
                   </div>
