@@ -59,7 +59,7 @@ A unique index in D1 and the contract's nullifier record each prevent a second r
 
 | Rule | How it is kept |
 | --- | --- |
-| A key never uses a nonce twice | Each key has its own lease of 45 seconds, renewed while it works. The statement that stores a transaction applies only if the lease is still held. A unique index backs it up. |
+| A key never uses a nonce twice | Each key has its own lease of 15 seconds, renewed while it works. The statement that stores a transaction applies only if the lease is still held. A unique index backs it up. |
 | Nothing is sent that was not stored | Signed bytes are written before the broadcast. A retry sends the same bytes; a new transaction is built only when the old one can no longer land. |
 | Claims do not wait for each other | Redemptions of one gate go out together. The contract accepts each nullifier once, so their order does not matter. |
 | Changes keep their place | A new group, a pause or a new action waits until every earlier operation of its gate is final, and everything later waits for it. A new gate's actions may follow its creation at once, with the same key and the next nonce. |

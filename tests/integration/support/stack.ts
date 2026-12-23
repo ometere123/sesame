@@ -213,7 +213,9 @@ export async function startStack(port: number, extra: StackOptions = {}) {
   /** Mines blocks and runs the reconcile job until no chain operation is open. */
   async function drain(): Promise<void> {
     const mine = () => chain.publicClient.request({ method: 'anvil_mine' as never, params: ['0x3'] as never });
-    for (let i = 0; i < 80; i++) {
+    // Longer than a lane stays taken after a pass that was cut off.
+    const until = Date.now() + 30_000;
+    while (Date.now() < until) {
       await mine();
       await (await db()).prepare(`UPDATE job_runs SET last_started = 0 WHERE name = 'reconcile'`).run();
       await call('POST', '/v1/internal/jobs/reconcile', { token: schedulerToken });
@@ -224,7 +226,9 @@ export async function startStack(port: number, extra: StackOptions = {}) {
       }
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
-    throw new Error('operations did not settle');
+    const open = await (await db()).prepare(`SELECT kind, status, reason, attempts, relayer, tx_nonce FROM operations WHERE status IN ('queued','submitted','reconciling')`).all();
+    const lanes = await (await db()).prepare('SELECT * FROM relayer_lanes').all();
+    throw new Error(`operations did not settle: ${JSON.stringify({ now: Math.floor(Date.now() / 1000), open: open.results, lanes: lanes.results })}`);
   }
 
   /** Runs one scheduled job now, whenever it last ran. */

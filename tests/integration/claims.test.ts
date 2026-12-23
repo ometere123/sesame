@@ -267,6 +267,30 @@ describe('recovery', () => {
     expect(await redeemed(gateId)).toBe(1);
   });
 
+  it('goes on within seconds after a pass that was cut off', async () => {
+    const gateId = await newGate('cut-off');
+    const [claim] = await prepareAll(gateId, 1);
+    // A real pass takes both keys; its lease is then left behind as if it had been stopped there.
+    let lease = 0;
+    stack.rpcProxy.taps.push(async (body) => {
+      if (lease || !body.includes('eth_estimateGas')) return;
+      const [lane] = await sql<{ expires_at: number }>('SELECT MAX(expires_at) AS expires_at FROM relayer_lanes');
+      lease = lane!.expires_at - Math.floor(Date.now() / 1000);
+      await sql(`UPDATE relayer_lanes SET holder = 'stopped', expires_at = ?1`, lane!.expires_at);
+    });
+    const id = await submit(claim!);
+    for (let i = 0; i < 100 && !lease; i++) {
+      void kick();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    stack.rpcProxy.taps.length = 0;
+    expect(lease).toBeGreaterThan(0);
+    expect(lease).toBeLessThanOrEqual(15);
+    await stack.drain();
+    expect((await view(id, claim!)).status).toBe('confirmed');
+    expect(await redeemed(gateId)).toBe(1);
+  }, 60_000);
+
   it('the keys cannot spend more than their one budget between them', async () => {
     const gateId = await newGate('budget');
     const claims = await prepareAll(gateId, 6);

@@ -512,8 +512,11 @@ async function rest(env: Env, lane: Lane, seconds: number): Promise<void> {
   ]);
 }
 
-/** How long a pass keeps the others out of its lane without renewing. */
-const LEASE_SECONDS = 45;
+/**
+ * How long a pass keeps the others out of its lane without renewing: how long everyone waits after
+ * one that was cut off. Too short costs nothing but time, because only the holder can record a send.
+ */
+const LEASE_SECONDS = 15;
 
 /**
  * Moves the outbox along for a visitor who is waiting, on the direct route only. Work left in
