@@ -57,7 +57,7 @@ Encrypted credential storage and receipt sealing; EIP-712 and hash domain tags; 
 consumption; canonical field elements for commitments and nullifiers; exact-root checks after rotation and
 revocation; snapshot hash and root verification by the client; no direct fallback when the tunnel is down
 (`pnpm test:routing`); constant-time comparison of administration, scheduler and session tokens; queue
-messages carry only an operation id and the database decides what to do; relayer gas is capped by budget.
+messages carry nothing about what is waiting and the database decides what to do; relayer gas is capped by budget.
 
 ## Dependencies
 

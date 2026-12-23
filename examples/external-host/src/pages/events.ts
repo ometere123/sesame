@@ -7,17 +7,17 @@ import { heading, needCard, page, withdrawnPanel } from './shared.js';
 
 const STAGES: ReadonlyArray<[string, string]> = [
   ['Proved', 'Your device showed it may reserve'],
-  ['Sent', 'The library’s relayer has it and pays the gas'],
-  ['Pending', 'A transaction is waiting on BNB testnet'],
-  ['Finalized', 'Confirmed in a block the chain will not reverse']
+  ['Sent', 'The library’s relayer sent it to BNB testnet and pays the gas'],
+  ['On chain', 'It is in a block, which could still be replaced for a moment'],
+  ['Final', 'The chain will not reverse that block']
 ];
 
 /** How far the reservation has got, as an index into STAGES; -1 before anything. */
 function reached(reservation: Reservation | null): number {
   if (!reservation) return -1;
   if (reservation.status === 'confirmed' || reservation.onChain) return 3;
-  if (reservation.status === 'submitted' || reservation.status === 'reconciling') return 2;
-  return reservation.claim.operationId ? 1 : 0;
+  if (reservation.stage === 'on-chain') return 2;
+  return reservation.txHash ? 1 : 0;
 }
 
 function progress() {

@@ -7,8 +7,8 @@ import { actionGateAbi, gateRegistryAbi } from '@saesame/contracts';
 import { TransportError, type PrivacyTransport } from '@saesame/nym-transport';
 import { ARTIFACT_SHA256, buildGroup, commitmentOf, proveMembership, verifySnapshot, ProofError } from '@saesame/proofs';
 import {
-  CHAIN_ID, contractMessage, contractScope, documentHash, LOGIN_PROTOCOL, loginMessage, loginScope, policySchema, redeemMessage, redeemScope,
-  type ChallengeView, type GrantView, type Policy, type RedemptionView, type ResourceView
+  CHAIN_ID, claimStage, contractMessage, contractScope, documentHash, LOGIN_PROTOCOL, loginMessage, loginScope, policySchema, redeemMessage, redeemScope,
+  type ChallengeView, type ClaimStage, type GrantView, type Policy, type RedemptionView, type ResourceView
 } from '@saesame/types';
 import { createPublicClient, keccak256, type Address, type Hex, type PublicClient } from 'viem';
 import { SaesameError } from './errors.ts';
@@ -72,8 +72,10 @@ export interface ServiceHealth {
   chain: string;
   /** Chain the service is bound to. */
   chainId: number;
-  /** Relayer address and balance. */
-  relayer: { address: Address; balanceWei: string } | null;
+  /** Address of the first relayer key. */
+  relayer: Address | null;
+  /** Addresses of every relayer key. Missing from older services. */
+  relayers?: Address[];
   /** Issuer address the service signs with. */
   issuer: Address | null;
   /** Last success and run count of each scheduled job. */
@@ -120,6 +122,13 @@ export interface Claim {
   statusToken: string;
   /** Set once the service accepted the claim. */
   operationId?: string;
+}
+
+/** Where a claim stands, with what this browser has checked itself. */
+export interface ClaimProgress extends RedemptionView {
+  stage: ClaimStage;
+  /** This browser read the ticket back from the finalized contract. */
+  onChain: boolean;
 }
 
 function causeOf<T>(error: unknown, type: abstract new (...args: never[]) => T): T | undefined {
@@ -377,6 +386,41 @@ export function createSaesameClient(config: ClientConfig) {
     return ticket === claim.ticketCommitment;
   }
 
+  /**
+   * Follows a submitted claim until it is final or refused. Final means that this browser has read
+   * the ticket back from the finalized contract itself. `onChange` is called with the first answer
+   * and with every new stage. A few unanswered questions in a row are not a failure. Nothing about
+   * the wait is kept, so an application that stored the claim can call this again after a reload.
+   */
+  async function followClaim(
+    claim: Claim,
+    options: { onChange?: (progress: ClaimProgress) => void; signal?: AbortSignal; intervalMs?: number } = {}
+  ): Promise<ClaimProgress> {
+    let failures = 0;
+    let last: string | undefined;
+    for (;;) {
+      if (options.signal?.aborted) throw options.signal.reason;
+      try {
+        const view = await getRedemptionStatus(claim);
+        let stage = claimStage(view);
+        const onChain = stage === 'final' && (await isTicketOnChain(claim));
+        // The service says final but this browser cannot see it yet: not final for the holder.
+        if (stage === 'final' && !onChain) stage = 'on-chain';
+        const progress = { ...view, stage, onChain };
+        failures = 0;
+        if (options.signal?.aborted) throw options.signal.reason;
+        const key = `${stage} ${view.txHash ?? ''}`;
+        if (key !== last) options.onChange?.(progress);
+        last = key;
+        if (stage === 'final' || stage === 'refused') return progress;
+      } catch (error) {
+        const code = (error as { code?: string }).code;
+        if (options.signal?.aborted || code === 'NOT_FOUND' || code === 'TUNNEL_UNAVAILABLE' || ++failures > 5) throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, options.intervalMs ?? 2000));
+    }
+  }
+
   /** Enrolment tells the issuer that this invitation now has this commitment. */
   const enroll = (input: { invite: string; secret: Uint8Array }) =>
     step(onStep, 'F2', 'Enrol with an invitation', () =>
@@ -447,6 +491,7 @@ export function createSaesameClient(config: ClientConfig) {
     prepareClaim,
     submitClaim,
     getRedemptionStatus,
+    followClaim,
     isTicketOnChain,
     enroll
   };

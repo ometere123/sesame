@@ -19,6 +19,7 @@ Every file is produced by a script or a CI run; `evidence/public/manifest.json` 
 | `e2e-live.json`, `e2e-consumer.json`, `e2e-demo.json`, `e2e-mobile.json` | `e2e-live` workflow | Full journeys on the deployed applications through the real mixnet (`e2e-consumer` is Field Library) |
 | `e2e-reviewer.json` | `e2e-library` workflow with `reviewer` | A single-use reviewer pass admitting a Field Library card through the mixnet |
 | `bnb-live.json` | `scripts/verify-bnb-live.ts` | The deployed contracts, by reads and simulations; no transaction sent |
+| `claims-benchmark.json` | `pnpm perf:claims` | 1, 10 and 25 members of one group claiming together, before and after, on a local chain with a stand-in relay. Not a measurement of the deployed service |
 | `worker-cpu.json` | `wrangler tail` during a live run | Deployed CPU time per route |
 | `chain.json` | `pnpm evidence:collect` | Each recorded transaction read back from BNB testnet |
 

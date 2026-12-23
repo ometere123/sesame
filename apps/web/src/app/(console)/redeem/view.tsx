@@ -1,7 +1,8 @@
 'use client';
-import type { GateInfo } from '@saesame/sdk';
+import type { ClaimStage, GateInfo } from '@saesame/sdk';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RequireTunnel } from '@/components/connection';
+import { ClaimProgress } from '@/components/claim-progress';
 import { CredentialPanel } from '@/components/credential';
 import { GatePicker, GateSummary, useGate } from '@/components/gate';
 import { Sequence, type Stage } from '@/components/sequence';
@@ -35,30 +36,40 @@ function Receipt({ entry }: { entry: StoredClaim }) {
   const current = useRef(entry);
   current.current = entry;
 
-  const check = useTask(
-    useCallback(async () => {
-      const { claim } = current.current;
-      if (!claim.operationId) {
-        // The page was closed between saving and submitting: submitting again is safe.
-        const submitted = await withClient((client) => client.submitClaim(claim));
-        receipts.update(claim.statusToken, { claim: submitted, status: submitted.status });
-        return;
-      }
-      const view = await withClient((client) => client.getRedemptionStatus(claim));
-      let onChain = current.current.onChain;
-      if (view.status === 'confirmed' && !onChain) onChain = await withClient((client) => client.isTicketOnChain(claim));
-      receipts.update(claim.statusToken, { status: view.status, txHash: view.txHash, reason: view.reason, onChain });
-    }, [receipts, withClient])
-  );
-
   const pending = !FINAL.has(entry.status ?? '');
-  const { run } = check;
+  const { operationId } = entry.claim;
+  const { run, busy, error } = useTask(
+    useCallback(
+      async (signal?: AbortSignal) => {
+        let { claim } = current.current;
+        if (!claim.operationId) {
+          // The page was closed between saving and submitting: submitting again is safe.
+          const submitted = await withClient((client) => client.submitClaim(claim));
+          claim = submitted;
+          receipts.update(claim.statusToken, { claim, status: submitted.status });
+        }
+        await withClient((client) =>
+          client.followClaim(claim, {
+            ...(signal ? { signal } : {}),
+            // Written down at every step, so that a page opened later goes on from there.
+            onChange: (at) => receipts.update(claim.statusToken, { stage: at.stage, txHash: at.txHash, reason: at.reason, onChain: at.onChain, ...(at.stage === 'final' || at.stage === 'refused' ? { status: at.status } : {}) })
+          })
+        ).catch((error) => {
+          if (!signal?.aborted) throw error;
+        });
+      },
+      [receipts, withClient]
+    )
+  );
   useEffect(() => {
-    if (!pending || !tunnelUp || !entry.claim.operationId) return;
-    const timer = setInterval(() => void run(), 9000);
-    return () => clearInterval(timer);
-  }, [pending, tunnelUp, entry.claim.operationId, run]);
+    if (!pending || !tunnelUp || !operationId) return;
+    const stop = new AbortController();
+    void run(stop.signal);
+    return () => stop.abort(new DOMException('The page was left.', 'AbortError'));
+  }, [pending, tunnelUp, operationId, run]);
 
+  // Receipts from before stages were recorded have only a status.
+  const stage: ClaimStage = entry.stage ?? (entry.status === 'confirmed' ? 'final' : entry.status === 'rejected' ? 'refused' : entry.txHash ? 'sent' : 'waiting');
   const tone = entry.status === 'confirmed' ? 'ok' : entry.status === 'rejected' ? 'bad' : 'busy';
   return (
     <div className="panel stack">
@@ -73,13 +84,13 @@ function Receipt({ entry }: { entry: StoredClaim }) {
         <dd><Hash value={entry.claim.ticketCommitment} /></dd>
         {entry.txHash && (<><dt>Transaction</dt><dd><ExplorerLink kind="tx" value={entry.txHash} /></dd></>)}
         {entry.reason && (<><dt>Reason</dt><dd>{explain({ code: entry.reason }).title} <span className="mono small">{entry.reason}</span></dd></>)}
-        {entry.onChain !== undefined && (<><dt>Checked on chain by you</dt><dd>{entry.onChain ? 'Yes: the finalized contract state holds your commitment.' : 'Not yet visible in finalized state.'}</dd></>)}
       </dl>
-      <Failure error={check.error} />
+      {operationId ? <ClaimProgress stage={stage} /> : <p className="small muted">Saved in this browser, but not sent yet.</p>}
+      <Failure error={error} />
       {pending && (
         <div className="row">
-          <Button small variant="line" busy={check.busy} disabled={!tunnelUp} onClick={() => void run()}>{entry.claim.operationId ? 'Check now' : 'Submit again'}</Button>
-          <span className="small muted">Checks itself every few seconds while this page is open.</span>
+          {!busy && <Button small variant="line" disabled={!tunnelUp} onClick={() => void run()}>{operationId ? 'Check now' : 'Send it again'}</Button>}
+          <span className="small muted">You can close this page. Unlock your credential here later to see how it went.</span>
         </div>
       )}
     </div>
@@ -152,7 +163,7 @@ export function Redeem() {
           <div className="stack">
             <GatePicker state={state} />
             {gate && <GateSummary gate={gate} />}
-            {gate && <CredentialPanel />}
+            {(gate || lockedReceipts > 0) && <CredentialPanel />}
             {loadActions.busy && <div className="panel row"><span className="spinner" aria-hidden="true" /> Reading actions from the chain…</div>}
             <Failure error={loadActions.error} />
             {actions?.length === 0 && <Empty title="No actions">This gate has nothing to redeem.</Empty>}

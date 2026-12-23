@@ -31,7 +31,9 @@ export default function Deployment() {
         <table>
           <tbody>
             <tr><th>Trusted issuer</th><td><ExplorerLink kind="address" value={DEPLOYMENT.trustedIssuers[0]} /></td></tr>
-            <tr><th>Relayer</th><td><ExplorerLink kind="address" value={DEPLOYMENT.relayer} /></td></tr>
+            {DEPLOYMENT.relayers.map((address, i) => (
+              <tr key={address}><th>Relayer {DEPLOYMENT.relayers.length > 1 ? i + 1 : ''}</th><td><ExplorerLink kind="address" value={address} /></td></tr>
+            ))}
           </tbody>
         </table>
       </div>

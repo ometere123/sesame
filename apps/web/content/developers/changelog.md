@@ -4,6 +4,12 @@ group: Changelog
 order: 90
 summary: Changes to the HTTP API, SDK and contracts.
 ---
+## v1 · SDK 0.5.0 (not released yet)
+
+- A redemption status has a new `stage` field: `waiting`, `sent`, `on-chain`, `final` or `refused`. `client.followClaim` follows a claim to its end.
+- `GET /v1/issuer/relayers` and `issuer.getRelayers()`: balances, the shared budget and the state of the relays.
+- `GET /v1/health` adds `relayers`. `relayer` was always one address; the SDK's type now says so.
+
 ## v1 · SDK 0.4.1
 
 - Documentation in the package only. No code or API change.

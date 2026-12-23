@@ -3,7 +3,7 @@
  * redemptions, which hold ticket secrets and are encrypted under the credential that made them.
  * Nothing here is ever sent to a server.
  */
-import type { Claim, RedemptionStatus, SealedCredential, SealedRecord } from '@saesame/sdk';
+import type { Claim, ClaimStage, RedemptionStatus, SealedCredential, SealedRecord } from '@saesame/sdk';
 
 export interface StoredClaim {
   claim: Claim;
@@ -11,6 +11,7 @@ export interface StoredClaim {
   actionTitle: string;
   createdAt: number;
   status?: RedemptionStatus;
+  stage?: ClaimStage;
   txHash?: string;
   reason?: string;
   onChain?: boolean;

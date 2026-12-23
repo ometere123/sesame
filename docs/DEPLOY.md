@@ -36,6 +36,35 @@ read -rs TOKEN && printf %s "$TOKEN" | sha256sum | cut -d' ' -f1 | (cd apps/api 
 
 Use a long random token (at least 32 bytes). `read -rs` keeps it out of shell history.
 
+### More relayer keys
+
+One key can have 16 transactions waiting. For more, add up to three keys. Each needs its own testnet BNB:
+
+```bash
+node scripts/provision-relayer.mjs --dry-run
+node scripts/provision-relayer.mjs        # makes the key inside the Worker's secrets, prints only its address
+```
+
+Commit `relay/src/relayers.json`, deploy every relay, then fund the address. Until a relay lists a key, it refuses that key's calls and the other keys do the work.
+
+## Nym relays (Vercel)
+
+`relay/` is a small Node function that holds a Nym tunnel. The Worker's chain calls go through it. Two in different regions keep working when one is down:
+
+| Project | Root directory | Build variable |
+| --- | --- | --- |
+| saesame-relay | `relay` | none (`iad1`) |
+| saesame-relay-2 | `relay` | `RELAY_REGION=dub1` |
+
+Both are built from the same commit, so they accept the same token and the same relayer keys. `node scripts/provision-relay.mjs` makes a new token. After deploying a second relay, check it and add it:
+
+```bash
+node scripts/relays.mjs --add https://saesame-relay-2.vercel.app
+node scripts/relays.mjs                    # checks every configured relay
+```
+
+The script adds an address only if it answers as this relay, for these contracts and keys, with a working tunnel. The Worker sends its token there, so never add one by hand before the project is yours.
+
 ## Applications (Vercel)
 
 Two projects:

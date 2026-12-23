@@ -51,5 +51,6 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
       - run: pnpm test:web
+      - run: pnpm test:console
       - run: pnpm test:preload
       - run: pnpm test:library

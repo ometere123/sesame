@@ -26,9 +26,10 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 - Public demo sessions need a few seconds of proof of work on a phone and are limited to 10 a minute, 60 an hour and 200 a day, across all visitors. A burst beyond that is refused until the window ends. Reviewers with a pass use a separate reserve of 100 a day.
 - Holders are anonymous and share mixnet exits, so capacity cannot be divided per person. Proof of work makes a flood cost something; it does not stop an attacker with enough computing power from filling one gate's minute (600 challenges, 150 redemptions).
 - Enrolment is limited to 120 valid invitations a minute per gate.
-- The relayer's chain calls go through one relay on Vercel that holds a Nym tunnel. If it or the tunnel is down, new gates, redemptions and removals wait; logins and reads do not depend on it. It keeps a used tunnel open for a minute after each call. A new one is built after that: the tunnel takes 5 to 9 seconds and its first call about 20 seconds more.
+- The relayer's chain calls go through relays on Vercel that each hold a Nym tunnel. The Worker turns to the next one when one fails; with a single relay configured there is none to turn to. If all are down, new gates, redemptions and removals wait; logins and reads do not depend on them. A relay keeps a used tunnel open for a minute after each call. A new one is built after that: the tunnel takes 5 to 9 seconds and its first call about 20 seconds more.
 - A step that writes to the chain (a new gate, a redemption, a removal) takes tens of seconds. In the last live run (commit 33054bf) redemption took 23 to 33 seconds and removal 30 to 38 seconds as the journeys saw them; an earlier run that met a failing exit gateway needed 96 seconds for its first one.
-- The relayer has a fixed testnet gas budget. When it is spent, new gates, updates and redemptions are refused.
+- The relayer has a fixed testnet gas budget, shared by all its keys. When it is spent, new gates, updates and redemptions are refused. The owner's console warns before that.
+- Claims that arrive together are sent together, so their order on chain says nothing about who asked first, and which key sent one is public. At most 150 claims may wait at once over all gates; more are refused until some are final.
 
 ## Scope
 

@@ -18,7 +18,7 @@ Every one uses the single strict transport (`@nymproject/mix-fetch` 3.1.2 over H
 Before F1, the application and Field Library send one `GET /v1/health` through the new tunnel to check that it carries traffic. It holds no holder data. If nothing answers in 20 seconds, the tunnel is closed and the page asks for a reload.
 
 Field Library also sends its grant to its own server (`/api/desk`) through the same transport, and leaves that path out of its `connect-src`. Practice sessions and issuer console calls use the same transport. 
-After F6 the service's relayer sends the transaction. Its chain calls go to a relay (`relay/`, on Vercel) that sends them on to the RPC node through its own Nym tunnel, so the node sees a mixnet exit for them too. The Worker reaches the relay over ordinary HTTPS; the relay accepts only this relayer's calls to these contracts. If the tunnel does not answer, the write waits: there is no direct route. After a call the relay keeps that tunnel in use for up to a minute, so the calls of one transaction and the next share one exit.
+After F6 the service's relayer sends the transaction. Its chain calls go to a relay (`relay/`, on Vercel) that sends them on to the RPC node through its own Nym tunnel, so the node sees a mixnet exit for them too. The Worker reaches the relay over ordinary HTTPS; a relay accepts only the listed relayer keys' calls to these contracts. If its tunnel does not answer, the Worker asks the next configured relay. If none answers, the write waits: every configured address is a Nym relay and there is no direct route. After a call the relay keeps that tunnel in use for up to a minute, so the calls of one transaction and the next share one exit.
 
 ## Outside the mixnet
 
@@ -36,7 +36,7 @@ Between servers, and carrying nothing about a holder's network:
 | Connection | Why it is direct |
 | --- | --- |
 | Gate service reading the chain before it admits or serves | Every decision needs the current finalized root within one request; the node sees the service's address |
-| Gate service to the relay | The relay holds the tunnel; a Worker cannot run Nym itself |
+| Gate service to the relays | A relay holds the tunnel; a Worker cannot run Nym itself. The owner's console also reads each relay's public `/health` |
 | Field Library's server and an integrator's server reading the chain | Their own lookup, about their own requests |
 | Scheduled jobs | Upkeep by the service; they grant no access |
 

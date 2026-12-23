@@ -16,6 +16,10 @@ The browser sends the proof to the service through Nym. The service checks it wi
 
 ## Status
 
+The application shows three steps: **sent** (a relayer sent the transaction), **on chain** (a block holds it) and **final** (that block can no longer change). You can close the page: the claim goes on without it, and the page picks it up again when you come back.
+
+Behind them, the service reports:
+
 | Status | Meaning |
 | --- | --- |
 | queued | Accepted, waiting for the relayer |

@@ -1,3 +1,5 @@
+import relayers from './relayers.json';
+
 /** Public values of the BNB testnet deployment. Nothing here is secret. */
 export const DEPLOYMENT = {
   chainId: 97,
@@ -11,7 +13,7 @@ export const DEPLOYMENT = {
     verifier: '0x00e1e9621b390e9c72262f83546c021af9eb525d'
   },
   trustedIssuers: ['0xC27F0982e0F170412BCE0884D08012bf6b5a05F0'],
-  relayer: '0x88e51B869c8cC219408cdC0E92C92178C0d94223',
+  relayers,
   siteOrigin: 'https://saesame.vercel.app',
   consumerOrigin: 'https://saesame-consumer.vercel.app',
   repository: 'https://github.com/ometere123/sesame'

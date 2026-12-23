@@ -169,6 +169,8 @@ export async function startWeb({ chainPort, webPort }: { chainPort: number; webP
     context.on('page', (page: Page) => {
       page.on('pageerror', (e) => seen.pageErrors.push(e.message.slice(0, 300)));
       page.on('console', (m) => {
+        // One check opens a socket to a gateway that does not exist, to see that the page policy lets it.
+        if (m.text().includes('wss://gateway.saesame.test:9001/')) return;
         if (m.type() === 'error' && !/Content Security Policy|violates the following|Fetch API cannot load|Failed to fetch|Failed to load resource|Content-Security-Policy|Cross-Origin Request Blocked/i.test(m.text())) seen.consoleErrors.push(m.text().slice(0, 300));
       });
     });
@@ -176,9 +178,10 @@ export async function startWeb({ chainPort, webPort }: { chainPort: number; webP
   }
 
   let mining = true;
+  let paused = false;
   const miner = (async () => {
     while (mining) {
-      await stack.drain().catch(() => {});
+      if (!paused) await stack.drain().catch(() => {});
       await sleep(500);
     }
   })();
@@ -191,7 +194,26 @@ export async function startWeb({ chainPort, webPort }: { chainPort: number; webP
     rmSync(app, { recursive: true, force: true });
   }
 
-  return { stack, demo, seen, faults, open, stop, token: () => hex(32) };
+  const evm = (method: string, params: unknown[] = []) => stack.chain.publicClient.request({ method: method as never, params: params as never });
+  /** Makes no block while held, so that a claim can be seen on its way. `block` adds one by hand. */
+  const chain = {
+    async hold() {
+      paused = true;
+      await evm('evm_setAutomine', [false]);
+      await sleep(1500);
+    },
+    block: () => evm('anvil_mine', ['0x1']),
+    async release() {
+      await evm('evm_setAutomine', [true]);
+      paused = false;
+    }
+  };
+  /** Runs the relayer once, as the queue or the schedule would. */
+  const relay = async () => {
+    await (await stack.db()).prepare(`UPDATE job_runs SET last_started = 0 WHERE name = 'reconcile'`).run();
+    await stack.call('POST', '/v1/internal/jobs/reconcile', { token: stack.schedulerToken });
+  };
+  return { stack, demo, seen, faults, open, stop, chain, relay, token: () => hex(32) };
 }
 
 export type Web = Awaited<ReturnType<typeof startWeb>>;

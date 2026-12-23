@@ -96,9 +96,8 @@ A wallet gate and a signed credential with a status list are simpler and faster,
 ## Not built
 
 1. An independent security review of the contracts, the service and the transport boundary.
-2. Sharded relayer keys, so chain writes are not serialised through one account.
-3. Journeys on physical phones and in browsers other than Chromium.
-4. Issuer roles, several issuers per deployment, and expiry per member.
+2. Journeys on physical phones and in browsers other than Chromium.
+3. Issuer roles, several issuers per deployment, and expiry per member.
 
 ## Still needed from the owner
 

@@ -4,10 +4,11 @@
  * thing actually happened, including the refusals. A refusal that does not happen is shown as a
  * defect.
  */
-import type { Access, Claim } from '@saesame/sdk';
+import type { Access, Claim, ClaimStage } from '@saesame/sdk';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Brand } from '@/components/brand';
+import { ClaimProgress } from '@/components/claim-progress';
 import { ThemeToggle } from '@/components/theme';
 import { ConnectionControl, ReloadButton, RetryNotice, TraceDrawer } from '@/components/connection';
 import { Button, ExplorerLink, Hash, Notice } from '@/components/ui';
@@ -20,6 +21,7 @@ import { useNow } from '@/lib/hooks';
 import { DEMO_TIMING } from '@/lib/measured';
 import { useRuntime } from '@/lib/runtime';
 import { dateAndTime, withoutTitle } from '@/lib/text';
+import { EarlierClaim, rememberClaim, type LastClaim } from './last-claim';
 import { SharedGate } from './shared-gate';
 
 type StepId = 'connect' | 'session' | 'prove' | 'read' | 'redeem' | 'replay' | 'outsider' | 'revoke' | 'after' | 'direct' | 'disconnect';
@@ -103,6 +105,7 @@ export function Demo() {
   const [running, setRunning] = useState<{ id: StepId; since: number; note: string } | null>(null);
   const [operations, setOperations] = useState<DemoOperation[]>([]);
   const [note, setNote] = useState<{ title: string; body: string } | null>(null);
+  const [stage, setStage] = useState<ClaimStage | null>(null);
   const [reviewer, setReviewer] = useState(false);
   const [all, setAll] = useState(false);
   const savedRef = useRef<Saved | null>(null);
@@ -255,18 +258,21 @@ export function Demo() {
         claim = await withClient((client) => client.submitClaim(claim!));
         persist({ ...savedRef.current!, claim });
       }
-      progress('Relayed. Waiting for the transaction to be final…');
-      for (let i = 0; i < 80; i++) {
-        const view = await withClient((client) => client.getRedemptionStatus(claim!));
-        if (view.status === 'rejected') throw Object.assign(new Error('The redemption was rejected.'), { code: view.reason ?? 'INTERNAL' });
-        if (view.status === 'confirmed') {
-          const onChain = await withClient((client) => client.isTicketOnChain(claim!));
-          await checkSession().catch(() => undefined);
-          return { ok: onChain, summary: onChain ? 'Confirmed. Your browser read your ticket back from the contract.' : 'Confirmed by the service, but the ticket is not visible on chain yet.', ...(view.txHash ? { txHash: view.txHash } : {}) };
-        }
-        await pause(2500);
-      }
-      throw Object.assign(new Error('Not final yet. Run the step again to keep watching.'), { code: 'CHAIN_UNAVAILABLE' });
+      const last: LastClaim = { claim: { ...claim, ticketSecret: '0x', points: [] }, stage: 'waiting' };
+      rememberClaim(last);
+      progress('Handed to the relayer…');
+      const done = await withClient((client) =>
+        client.followClaim(claim!, {
+          onChange: (at) => {
+            setStage(at.stage);
+            rememberClaim({ ...last, stage: at.stage, ...(at.txHash ? { txHash: at.txHash } : {}) });
+            progress(at.stage === 'waiting' ? 'Handed to the relayer…' : at.stage === 'sent' ? 'Sent to BNB testnet…' : 'On chain. Waiting for the block to be final…');
+          }
+        })
+      );
+      if (done.stage === 'refused') throw Object.assign(new Error('The redemption was rejected.'), { code: done.reason ?? 'INTERNAL' });
+      await checkSession().catch(() => undefined);
+      return { ok: true, summary: 'Final. Your browser read your ticket back from the contract.', ...(done.txHash ? { txHash: done.txHash } : {}) };
     },
     async replay() {
       const current = savedRef.current!;
@@ -371,6 +377,7 @@ export function Demo() {
     persist(null);
     window.sessionStorage.removeItem(PENDING);
     access.current = null;
+    setStage(null);
     setNote(null);
     setOperations([]);
     setResults((current) => (current.connect && tunnelUp ? { connect: current.connect } : {}));
@@ -415,6 +422,7 @@ export function Demo() {
         <pre tabIndex={0}>{withoutTitle(note)}</pre>
       </figure>
     ),
+    redeem: (running?.id === 'redeem' ? stage : results.redeem?.ok && 'final') && <ClaimProgress stage={running?.id === 'redeem' ? stage! : 'final'} />,
     prove: results.prove?.ok && (
       <dl className="demo__seen">
         <div><dt>The service received</dt><dd>a proof, a one-time challenge, the group root and a nullifier that is new every time, because your browser adds randomness of its own</dd></div>
@@ -526,6 +534,7 @@ export function Demo() {
                 {saved && <Button small onClick={restart} disabled={Boolean(running) || all}>Start over</Button>}
               </div>
             </section>
+            <EarlierClaim current={saved?.claim?.operationId} />
             {status === 'closed' && !retrying && !complete && (
               <Notice tone={connectError ? 'warn' : 'info'} title={connectError ? 'This gateway did not work' : 'The tunnel is closed'}>
                 {connectError ?? 'Reload the page to connect again.'} Your session and results are kept in this tab.

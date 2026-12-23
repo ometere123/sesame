@@ -385,8 +385,8 @@
       "title": "Check a redemption",
       "flow": "F6",
       "auth": "status-token",
-      "description": "Status of one operation: queued, submitted, reconciling, confirmed or rejected. Confirmed means the receipt is in a finalized block. A wrong token is indistinguishable from an unknown operation.",
-      "response": "{ operationId, status, txHash?, reason? }",
+      "description": "Status of one operation: queued, submitted, reconciling, confirmed or rejected, and the stage a person sees: waiting, sent, on-chain, final or refused. Confirmed and final mean the receipt is in a finalized block. A wrong token is indistinguishable from an unknown operation.",
+      "response": "{ operationId, status, stage, txHash?, route?, reason? }",
       "errors": [
         "UNAUTHORIZED",
         "NOT_FOUND"
@@ -651,6 +651,22 @@
       "response": "{ operations: [{ id, kind, gate_id, status, reason, tx_hash, spent_wei, attempts, created_at, updated_at }] }",
       "errors": [
         "UNAUTHORIZED"
+      ]
+    },
+    {
+      "id": "issuer-relayers",
+      "group": "Issuer",
+      "method": "GET",
+      "path": "/v1/issuer/relayers",
+      "title": "Check the relayer’s gas",
+      "flow": null,
+      "auth": "admin",
+      "description": "The balance of every relayer key, the gas budget they share, roughly how many claims that pays for, and whether each Nym relay answers and lists every key.",
+      "response": "{ relayers: [{ address, balanceWei, low, inFlight }], budget: { totalWei, spentWei, reservedWei, remainingWei, low }, claimsLeft, route, relays: [{ host, ok, unlisted }] }",
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_CONFIGURED",
+        "CHAIN_UNAVAILABLE"
       ]
     },
     {
@@ -2021,6 +2037,61 @@
       ]
     },
     {
+      "name": "ClaimProgress",
+      "kind": "type",
+      "signature": "ClaimProgress",
+      "doc": "Where a claim stands, with what this browser has checked itself.",
+      "members": [
+        {
+          "name": "stage",
+          "signature": "ClaimStage",
+          "doc": "Missing from services older than this field."
+        },
+        {
+          "name": "onChain",
+          "signature": "boolean",
+          "doc": "This browser read the ticket back from the finalized contract."
+        },
+        {
+          "name": "operationId",
+          "signature": "string",
+          "doc": ""
+        },
+        {
+          "name": "status",
+          "signature": "RedemptionStatus",
+          "doc": ""
+        },
+        {
+          "name": "txHash",
+          "signature": "`0x${string}` | undefined",
+          "doc": ""
+        },
+        {
+          "name": "reason",
+          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
+          "doc": ""
+        },
+        {
+          "name": "route",
+          "signature": "\"mixnet\" | \"direct\" | undefined",
+          "doc": "How the relayer reached the chain: through the Nym mixnet, or directly."
+        }
+      ]
+    },
+    {
+      "name": "claimStage",
+      "kind": "constant",
+      "signature": "(view: { status: RedemptionStatus; stage?: ClaimStage; }): ClaimStage",
+      "doc": "The stage of a claim, also for services that only report a status."
+    },
+    {
+      "name": "ClaimStage",
+      "kind": "type",
+      "signature": "\"waiting\" | \"sent\" | \"on-chain\" | \"final\" | \"refused\"",
+      "doc": "How far a claim has got: accepted and waiting its turn, sent to BNB testnet, in a block, final, or refused. A block that is not final yet can still be replaced."
+    },
+    {
       "name": "ClientConfig",
       "kind": "type",
       "signature": "ClientConfig",
@@ -2185,6 +2256,11 @@
           "doc": "The 50 most recent chain operations."
         },
         {
+          "name": "getRelayers",
+          "signature": "(): Promise<RelayerFunds>",
+          "doc": "Relayer balances, the shared gas budget and the state of the relays."
+        },
+        {
           "name": "createInvites",
           "signature": "(gateId: Hex, count: number): Promise<string[]>",
           "doc": "Single-use invitations, valid for 24 hours."
@@ -2336,6 +2412,11 @@
           "doc": "Reads the service’s view of a submitted redemption (F6)."
         },
         {
+          "name": "followClaim",
+          "signature": "(claim: Claim, options?: { onChange?: (progress: ClaimProgress) => void; signal?: AbortSignal; intervalMs?: number; }): Promise<ClaimProgress>",
+          "doc": "Follows a submitted claim until it is final or refused. Final means that this browser has read the ticket back from the finalized contract itself. `onChange` is called with the first answer and with every new stage. A few unanswered questions in a row are not a failure. Nothing about the wait is kept, so an application that stored the claim can call this again after a reload."
+        },
+        {
           "name": "isTicketOnChain",
           "signature": "(claim: Pick<Claim, \"gateId\" | \"actionId\" | \"nullifier\" | \"ticketCommitment\">): Promise<boolean>",
           "doc": "Confirms the ticket independently of the service, from finalized chain state."
@@ -2465,6 +2546,11 @@
           "name": "listOperations",
           "signature": "(): Promise<IssuerOperation[]>",
           "doc": "The 50 most recent chain operations."
+        },
+        {
+          "name": "getRelayers",
+          "signature": "(): Promise<RelayerFunds>",
+          "doc": "Relayer balances, the shared gas budget and the state of the relays."
         },
         {
           "name": "createInvites",
@@ -3020,6 +3106,11 @@
           "doc": ""
         },
         {
+          "name": "stage",
+          "signature": "ClaimStage | undefined",
+          "doc": "Missing from services older than this field."
+        },
+        {
           "name": "txHash",
           "signature": "`0x${string}` | undefined",
           "doc": ""
@@ -3033,6 +3124,39 @@
           "name": "route",
           "signature": "\"mixnet\" | \"direct\" | undefined",
           "doc": "How the relayer reached the chain: through the Nym mixnet, or directly."
+        }
+      ]
+    },
+    {
+      "name": "RelayerFunds",
+      "kind": "type",
+      "signature": "RelayerFunds",
+      "doc": "What pays for the chain, for the operator to look after.",
+      "members": [
+        {
+          "name": "relayers",
+          "signature": "{ address: Hex; balanceWei: string; low: boolean; inFlight: number; }[]",
+          "doc": "One entry per relayer key. `low` means it should be topped up."
+        },
+        {
+          "name": "budget",
+          "signature": "{ totalWei: string; spentWei: string; reservedWei: string; remainingWei: string; low: boolean; }",
+          "doc": "The gas budget all keys share."
+        },
+        {
+          "name": "claimsLeft",
+          "signature": "number",
+          "doc": "Roughly how many more claims the balances and the budget pay for."
+        },
+        {
+          "name": "route",
+          "signature": "\"mixnet\" | \"direct\"",
+          "doc": "How the relayer reaches the chain."
+        },
+        {
+          "name": "relays",
+          "signature": "{ host: string; ok: boolean; unlisted: Hex[]; }[]",
+          "doc": "The Nym relays. `unlisted` names relayer keys a relay would refuse."
         }
       ]
     },
@@ -3154,6 +3278,11 @@
           "name": "getRedemptionStatus",
           "signature": "(claim: Pick<Claim, \"operationId\" | \"statusToken\">): Promise<RedemptionView>",
           "doc": "Reads the service’s view of a submitted redemption (F6)."
+        },
+        {
+          "name": "followClaim",
+          "signature": "(claim: Claim, options?: { onChange?: (progress: ClaimProgress) => void; signal?: AbortSignal; intervalMs?: number; }): Promise<ClaimProgress>",
+          "doc": "Follows a submitted claim until it is final or refused. Final means that this browser has read the ticket back from the finalized contract itself. `onChange` is called with the first answer and with every new stage. A few unanswered questions in a row are not a failure. Nothing about the wait is kept, so an application that stored the claim can call this again after a reload."
         },
         {
           "name": "isTicketOnChain",
@@ -3292,8 +3421,13 @@
         },
         {
           "name": "relayer",
-          "signature": "{ address: Address; balanceWei: string; } | null",
-          "doc": "Relayer address and balance."
+          "signature": "`0x${string}` | null",
+          "doc": "Address of the first relayer key."
+        },
+        {
+          "name": "relayers",
+          "signature": "`0x${string}`[] | undefined",
+          "doc": "Addresses of every relayer key. Missing from older services."
         },
         {
           "name": "issuer",

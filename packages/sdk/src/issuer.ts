@@ -91,6 +91,19 @@ export interface IssuerGateDetail {
   /** Gas the relayer has paid for this gate. */
   gasSpentWei: string;
 }
+/** What pays for the chain, for the operator to look after. */
+export interface RelayerFunds {
+  /** One entry per relayer key. `low` means it should be topped up. */
+  relayers: Array<{ address: Hex; balanceWei: string; low: boolean; inFlight: number }>;
+  /** The gas budget all keys share. */
+  budget: { totalWei: string; spentWei: string; reservedWei: string; remainingWei: string; low: boolean };
+  /** Roughly how many more claims the balances and the budget pay for. */
+  claimsLeft: number;
+  /** How the relayer reaches the chain. */
+  route: 'mixnet' | 'direct';
+  /** The Nym relays. `unlisted` names relayer keys a relay would refuse. */
+  relays: Array<{ host: string; ok: boolean; unlisted: Hex[] }>;
+}
 /** Request body for creating a gate. See the CreateGateRequest schema. */
 export type NewGate = z.infer<typeof createGateRequest>;
 
@@ -111,6 +124,8 @@ export function createIssuerClient(config: { transport: PrivacyTransport; apiUrl
     listEpochs: async (gateId: Hex) => (await call<{ epochs: IssuerEpoch[] }>(`/roots/${gateId}`)).epochs,
     /** The 50 most recent chain operations. */
     listOperations: async () => (await call<{ operations: IssuerOperation[] }>('/operations')).operations,
+    /** Relayer balances, the shared gas budget and the state of the relays. */
+    getRelayers: () => call<RelayerFunds>('/relayers'),
     /** Single-use invitations, valid for 24 hours. */
     createInvites: async (gateId: Hex, count: number) => (await call<{ invites: string[] }>('/invites', { gateId, count })).invites,
     /** Publishes members enrolled since the last epoch. */

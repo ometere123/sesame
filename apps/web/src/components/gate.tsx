@@ -1,6 +1,6 @@
 'use client';
 import type { GateInfo } from '@saesame/sdk';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import demo from '@/lib/demo.json';
 import { isGateId, useFragmentGate, useTask } from '@/lib/hooks';
 import { useRuntime } from '@/lib/runtime';
@@ -14,7 +14,7 @@ export function useGate() {
   const { withClient, tunnelUp } = useRuntime();
   useEffect(() => setRecent(readRecentGates()), []);
 
-  const load = useTask(async (id: string) => {
+  const load = useTask(useCallback(async (id: string) => {
     setGate(null);
     if (!isGateId(id)) throw new Error('A gate identifier is 0x followed by 64 hexadecimal characters.');
     const info = await withClient((client) => client.readGate(id));
@@ -22,7 +22,16 @@ export function useGate() {
     rememberGate(id);
     setRecent(readRecentGates());
     window.history.replaceState(null, '', `#gate=${id}`);
-  });
+  }, [withClient]));
+
+  // A link that names a gate opens it as soon as there is a tunnel. Each one is tried once.
+  const tried = useRef('');
+  const { run } = load;
+  useEffect(() => {
+    if (!tunnelUp || !isGateId(gateId) || tried.current === gateId) return;
+    tried.current = gateId;
+    void run(gateId);
+  }, [tunnelUp, gateId, run]);
 
   return { gateId, setGateId, gate, load, recent, ready: tunnelUp };
 }
@@ -44,7 +53,7 @@ export function GatePicker({ state }: { state: ReturnType<typeof useGate> }) {
       <Failure error={load.error} />
       <div className="row">
         <Button type="submit" variant="primary" busy={load.busy} disabled={!gateId}>Read gate</Button>
-        {demo.gateId && <Button variant="line" onClick={() => { setGateId(demo.gateId!); void load.run(demo.gateId!); }}>Use the demo gate</Button>}
+        {demo.gateId && <Button variant="line" onClick={() => (gateId === demo.gateId ? void load.run(gateId) : setGateId(demo.gateId!))}>Use the demo gate</Button>}
       </div>
     </form>
   );

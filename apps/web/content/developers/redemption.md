@@ -18,6 +18,12 @@ summary: Redeem exactly once per credential, confirm it on chain and retry safel
 | `confirmed` | Final on BNB testnet | Keep the claim as your receipt |
 | `rejected` | Nothing was redeemed | Read `reason`; a new claim is allowed |
 
+`client.followClaim` does the polling and reports each step: `waiting`, `sent`, `on-chain`, then `final` or `refused`. It says `final` only after this browser has read the ticket from the finalized contract. It keeps nothing, so call it again with the stored claim after a reload:
+
+```ts
+await client.followClaim(claim, { onChange: ({ stage, txHash }) => show(stage, txHash), signal });
+```
+
 ## Retries
 
 The only safe retry is the same stored claim. A new claim has a new ticket but the same nullifier, so while the first is in flight or confirmed it is refused with `NULLIFIER_USED`. That is the point: the contract accepts each nullifier once per action.

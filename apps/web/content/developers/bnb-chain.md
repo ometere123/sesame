@@ -49,12 +49,13 @@ A small group is still a small group: with twenty members, a ticket means one of
 
 | What you see | Service status | Meaning |
 | --- | --- | --- |
-| Sent | `queued` | The relayer has the proof; no transaction yet |
-| Pending | `submitted`, `reconciling` | A transaction was sent and is not yet in a finalized block, or its outcome is still being worked out |
-| Confirmed and final | `confirmed` | Included in a finalized block, with the `Redeemed` event. The service never reports confirmation earlier than this |
+| Waiting to be sent | `queued` | The relayer has the proof; no transaction yet |
+| Sent | `submitted`, `reconciling` | A transaction is on its way to a block, or is being sent again |
+| On chain | `submitted`, with the stage `on-chain` | A block holds it. That block could still be replaced |
+| Final | `confirmed` | Included in a finalized block, with the `Redeemed` event. The service never reports confirmation earlier than this |
 | Rejected | `rejected` | The chain refused it, for example because that member had already redeemed. The reason is given |
 
-On BNB testnet a finalized block follows inclusion by a few seconds, so there is no separate "included but not final" state to show. After `confirmed`, the client reads `ticketOf` from finalized state itself (`isTicketOnChain`) instead of taking the service's word.
+On BNB testnet a block is final a moment after it is made, so **On chain** is often brief. After `confirmed`, the client reads `ticketOf` from finalized state itself (`isTicketOnChain`) instead of taking the service's word.
 
 A request can be lost on the way. The claim, with its ticket secret, is stored before it is sent, so sending the same claim again is safe and cannot create a second ticket.
 

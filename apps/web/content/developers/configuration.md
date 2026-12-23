@@ -57,7 +57,9 @@ There is no option that enables a direct connection. Only GET and POST are sent,
 | `CONTRACT_CODE_HASHES` | Expected runtime code hashes. A mismatch closes access. |
 | `APP_ALLOWED_ORIGINS` | Comma-separated application origins that may appear as an audience. |
 | `LIBRARY_ORIGIN` | Optional. Practice publications of the reference library application are granted to this origin only. |
-| `RELAYER_MAX_GAS_BUDGET_WEI` | Total the relayer may ever spend. |
+| `RELAYER_MAX_GAS_BUDGET_WEI` | Total all relayer keys together may ever spend. |
+| `RELAYER_RPC_ROUTE` | `mixnet` sends the relayer's chain calls through the Nym relays. `direct` is for a local chain. |
+| `RELAY_URL` | One or more Nym relays, separated by commas, tried in turn. Each must be yours: it receives `RELAY_TOKEN`. |
 | `SCHEDULER_DRIVER` | Who calls the scheduled jobs. |
 
 Secrets, set in the provider and never in the repository:
@@ -65,6 +67,8 @@ Secrets, set in the provider and never in the repository:
 | Secret | Content |
 | --- | --- |
 | `RELAYER_PRIVATE_KEY` | A testnet wallet that only pays for gate operations. |
+| `RELAYER_PRIVATE_KEY_2` to `_4` | Optional further wallets that send side by side. Every relay must list their addresses. |
+| `RELAY_TOKEN` | What the Worker shows the relays. They hold only its digest. |
 | `ISSUER_SIGNING_KEY` | The key whose address owns your gates. |
 | `CAPABILITY_SIGNING_PRIVATE_KEY` | Ed25519 private JWK that signs access grants. |
 | `ADMIN_AUTH_SECRET` | SHA-256, in hex, of the administration token. |

@@ -1,7 +1,7 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-23T15:18:28.788Z",
- "commit": "eafd7b4038152c6ab1578e3aeee77e5d7e85a574",
+ "generatedAt": "2026-12-23T15:53:07.623Z",
+ "commit": "ebcd33daf8949e685c55714463c62d257b3e6111",
  "workingTreeClean": false,
  "runner": "local",
  "node": "v22.24.0",
@@ -9,7 +9,7 @@
   {
    "name": "unit",
    "command": "pnpm test",
-   "passed": 37,
+   "passed": 39,
    "failed": 0,
    "skipped": 0,
    "tests": [
@@ -170,6 +170,16 @@
     },
     {
      "file": "relay/test/relay.test.ts",
+     "name": "relay lists the same relayers as the website shows",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay carries for every listed relayer and for nobody else",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
      "name": "relay answers 502 and sends nothing another way when the tunnel fails",
      "status": "passed"
     },
@@ -203,10 +213,90 @@
   {
    "name": "integration",
    "command": "pnpm test:integration",
-   "passed": 93,
+   "passed": 110,
    "failed": 0,
    "skipped": 0,
    "tests": [
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "claims in one group are all on their way together, over both keys, each once",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "claims in one group uses both keys when there is more than one key can send at once",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "claims in one group shows a claim that is in a block but not final yet",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "claims in one group gives out no more tickets than the action has",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "changes to the group keep their place a removal waits for the claims before it, and the claims after it wait for the removal",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "changes to the group keep their place a pause keeps its place too",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "recovery sends the stored transactions again, unchanged, when none of a batch arrived",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "recovery records nothing once another worker has taken its lane",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "recovery the keys cannot spend more than their one budget between them",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "recovery leaves a key without gas alone and says so, while the other one works",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "recovery finishes what was sent before there were lanes",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "recovery finishes what a key had sent before it was taken out of the configuration",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "two relays turns to the second when the first has no tunnel, and stays there",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "two relays lets the other key send when the relays do not list one of them",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "two relays waits, and never goes around them, when both are down",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "two relays refuses to start with a relay address that is not https",
+     "status": "passed"
+    },
     {
      "file": "tests/integration/concurrency.test.ts",
      "name": "membership updates under concurrency two publications cannot both be queued, and the stored snapshot stays the anchored one",
@@ -535,6 +625,11 @@
     {
      "file": "tests/integration/wake.test.ts",
      "name": "waking the relayer comes back soon after progress, however long it had been waiting",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wake.test.ts",
+     "name": "waking the relayer goes on at once while there is more to send",
      "status": "passed"
     },
     {

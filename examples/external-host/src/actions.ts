@@ -390,15 +390,22 @@ export const checkIn = () =>
 
 /* --- the event: one place per card, enforced on BNB testnet --- */
 
+const WAITING: Record<string, string> = {
+  waiting: 'Handed to the relayer',
+  sent: 'Sent to BNB testnet',
+  'on-chain': 'On chain, waiting for the block to be final'
+};
+
 async function follow(say: (message: string, tone?: 'ok' | 'bad') => void): Promise<void> {
   const reservation = store.reservation!;
   const started = Date.now();
   let failures = 0;
-  for (let i = 0; i < 90; i++) {
-    say(`Waiting for BNB testnet to finalize your place (${Math.round((Date.now() - started) / 1000)} s)`);
+  for (let i = 0; i < 110; i++) {
+    say(`${WAITING[reservation.stage ?? ''] ?? 'Waiting for BNB testnet to finalize your place'} (${Math.round((Date.now() - started) / 1000)} s)`);
     try {
       const view = await client.getRedemptionStatus(reservation.claim);
       reservation.status = view.status;
+      reservation.stage = (view as { stage?: string }).stage;
       if (view.txHash) reservation.txHash = view.txHash;
       if (view.reason) reservation.reason = view.reason;
       if (view.status === 'confirmed') reservation.onChain = await client.isTicketOnChain(reservation.claim);
@@ -410,7 +417,7 @@ async function follow(say: (message: string, tone?: 'ok' | 'bad') => void): Prom
     } catch (error) {
       if (++failures > 4) throw error;
     }
-    await pause(2500);
+    await pause(2000);
   }
   say('Not final yet. Check again in a little while.', 'bad');
 }

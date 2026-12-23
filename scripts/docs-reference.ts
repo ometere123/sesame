@@ -76,8 +76,8 @@ const endpoints: Endpoint[] = [
   },
   {
     id: 'get-redemption', group: 'Holder', method: 'GET', path: '/v1/redemptions/:operationId', title: 'Check a redemption', flow: 'F6', auth: 'status-token',
-    description: 'Status of one operation: queued, submitted, reconciling, confirmed or rejected. Confirmed means the receipt is in a finalized block. A wrong token is indistinguishable from an unknown operation.',
-    response: '{ operationId, status, txHash?, reason? }',
+    description: 'Status of one operation: queued, submitted, reconciling, confirmed or rejected, and the stage a person sees: waiting, sent, on-chain, final or refused. Confirmed and final mean the receipt is in a finalized block. A wrong token is indistinguishable from an unknown operation.',
+    response: '{ operationId, status, stage, txHash?, route?, reason? }',
     errors: ['UNAUTHORIZED', 'NOT_FOUND']
   },
   {
@@ -124,6 +124,12 @@ const endpoints: Endpoint[] = [
     description: 'The 50 most recent entries of the transaction outbox, with status, reason and gas spent.',
     response: '{ operations: [{ id, kind, gate_id, status, reason, tx_hash, spent_wei, attempts, created_at, updated_at }] }',
     errors: ['UNAUTHORIZED']
+  },
+  {
+    id: 'issuer-relayers', group: 'Issuer', method: 'GET', path: '/v1/issuer/relayers', title: 'Check the relayer’s gas', flow: null, auth: 'admin',
+    description: 'The balance of every relayer key, the gas budget they share, roughly how many claims that pays for, and whether each Nym relay answers and lists every key.',
+    response: '{ relayers: [{ address, balanceWei, low, inFlight }], budget: { totalWei, spentWei, reservedWei, remainingWei, low }, claimsLeft, route, relays: [{ host, ok, unlisted }] }',
+    errors: ['UNAUTHORIZED', 'NOT_CONFIGURED', 'CHAIN_UNAVAILABLE']
   },
   {
     id: 'issuer-invites', group: 'Issuer', method: 'POST', path: '/v1/issuer/invites', title: 'Create invitations', flow: null, auth: 'admin',
