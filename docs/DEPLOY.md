@@ -126,7 +126,7 @@ To deploy, use **Create Deployment** in the Vercel dashboard with the `main` com
 
 ## A gas sponsor (optional)
 
-1. `NODEREAL_API_KEY=… node --import tsx scripts/megafuel.mjs` shows the policy; with `--apply` it is created. It names the relayer keys in `relay/src/relayers.json`, so run it again, or add the address on NodeReal's page, after adding a key.
+1. `NODEREAL_API_KEY=… node --import tsx scripts/megafuel.mjs` shows the policy; with `--apply` it is created. It names the relayer keys in `relay/src/relayers.json`, so do this after adding a second key, or add that address to the policy on NodeReal's page.
 2. Send testnet BNB from the funding address it prints to NodeReal's receiver.
 3. `node --import tsx scripts/megafuel.mjs --check` must say yes for our relayer and no for a stranger.
 4. Deploy the relays first: older ones refuse the new calls, and the relayer then pays itself. Then set `GAS_SPONSOR` to `megafuel` in `wrangler.jsonc` and deploy the Worker.

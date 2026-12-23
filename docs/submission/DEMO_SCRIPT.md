@@ -36,4 +36,7 @@ origin, built only on the published SDK. It is our own reference; no outside tea
 The break-in page (`/break-in`) is a good ending if there is time: one button, six attempts, each with the name
 of whoever refused it. It makes a demo group of its own unless the guided demo is finished in the same tab.
 
+A group's question is worth thirty seconds if one has closed: show the count, then the same count from
+`pnpm votes:recount`. Before the deadline there is nothing to show, and that is the point.
+
 Do not say: first, fully anonymous, untraceable, audited, or anything about users or adoption.

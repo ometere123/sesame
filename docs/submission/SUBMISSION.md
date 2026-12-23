@@ -26,6 +26,8 @@ It ships as an application, an issuer console, a published SDK ([`@saesame/sdk`]
 
 Several organisers can share one service, each with helpers and their own groups. Members join from a link, are asked to keep a backup first, and can be given an end date. An anonymous proof can also earn a one-time pass into a Telegram group, and a group can let people in who show once that a BNB wallet holds enough. Claims of one group run side by side over several relayer keys and two Nym relays.
 
+A group can also answer a question. Each member answers once, sealed: the contract refuses a second answer, no running total exists, and after the deadline every answer is opened with nobody's name. `pnpm votes:recount` counts again from the chain and names any answer that was never opened.
+
 **Field Library** shows it as a product: a members' library on its own origin, built only on the published SDK. A visitor gets a library card, reads publications that only the service holds, is admitted by the library's own server, and reserves the one place at an event, enforced by a contract. It is our own reference integration, not third-party adoption.
 
 ## Architecture
@@ -109,6 +111,7 @@ A wallet gate and a signed credential with a status list are simpler and faster,
 5. Connecting wallets that do not inject themselves into the page, which would need a third party's relay.
 6. Contract-level roles: on chain every group of one deployment has the same issuer.
 7. An integration by anybody but us.
+8. A transaction paid by a gas sponsor. The relayer can use MegaFuel, but no policy is funded, so it pays its own gas.
 
 ## Still needed from the owner
 
