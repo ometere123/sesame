@@ -6,6 +6,7 @@ import { RequireTunnel } from '@/components/connection';
 import { Button, Empty, Failure, Notice, PageHead } from '@/components/ui';
 import { useNow, useTask } from '@/lib/hooks';
 import { useRuntime } from '@/lib/runtime';
+import { withoutTitle } from '@/lib/text';
 
 export function Access() {
   const { access, withClient, setAccess } = useRuntime();
@@ -42,7 +43,7 @@ export function Access() {
                   <h2 className="h3">{resource.title}</h2>
                   <Button small variant="primary" busy={read.busy} onClick={() => void read.run(resource.id)}>Fetch through Nym</Button>
                 </div>
-                {open?.id === resource.id && <p style={{ whiteSpace: 'pre-wrap' }}>{open.body}</p>}
+                {open?.id === resource.id && <p style={{ whiteSpace: 'pre-wrap' }}>{withoutTitle(open)}</p>}
               </div>
             ))}
             <Failure error={read.error} />

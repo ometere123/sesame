@@ -43,9 +43,7 @@ const DEMO_RESERVE_WEI = 5_000_000_000_000_000n;
 /** Further budget the public lane can never use: about thirty reserved sessions. */
 const PASS_RESERVE_WEI = 30n * SESSION_GAS_WEI;
 
-const NOTES = `Field notes for members
-
-You are reading this because your browser showed that it holds one of the credentials in this group, without saying which.
+const NOTES = `You are reading this because your browser showed that it holds one of the credentials in this group, without saying which.
 
 The service received a zero-knowledge membership proof, a one-time challenge and a value that is different every time. It did not receive your secret, your position in the group, a wallet address or a name.
 

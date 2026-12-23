@@ -19,7 +19,7 @@ This is what turns "we use Nym" from a promise into something the browser enforc
 ```
 default-src 'self';
 script-src 'self' 'nonce-…' 'wasm-unsafe-eval';
-connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss:;
+connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss://*:9001;
 worker-src 'self' blob:;
 object-src 'none'; base-uri 'none'; frame-ancestors 'none'
 ```

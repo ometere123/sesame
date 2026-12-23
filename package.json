@@ -17,6 +17,8 @@
     "test:e2e": "tsx tests/e2e/demo.ts && tsx tests/e2e/consumer.ts && tsx tests/e2e/live.ts",
     "test:routing": "node tests/routing/run.mjs",
     "test:library": "tsx tests/e2e/field-library.local.ts",
+    "test:web": "tsx tests/e2e/web.local.ts",
+    "test:preload": "tsx tests/e2e/preload.local.ts",
     "test:external-sdk": "node scripts/test-external-sdk.mjs",
     "evidence:collect": "node scripts/evidence-collect.mjs",
     "evidence:verify": "node scripts/evidence-verify.mjs",

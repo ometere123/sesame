@@ -5,6 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { evaluate } from './acceptance.mjs';
+import { measured } from './measured.mjs';
 import { codeHash, DIR, PUBLIC_COPY, rawIpAddresses, receipt, sha256 } from './evidence-lib.mjs';
 
 const read = (name) => (existsSync(`${DIR}/${name}`) ? JSON.parse(readFileSync(`${DIR}/${name}`, 'utf8')) : null);
@@ -100,5 +101,6 @@ ${summary.acceptance.map((r) => `| ${r.id} | ${r.requirement} | ${verdict(r)} | 
 );
 mkdirSync('apps/web/content', { recursive: true });
 writeFileSync('apps/web/content/evidence.json', `${JSON.stringify(summary, null, 1)}\n`);
+writeFileSync('apps/web/src/lib/measured.json', `${JSON.stringify(measured(DIR), null, 1)}\n`);
 for (const row of summary.acceptance.filter((r) => r.state === 'not-shown')) console.log(`not shown: ${row.id} ${row.checks.filter((c) => !c.ok).map((c) => c.label).join('; ')}`);
 console.log(`${files.length} artifacts, ${transactions.filter((t) => t.receipt).length}/${transactions.length} transactions read back from chain`);

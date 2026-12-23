@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Brand } from '@/components/brand';
 import { ThemeToggle } from '@/components/theme';
-import { ConnectionControl, ReloadButton, TraceDrawer } from '@/components/connection';
+import { ConnectionControl, ReloadButton, RetryNotice, TraceDrawer } from '@/components/connection';
 import { Button, ExplorerLink, Hash, Notice } from '@/components/ui';
 import { createDemo, demoStatus, revokeDemo, type DemoOperation, type DemoSession } from '@/lib/demo-session';
 import { DEPLOYMENT } from '@/lib/deployment';
@@ -17,7 +17,10 @@ import { operationLabel } from '@/components/operations';
 import { attemptDirect } from '@/lib/direct';
 import { explain } from '@/lib/errors';
 import { useNow } from '@/lib/hooks';
+import { DEMO_TIMING } from '@/lib/measured';
 import { useRuntime } from '@/lib/runtime';
+import { dateAndTime, withoutTitle } from '@/lib/text';
+import { SharedGate } from './shared-gate';
 
 type StepId = 'connect' | 'session' | 'prove' | 'read' | 'redeem' | 'replay' | 'outsider' | 'revoke' | 'after' | 'direct' | 'disconnect';
 
@@ -43,6 +46,8 @@ const STORE = 'saesame.demo.v1';
 const PENDING = 'saesame.demo.pending';
 /** A reviewer's pass, kept for this tab until the service has used it. */
 const PASS = 'saesame.demo.pass';
+/** Set while every step runs by itself, so that a reload for another gateway carries on. */
+const RUNNING_ALL = 'saesame.demo.all';
 
 /**
  * A pass arrives in the link's fragment, which browsers never send to a server. It is moved out of
@@ -91,7 +96,7 @@ function load(): Saved | null {
 }
 
 export function Demo() {
-  const { status, tunnelUp, connect, connectError, connectMs, disconnect, withClient, protectedCall, trace, prepare } = useRuntime();
+  const { status, tunnelUp, connect, connectError, connectMs, disconnect, left, arrivedByReload, retrying, retryByReload, withClient, protectedCall, trace, prepare } = useRuntime();
   useEffect(prepare, [prepare]);
   const [saved, setSaved] = useState<Saved | null>(null);
   const [results, setResults] = useState<Partial<Record<StepId, Result>>>({});
@@ -114,10 +119,12 @@ export function Demo() {
     setReviewer(takePass());
     const restored = load();
     if (restored) {
-      persist(restored);
-      // The tunnel does not survive a reload, so that step has to be done again.
+      // A finished demo stays finished. Otherwise the tunnel, which does not survive a reload, has
+      // to be built again before anything else, and closed again at the end.
       const { connect: _gone, disconnect: _closed, ...rest } = restored.results;
-      setResults(rest);
+      const kept = STEPS.every((s) => restored.results[s.id]?.ok) ? restored.results : rest;
+      persist({ ...restored, results: kept });
+      setResults(kept);
     }
   }, [persist]);
 
@@ -130,6 +137,20 @@ export function Demo() {
     },
     [persist]
   );
+
+  // However the tunnel came up (this step, the button in the header, or by itself after a reload),
+  // it is what the first step asks for.
+  const connected = results.connect?.ok === true;
+  const connecting = running?.id === 'connect';
+  useEffect(() => {
+    if (status === 'ready' && !connected && !connecting) record('connect', { ok: true, summary: 'Tunnel ready.', ms: connectMs ?? 0 });
+  }, [status, connected, connecting, connectMs, record]);
+
+  // A tunnel that drops in the middle is replaced the same way as one that never came up.
+  const session = saved !== null;
+  useEffect(() => {
+    if (status === 'closed' && !left && !connectError && !retrying && session) retryByReload();
+  }, [status, left, connectError, retrying, session, retryByReload]);
 
   const progress = useCallback((text: string) => setRunning((current) => (current ? { ...current, note: text } : current)), []);
 
@@ -178,9 +199,10 @@ export function Demo() {
 
   const actions: Record<StepId, () => Promise<Omit<Result, 'ms' | 'at'>>> = {
     async connect() {
-      await connect();
-      const ready = await withClient(async (client) => client.status);
-      if (ready !== 'ready') throw Object.assign(new Error('No working tunnel. Nothing else was sent.'), { code: 'TUNNEL_UNAVAILABLE' });
+      const outcome = await connect();
+      // The page is about to be replaced by one that tries another gateway.
+      if (outcome === 'retrying') return new Promise(() => {});
+      if (outcome !== 'ready') throw Object.assign(new Error('No working tunnel. Nothing else was sent.'), { code: 'TUNNEL_UNAVAILABLE' });
       return { ok: true, summary: 'Tunnel ready.' };
     },
     async session() {
@@ -320,6 +342,7 @@ export function Demo() {
   /** The same steps as the buttons, one after another. It stops at the first that does not pass. */
   async function runAll() {
     setAll(true);
+    window.sessionStorage.setItem(RUNNING_ALL, '1');
     try {
       for (const step of STEPS) {
         if (step.id === 'connect' ? tunnelUp : savedRef.current?.results[step.id]?.ok) continue;
@@ -327,9 +350,22 @@ export function Demo() {
         if (!(await run(step.id))) return;
       }
     } finally {
+      window.sessionStorage.removeItem(RUNNING_ALL);
       setAll(false);
     }
   }
+
+  // After a reload for another gateway, a run that was going by itself goes on.
+  const latestRunAll = useRef(runAll);
+  useEffect(() => {
+    latestRunAll.current = runAll;
+  });
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (!connected || resumed.current || !arrivedByReload) return;
+    resumed.current = true;
+    if (window.sessionStorage.getItem(RUNNING_ALL) !== null) void latestRunAll.current();
+  }, [connected, arrivedByReload]);
 
   function restart() {
     persist(null);
@@ -362,19 +398,21 @@ export function Demo() {
 
   const passed = STEPS.filter((s) => results[s.id]?.ok).length;
   const finished = STEPS.every((s) => results[s.id]);
+  const complete = passed === STEPS.length;
   const isDone = (id: StepId) => (id === 'connect' ? tunnelUp : Boolean(results[id]?.ok));
   const next = STEPS.find((s) => !results[s.id]?.ok);
   const enabled = (step: (typeof STEPS)[number]) => {
-    if (running || all || status === 'closed') return false;
+    if (running || all || complete || status === 'closed') return false;
     if (step.id === 'connect') return !tunnelUp;
     return tunnelUp && step.needs.every(isDone);
   };
 
   const extra: Partial<Record<StepId, ReactNode>> = {
+    session: tunnelUp && saved && <SharedGate waiting={running?.id === 'session'} />,
     read: note && (
       <figure className="demo__note">
         <figcaption>{note.title}</figcaption>
-        <pre tabIndex={0}>{note.body}</pre>
+        <pre tabIndex={0}>{withoutTitle(note)}</pre>
       </figure>
     ),
     prove: results.prove?.ok && (
@@ -398,8 +436,8 @@ export function Demo() {
       </header>
       <main className="demo__main">
         <div className="demo__head">
-          <h1>Be a member for three minutes.</h1>
-          <p className="lead">No wallet, no install, no account. The member is fictional, the proof, the mixnet and the testnet transactions are not.</p>
+          <h1>Be a member without giving your name.</h1>
+          <p className="lead">No wallet, no install, no account. The member is fictional. The proof, the mixnet and the testnet transactions are real.</p>
           <div className="demo__progress" role="progressbar" aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={passed} aria-label="Checks passed">
             {STEPS.map((s) => <i key={s.id} data-state={results[s.id] ? (results[s.id]!.ok ? 'ok' : 'bad') : running?.id === s.id ? 'busy' : 'idle'} />)}
           </div>
@@ -408,8 +446,9 @@ export function Demo() {
             <Button variant="primary" busy={all} disabled={Boolean(running) || all || finished || status === 'closed'} onClick={() => void runAll()}>
               {all ? 'Running every step' : 'Run every step for me'}
             </Button>
-            <span className="small muted">Or take them one at a time below.</span>
+            <span className="small muted">Or take them one at a time below. {DEMO_TIMING}</span>
           </div>
+          <RetryNotice />
         </div>
 
         <div className="demo__cols">
@@ -440,6 +479,21 @@ export function Demo() {
                 </li>
               );
             })}
+            {complete && (
+              <li className="demo__end" aria-labelledby="demo-end">
+                <span className="demo__n" aria-hidden="true">✓</span>
+                <div className="demo__body">
+                  <h2 id="demo-end">All {STEPS.length} checks passed</h2>
+                  <p>You opened a members’ note and claimed one ticket without a name, an account or a wallet. A second claim, a stranger and your own removed card were all refused.</p>
+                  <p className="muted">You closed the connection yourself, so this tab sends nothing more. {results.redeem?.txHash && <>Your ticket stays on BNB testnet: <ExplorerLink kind="tx" value={results.redeem.txHash} /></>}</p>
+                  <div className="row">
+                    <Button variant="primary" onClick={download}>Download report</Button>
+                    <Link className="textlink" href="/evidence" prefetch={false}>See the recorded evidence</Link>
+                    <a className="textlink" href={DEPLOYMENT.consumerOrigin} rel="noreferrer">See the same thing as a product: Field Library ↗</a>
+                  </div>
+                </div>
+              </li>
+            )}
           </ol>
 
           <aside className="demo__side">
@@ -452,7 +506,7 @@ export function Demo() {
                   <dt>Group</dt>
                   <dd>20 members, 19 fictional</dd>
                   <dt>Expires</dt>
-                  <dd>{new Date(saved.session.expiresAt * 1000).toLocaleTimeString()}</dd>
+                  <dd>{dateAndTime(saved.session.expiresAt)}</dd>
                 </dl>
               ) : (
                 <p className="small muted">Nothing yet. Your credential will exist only in this tab.{reviewer && ' A reviewer pass is ready, so your gate uses reserved capacity.'}</p>
@@ -472,17 +526,15 @@ export function Demo() {
                 {saved && <Button small onClick={restart} disabled={Boolean(running) || all}>Start over</Button>}
               </div>
             </section>
-            {status === 'closed' && (
+            {status === 'closed' && !retrying && !complete && (
               <Notice tone={connectError ? 'warn' : 'info'} title={connectError ? 'This gateway did not work' : 'The tunnel is closed'}>
                 {connectError ?? 'Reload the page to connect again.'} Your session and results are kept in this tab.
                 <div className="row"><ReloadButton /></div>
               </Notice>
             )}
-            {finished && (
-              <Notice tone={passed === STEPS.length ? 'ok' : 'warn'} title={passed === STEPS.length ? 'Every check passed' : `${STEPS.length - passed} checks did not pass`}>
+            {finished && !complete && (
+              <Notice tone="warn" title={`${STEPS.length - passed} checks did not pass`}>
                 <Link className="textlink" href="/evidence" prefetch={false}>See the recorded evidence</Link>
-                {' · '}
-                <a className="textlink" href={DEPLOYMENT.consumerOrigin} rel="noreferrer">See the same thing as a product: Field Library ↗</a>
               </Notice>
             )}
             <p className="small muted">

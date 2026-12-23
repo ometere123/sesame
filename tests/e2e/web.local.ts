@@ -1,0 +1,148 @@
+/**
+ * The first minute of the web application in a real browser. See support/web.ts for what is real.
+ *
+ *   pnpm test:web
+ */
+import { chromium, expect, type Page } from '@playwright/test';
+import { join } from 'node:path';
+import { APP, checks, PHONE, SHOTS, startWeb } from './support/web.ts';
+
+const web = await startWeb({ chainPort: 8981, webPort: 3981 });
+const { check, results } = checks();
+const { seen, faults } = web;
+const slow = { timeout: 90_000 };
+const browser = await chromium.launch();
+
+const progress = (page: Page) => page.getByRole('progressbar', { name: 'Checks passed' });
+const step = (page: Page, id: string) => page.locator(`#step-${id}`);
+const press = (page: Page, id: string) => step(page, id).getByRole('button').first().click();
+const passes = async (page: Page, id: string) => {
+  await press(page, id);
+  await expect(step(page, id)).toHaveAttribute('data-state', 'ok', slow);
+};
+
+try {
+  const context = await web.open(browser);
+  const page = await context.newPage();
+
+  await check('opening the demo loads the Nym code and sends nothing', async () => {
+    await page.goto(`${APP}/demo`);
+    await expect.poll(() => seen.loads, slow).toBe(1);
+    expect(seen.setups).toEqual([]);
+    expect(seen.requests).toEqual([]);
+    expect(seen.escaped).toEqual([]);
+  });
+
+  await check('connecting asks for ten exits of fifteen seconds', async () => {
+    await passes(page, 'connect');
+    expect(seen.setups).toHaveLength(1);
+    expect(seen.setups[0]).toMatchObject({ iprMaxAttempts: 10, iprAttemptTimeoutMs: 15_000 });
+  });
+
+  await check('while the group is made, the shared card opens a note and leaves the shared ticket alone', async () => {
+    await press(page, 'session');
+    const shared = page.getByRole('region', { name: 'Shared demo group' });
+    await expect(shared).toContainText('Shared with every visitor', slow);
+    await shared.getByRole('button', { name: 'Open the shared note' }).click();
+    await expect(shared.getByText('Field notes for members')).toHaveCount(1, slow);
+    await expect(shared).toContainText('Accepted');
+    await page.screenshot({ path: join(SHOTS, 'demo-shared.png'), fullPage: true });
+    await expect(step(page, 'session')).toHaveAttribute('data-state', 'ok', slow);
+    const claims = await (await web.stack.db()).prepare(`SELECT COUNT(*) AS n FROM operations WHERE kind = 'redeem' AND gate_id = ?1`).bind(web.demo.gateId).first<{ n: number }>();
+    expect(claims!.n).toBe(0);
+  });
+
+  await check('the session says which day it ends', async () => {
+    const expires = page.locator('.demo__side dt', { hasText: 'Expires' }).locator('xpath=following-sibling::dd[1]');
+    const day = new Date(Date.now() + 7 * 86_400_000).getFullYear();
+    await expect(expires).toContainText(String(day));
+  });
+
+  await check('the note shows its title once', async () => {
+    await passes(page, 'prove');
+    await passes(page, 'read');
+    const note = step(page, 'read').locator('figure');
+    await expect(note.getByText('Field notes for members')).toHaveCount(1);
+    await expect(note).toContainText('You are reading this');
+  });
+
+  await check('after a reload, connecting from the header still counts as the first step', async () => {
+    await page.reload();
+    await expect(progress(page)).toHaveAttribute('aria-valuenow', '3');
+    await page.locator('.demo__bar').getByRole('button', { name: 'Connect to Nym' }).click();
+    await expect(step(page, 'connect')).toHaveAttribute('data-state', 'ok', slow);
+    await expect(progress(page)).toHaveAttribute('aria-valuenow', '4');
+  });
+
+  await check('the rest runs by itself and ends on eleven of eleven, calmly', async () => {
+    await page.getByRole('button', { name: 'Run every step for me' }).click();
+    await expect(progress(page)).toHaveAttribute('aria-valuenow', '11', { timeout: 150_000 });
+    await expect(page.getByRole('heading', { name: 'All 11 checks passed' })).toBeVisible();
+    await expect(page.locator('.demo__bar')).toContainText('Disconnected');
+    await expect(page.getByText('Connection unavailable')).toHaveCount(0);
+    await expect(page.locator('.status--bad, .notice--error, .notice--warn')).toHaveCount(0);
+    await page.screenshot({ path: join(SHOTS, 'demo-end.png'), fullPage: true });
+  });
+
+  await check('a finished demo is still finished after a reload', async () => {
+    await page.reload();
+    await expect(progress(page)).toHaveAttribute('aria-valuenow', '11');
+    await expect(page.getByRole('heading', { name: 'All 11 checks passed' })).toBeVisible();
+  });
+
+  await check('two gateways that fail are replaced by themselves, and the run goes on', async () => {
+    const other = await web.open(browser);
+    const tab = await other.newPage();
+    await tab.goto(`${APP}/demo`);
+    faults.failSetups = 2;
+    const before = seen.setups.length;
+    await tab.getByRole('button', { name: 'Run every step for me' }).click();
+    await expect(tab.getByText('Trying another gateway, 1 of 2')).toBeVisible(slow);
+    await tab.screenshot({ path: join(SHOTS, 'demo-retry.png') });
+    await expect(tab.getByText('Trying another gateway, 2 of 2')).toBeVisible(slow);
+    await expect(step(tab, 'connect')).toHaveAttribute('data-state', 'ok', slow);
+    expect(seen.setups.length - before).toBe(3);
+    // Nothing was pressed after the reloads.
+    await expect(step(tab, 'prove')).toHaveAttribute('data-state', 'ok', slow);
+    await other.close();
+  });
+
+  await check('after three gateways the page stops and asks', async () => {
+    const other = await web.open(browser);
+    const tab = await other.newPage();
+    await tab.goto(`${APP}/verify`);
+    faults.failSetups = 5;
+    const before = seen.setups.length;
+    const requests = seen.requests.length;
+    await tab.getByRole('main').getByRole('button', { name: 'Connect to Nym' }).click();
+    await expect(tab.getByText('3 gateways were tried')).toBeVisible(slow);
+    await tab.waitForTimeout(4000);
+    expect(seen.setups.length - before).toBe(3);
+    expect(seen.requests.length).toBe(requests);
+    faults.failSetups = 0;
+    await tab.getByRole('main').getByRole('button', { name: 'Reload to reconnect' }).click();
+    await expect(tab.locator('.topbar')).toContainText('Connected and verified', slow);
+    await other.close();
+  });
+
+  await check('the demo fits a phone', async () => {
+    const phone = await web.open(browser, PHONE);
+    const tab = await phone.newPage();
+    await tab.goto(`${APP}/demo`);
+    const overflow = await tab.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBe(0);
+    await phone.close();
+  });
+
+  await check('nothing left without the mixnet and the console is clean', async () => {
+    expect(seen.escaped).toEqual([]);
+    expect(seen.pageErrors).toEqual([]);
+    expect(seen.consoleErrors).toEqual([]);
+  });
+} finally {
+  await browser.close();
+  await web.stop();
+}
+const failed = results.filter((r) => !r.ok).length;
+console.log(`${results.length - failed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

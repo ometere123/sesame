@@ -8,7 +8,9 @@ import { createPrivacyTransport } from '../../packages/nym-transport/src/index.t
 import { RPC_URL } from './config.ts';
 
 const port = parentPort!;
-const transport = createPrivacyTransport({ allowedOrigins: [RPC_URL], connectTimeoutMs: 30_000, requestTimeoutMs: 30_000 });
+// Few and short attempts: the Worker waits on this call, and a new thread with another gateway is
+// tried sooner than ten exits through one that may carry nothing.
+const transport = createPrivacyTransport({ allowedOrigins: [RPC_URL], connectTimeoutMs: 30_000, iprMaxAttempts: 5, iprAttemptTimeoutMs: 6_000, requestTimeoutMs: 30_000 });
 let connecting: Promise<void> | undefined;
 
 port.on('message', async ({ n, body }: { n: number; body: string }) => {

@@ -108,7 +108,7 @@ Leave your service and RPC out of `connect-src`, so the browser refuses a direct
 tries one:
 
 ```
-connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss:;
+connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss://*:9001;
 worker-src 'self' blob:;
 script-src 'self' 'wasm-unsafe-eval';
 ```

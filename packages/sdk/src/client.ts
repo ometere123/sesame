@@ -406,12 +406,13 @@ export function createSaesameClient(config: ClientConfig) {
   }
 
   /**
-   * Fetches and checks the circuit files before they are needed. Call it when the page loads. They
-   * come from your own host, not through the tunnel: fetched at the moment of proving, the request
-   * would tell that host when, and from which address, a proof was about to be made.
+   * Loads the Nym client code and the circuit files, and checks the latter, before they are needed.
+   * Call it when the page loads. Both come from your own host, not through the tunnel: fetched at
+   * the moment of proving, the request would tell that host when, and from which address, a proof
+   * was about to be made. Nothing reaches the Nym network until `connect`.
    */
   const prepare = async (): Promise<void> => {
-    await loadCircuit();
+    await Promise.all([loadCircuit(), transport.preload?.()]);
   };
 
   return {

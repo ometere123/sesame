@@ -7,6 +7,7 @@
 import type { Access, Claim, IssuerClient, SaesameClient, SealedCredential, StepEvent, TunnelStatus } from '@saesame/sdk';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEPLOYMENT } from './deployment';
+import { arrivedByReload, askNextPage, takeAutomaticReload } from './recovery';
 import { dropLegacyClaims, readLegacyClaims, readSealed, readSealedReceipts, writeSealed, writeSealedReceipts, type StoredClaim } from './storage';
 
 export interface TraceEntry extends StepEvent {
@@ -28,7 +29,11 @@ async function artifactBytes(name: string): Promise<Uint8Array> {
   return new Uint8Array(await response.arrayBuffer());
 }
 
-const RECONNECT = 'saesame.reconnect';
+/** Long enough to read why the page is about to reload. */
+const RELOAD_NOTICE_MS = 2500;
+
+/** `retrying` means this page is about to be replaced by one that tries another gateway. */
+export type ConnectOutcome = 'ready' | 'retrying' | 'failed';
 
 function useRuntimeValue() {
   const [status, setStatus] = useState<TunnelStatus>('idle');
@@ -42,6 +47,14 @@ function useRuntimeValue() {
   const [claims, setClaims] = useState<StoredClaim[]>([]);
   const [lockedReceipts, setLockedReceipts] = useState(0);
   const [reconnecting, setReconnecting] = useState(false);
+  /** The automatic reload about to happen: 1 or 2. */
+  const [retrying, setRetrying] = useState<number | null>(null);
+  /** Automatic reloads that led to this page. */
+  const [reloads, setReloads] = useState(0);
+  /** This page was opened by a reload that asked it to connect. */
+  const [arrived, setArrived] = useState(false);
+  /** The person closed the tunnel, as opposed to it failing. */
+  const [left, setLeft] = useState(false);
   const [checking, setChecking] = useState(false);
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
@@ -143,7 +156,18 @@ function useRuntimeValue() {
     setStatus(now === 'failed' ? 'closed' : now);
   }, []);
 
-  const connect = useCallback(async () => {
+  const reloadsUsed = useRef(0);
+
+  /** Reloads to try another gateway, unless both automatic tries are spent. */
+  const retryByReload = useCallback((): boolean => {
+    const next = takeAutomaticReload(window.sessionStorage, reloadsUsed.current);
+    if (next === null) return false;
+    setRetrying(next);
+    setTimeout(() => window.location.reload(), RELOAD_NOTICE_MS);
+    return true;
+  }, []);
+
+  const build = useCallback(async (): Promise<ConnectOutcome> => {
     setConnectError(null);
     const recheck = (await loaded.current)?.transport.status === 'degraded';
     // Rechecking a degraded tunnel keeps the page as it is; building one does not.
@@ -156,27 +180,40 @@ function useRuntimeValue() {
       await client.connect();
       if (!recheck) setConnectMs(Date.now() - started);
       setStatus('ready');
+      return 'ready';
     } catch (error) {
       setConnectError((error as Error).message);
       // One page builds one tunnel: after a failure only a reload gets another gateway.
-      setStatus((await loaded.current)?.transport.status === 'degraded' ? 'degraded' : 'closed');
+      const usable = (await loaded.current)?.transport.status === 'degraded';
+      setStatus(usable ? 'degraded' : 'closed');
+      return !usable && retryByReload() ? 'retrying' : 'failed';
     } finally {
       setChecking(false);
       setReconnecting(false);
       setConnectingSince(null);
     }
-  }, [load]);
+  }, [load, retryByReload]);
 
-  // "Reload to reconnect" asks the fresh page to build the next tunnel by itself.
+  /** Pressed by a person, so the automatic tries start again from zero. */
+  const connect = useCallback(() => {
+    reloadsUsed.current = 0;
+    setReloads(0);
+    return build();
+  }, [build]);
+
+  // A page opened by a reload builds the next tunnel by itself.
   useEffect(() => {
-    if (window.sessionStorage.getItem(RECONNECT) === null) return;
-    window.sessionStorage.removeItem(RECONNECT);
+    const before = arrivedByReload(window.sessionStorage);
+    if (!before) return;
+    reloadsUsed.current = before.used;
+    setReloads(before.used);
+    setArrived(true);
     setReconnecting(true);
-    void connect();
-  }, [connect]);
+    void build();
+  }, [build]);
 
   const reconnect = useCallback(() => {
-    window.sessionStorage.setItem(RECONNECT, '1');
+    askNextPage(window.sessionStorage, 0);
     window.location.reload();
   }, []);
 
@@ -184,12 +221,14 @@ function useRuntimeValue() {
     if (!loaded.current) return;
     await (await loaded.current).client.disconnect();
     setAccess(null);
+    setLeft(true);
     setStatus('closed');
   }, []);
 
   /**
-   * Fetches the circuit files as a page that can prove opens, so that asking the site for them does
-   * not say when a member proves.
+   * Loads the Nym client code and the circuit files as a page that can prove opens. Connecting then
+   * starts at once, and asking the site for the files does not say when a member proves. Nothing
+   * reaches the Nym network until someone connects.
    */
   const prepare = useCallback(() => {
     void load()
@@ -307,7 +346,7 @@ function useRuntimeValue() {
   }, [inTurn, writeReceipts]);
 
   return {
-    status, tunnelUp: status === 'ready' || status === 'degraded', connectingSince, connectMs, connectError, connect, disconnect, reconnect, reconnecting, checking,
+    status, tunnelUp: status === 'ready' || status === 'degraded', connectingSince, connectMs, connectError, connect, disconnect, reconnect, reconnecting, retrying, reloads, arrivedByReload: arrived, retryByReload, left, checking,
     withClient, withIssuer, protectedCall, prepare,
     trace, clearTrace: () => setTrace([]),
     hydrated, secret, sealed, credential,
