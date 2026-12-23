@@ -13,7 +13,7 @@ import { withoutTitle } from '@/lib/text';
 
 const bytes = (hex: string) => Uint8Array.from(hex.match(/../g) ?? [], (b) => parseInt(b, 16));
 
-export function SharedGate({ waiting }: { waiting: boolean }) {
+export function SharedGate({ waiting, full = false }: { waiting: boolean; full?: boolean }) {
   const { withClient } = useRuntime();
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ title: string; body: string } | null>(null);
@@ -35,13 +35,13 @@ export function SharedGate({ waiting }: { waiting: boolean }) {
     }
   }
 
-  // Offered only while there is something to wait for. What was opened stays readable.
-  if (!waiting && !note && !busy) return null;
+  // Offered while there is something to wait for, or when the demo has no place for another group. What was opened stays readable.
+  if (!waiting && !full && !note && !busy) return null;
   return (
     <section className="demo__shared" aria-label="Shared demo group">
       <Status tone="idle">Shared with every visitor</Status>
-      <h3>While you wait, open a note with a shared card</h3>
-      <p className="small muted">This card is published on this site, so anyone can use it and it says nothing about you. The proof and the note are real. Your own group is still being made.</p>
+      <h3>{full ? 'You can still open a note with a shared card' : 'While you wait, open a note with a shared card'}</h3>
+      <p className="small muted">This card is published on this site, so anyone can use it and it says nothing about you. The proof and the note are real.{!full && ' Your own group is still being made.'}</p>
       <div aria-live="polite">
         {busy && <p className="small"><span className="spinner" aria-hidden="true" /> {busy}</p>}
         {note && <p className="demo__result">Accepted: the shared card is in the shared group, and the service was not told which card it was.</p>}

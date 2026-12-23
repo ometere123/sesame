@@ -1,7 +1,7 @@
 {
  "kind": "saesame.evidence.manifest",
- "generatedAt": "2026-12-23T21:43:29.253Z",
- "commit": "27f0c63726483eabfd22a6fc4ffd3514c244efff",
+ "generatedAt": "2026-12-23T21:58:19.680Z",
+ "commit": "cd5fb763cae9aba37510d3a76577fd11339ba4f8",
  "files": [
   {
    "name": "bnb-live.json",
@@ -26,12 +26,12 @@
   {
    "name": "chain.json",
    "bytes": 8181,
-   "sha256": "c31dd395d66be1eb9510159293f853379fca1c101e07d216e44596f20e2ec913",
+   "sha256": "9df42df292d251b73d55b219aca7daabf55dae51c7d73165de27644c7a44eff9",
    "kind": "saesame.chain",
    "status": null,
    "commit": null,
    "runUrl": null,
-   "recordedAt": "2026-12-23T21:43:29.252Z"
+   "recordedAt": "2026-12-23T21:58:19.678Z"
   },
   {
    "name": "claims-benchmark.json",

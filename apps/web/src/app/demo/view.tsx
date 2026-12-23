@@ -68,6 +68,10 @@ function takePass(): boolean {
 const hex = (bytes: Uint8Array) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 const unhex = (value: string) => Uint8Array.from(value.match(/../g) ?? [], (b) => parseInt(b, 16));
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+/** The answers that mean there is no place for another group: a limit is reached, or the fees are used up. */
+const FULL = new Set(['RATE_LIMITED', 'BUDGET_EXHAUSTED']);
+const NO_PLACE = 'The demo has no place for another group right now. Each one costs a network fee, so only so many are made in an hour and in a day. Try again later.';
+
 const codeOf = (error: unknown) => (error as { code?: string }).code ?? 'INTERNAL';
 
 const STEPS: Array<{ id: StepId; title: string; about: string; button: string; needs: StepId[] }> = [
@@ -342,7 +346,8 @@ export function Demo() {
       return outcome.ok;
     } catch (error) {
       const explained = explain(error);
-      record(id, { ok: false, code: explained.code, summary: `${explained.title}. ${explained.detail}`, ms: Date.now() - started });
+      const summary = id === 'session' && FULL.has(explained.code) ? NO_PLACE : `${explained.title}. ${explained.detail}`;
+      record(id, { ok: false, code: explained.code, summary, ms: Date.now() - started });
       return false;
     } finally {
       setRunning(null);
@@ -419,8 +424,14 @@ export function Demo() {
     return tunnelUp && step.needs.every(isDone);
   };
 
+  const full = !results.session?.ok && FULL.has(results.session?.code ?? '');
   const extra: Partial<Record<StepId, ReactNode>> = {
-    session: tunnelUp && saved && <SharedGate waiting={running?.id === 'session'} />,
+    session: (
+      <>
+        {full && !running && <p className="small">What it shows has been recorded, with the transactions: <Link className="textlink" href="/evidence" prefetch={false}>see the evidence</Link>.</p>}
+        {tunnelUp && (saved || full) && <SharedGate waiting={running?.id === 'session'} full={full} />}
+      </>
+    ),
     read: note && (
       <figure className="demo__note">
         <figcaption>{note.title}</figcaption>

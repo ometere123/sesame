@@ -112,7 +112,7 @@ A wallet gate and a signed credential with a status list are simpler and faster,
 
 ## Still needed from the owner
 
-- A narrated video following `DEMO_SCRIPT.md`. An unnarrated recording of Field Library on the live site, about two minutes, is kept with `e2e-library` run 51030432974.
+- A public link to the narrated video, which is kept outside the repository. An unnarrated recording of Field Library on the live site, about two minutes, is kept with `e2e-library` run 51030432974.
 - Posting the introduction below, and adding its link.
 - A check of the deadline and time zone on the submission page.
 

@@ -124,6 +124,27 @@ try {
     await other.close();
   });
 
+  await check('a full demo says so, still opens a note with the shared card and points to the evidence', async () => {
+    const db = await web.stack.db();
+    await db.prepare(`UPDATE rate_counters SET count = count + 1000 WHERE bucket LIKE 'demo-day:%'`).run();
+    const other = await web.open(browser);
+    const tab = await other.newPage();
+    try {
+      await tab.goto(`${APP}/demo`);
+      await tab.getByRole('button', { name: 'Run every step for me' }).click();
+      const session = step(tab, 'session');
+      await expect(session).toHaveAttribute('data-code', 'RATE_LIMITED', slow);
+      await expect(session).toContainText('no place for another group right now');
+      await expect(session.getByRole('link', { name: 'see the evidence' })).toHaveAttribute('href', '/evidence');
+      await session.getByRole('button', { name: 'Open the shared note' }).click();
+      await expect(session.getByText('Field notes for members')).toHaveCount(1, slow);
+      await tab.screenshot({ path: join(SHOTS, 'demo-full.png'), fullPage: true });
+    } finally {
+      await db.prepare(`UPDATE rate_counters SET count = count - 1000 WHERE bucket LIKE 'demo-day:%'`).run();
+      await other.close();
+    }
+  });
+
   await check('after three gateways the page stops and asks', async () => {
     const other = await web.open(browser);
     const tab = await other.newPage();

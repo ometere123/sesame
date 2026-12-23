@@ -53,6 +53,10 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 - An organiser who disconnects a chat leaves everybody in it. If it is connected again, the bot no longer knows whom it had let in and will not remove them.
 - About 25 reminders or 6 removals are sent every five minutes over all chats.
 
+## The demo
+
+- The guided demo makes a group per visitor, so it takes at most 10 a minute, 60 an hour and 200 a day. When it has no place left it says so, and a note can still be opened with a shared, public card. Reviewer passes have 100 places a day of their own.
+
 ## Browsers and phones
 
 - The application's own tests pass in Chromium, Firefox and WebKit builds on Linux, with the Nym driver replaced, and every public page fits windows of 320 to 430 pixels. That is not Safari, and not a phone: nothing was run on a physical one.

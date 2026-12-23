@@ -6,7 +6,7 @@ once, is refused a second claim, loses access on removal, and sends nothing once
 
 Automated recordings of the live sites (no narration, waits included) come from two workflows and are
 kept with their runs: `e2e-live` (the guided demo) and `e2e-library` with `record` (Field Library).
-The narrated video is not recorded yet.
+A narrated video of about two minutes exists and is kept outside the repository. It shows the pages as they were before the current release.
 
 ## Before recording
 
