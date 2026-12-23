@@ -17,13 +17,17 @@ export interface Env {
   RELAYER_MAX_GAS_BUDGET_WEI: string;
   /** How the relayer reaches the chain: 'mixnet' (only through the relay) or 'direct'. */
   RELAYER_RPC_ROUTE?: string;
-  /** The relay's JSON-RPC address, required for 'mixnet'. */
+  /** Comma-separated JSON-RPC addresses of the Nym relays, tried in turn. Required for 'mixnet'. */
   RELAY_URL?: string;
   SCHEDULER_DRIVER: string;
 
   // Secrets
   RELAYER_PRIVATE_KEY?: string;
-  /** Bearer token the relay requires. */
+  /** Further relayer keys, each sending on its own. Optional. */
+  RELAYER_PRIVATE_KEY_2?: string;
+  RELAYER_PRIVATE_KEY_3?: string;
+  RELAYER_PRIVATE_KEY_4?: string;
+  /** Bearer token every relay requires. */
   RELAY_TOKEN?: string;
   ISSUER_SIGNING_KEY?: string;
   /** Ed25519 private JWK. */
@@ -34,10 +38,9 @@ export interface Env {
   SCHEDULER_AUTH_TOKEN?: string;
 }
 
-/** Queue messages carry an opaque operation id only. */
+/** A queue message only says "look at the outbox". */
 export interface JobMessage {
-  operationId: string;
-  /** How many times this wake-up has been re-queued. */
+  /** How many wake-ups in a row have led nowhere. */
   hop?: number;
 }
 

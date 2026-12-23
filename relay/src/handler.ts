@@ -1,7 +1,7 @@
 /** The relay's HTTP surface: GET /health, and POST /rpc for the Saesame Worker. */
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { CONTRACTS, RELAYER, TOKEN_SHA256 } from './config.ts';
+import { CONTRACTS, RELAYERS, TOKEN_SHA256 } from './config.ts';
 import { allowed, rpcBody } from './policy.ts';
 
 const MAX_BODY = 16 * 1024;
@@ -61,7 +61,7 @@ export function createHandler({ send, tokenSha256 = TOKEN_SHA256, log = () => {}
     const url = new URL(req.url ?? '/', 'http://relay');
     if (req.method === 'GET' && url.pathname === '/health') {
       const tunnel = url.searchParams.has('tunnel') ? await checkTunnel() : {};
-      return reply(res, 200, { service: 'saesame-relay', route: 'nym-mixnet', relayer: RELAYER, contracts: CONTRACTS, ...tunnel });
+      return reply(res, 200, { service: 'saesame-relay', route: 'nym-mixnet', relayers: RELAYERS, contracts: CONTRACTS, ...tunnel });
     }
     if (req.method !== 'POST' || url.pathname !== '/rpc') return reply(res, 404, { error: 'not found' });
     if (!authorised(req.headers.authorization, tokenSha256)) return reply(res, 401, { error: 'unauthorized' });

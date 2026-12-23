@@ -1,17 +1,20 @@
 // The relay's gate and its tunnel supervision, with a stand-in for the Nym thread. Routing itself
 // is proven against the deployed relay, not here.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { encodeFunctionData, type Hex } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { CONTRACTS, RELAYER } from '../src/config.ts';
+import { CONTRACTS, RELAYERS } from '../src/config.ts';
 import { createHandler } from '../src/handler.ts';
-import { allowed, isRelayerTransaction } from '../src/policy.ts';
+import { allowed, createPolicy, isRelayerTransaction } from '../src/policy.ts';
 import { createTunnel, type TunnelThread } from '../src/tunnel.ts';
 import { createKeepWarm } from '../src/warm.ts';
 
+const RELAYER = RELAYERS[0]!;
 const TOKEN = 'a'.repeat(64);
 const sent: string[] = [];
 let fail = false;
@@ -78,6 +81,27 @@ describe('relay', () => {
     const raw = (await stranger.signTransaction({ chainId: 97, type: 'legacy', to: CONTRACTS.actionGate, gas: 100_000n, gasPrice: 100_000_000n, nonce: 0, value: 0n })) as Hex;
     expect(await isRelayerTransaction(raw)).toBe(false);
     expect(await allowed({ jsonrpc: '2.0', id: 1, method: 'eth_sendRawTransaction', params: [raw] })).toBe(false);
+  });
+
+  it('lists the same relayers as the website shows', () => {
+    expect(JSON.parse(readFileSync(fileURLToPath(new URL('../../apps/web/src/lib/relayers.json', import.meta.url)), 'utf8'))).toEqual(RELAYERS);
+  });
+
+  it('carries for every listed relayer and for nobody else', async () => {
+    const [first, second, stranger] = [generatePrivateKey(), generatePrivateKey(), generatePrivateKey()].map((key) => privateKeyToAccount(key));
+    const policy = createPolicy({ relayers: [first!.address, second!.address], contracts: CONTRACTS });
+    const request = (method: string, params: unknown[]) => ({ jsonrpc: '2.0' as const, id: 1, method, params });
+    for (const [account, expected] of [[first!, true], [second!, true], [stranger!, false]] as const) {
+      const raw = await account.signTransaction({ chainId: 97, type: 'legacy', to: CONTRACTS.actionGate, gas: 100_000n, gasPrice: 100_000_000n, nonce: 0, value: 0n });
+      expect(await policy.allowed(request('eth_sendRawTransaction', [raw]))).toBe(expected);
+      expect(await policy.allowed(request('eth_getTransactionCount', [account.address, 'pending']))).toBe(expected);
+      expect(await policy.allowed(request('eth_estimateGas', [{ from: account.address, to: CONTRACTS.actionGate, data: '0x' }]))).toBe(expected);
+    }
+    // A listed relayer still cannot move value, use another chain or call another contract.
+    for (const change of [{ value: 1n }, { chainId: 56 }, { to: stranger!.address }]) {
+      const raw = await first!.signTransaction({ chainId: 97, type: 'legacy', to: CONTRACTS.actionGate, gas: 100_000n, gasPrice: 100_000_000n, nonce: 0, value: 0n, ...change });
+      expect(await policy.isRelayerTransaction(raw)).toBe(false);
+    }
   });
 
   it('answers 502 and sends nothing another way when the tunnel fails', async () => {

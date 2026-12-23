@@ -13,8 +13,7 @@ import { holder } from './holder.ts';
 import { bearer, failure, ok, type App } from './http.ts';
 import { issuer } from './issuer.ts';
 import { isJobName, jobStatus, runJob } from './jobs.ts';
-import { enqueue, issuerAddress, pump, relayerAddress } from './relayer.ts';
-import { nextWake } from './wake.ts';
+import { advance, awake, issuerAddress, relayerAddresses } from './relayer.ts';
 
 const app = new Hono<App>();
 
@@ -47,7 +46,8 @@ app.get('/v1/health', async (c) => {
     chainId: CHAIN_ID,
     chain,
     contracts: safely(() => contractsOf(c.env)),
-    relayer: safely(() => relayerAddress(c.env)),
+    relayer: safely(() => relayerAddresses(c.env)[0] ?? null),
+    relayers: safely(() => relayerAddresses(c.env)),
     relayerRoute: safely(() => relayerRoute(c.env)),
     issuer: safely(() => issuerAddress(c.env)),
     capabilityKey: safely(() => capabilityPublicJwk(c.env)),
@@ -84,9 +84,9 @@ export default {
 
   async queue(batch: MessageBatch<JobMessage>, env: Env): Promise<void> {
     // Messages only wake the relayer; the database is authoritative about what to do next.
-    const state = await pump(env);
+    await awake(env);
+    // A run that failed has arranged the next one itself, so the message is not delivered again.
+    await advance(env, Math.min(...batch.messages.map((m) => m.body.hop ?? 0))).catch((error: Error) => console.warn(JSON.stringify({ event: 'relayer_failed', error: error.message.slice(0, 60) })));
     batch.ackAll();
-    const wake = nextWake(state, Math.min(...batch.messages.map((m) => m.body.hop ?? 0)));
-    if (wake) await enqueue(env, batch.messages[0]!.body.operationId, wake.delaySeconds, wake.hop);
   }
 } satisfies ExportedHandler<Env, JobMessage>;

@@ -124,10 +124,20 @@ export interface ResourceView {
 
 /** Life cycle of a relayed transaction. */
 export type RedemptionStatus = 'queued' | 'submitted' | 'confirmed' | 'rejected' | 'reconciling';
+/**
+ * How far a claim has got: accepted and waiting its turn, sent to BNB testnet, in a block, final, or
+ * refused. A block that is not final yet can still be replaced.
+ */
+export type ClaimStage = 'waiting' | 'sent' | 'on-chain' | 'final' | 'refused';
+/** The stage of a claim, also for services that only report a status. */
+export const claimStage = (view: { status: RedemptionStatus; stage?: ClaimStage }): ClaimStage =>
+  view.stage ?? (view.status === 'confirmed' ? 'final' : view.status === 'rejected' ? 'refused' : view.status === 'queued' ? 'waiting' : 'sent');
 /** Status of one redemption. */
 export interface RedemptionView {
   operationId: string;
   status: RedemptionStatus;
+  /** Missing from services older than this field. */
+  stage?: ClaimStage;
   txHash?: `0x${string}`;
   reason?: ErrorCode;
   /** How the relayer reached the chain: through the Nym mixnet, or directly. */

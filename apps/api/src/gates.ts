@@ -9,7 +9,7 @@ import {
 import type { Hex } from 'viem';
 import { contractsOf, finalizedGate, rpc } from './chain.ts';
 import { ApiError, now, sha256Hex, type Env } from './env.ts';
-import { enqueue, issuerAddress, newOperation } from './relayer.ts';
+import { issuerAddress, newOperation, wake } from './relayer.ts';
 
 export const allowedOrigins = (env: Env): string[] => (env.APP_ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 
@@ -68,17 +68,16 @@ export async function createGate(env: Env, input: NewGate, alongside?: (gate: { 
   const policy = encodePolicy(document);
   const policyHash = documentHash(policy);
 
-  const resources: D1PreparedStatement[] = [];
-  for (const resource of input.resources) {
-    const sha256 = await sha256Hex(resource.body);
-    const objectKey = `content/${gateId}/${resource.id}-${sha256.slice(0, 16)}`;
-    await env.CONTENT.put(objectKey, resource.body);
-    resources.push(
-      env.DB.prepare('INSERT INTO resources (resource_id, gate_id, title, object_key, sha256) VALUES (?1, ?2, ?3, ?4, ?5)')
-        .bind(`${gateId}:${resource.id}`, gateId, resource.title, objectKey, sha256)
-    );
-  }
-  const first = await writeSnapshot(env, gateId, 1, members);
+  const [first, ...resources] = await Promise.all([
+    writeSnapshot(env, gateId, 1, members),
+    ...input.resources.map(async (resource) => {
+      const sha256 = await sha256Hex(resource.body);
+      const objectKey = `content/${gateId}/${resource.id}-${sha256.slice(0, 16)}`;
+      await env.CONTENT.put(objectKey, resource.body);
+      return env.DB.prepare('INSERT INTO resources (resource_id, gate_id, title, object_key, sha256) VALUES (?1, ?2, ?3, ?4, ?5)')
+        .bind(`${gateId}:${resource.id}`, gateId, resource.title, objectKey, sha256);
+    })
+  ]);
   const operations = [
     newOperation(env, { kind: 'create_gate', gateId, payload: { salt, root: first.root.toString(), snapshotHash: first.snapshotHash, policyHash } }),
     ...actions.map((action) =>
@@ -101,8 +100,7 @@ export async function createGate(env: Env, input: NewGate, alongside?: (gate: { 
     if (await exists()) throw new ApiError('INVALID_REQUEST');
     throw error;
   }
-  for (const operation of operations) await enqueue(env, operation.id);
-  await audit(env, 'gate.create', gateId, `${members.length} members`);
+  await Promise.all([wake(env), audit(env, 'gate.create', gateId, `${members.length} members`)]);
   return { gateId, policyHash, root: first.root.toString(), actionIds: actions.map((a) => a.id), operations: operations.map((o) => o.id) };
 }
 
@@ -170,6 +168,6 @@ export async function publishNextEpoch(env: Env, gateId: Hex, reason: string, ch
     ...(change.alongside?.(queued) ?? [])
   ]);
   if (inserted!.meta.changes !== 1) throw new ApiError('UPDATE_IN_PROGRESS');
-  await enqueue(env, operation.id);
+  await wake(env);
   return { epoch, root: next.root.toString(), operationId: operation.id };
 }

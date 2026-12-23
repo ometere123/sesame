@@ -11,7 +11,7 @@
   "r2_buckets": [{ "binding": "CONTENT", "bucket_name": "saesame-content" }],
   "queues": {
     "producers": [{ "binding": "JOBS", "queue": "saesame-jobs" }],
-    "consumers": [{ "queue": "saesame-jobs", "max_batch_size": 10, "max_batch_timeout": 1, "max_concurrency": 1, "max_retries": 3, "retry_delay": 10, "dead_letter_queue": "saesame-jobs-dlq" }]
+    "consumers": [{ "queue": "saesame-jobs", "max_batch_size": 10, "max_batch_timeout": 0, "max_concurrency": 1, "max_retries": 3, "retry_delay": 10, "dead_letter_queue": "saesame-jobs-dlq" }]
   },
   "vars": {
     "BSC_TESTNET_RPC_URL": "https://bsc-testnet-rpc.publicnode.com",

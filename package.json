@@ -18,6 +18,7 @@
     "test:routing": "node tests/routing/run.mjs",
     "test:library": "tsx tests/e2e/field-library.local.ts",
     "test:web": "tsx tests/e2e/web.local.ts",
+    "test:console": "tsx tests/e2e/console.local.ts",
     "test:preload": "tsx tests/e2e/preload.local.ts",
     "test:external-sdk": "node scripts/test-external-sdk.mjs",
     "evidence:collect": "node scripts/evidence-collect.mjs",
@@ -26,6 +27,7 @@
     "docs:check": "tsx scripts/docs-reference.ts --check",
     "test:report": "node scripts/test-report.mjs",
     "compare": "tsx tests/comparison/compare.ts",
+    "perf:claims": "tsx tests/perf/claims.ts",
     "test:load": "tsx tests/load/run.ts"
   },
   "devDependencies": {

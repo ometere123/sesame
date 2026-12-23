@@ -11,7 +11,7 @@ import { actionState, finalizedGate, rpc } from './chain.ts';
 import { ApiError, now, randomHex, randomToken, sameDigest, sha256Hex } from './env.ts';
 import { audit, createGate, publishNextEpoch } from './gates.ts';
 import { bearer, body, ok, type App } from './http.ts';
-import { createOperation } from './relayer.ts';
+import { createOperation, relayerFunds } from './relayer.ts';
 
 export const issuer = new Hono<App>();
 
@@ -128,6 +128,9 @@ issuer.get('/operations', async (c) => {
   const rows = await c.env.DB.prepare('SELECT id, kind, gate_id, status, reason, tx_hash, spent_wei, attempts, created_at, updated_at FROM operations ORDER BY seq DESC LIMIT 50').all();
   return ok(c, { operations: rows.results });
 });
+
+/** What pays for the chain: relayer balances, the shared gas budget and the relays. */
+issuer.get('/relayers', async (c) => ok(c, await relayerFunds(c.env, rpc(c.env))));
 
 issuer.post('/invites', async (c) => {
   const input = await body(c, z.strictObject({ gateId: bytes32, count: z.number().int().min(1).max(20) }));

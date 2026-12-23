@@ -27,10 +27,23 @@ async function startRpcProxy(target: string) {
   const GET_GATE = toFunctionSelector('getGate(bytes32)').slice(2);
   const held: Array<() => void> = [];
   let holding = false;
+  /** Every JSON-RPC method asked for, in order. */
+  const seen: string[] = [];
+  /** Methods answered as if they had worked, without passing them on. */
+  const swallowed = new Set<string>();
+  /** Called with each request before it is passed on. */
+  const taps: Array<(body: string) => Promise<void>> = [];
   const server = createServer((request, response) => {
     let body = '';
     request.on('data', (chunk) => (body += chunk));
     request.on('end', async () => {
+      const { id, method } = JSON.parse(body) as { id: number; method: string };
+      seen.push(method);
+      for (const tap of taps) await tap(body);
+      if (swallowed.has(method)) {
+        response.writeHead(200, { 'content-type': 'application/json' });
+        return void response.end(JSON.stringify({ jsonrpc: '2.0', id, result: `0x${'0'.repeat(64)}` }));
+      }
       if (holding && body.includes(GET_GATE)) await new Promise<void>((release) => held.push(release));
       const reply = await fetch(target, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
       response.writeHead(reply.status, { 'content-type': 'application/json' });
@@ -41,6 +54,9 @@ async function startRpcProxy(target: string) {
   const { port } = server.address() as { port: number };
   return {
     url: `http://127.0.0.1:${port}`,
+    seen,
+    swallowed,
+    taps,
     /** From now on every getGate read waits until released. */
     hold: () => void (holding = true),
     /** Resolves once this many reads are waiting. */
@@ -61,15 +77,50 @@ async function startRpcProxy(target: string) {
   };
 }
 
-export async function startStack(port: number) {
+type Outbound = (request: Request) => Promise<Response>;
+
+/**
+ * Stands in for one Nym relay: takes the Worker's JSON-RPC calls with the right token and passes them
+ * to the chain after a delay. `down` makes it answer the way a relay without a tunnel does. It
+ * carries nothing through Nym, so it shows how the Worker behaves, never how traffic is routed.
+ */
+export function relayStub(token: string, delayMs = 0) {
+  /** `refuses`: answers 403 to anything that mentions this, as a relay does for a key it does not list. */
+  const state = { chainUrl: '', down: false, refuses: '', calls: [] as string[] };
+  const answer: Outbound = async (request) => {
+    const body = await request.text();
+    if (request.headers.get('authorization') !== `Bearer ${token}`) return new Response(null, { status: 401 });
+    state.calls.push([JSON.parse(body) as { method: string } | Array<{ method: string }>].flat().map((r) => r.method).join(','));
+    if (state.down) return Response.json({ error: 'The Nym tunnel did not answer.' }, { status: 502 });
+    if (state.refuses && body.toLowerCase().includes(state.refuses)) return Response.json({ error: 'request not allowed' }, { status: 403 });
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    const reply = await fetch(state.chainUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+    return new Response(await reply.text(), { status: reply.status, headers: { 'content-type': 'application/json' } });
+  };
+  return { state, answer };
+}
+
+export interface StackOptions {
+  /** Arguments for the local chain, instead of mining a block per transaction. */
+  chainArgs?: string[];
+  /** More Worker bindings. */
+  bindings?: Record<string, string>;
+  /** Stand-ins for other hosts the Worker calls. Anything not named here goes out as it is. */
+  outbound?: Record<string, Outbound>;
+  /** Called with the chain's address before the Worker starts. */
+  chainReady?: (url: string) => void;
+}
+
+export async function startStack(port: number, extra: StackOptions = {}) {
   const adminToken = hex(32);
   const schedulerToken = hex(32);
   const relayerKey = generatePrivateKey();
   const issuerKey = generatePrivateKey();
 
-  const chain = await startChain(port, ['--slots-in-an-epoch', '1']);
+  const chain = await startChain(port, extra.chainArgs ?? ['--slots-in-an-epoch', '1']);
   await chain.publicClient.request({ method: 'anvil_setBalance' as never, params: [privateKeyToAccount(relayerKey).address, `0x${parseEther('5').toString(16)}`] as never });
 
+  extra.chainReady?.(chain.url);
   const rpcProxy = await startRpcProxy(chain.url);
   const bundle = await build({
     entryPoints: [`${root}/apps/api/src/index.ts`],
@@ -90,7 +141,19 @@ export async function startStack(port: number) {
     d1Databases: ['DB'],
     r2Buckets: ['CONTENT'],
     queueProducers: { JOBS: 'saesame-jobs' },
-    queueConsumers: { 'saesame-jobs': { maxBatchSize: 10, maxBatchTimeout: 1 } },
+    queueConsumers: { 'saesame-jobs': { maxBatchSize: 10, maxBatchTimeout: 0 } },
+    ...(extra.outbound
+      ? {
+          outboundService: (async (request: Request) => {
+            const stand = extra.outbound![new URL(request.url).host];
+            if (stand) return stand(request);
+            const body = request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.arrayBuffer();
+            // Connection headers belong to the hop they came on, and fetch refuses some of them.
+            const headers = Object.fromEntries([...request.headers].filter(([name]) => name === 'content-type' || name === 'authorization'));
+            return fetch(request.url, { method: request.method, headers, ...(body ? { body } : {}) });
+          }) as never
+        }
+      : {}),
     bindings: {
       BSC_TESTNET_RPC_URL: rpcProxy.url,
       GATE_REGISTRY_ADDRESS: chain.registry,
@@ -105,7 +168,8 @@ export async function startStack(port: number) {
       ISSUER_SIGNING_KEY: issuerKey,
       CAPABILITY_SIGNING_PRIVATE_KEY: JSON.stringify({ ...(await exportJWK(privateKey)), alg: 'EdDSA' }),
       ADMIN_AUTH_SECRET: sha256(adminToken),
-      SCHEDULER_AUTH_TOKEN: schedulerToken
+      SCHEDULER_AUTH_TOKEN: schedulerToken,
+      ...extra.bindings
     }
   };
   const mf = new Miniflare(convertV4MiniflareOptions(options));

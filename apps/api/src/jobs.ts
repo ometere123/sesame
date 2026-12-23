@@ -8,7 +8,7 @@ import { documentHash } from '@saesame/types';
 import { assertDeploymentIdentity, finalizedGate, rpc, relayerRoute } from './chain.ts';
 import { purgeDemoSessions } from './demo.ts';
 import { ApiError, now, type Env } from './env.ts';
-import { pump, enqueue } from './relayer.ts';
+import { advance, wake } from './relayer.ts';
 
 const PERIOD_SECONDS = { reconcile: 60, sync: 300, cleanup: 3600 } as const;
 export type JobName = keyof typeof PERIOD_SECONDS;
@@ -23,16 +23,13 @@ async function reconcile(env: Env): Promise<string> {
   let state = 'idle';
   if (relayerRoute(env) === 'mixnet') {
     // Through the mixnet a pass can outlast the scheduler's request, so it only wakes the queue.
-    const waiting = await env.DB.prepare(`SELECT id FROM operations WHERE status IN ('queued','submitted','reconciling') ORDER BY seq LIMIT 1`).first<{ id: string }>();
+    const waiting = await env.DB.prepare(`SELECT 1 AS one FROM operations WHERE status IN ('queued','submitted','reconciling') LIMIT 1`).first();
     if (waiting) {
-      await enqueue(env, waiting.id);
+      await wake(env);
       state = 'woken';
     }
   } else {
-    for (let step = 0; step < 3; step++) {
-      state = await pump(env);
-      if (state !== 'open' && state !== 'moved') break;
-    }
+    state = await advance(env);
   }
   const open = await env.DB.prepare(`SELECT COUNT(*) AS n FROM operations WHERE status IN ('queued','submitted','reconciling')`).first<{ n: number }>();
   return `relayer=${state} open=${open?.n ?? 0}`;

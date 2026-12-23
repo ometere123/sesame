@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 import { actionGateAbi } from '@saesame/contracts';
 import {
   challengeRequest, CHAIN_ID, CHALLENGE_TTL_SECONDS, enrollmentRequest, fieldHash, LOGIN_PROTOCOL, loginMessage, loginScope,
-  MAX_MEMBERS, policySchema, redeemMessage, redeemScope, redemptionRequest, verifyRequest, type GateView, type Policy
+  MAX_MEMBERS, policySchema, redeemMessage, redeemScope, redemptionRequest, verifyRequest, type ClaimStage, type GateView, type Policy
 } from '@saesame/types';
 import type { Hex } from 'viem';
 import { admit, type Lanes } from './admission.ts';
@@ -19,6 +19,8 @@ export const holder = new Hono<App>();
 /** Per gate and minute. See admission.ts. */
 export const CHALLENGE_LANES: Lanes = { free: 120, paid: 480, bits: 17 };
 export const REDEMPTION_LANES: Lanes = { free: 30, paid: 120, bits: 17 };
+/** Claims waiting for the chain at once, over all gates: about a minute's work for one relayer key. */
+const MAX_OPEN_CLAIMS = 150;
 /** Proofs checked against one challenge: a holder needs one, or a second after a lost answer. */
 const ATTEMPTS_PER_CHALLENGE = 3;
 /** One member of a practice gate can redeem once; the rest allows for rejected attempts. */
@@ -206,11 +208,11 @@ holder.post('/redemptions', async (c) => {
   const contracts = contractsOf(c.env);
   if (state.paused) throw new ApiError('GATE_PAUSED');
   if (state.epoch !== input.epoch) throw new ApiError('STALE_ROOT');
-  const spent = await read(
-    client.readContract({ address: contracts.actionGate, abi: actionGateAbi, functionName: 'usedNullifier', args: [input.gateId, input.actionId, BigInt(input.nullifier)], blockNumber: state.blockNumber })
-  );
+  const [spent, action] = await Promise.all([
+    read(client.readContract({ address: contracts.actionGate, abi: actionGateAbi, functionName: 'usedNullifier', args: [input.gateId, input.actionId, BigInt(input.nullifier)], blockNumber: state.blockNumber })),
+    actionState(c.env, client, input.gateId, input.actionId, state.blockNumber)
+  ]);
   if (spent) throw new ApiError('NULLIFIER_USED');
-  const action = await actionState(c.env, client, input.gateId, input.actionId, state.blockNumber);
   if (action.deadline <= now()) throw new ApiError('ACTION_CLOSED');
   if (action.redeemed >= action.capacity) throw new ApiError('CAPACITY_REACHED');
 
@@ -234,7 +236,7 @@ holder.post('/redemptions', async (c) => {
   if (!valid) throw new ApiError('BAD_PROOF');
 
   const open = await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM operations WHERE kind = 'redeem' AND status IN ('queued','submitted','reconciling')`).first<{ n: number }>();
-  if ((open?.n ?? 0) >= 50) throw new ApiError('RATE_LIMITED');
+  if ((open?.n ?? 0) >= MAX_OPEN_CLAIMS) throw new ApiError('RATE_LIMITED');
 
   try {
     const operationId = await createOperation(c.env, {
@@ -255,15 +257,20 @@ holder.post('/redemptions', async (c) => {
   }
 });
 
+/** How far a claim has got, in the steps a person sees. */
+const stageOf = (row: { status: string; tx_hash: string | null; mined_at: number | null }): ClaimStage =>
+  row.status === 'confirmed' ? 'final' : row.status === 'rejected' ? 'refused' : row.mined_at ? 'on-chain' : row.tx_hash ? 'sent' : 'waiting';
+
 holder.get('/redemptions/:operationId', async (c) => {
   const tokenHash = await sha256Hex(bearer(c));
-  const row = await c.env.DB.prepare(`SELECT id, status, tx_hash, reason, route, status_token_hash FROM operations WHERE id = ?1 AND kind = 'redeem'`)
+  const row = await c.env.DB.prepare(`SELECT id, status, tx_hash, mined_at, reason, route, status_token_hash FROM operations WHERE id = ?1 AND kind = 'redeem'`)
     .bind(c.req.param('operationId'))
-    .first<{ id: string; status: string; tx_hash: string | null; reason: string | null; route: string | null; status_token_hash: string | null }>();
+    .first<{ id: string; status: string; tx_hash: string | null; mined_at: number | null; reason: string | null; route: string | null; status_token_hash: string | null }>();
   if (!row || !row.status_token_hash || !sameDigest(row.status_token_hash, tokenHash)) throw new ApiError('NOT_FOUND');
   return ok(c, {
     operationId: row.id,
     status: row.status,
+    stage: stageOf(row),
     ...(row.tx_hash ? { txHash: row.tx_hash } : {}),
     // How the relayer's calls for this transaction reached the chain.
     ...(row.route ? { route: row.route } : {}),

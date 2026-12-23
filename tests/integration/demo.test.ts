@@ -160,16 +160,19 @@ describe('guided demo sessions', () => {
     try {
       const visitors = [await start(), await start(), await start()];
       let inFlight: Array<{ gate_id: string; tx_nonce: number; kind: string }> = [];
-      for (let i = 0; i < 100 && inFlight.length < 3; i++) {
+      for (let i = 0; i < 100 && inFlight.length < 6; i++) {
         await status(visitors[0]!);
         await new Promise((resolve) => setTimeout(resolve, 100));
         inFlight = (await database.prepare(`SELECT gate_id, tx_nonce, kind FROM operations WHERE status IN ('submitted','reconciling')`).all<{ gate_id: string; tx_nonce: number; kind: string }>()).results;
       }
-      // One transaction per new gate is pending together; each gate's action waits for its gate.
-      expect(inFlight).toHaveLength(3);
+      // Every gate and its action are pending together, each action right behind its gate.
+      expect(inFlight).toHaveLength(6);
       expect(new Set(inFlight.map((o) => o.gate_id)).size).toBe(3);
-      expect(new Set(inFlight.map((o) => o.tx_nonce)).size).toBe(3);
-      expect(inFlight.every((o) => o.kind === 'create_gate')).toBe(true);
+      expect(new Set(inFlight.map((o) => o.tx_nonce)).size).toBe(6);
+      for (const gate of new Set(inFlight.map((o) => o.gate_id))) {
+        const nonce = (kind: string) => inFlight.find((o) => o.gate_id === gate && o.kind === kind)!.tx_nonce;
+        expect(nonce('register_action')).toBeGreaterThan(nonce('create_gate'));
+      }
       await evm('evm_setAutomine', [true]);
       await stack.drain();
       for (const visitor of visitors) expect((await status(visitor)).stage).toBe('ready');
