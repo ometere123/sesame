@@ -16,6 +16,8 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 - Loading the site, the circuit files, the Nym topology lookup and the gateway connection are ordinary connections that reveal the visitor's address to those hosts.
 - The page policy does not cover navigation or DNS. It allows WebSockets to any host on port 9001, because Nym gateways have no fixed names. A gateway on another port cannot be used; the page gives it up and tries another. Browser extensions are outside the page's control.
 - "Once per credential" is not "once per person".
+- The service stores which invitation let in which commitment. It holds no names: those are encrypted in the organiser's browser, and are lost if the passphrase is.
+- A membership ends when the hourly job has removed it on chain, not at the minute it runs out. The job handles three groups per run. End dates are not public, but everybody can see that places in a group became empty.
 - Redemption receipts are sealed under the credential secret (HKDF, AES-256-GCM). They are readable to page code while the credential is unlocked, and the guided demo keeps its throwaway secrets in `sessionStorage` for the life of the tab.
 
 ## Reliability and performance
@@ -37,7 +39,8 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 - No third party has integrated the SDK yet; the separate consumer application is first-party, and its server accepts the visitor's own practice gate.
 - Groups are limited to 1,024 members.
 - The hosted service issues logins only for the two published applications as audiences. This is not an origin check: requests through the mixnet carry no `Origin` header.
-- One issuer key and one administration token per deployment; no roles or multi-tenancy.
+- Several organisers share one deployment and one issuer key. Roles are enforced by the service, not by the contracts: on chain every group has the same issuer, and whoever holds the deployment's keys can change any of them.
+- An access key is a bearer secret. Whoever has it can act in that role until it is replaced or suspended.
 - The frontend host is trusted to serve the code you run.
 - Contract source is verified on Sourcify. Whether BscScan shows it on its own source tab has not been checked.
 

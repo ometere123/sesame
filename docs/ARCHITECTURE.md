@@ -81,9 +81,27 @@ A claim is **sent** once a transaction is stored, **on chain** when a block hold
 
 Creating a group that can be claimed from went from 19.6 s to 3.8 s. Most of the time was waiting: one operation per gate until finality, three relay round trips one after another, and a queue that came back seconds later. The live service adds Nym's own variation and a cold tunnel.
 
+## Roles
+
+| Role | Key | May |
+| --- | --- | --- |
+| Owner | The token whose SHA-256 is `ADMIN_AUTH_SECRET` | Everything, including organisers, transfers and service-wide data |
+| Organiser | Random, stored as a hash in `staff` | Everything in their own groups, within limits |
+| Helper | Random, stored as a hash in `staff` | Invite to the groups assigned to them and see how many wait |
+
+`apps/api/src/access.ts` is the only place that decides. A route that names a group calls `gateFor`; any other calls `only`. The caller's row is read again on every request, so a suspension counts at once. The integration tests walk through every registered route with every role and fail for a route they do not know.
+
+The contracts are unchanged and know one issuer. Roles divide the work of one deployment; they do not divide its trust. See [EXCEPTIONS.md](EXCEPTIONS.md).
+
 ## Membership updates
 
 Creating a gate, revoking members and publishing enrolments each read one view of the gate, then write the snapshot file, the epoch row, the member changes and the queued transaction in one D1 transaction that applies only if no other update was queued in between. A unique index allows one pending update per gate, and an epoch marked as anchored cannot be rewritten. A refused caller sees `UPDATE_IN_PROGRESS` and nothing has changed.
+
+A commitment that enrolled is *waiting* until an organiser publishes. Nothing else lets it in: a revocation or the expiry job builds the next group without it. Renewals and enrolments move `gates.member_version`, and an update applies only if that number is still the one it was built from.
+
+The registry accepts no zero root, so a group without members holds one placeholder: a hash of its own address, which nobody knows a secret for. Clients can recompute it, and it is left out of every count.
+
+A membership can have an end, at the end of a UTC day. The hourly cleanup job removes everybody whose time is up in a gate with one root update, for at most three gates per run, chosen at random so that one failing gate cannot hold up the others.
 
 ## Admission
 
@@ -94,7 +112,10 @@ Anonymous routes cannot be limited per person. Each contested resource has a sma
 | Data | Where | Retention |
 | --- | --- | --- |
 | Holder secret | The holder's browser only, encrypted with a passphrase | Until the holder removes it |
-| Commitments and their positions | D1, issuer table | Life of the gate |
+| Commitments, their positions, the random id of the invitation each used, and end dates | D1, issuer table | Life of the gate |
+| Organisers and helpers: label, key hash, limits | D1 | Until the owner removes the deployment |
+| Who did what as an organiser | D1, activity log | Life of the deployment |
+| Names of members | The organiser's browser only, encrypted with a passphrase | Until the organiser erases them |
 | Challenge: nonce hash, audience, epoch | D1 | Deleted about an hour after expiry |
 | Pending redemption proof | D1 outbox | Deleted when the operation is final |
 | Snapshots, content | R2 | Life of the gate; demo gates purged a week after expiry |
@@ -122,5 +143,7 @@ The exact signatures are generated into the [contract reference](https://saesame
 | Queue message lost | The reconcile job drains the outbox |
 | One relay or its tunnel down | The next relay carries the calls |
 | Every relay down | Operations wait. Nothing goes around Nym |
+| An organiser's key lost or leaked | The owner issues a new one; the old one stops at once |
+| The expiry job fails for a group | The next run tries again; the member stays in until then |
 | A relayer key without gas | Other keys take its work; the owner's console shows a warning |
 | Relayer budget spent | Redemptions and updates are refused with `BUDGET_EXHAUSTED` |

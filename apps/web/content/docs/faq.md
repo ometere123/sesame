@@ -30,4 +30,4 @@ No. It is a testnet release without an independent audit.
 
 ## Can I use it with my own gate?
 
-The hosted service is a single-issuer testnet deployment. The source is MIT licensed and the contracts are multi-issuer, so you can deploy your own.
+Yes, in two ways. The owner of the hosted testnet service can give you an organiser key, which lets you run your own groups on it. Or deploy your own copy: the source is MIT licensed and the contracts keep each issuer’s gates apart.

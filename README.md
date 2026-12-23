@@ -88,6 +88,7 @@ evidence/public     Machine-readable results with a SHA-256 manifest
 - [Evidence](docs/EVIDENCE.md)
 - [Deployment](docs/DEPLOY.md)
 - [Limitations](docs/LIMITATIONS.md)
+- [Approved exceptions to the project rules](docs/EXCEPTIONS.md)
 - [What was built](docs/CREATED_EVIDENCE.md)
 - [Acceptance reconciliation, criterion by criterion](docs/ACCEPTANCE.md)
 - [Status report: what is verified and what is not](REPORT.md)

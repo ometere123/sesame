@@ -8,6 +8,11 @@ summary: Changes to the HTTP API, SDK and contracts.
 
 - A redemption status has a new `stage` field: `waiting`, `sent`, `on-chain`, `final` or `refused`. `client.followClaim` follows a claim to its end.
 - `GET /v1/issuer/relayers` and `issuer.getRelayers()`: balances, the shared budget and the state of the relays.
+- **Roles.** Issuer routes accept the keys of organisers and helpers as well as the owner's token. New: `GET /v1/issuer/me`, `/organisers`, `/helpers`, `/activity`, `POST /v1/issuer/gates/:gateId/owner`, and the matching SDK calls. New errors `SUSPENDED` and `LIMIT_REACHED`.
+- **Waiting.** Only `POST /v1/issuer/publish` lets enrolled commitments in. Before, a revocation let them in as well.
+- **Expiry.** `POST /v1/issuer/invites` takes `validDays` and `memberDays` and returns `inviteIds` and `expiresAt`. `GET /v1/issuer/gates/:gateId/members`, `POST /v1/issuer/gates/:gateId/renewals`, and `memberUntil` in the answer to an enrolment.
+- **Empty groups.** `POST /v1/issuer/gates` accepts no members and places `placeholderCommitment(gateId)` in the group. `client.checkMembership` returns the size without it.
+- `POST /v1/issuer/revocations` returns `operationId: null` when nobody it removed was in the published group.
 - `GET /v1/health` adds `relayers`. `relayer` was always one address; the SDK's type now says so.
 
 ## v1 · SDK 0.4.1

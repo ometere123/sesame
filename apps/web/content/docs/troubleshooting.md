@@ -14,17 +14,17 @@ Setup can take longer than usual when a gateway is slow. If a gateway does not w
 
 The first request through a new tunnel is the slowest, sometimes by many seconds. Later ones are usually one to three seconds.
 
-## "This credential is not in the current group"
+## "This card is not in the group"
 
-Either you have not been published yet, or you were revoked. Check that you unlocked the right credential and that the issuer has published since you enrolled.
+Either the organiser has not let you in yet, or your card was removed or its membership ended. [My card](/credentials) shows the groups you joined in this browser and where each stands. Check too that you unlocked the right card.
 
-## "Membership changed"
+## "The group changed"
 
-The issuer published a new epoch while you were working. Run the step again; it reads the new group.
+The organiser let somebody in or removed somebody while you were working. Run the step again; it reads the new group.
 
-## "Already redeemed"
+## "Already claimed"
 
-This credential has already used this action. That is permanent. If you redeemed from another browser, the receipt is there.
+This card has already claimed this benefit. That is permanent. If you claimed from another browser, the ticket is there.
 
 ## "Your access expired"
 

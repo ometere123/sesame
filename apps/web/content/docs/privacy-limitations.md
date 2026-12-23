@@ -20,11 +20,15 @@ One tunnel serves a whole visit, so your login, your reading and a claim made in
 
 ## The issuer
 
-The issuer knows who received each invitation and therefore which commitment is yours. A proof does not tell them which commitment acted, but an issuer who publishes a tiny or per-person group can find out. An issuer can also admit the same person twice, or refuse someone.
+The issuer knows who received each invitation and therefore which commitment is yours. The service stores a random number for each invitation next to the commitment it let in, so that an organiser can keep names of their own; the names themselves are encrypted in the organiser’s browser and never sent. A proof does not tell them which commitment acted, but an issuer who publishes a tiny or per-person group can find out. An issuer can also admit the same person twice, or refuse someone.
 
 ## One person, one ticket
 
 "Once per credential" is not "once per person". Preventing duplicate credentials is the issuer's job.
+
+## When a membership ends
+
+The public group file never says when a membership ends. Everybody can still see on chain that some places became empty on a given day. End dates are rounded to the end of a day so that they do not repeat the moment somebody joined.
 
 ## Content
 

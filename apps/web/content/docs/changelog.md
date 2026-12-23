@@ -4,6 +4,15 @@ group: Help
 order: 43
 summary: What changed in each release.
 ---
+## 0.5.0 — not released yet
+
+- Several organisers can run groups on one service. Each has an access key, limits and helpers of their own, and sees only their own groups.
+- People join from a link. The page asks for a backup, or for a clear yes to the risk of losing the card, and tells them when they have been let in.
+- Memberships can end on a date and be renewed. Private names for members stay encrypted in the organiser’s browser.
+- A group can start with nobody in it.
+- Members of one group can claim at the same time. A claim shows whether it is sent, on chain or final, and can be followed after the page was closed.
+- Several paying accounts and several Nym relays, so that one of either can fail.
+
 ## 0.4.1 — testnet
 
 - Documentation in the npm package only: it names the second package a contract integrator installs. No code change.
