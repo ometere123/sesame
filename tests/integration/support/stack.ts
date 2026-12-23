@@ -31,6 +31,8 @@ async function startRpcProxy(target: string) {
   const seen: string[] = [];
   /** Methods answered as if they had worked, without passing them on. */
   const swallowed = new Set<string>();
+  /** Methods the node fails to answer. */
+  const failing = new Set<string>();
   /** Called with each request before it is passed on. */
   const taps: Array<(body: string) => Promise<void>> = [];
   const server = createServer((request, response) => {
@@ -40,6 +42,7 @@ async function startRpcProxy(target: string) {
       const { id, method } = JSON.parse(body) as { id: number; method: string };
       seen.push(method);
       for (const tap of taps) await tap(body);
+      if (failing.has(method)) return void response.writeHead(502).end();
       if (swallowed.has(method)) {
         response.writeHead(200, { 'content-type': 'application/json' });
         return void response.end(JSON.stringify({ jsonrpc: '2.0', id, result: `0x${'0'.repeat(64)}` }));
@@ -56,6 +59,7 @@ async function startRpcProxy(target: string) {
     url: `http://127.0.0.1:${port}`,
     seen,
     swallowed,
+    failing,
     taps,
     /** From now on every getGate read waits until released. */
     hold: () => void (holding = true),

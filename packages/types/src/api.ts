@@ -1,6 +1,7 @@
 /** Wire contract of the Worker API. Request objects are strict: unknown fields are rejected. */
 import { z } from 'zod';
 import { admissionWork } from './admission.ts';
+import type { WalletRule } from './wallet.ts';
 import { address, bytes32, decimal, commitment, fieldElement, holderNonce } from './primitives.ts';
 import { LOGIN_PROTOCOL, MAX_MEMBERS } from './protocol.ts';
 
@@ -35,6 +36,10 @@ export const ERRORS = {
   PASS_INVALID: [403, false, 'This access pass is unknown, used or expired.'],
   DOOR_USED: [409, false, 'This credential already let in a Telegram account this month.'],
   DOOR_CONNECTED: [409, false, 'This gate already has a Telegram group.'],
+  SIGNATURE_INVALID: [422, false, 'The signature is not from that wallet, or not for this request.'],
+  WALLET_NOT_ELIGIBLE: [403, false, 'The wallet does not hold what the gate asks for.'],
+  WALLET_USED: [409, false, 'This wallet already put another credential forward for this gate.'],
+  TOKEN_INVALID: [422, false, 'There is no such token at that address on BNB testnet.'],
   TELEGRAM_UNAVAILABLE: [503, true, 'Telegram did not answer. Nothing was changed.'],
   UPDATE_IN_PROGRESS: [409, true, 'A membership update is already waiting for the chain.'],
   CHAIN_UNAVAILABLE: [503, true, 'BNB testnet could not be read. Access stays closed.'],
@@ -136,6 +141,8 @@ export interface GateView {
   actions: Array<{ id: `0x${string}`; deadline: number; capacity: number; redeemed: number }>;
   /** The Telegram group that members can join, if there is one. The service says so, not the chain. */
   door: DoorView | null;
+  /** What a BNB wallet has to hold to put a card forward, or null where joining needs an invitation. */
+  wallet: WalletRule | null;
 }
 
 export interface DoorView {

@@ -85,9 +85,9 @@ describe('people who wait', () => {
     expect(await member.checkMembership({ gateId, commitment: a.commitment })).toMatchObject({ member: false, size: 1 });
     const list = await organiser.listMembers(gateId);
     expect(list.members).toEqual([
-      { commitment: member1.commitment, inviteId: null, memberUntil: null, state: 'member' },
-      { commitment: a.commitment, inviteId: a.inviteId, memberUntil: null, state: 'waiting' },
-      { commitment: b.commitment, inviteId: b.inviteId, memberUntil: null, state: 'waiting' }
+      { commitment: member1.commitment, inviteId: null, byWallet: false, memberUntil: null, state: 'member' },
+      { commitment: a.commitment, inviteId: a.inviteId, byWallet: false, memberUntil: null, state: 'waiting' },
+      { commitment: b.commitment, inviteId: b.inviteId, byWallet: false, memberUntil: null, state: 'waiting' }
     ]);
     expect(await organiser.getGate(gateId)).toMatchObject({ unpublished: false, members: { active: 1, waiting: 2 } });
     await organiser.publish(gateId);
@@ -218,7 +218,7 @@ describe('memberships that end', () => {
     const until = async () => (await organiser.listMembers(gateId)).members.find((m) => m.commitment === dated.commitment)!;
     expect((await until()).memberUntil! - Date.now() / 1000).toBeGreaterThan(60 * DAY);
     const again = await join(gateId, dated, { memberDays: 90 });
-    expect(await until()).toEqual({ commitment: dated.commitment, inviteId: again.inviteId, memberUntil: again.memberUntil, state: 'member' });
+    expect(await until()).toEqual({ commitment: dated.commitment, inviteId: again.inviteId, byWallet: false, memberUntil: again.memberUntil, state: 'member' });
     expect(await waiting(gateId)).toBe(0);
     // The chain was not involved, and the member never lost access.
     expect((await member.readGate(gateId)).epoch).toBe(2);

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { IssuerOnly, useIssuerData } from '@/components/issuer';
 import { bnb, Operations } from '@/components/operations';
 import { TelegramGroup } from '@/components/telegram';
+import { WalletRulePanel } from '@/components/wallet';
 import { Button, ConfirmButton, Empty, ExplorerLink, Failure, Field, Hash, Notice, PageHead, Status } from '@/components/ui';
 import { isGateId, useFragmentGate, useTask } from '@/lib/hooks';
 import { useRuntime } from '@/lib/runtime';
@@ -123,6 +124,8 @@ function Detail({ gateId }: { gateId: `0x${string}` }) {
       {data.resources.map((resource) => (
         <Content key={resource.id} gateId={data.gateId} resource={resource} onSaved={reload} />
       ))}
+
+      <WalletRulePanel gateId={data.gateId} />
 
       <TelegramGroup gateId={data.gateId} />
 

@@ -4,7 +4,7 @@ group: Start here
 order: 2
 summary: Join a group, keep your card safe, visit, claim a benefit and recover.
 ---
-You need a modern browser. You do not need a wallet, an account, an e-mail address or a name.
+You need a modern browser. You do not need an account, an e-mail address or a name, and a wallet only for groups that ask for one.
 
 ## 1. Open your link
 
@@ -21,6 +21,17 @@ Choose a passphrase of at least eight characters. Your card is a random secret m
 ## 4. Join and wait
 
 Press **Join**. The organiser can see that whoever got this link now has this card. You are waiting until the organiser lets you in; the page checks by itself and says **You’re in**. If your membership ends on a date, you see it here.
+
+### Joining with a BNB wallet
+
+Some groups let you in because your wallet holds something on BNB testnet. Their link has no invitation in it, and the page shows what is asked for. Press **Sign with …** and approve the message in your wallet. It is free, sends no transaction and moves nothing.
+
+- The service sees your wallet’s address at that moment, together with your card. It keeps a scrambled fingerprint and not the address. The organiser is not told it.
+- Your wallet’s own connections do not use Nym.
+- Later visits and claims use only your card and say nothing about the wallet.
+- Each wallet brings one card into a group. Keep the backup: a lost card cannot be replaced with the same wallet.
+
+You need a wallet extension, or on a phone the wallet’s own browser.
 
 ## 5. Visit
 

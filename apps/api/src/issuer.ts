@@ -14,12 +14,14 @@ import { audit, auditEntry, createGate, expectedRoot, publishedLeaves, publishNe
 import { body, ok, type App } from './http.ts';
 import { newOperation, relayerFunds, wake } from './relayer.ts';
 import { staff } from './staff.ts';
+import { walletAdmin } from './wallet.ts';
 
 export const issuer = new Hono<App>();
 
 issuer.use('*', identifyCaller);
 issuer.route('/', staff);
 issuer.route('/', doorAdmin);
+issuer.route('/', walletAdmin);
 
 /** Who this key belongs to and what it may use. */
 issuer.get('/me', async (c) => {
@@ -137,10 +139,10 @@ const leavesPublished = async (env: App['Bindings'], gateId: string): Promise<nu
 issuer.get('/gates/:gateId/members', async (c) => {
   const gateId = await gateFor(c, c.req.param('gateId'), 'manage');
   const rows = await c.env.DB.prepare(
-    `SELECT m.position, m.commitment, m.invite_id, m.expires_at, m.revoked_epoch, m.placeholder, ${waits('?2')} AS waiting FROM issuer_members m WHERE m.gate_id = ?1 ORDER BY m.position`
+    `SELECT m.position, m.commitment, m.invite_id, m.by_wallet, m.expires_at, m.revoked_epoch, m.placeholder, ${waits('?2')} AS waiting FROM issuer_members m WHERE m.gate_id = ?1 ORDER BY m.position`
   )
     .bind(gateId, await leavesPublished(c.env, gateId))
-    .all<{ position: number; commitment: string; invite_id: string | null; expires_at: number | null; revoked_epoch: number | null; placeholder: number; waiting: number }>();
+    .all<{ position: number; commitment: string; invite_id: string | null; by_wallet: number; expires_at: number | null; revoked_epoch: number | null; placeholder: number; waiting: number }>();
   const invitations = await c.env.DB.prepare('SELECT invite_id, expires_at, member_days FROM issuer_invites WHERE gate_id = ?1 AND used_at IS NULL AND expires_at > ?2 AND invite_id IS NOT NULL ORDER BY expires_at LIMIT 1000')
     .bind(gateId, now())
     .all<{ invite_id: string; expires_at: number; member_days: number | null }>();
@@ -150,6 +152,7 @@ issuer.get('/gates/:gateId/members', async (c) => {
     members: rows.results.filter((m) => !m.placeholder).map((m) => ({
       commitment: m.commitment,
       inviteId: m.invite_id,
+      byWallet: m.by_wallet === 1,
       memberUntil: m.expires_at,
       // An end date is kept only by those whose membership ran out.
       state: m.waiting ? 'waiting' : m.revoked_epoch === null ? 'member' : m.expires_at === null ? 'removed' : 'expired'

@@ -26,6 +26,10 @@ The issuer knows who received each invitation and therefore which commitment is 
 
 "Once per credential" is not "once per person". Preventing duplicate credentials is the issuer's job.
 
+## Joining with a wallet
+
+In a group that lets wallets in, the service sees your wallet’s address and your card together, once, when you join. It keeps keyed fingerprints instead of the address, and later visits and claims contain nothing of the wallet. You trust the service to forget the rest: whoever holds both its database and its signing key can test whether a known address brought a card. Your wallet is public on BNB testnet with everything it ever did, and its maker sees that you opened it on this site. Use a wallet that is not tied to your name, or ask for an invitation.
+
 ## Telegram groups
 
 Joining a group’s Telegram chat shows your Telegram account to everybody in it, and Telegram itself sees your address: it does not use Nym. The service learns that some member asked for a pass and, a little later, which account used one. It keeps no link between the two, and the proof for it has nothing in common with your logins and claims. In a small group, or if you are the only one to join that day, the time alone can give you away.

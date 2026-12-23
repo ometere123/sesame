@@ -91,7 +91,8 @@ async function cleanup(env: Env): Promise<string> {
     env.DB.prepare('DELETE FROM issuer_invites WHERE expires_at < ?1').bind(at),
     env.DB.prepare('DELETE FROM demo_passes WHERE expires_at < ?1').bind(at),
     // Documented expiry for unsent proof payloads.
-    env.DB.prepare(`UPDATE operations SET status = 'rejected', reason = 'INTERNAL', payload = NULL, updated_at = ?1 WHERE status = 'queued' AND created_at < ?2`).bind(at, at - 86_400)
+    env.DB.prepare(`UPDATE operations SET status = 'rejected', reason = 'INTERNAL', payload = NULL, updated_at = ?1 WHERE status = 'queued' AND created_at < ?2`).bind(at, at - 86_400),
+    env.DB.prepare('DELETE FROM wallet_challenges WHERE expires_at < ?1').bind(at)
   ]);
   const [challenges, counters, invites, passes, expired] = results.map((r) => r.meta.changes);
   const demos = await purgeDemoSessions(env);

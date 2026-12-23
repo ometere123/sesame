@@ -7,8 +7,8 @@ import { actionGateAbi, gateRegistryAbi } from '@saesame/contracts';
 import { TransportError, type PrivacyTransport } from '@saesame/nym-transport';
 import { ARTIFACT_SHA256, buildGroup, commitmentOf, proveMembership, verifySnapshot, ProofError } from '@saesame/proofs';
 import {
-  CHAIN_ID, claimStage, contractMessage, contractScope, documentHash, doorMessage, doorScope, LOGIN_PROTOCOL, monthOf, loginMessage, loginScope, placeholderCommitment, policySchema, redeemMessage, redeemScope,
-  type ChallengeView, type ClaimStage, type DoorPassView, type DoorView, type GrantView, type Policy, type RedemptionView, type ResourceView
+  CHAIN_ID, claimStage, contractMessage, contractScope, documentHash, doorMessage, doorScope, LOGIN_PROTOCOL, monthOf, WALLET_MESSAGE_SECONDS, walletMessage, loginMessage, loginScope, placeholderCommitment, policySchema, redeemMessage, redeemScope,
+  type ChallengeView, type ClaimStage, type DoorPassView, type DoorView, type WalletChallengeView, type WalletRule, type GrantView, type Policy, type RedemptionView, type ResourceView
 } from '@saesame/types';
 import { createPublicClient, keccak256, type Address, type Hex, type PublicClient } from 'viem';
 import { SaesameError } from './errors.ts';
@@ -66,6 +66,8 @@ export interface GateInfo {
   blockNumber: bigint;
   /** The Telegram group members can join. The service says so; it is not on the chain. */
   door: DoorView | null;
+  /** What a BNB wallet has to hold to join, or null where joining needs an invitation. */
+  wallet: WalletRule | null;
 }
 
 /** Permission for one Telegram account, for one month. Made in this browser. */
@@ -203,7 +205,7 @@ export function createSaesameClient(config: ClientConfig) {
     });
     const { gate } = chain;
     if (!trusted.has(gate.issuer.toLowerCase())) throw new SaesameError('ISSUER_UNTRUSTED');
-    const view = await step(onStep, 'F2', 'Fetch gate policy', () => api.call<{ policy: string; door?: DoorView | null }>(`/v1/gates/${gateId}`));
+    const view = await step(onStep, 'F2', 'Fetch gate policy', () => api.call<{ policy: string; door?: DoorView | null; wallet?: WalletRule | null }>(`/v1/gates/${gateId}`));
     if (documentHash(view.policy) !== gate.policyHash) {
       throw new SaesameError('POLICY_DIGEST_MISMATCH', 'The policy does not match the hash on chain.');
     }
@@ -219,7 +221,8 @@ export function createSaesameClient(config: ClientConfig) {
       policyHash: gate.policyHash,
       policy,
       blockNumber: chain.blockNumber,
-      door: view.door ?? null
+      door: view.door ?? null,
+      wallet: view.wallet ?? null
     };
   }
 
@@ -478,6 +481,22 @@ export function createSaesameClient(config: ClientConfig) {
     );
 
   /**
+   * Puts a card forward with a BNB wallet, for a gate whose `wallet` is not null. `sign` shows the
+   * message to the wallet (`personal_sign`) and returns the signature. The service sees the wallet
+   * once, here; later visits and claims use only the card. Safe to repeat with the same card.
+   */
+  async function joinWithWallet(input: { gateId: Hex; secret: Uint8Array; address: Hex; sign: (message: string) => Promise<Hex> }) {
+    const commitment = commitmentOf(input.secret).toString();
+    const card = { gateId: input.gateId, commitment, audience: config.audience };
+    const { nonce, expiresAt } = await step(onStep, 'F2', 'Ask for a message to sign', () => api.call<WalletChallengeView>('/v1/wallet/challenges', { body: card }));
+    if (!/^[0-9a-f]{64}$/.test(nonce) || Math.abs(expiresAt - WALLET_MESSAGE_SECONDS - Date.now() / 1000) > 86_400) throw new SaesameError('INVALID_CHALLENGE');
+    const signature = await input.sign(walletMessage({ ...card, address: input.address, nonce, expiresAt }));
+    return step(onStep, 'F2', 'Join with a wallet', () =>
+      api.call<{ gateId: Hex; status: 'awaiting-issuer-publication'; memberUntil: number | null }>('/v1/wallet/enrollments', { body: { ...card, address: input.address, nonce, signature } })
+    );
+  }
+
+  /**
    * Whether a credential is in the current group, and how many there are. The whole group is
    * downloaded and searched in this browser, so nobody is told which credential was looked for.
    */
@@ -557,6 +576,7 @@ export function createSaesameClient(config: ClientConfig) {
     followClaim,
     isTicketOnChain,
     enroll,
+    joinWithWallet,
     checkMembership
   };
 }

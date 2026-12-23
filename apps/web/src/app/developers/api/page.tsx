@@ -8,7 +8,7 @@ import reference from '../../../../content/reference.json';
 
 export const metadata: Metadata = { title: 'HTTP API reference' };
 
-const AUTH: Record<string, string> = { none: 'No token', capability: 'Access grant', 'status-token': 'Status token', helper: 'Any access key', organiser: 'Organiser or owner key', owner: 'Owner key', scheduler: 'Scheduler token', session: 'Session token' };
+const AUTH: Record<string, string> = { none: 'No token', capability: 'Access grant', 'status-token': 'Status token', helper: 'Any access key', organiser: 'Organiser or owner key', owner: 'Owner key', scheduler: 'Scheduler token', session: 'Session token', telegram: 'Telegram’s webhook secret' };
 const GROUPS = ['Holder', 'Issuer', 'Demo', 'Service'] as const;
 
 interface Schema { type?: string; properties?: Record<string, Schema>; required?: string[]; items?: Schema; prefixItems?: Schema[]; anyOf?: Schema[]; pattern?: string; const?: unknown; minimum?: number; maximum?: number; minItems?: number; maxItems?: number; maxLength?: number; format?: string }

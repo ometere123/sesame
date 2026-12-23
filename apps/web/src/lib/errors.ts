@@ -43,6 +43,13 @@ const COPY: Record<string, [string, string]> = {
   PASS_INVALID: ['That reviewer pass cannot be used', 'It was already used, has expired or was mistyped. Press Retry to use the public demo instead.'],
   DOOR_USED: ['This card already let somebody in this month', 'One card lets in one Telegram account a month. You can do it again next month.'],
   DOOR_CONNECTED: ['Already connected', 'This group has a Telegram group. Disconnect it before connecting another.'],
+  SIGNATURE_INVALID: ['The signature does not fit', 'Choose the account in your wallet that you want to join with, and sign again.'],
+  WALLET_NOT_ELIGIBLE: ['This wallet does not hold enough', 'The group asks for more. If you have just received it, wait a few seconds until BNB testnet has confirmed it.'],
+  WALLET_USED: ['This wallet already brought a card', 'Each wallet can bring one card into a group. Use that card, or ask the organiser for an invitation.'],
+  TOKEN_INVALID: ['No such token', 'There is no token of that kind at this address on BNB testnet.'],
+  WALLET_SILENT: ['The wallet did not answer', 'Open it, choose an account and try again.'],
+  '4001': ['You declined in your wallet', 'Nothing was signed and nothing was sent.'],
+  '-32002': ['Your wallet is still asking', 'Open it and answer the request that is waiting there.'],
   TELEGRAM_UNAVAILABLE: ['Telegram did not answer', 'Nothing was changed. Try again shortly.'],
   NOT_CONFIGURED: ['The service is not set up for this', 'Its owner has to finish the setup.'],
   REVERTED: ['BNB testnet refused it', 'Nothing was changed. Try again.'],
@@ -51,7 +58,8 @@ const COPY: Record<string, [string, string]> = {
 
 export function explain(error: unknown): Explained {
   const code = (error as { code?: unknown })?.code;
-  const key = typeof code === 'string' ? code : 'UNKNOWN';
+  // Wallets answer with numbers (EIP-1193).
+  const key = typeof code === 'string' || typeof code === 'number' ? String(code) : 'UNKNOWN';
   const known = COPY[key];
   const message = error instanceof Error ? error.message : String(error);
   return known ? { title: known[0], detail: known[1], code: key } : { title: 'That did not work', detail: message, code: key };

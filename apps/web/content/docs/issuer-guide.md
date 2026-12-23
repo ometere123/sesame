@@ -37,6 +37,12 @@ A group can start with nobody in it. The network accepts no empty list, so the s
 
 The invitation is behind the `#` of the link, so it is not sent to the web host, and the page removes it from the address bar once it has read it.
 
+### Let wallets in
+
+On the page of a group, **Joining with a wallet** lets people join without an invitation if their wallet holds at least so much tBNB, or so much of one token on BNB testnet (ERC-20, ERC-721 or ERC-1155). You get one link to share with everybody.
+
+Each wallet brings one card. You see that a card came with a wallet, not which wallet. You still let people in with **Publish**. What a wallet holds is checked when it joins and when it renews, so give these memberships an end if it should stay true. The same tokens can move to another wallet and bring another card: do not rely on this where one place per person matters.
+
 ### Private names
 
 You can write down who each link is for. The names are encrypted in your browser with a passphrase and are never sent to the service, which knows people only by a random number. To use them in another browser, download the encrypted file and add it there. If you forget the passphrase, the names are gone; the group is not affected.

@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 import { actionGateAbi } from '@saesame/contracts';
 import {
   challengeRequest, CHAIN_ID, CHALLENGE_TTL_SECONDS, enrollmentRequest, fieldHash, LOGIN_PROTOCOL, loginMessage, loginScope,
-  MAX_MEMBERS, placeholderCommitment, policySchema, redeemMessage, redeemScope, redemptionRequest, verifyRequest, type ClaimStage, type GateView, type Policy
+  MAX_MEMBERS, placeholderCommitment, redeemMessage, redeemScope, redemptionRequest, verifyRequest, type ClaimStage, type GateView
 } from '@saesame/types';
 import type { Hex } from 'viem';
 import { admit, type Lanes } from './admission.ts';
@@ -11,10 +11,11 @@ import { issueCapability, verifyCapability } from './capability.ts';
 import { actionState, contractsOf, finalizedGate, read, rpc, verifyProofOnChain } from './chain.ts';
 import { doorOf } from './doors.ts';
 import { ApiError, now, randomHex, sameDigest, sha256Hex } from './env.ts';
-import { allowedOrigins, membershipEnd } from './gates.ts';
+import { allowedOrigins, assertAudience, gateRecord, membershipEnd } from './gates.ts';
 import { bearer, body, ok, rateLimit, type App } from './http.ts';
 import { createOperation, type OperationRow } from './relayer.ts';
 import { splitPoints } from './points.ts';
+import { walletRuleOf } from './wallet.ts';
 
 export const holder = new Hono<App>();
 
@@ -27,16 +28,6 @@ const MAX_OPEN_CLAIMS = 150;
 const ATTEMPTS_PER_CHALLENGE = 3;
 /** One member of a practice gate can redeem once; the rest allows for rejected attempts. */
 const DEMO_REDEMPTIONS_PER_GATE = 5;
-
-async function gateRecord(env: App['Bindings'], gateId: string) {
-  const row = await env.DB.prepare('SELECT policy, policy_hash, issuer FROM gates WHERE gate_id = ?1').bind(gateId).first<{ policy: string; policy_hash: string; issuer: string }>();
-  if (!row) throw new ApiError('NOT_FOUND');
-  return { ...row, parsed: policySchema.parse(JSON.parse(row.policy)) as Policy };
-}
-
-function assertAudience(env: App['Bindings'], policy: Policy, audience: string): void {
-  if (!allowedOrigins(env).includes(audience) || !policy.audiences.includes(audience)) throw new ApiError('FORBIDDEN');
-}
 
 holder.get('/gates/:gateId', async (c) => {
   const gateId = c.req.param('gateId') as Hex;
@@ -56,7 +47,8 @@ holder.get('/gates/:gateId', async (c) => {
     paused: state.paused,
     policy: record.policy,
     actions,
-    door: await doorOf(c.env, gateId)
+    door: await doorOf(c.env, gateId),
+    wallet: await walletRuleOf(c.env, gateId)
   });
 });
 

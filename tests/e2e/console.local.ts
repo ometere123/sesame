@@ -6,6 +6,7 @@
 import { chromium, expect, type Page } from '@playwright/test';
 import { join } from 'node:path';
 import { parseEther } from 'viem';
+import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { readFileSync } from 'node:fs';
 import { JARGON } from '../../apps/web/src/lib/jargon.ts';
 import { BOT, fakeTelegram, TOKEN } from '../integration/support/telegram.ts';
@@ -42,6 +43,15 @@ const everythingStored = async () => {
 const save = async (page: Page, button: string): Promise<string> => {
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: button }).click()]);
   return readFileSync(await file.path(), 'utf8');
+};
+/** What a person can read on a page, without addresses and code. */
+const read = async (page: Page) => {
+  await page.waitForTimeout(400);
+  return page.evaluate(() => {
+    const copy = document.body.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll('code, script, style, .hash, .mono').forEach((e) => e.remove());
+    return copy.textContent ?? '';
+  });
 };
 const asFile = (text: string) => ({ name: 'file.json', mimeType: 'application/json', buffer: Buffer.from(text) });
 
@@ -381,14 +391,6 @@ try {
 
   await check('no page for members or organisers uses protocol terms', async () => {
     const gate = links[0]!.match(/gate=0x[0-9a-f]{64}/)![0];
-    const read = async (page: Page) => {
-      await page.waitForTimeout(400);
-      return page.evaluate(() => {
-        const copy = document.body.cloneNode(true) as HTMLElement;
-        copy.querySelectorAll('code, script, style, .hash, .mono').forEach((e) => e.remove());
-        return copy.textContent ?? '';
-      });
-    };
     const found: string[] = [];
     const look = async (page: Page, path: string) => {
       const word = (await read(page)).match(JARGON);
@@ -458,6 +460,76 @@ try {
     await phone.screenshot({ path: join(SHOTS, 'members-phone.png'), fullPage: true });
     expect(wide).toEqual([]);
     await phone.context().close();
+  });
+
+  await check('an organiser asks for tBNB and somebody joins with a wallet from the browser', async () => {
+    await nav(organiser, 'Groups');
+    await organiser.getByRole('link', { name: 'Manage', exact: true }).first().click(slow);
+    const rule = organiser.locator('[data-wallet-rule]');
+    await rule.getByLabel('At least').fill('0.5');
+    await rule.getByRole('button', { name: 'Allow joining with a wallet' }).click();
+    await expect(rule).toContainText('at least 0.5 tBNB', slow);
+    const link = await rule.getByLabel('Link to share').inputValue();
+    expect(link).not.toContain('invite');
+
+    const account = privateKeyToAccount(generatePrivateKey());
+    const node = (method: string, params: unknown[]) => web.stack.chain.publicClient.request({ method, params } as never);
+    const ida = await (await web.open(browser, PHONE)).newPage();
+    const asked: string[] = [];
+    let declined = true;
+    await ida.exposeFunction('__wallet', async (method: string, params: [string, string]) => {
+      asked.push(method);
+      if (method === 'eth_requestAccounts') return [account.address];
+      if (method !== 'personal_sign' || declined) return null;
+      return account.signMessage({ message: { raw: params[0] as `0x${string}` } });
+    });
+    // What a wallet extension puts into a page (EIP-6963).
+    await ida.addInitScript({
+      content: `
+        const request = async ({ method, params }) => {
+          const answer = await window.__wallet(method, params);
+          if (answer === null) throw Object.assign(new Error('User rejected the request.'), { code: 4001 });
+          return answer;
+        };
+        window.addEventListener('eip6963:requestProvider', () =>
+          window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: { info: { uuid: 'test-wallet', name: 'Test Wallet' }, provider: { request } } })));`
+    });
+    await ida.goto(link);
+    await connect(ida);
+    await expect(ida.getByText('Your wallet is visible now')).toBeVisible(slow);
+    await expect(ida.getByText('Later visits and claims use only your card')).toBeVisible();
+    const sign = ida.getByRole('button', { name: 'Sign with Test Wallet' });
+    await expect(sign).toBeDisabled();
+    await ida.getByLabel('Passphrase', { exact: true }).fill(PASS);
+    await ida.getByLabel('Repeat passphrase').fill(PASS);
+    await ida.getByRole('button', { name: 'Make my card' }).click();
+    await ida.getByLabel('I accept I may lose access').check(slow);
+    // The page has not spoken to the wallet before the button is pressed.
+    expect(asked).toEqual([]);
+    await sign.click();
+    await expect(ida.getByText('You declined in your wallet')).toBeVisible(slow);
+    declined = false;
+    await sign.click();
+    await expect(ida.getByText('This wallet does not hold enough')).toBeVisible(slow);
+    await ida.screenshot({ path: join(SHOTS, 'join-wallet.png'), fullPage: true });
+    expect((await read(ida)).match(JARGON)).toBeNull();
+    expect(await ida.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    await node('anvil_setBalance', [account.address, `0x${parseEther('0.5').toString(16)}`]);
+    await node('anvil_mine', ['0x4']);
+    await sign.click();
+    const row = ida.locator('[data-group]');
+    await expect(row).toContainText('Waiting for the organiser', slow);
+    expect(new Set(asked)).toEqual(new Set(['eth_requestAccounts', 'personal_sign']));
+    const mine = await ida.evaluate(() => JSON.stringify([window.localStorage, window.sessionStorage]));
+    for (const place of [mine, await everythingStored()]) expect(place.toLowerCase()).not.toContain(account.address.slice(2).toLowerCase());
+
+    await nav(organiser, 'Members');
+    await expect(organiser.locator('tr[data-state="waiting"]').filter({ hasText: 'joined with a wallet' })).toHaveCount(1, slow);
+    const waiting = organiser.getByLabel('Waiting');
+    await waiting.getByRole('button', { name: 'Publish' }).click();
+    await expect(waiting).toContainText('Published.', slow);
+    await expect(row).toContainText('You’re in', { timeout: 90_000 });
+    await ida.context().close();
   });
 
   await check('nothing left without the mixnet and the console is clean', async () => {

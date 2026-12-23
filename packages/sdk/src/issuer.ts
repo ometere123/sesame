@@ -1,6 +1,6 @@
 /** Issuer administration. Uses the same transport, so it needs no cross-origin access to the API. */
 import type { PrivacyTransport } from '@saesame/nym-transport';
-import type { createGateRequest, ErrorCode, Limits, Policy, RedemptionStatus } from '@saesame/types';
+import type { createGateRequest, ErrorCode, Limits, Policy, RedemptionStatus, WalletRule } from '@saesame/types';
 import type { z } from 'zod';
 import type { Hex } from 'viem';
 import { apiCaller } from './http.ts';
@@ -158,8 +158,8 @@ export interface Invitation {
 export interface MemberList {
   /** A membership change is waiting for the chain. */
   pending: boolean;
-  /** In order of joining. `memberUntil` is in Unix seconds, or null for no end. */
-  members: Array<{ commitment: string; inviteId: string | null; memberUntil: number | null; state: 'waiting' | 'member' | 'expired' | 'removed' }>;
+  /** In order of joining. `byWallet` means a wallet instead of an invitation; which one is not kept. `memberUntil` is in Unix seconds, or null for no end. */
+  members: Array<{ commitment: string; inviteId: string | null; byWallet: boolean; memberUntil: number | null; state: 'waiting' | 'member' | 'expired' | 'removed' }>;
   /** Invitations not used yet. */
   invitations: Array<{ inviteId: string; expiresAt: number; memberDays: number | null }>;
 }
@@ -247,6 +247,10 @@ export function createIssuerClient(config: { transport: PrivacyTransport; apiUrl
   type NewKey = { id: string; key: string };
   const invite = (gateId: Hex, count: number, options: InviteOptions = {}) => call<{ invites: string[]; inviteIds: string[]; expiresAt: number }>('/invites', { gateId, count, ...options });
   return {
+    /** The rule for joining with a BNB wallet, and how many wallets have. */
+    getWalletRule: (gateId: Hex) => call<{ rule: WalletRule | null; joined: number }>(`/gates/${gateId}/wallet-rule`),
+    /** Sets that rule, or removes it with null. `amount` is as people read it, such as "0.5". */
+    setWalletRule: (gateId: Hex, rule: Omit<WalletRule, 'minimum'> | null) => call<{ rule: WalletRule | null }>(`/gates/${gateId}/wallet-rule`, { rule }),
     /** The Telegram bot. Owner only. */
     getTelegram: () => call<TelegramStatus>('/telegram'),
     /** Tells Telegram to send updates to this service. Owner only, safe to repeat. */

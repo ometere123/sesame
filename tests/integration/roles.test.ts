@@ -87,6 +87,8 @@ const CASES: Case[] = [
   { route: 'POST /organisers', body: () => ({ label: 'new', limits: LIMITS }), expect: reached(OWNER_ONLY, 201) },
   { route: 'POST /organisers/:id', path: () => '/organisers/org_0000000000000000', body: () => ({}), expect: reached(OWNER_ONLY, 'NOT_FOUND') },
   { route: 'POST /organisers/:id/key', path: () => '/organisers/org_0000000000000000/key', body: () => ({}), expect: reached(OWNER_ONLY, 'NOT_FOUND') },
+  { route: 'GET /gates/:gateId/wallet-rule', path: (g) => `/gates/${g}/wallet-rule`, expect: NO_GROUP },
+  { route: 'POST /gates/:gateId/wallet-rule', path: (g) => `/gates/${g}/wallet-rule`, body: () => ({ rule: null }), expect: NO_GROUP },
   // This service has no bot token, which is what an allowed caller is told.
   { route: 'GET /telegram', expect: OWNER_ONLY },
   { route: 'POST /telegram/webhook', body: () => ({}), expect: reached(OWNER_ONLY, 'NOT_CONFIGURED') },

@@ -138,7 +138,7 @@ function Manage({ gateId, title, waiting, reloadGroups }: { gateId: Hex; title: 
                     {list.members.map((m) => (
                       <tr key={m.commitment} data-state={m.state}>
                         <td><input type="checkbox" checked={selected.has(m.commitment)} onChange={() => toggle(m.commitment)} aria-label={`Select ${nameOf(m) ?? `card ${m.commitment.slice(0, 8)}`}`} /></td>
-                        <td>{names.all && <NameField value={nameOf(m) ?? ''} onSave={(name) => names.set({ [m.commitment]: name, ...(m.inviteId ? { [m.inviteId]: name } : {}) })} />}<Hash value={m.commitment} head={8} tail={4} /></td>
+                        <td>{names.all && <NameField value={nameOf(m) ?? ''} onSave={(name) => names.set({ [m.commitment]: name, ...(m.inviteId ? { [m.inviteId]: name } : {}) })} />}<Hash value={m.commitment} head={8} tail={4} />{m.byWallet && <span className="small muted"> joined with a wallet</span>}</td>
                         <td><Status tone={STATE[m.state].tone}>{STATE[m.state].label}</Status></td>
                         <td className="small">{m.state === 'removed' ? '—' : m.memberUntil === null ? 'No end' : lastDay(m.memberUntil)}</td>
                       </tr>

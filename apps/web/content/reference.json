@@ -9,7 +9,7 @@
       "flow": "F2",
       "auth": "none",
       "description": "Returns the gate’s current finalized chain state, the canonical policy bytes and each action’s counters. The policy is a string so that a client can hash the exact bytes and compare them with the hash on chain. Do not take the root from this response: read it from the registry yourself.",
-      "response": "{ gateId, issuer, epoch, root, snapshotHash, policyHash, paused, policy, actions: [{ id, deadline, capacity, redeemed }], door: { id, bot, month } | null }",
+      "response": "{ gateId, issuer, epoch, root, snapshotHash, policyHash, paused, policy, actions: [{ id, deadline, capacity, redeemed }], door: { id, bot, month } | null, wallet: { kind, token, tokenId, minimum, amount, memberDays } | null }",
       "errors": [
         "NOT_FOUND",
         "CHAIN_UNAVAILABLE"
@@ -430,6 +430,129 @@
       }
     },
     {
+      "id": "wallet-challenge",
+      "group": "Holder",
+      "method": "POST",
+      "path": "/v1/wallet/challenges",
+      "title": "Get a message to sign with a wallet",
+      "flow": "F2",
+      "auth": "none",
+      "description": "Only for gates whose `wallet` is not null. Answers with a nonce for one commitment, gate and web site, valid for ten minutes. `walletMessage` builds the text to sign from it in the Sign-In with Ethereum format. No address is asked for yet.",
+      "response": "201 { nonce, expiresAt }",
+      "errors": [
+        "INVALID_REQUEST",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "ADMISSION_REQUIRED",
+        "RATE_LIMITED"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "gateId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "commitment": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,77})$"
+          },
+          "audience": {
+            "type": "string",
+            "format": "uri"
+          },
+          "work": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "nonce": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{1,48}$"
+              }
+            },
+            "required": [
+              "window",
+              "nonce"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "gateId",
+          "commitment",
+          "audience"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "wallet-enroll",
+      "group": "Holder",
+      "method": "POST",
+      "path": "/v1/wallet/enrollments",
+      "title": "Enrol with a wallet",
+      "flow": "F2",
+      "auth": "none",
+      "description": "Checks the signature (a key, or a contract wallet by ERC-1271) and the balance at one finalized block, then puts the commitment among those waiting. A message works once and is checked three times at most. A wallet brings one commitment into a gate; the same pair can come again to renew. This is the one request that shows a wallet address to the service, which keeps only a keyed hash of it for this gate.",
+      "response": "201 { gateId, status: \"awaiting-issuer-publication\", memberUntil }",
+      "errors": [
+        "INVALID_REQUEST",
+        "INVALID_CHALLENGE",
+        "NOT_FOUND",
+        "SIGNATURE_INVALID",
+        "WALLET_NOT_ELIGIBLE",
+        "WALLET_USED",
+        "ALREADY_ENROLLED",
+        "REVOKED",
+        "GATE_FULL",
+        "CHAIN_UNAVAILABLE"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "gateId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "commitment": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,77})$"
+          },
+          "audience": {
+            "type": "string",
+            "format": "uri"
+          },
+          "address": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "nonce": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^0x([0-9a-fA-F]{2}){1,4096}$"
+          }
+        },
+        "required": [
+          "gateId",
+          "commitment",
+          "audience",
+          "address",
+          "nonce",
+          "signature"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "id": "door-pass",
       "group": "Holder",
       "method": "POST",
@@ -690,6 +813,123 @@
         "INVALID_REQUEST",
         "NOT_FOUND"
       ]
+    },
+    {
+      "id": "issuer-wallet-rule",
+      "group": "Issuer",
+      "method": "GET",
+      "path": "/v1/issuer/gates/:gateId/wallet-rule",
+      "title": "Read the wallet rule of a gate",
+      "flow": null,
+      "auth": "organiser",
+      "description": "What a wallet has to hold, and how many wallets have brought a commitment. Never which.",
+      "response": "{ rule: { kind, token, tokenId, minimum, amount, memberDays } | null, joined }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
+        "NOT_FOUND"
+      ]
+    },
+    {
+      "id": "issuer-wallet-rule-set",
+      "group": "Issuer",
+      "method": "POST",
+      "path": "/v1/issuer/gates/:gateId/wallet-rule",
+      "title": "Set or remove the wallet rule",
+      "flow": null,
+      "auth": "organiser",
+      "description": "A minimum of tBNB (`native`), of an ERC-20 or ERC-721 token, or of one ERC-1155 id. `amount` is as people read it, for example \"0.5\". The token is checked on BNB testnet first. Messages asked for under an earlier rule stop working. Those already on the list stay.",
+      "response": "{ rule }",
+      "errors": [
+        "UNAUTHORIZED",
+        "SUSPENDED",
+        "FORBIDDEN",
+        "RATE_LIMITED",
+        "INVALID_REQUEST",
+        "NOT_FOUND",
+        "TOKEN_INVALID",
+        "CHAIN_UNAVAILABLE"
+      ],
+      "requestSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "rule": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "native",
+                      "erc20",
+                      "erc721",
+                      "erc1155"
+                    ]
+                  },
+                  "token": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^0x[0-9a-fA-F]{40}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tokenId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,77})$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9]\\d{0,59})(\\.\\d{1,36})?$"
+                  },
+                  "memberDays": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3650
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "token",
+                  "tokenId",
+                  "amount",
+                  "memberDays"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "rule"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "issuer-me",
@@ -1904,6 +2144,34 @@
       "message": "This gate already has a Telegram group."
     },
     {
+      "code": "SIGNATURE_INVALID",
+      "origin": "Service",
+      "status": 422,
+      "retryable": false,
+      "message": "The signature is not from that wallet, or not for this request."
+    },
+    {
+      "code": "WALLET_NOT_ELIGIBLE",
+      "origin": "Service",
+      "status": 403,
+      "retryable": false,
+      "message": "The wallet does not hold what the gate asks for."
+    },
+    {
+      "code": "WALLET_USED",
+      "origin": "Service",
+      "status": 409,
+      "retryable": false,
+      "message": "This wallet already put another credential forward for this gate."
+    },
+    {
+      "code": "TOKEN_INVALID",
+      "origin": "Service",
+      "status": 422,
+      "retryable": false,
+      "message": "There is no such token at that address on BNB testnet."
+    },
+    {
       "code": "TELEGRAM_UNAVAILABLE",
       "origin": "Service",
       "status": 503,
@@ -2871,7 +3139,7 @@
         },
         {
           "name": "reason",
-          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"DOOR_USED\" | \"DOOR_CONNECTED\" | \"TELEGRAM_UNAVAILABLE\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
+          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"DOOR_USED\" | \"DOOR_CONNECTED\" | \"SIGNATURE_INVALID\" | \"WALLET_NOT_ELIGIBLE\" | \"WALLET_USED\" | \"TOKEN_INVALID\" | \"TELEGRAM_UNAVAILABLE\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
           "doc": ""
         },
         {
@@ -2944,7 +3212,7 @@
     {
       "name": "ClientErrorCode",
       "kind": "type",
-      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"DOOR_USED\" | \"DOOR_CONNECTED\" | \"TELEGRAM_UNAVAILABLE\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"ARTIFACT_MISMATCH\" | \"SNAPSHOT_INVALID\" | \"SNAPSHOT_DIGEST_MISMATCH\" | \"POLICY_DIGEST_MISMATCH\" | \"WRONG_CHAIN\" | \"BAD_PASSPHRASE\"",
+      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"DOOR_USED\" | \"DOOR_CONNECTED\" | \"SIGNATURE_INVALID\" | \"WALLET_NOT_ELIGIBLE\" | \"WALLET_USED\" | \"TOKEN_INVALID\" | \"TELEGRAM_UNAVAILABLE\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"ARTIFACT_MISMATCH\" | \"SNAPSHOT_INVALID\" | \"SNAPSHOT_DIGEST_MISMATCH\" | \"POLICY_DIGEST_MISMATCH\" | \"WRONG_CHAIN\" | \"BAD_PASSPHRASE\"",
       "doc": "Service error codes plus the checks the client makes itself."
     },
     {
@@ -3027,6 +3295,16 @@
       "signature": "createIssuerClient(config: { transport, apiUrl, adminToken }): IssuerClient",
       "doc": "Creates an issuer client. `adminToken` is the owner's token or the access key of an organiser or helper; the service decides what it may do. It uses the same transport, so the service needs no cross-origin access.",
       "members": [
+        {
+          "name": "getWalletRule",
+          "signature": "(gateId: Hex): Promise<{ rule: WalletRule | null; joined: number; }>",
+          "doc": "The rule for joining with a BNB wallet, and how many wallets have."
+        },
+        {
+          "name": "setWalletRule",
+          "signature": "(gateId: Hex, rule: Omit<WalletRule, \"minimum\"> | null): Promise<{ rule: WalletRule | null; }>",
+          "doc": "Sets that rule, or removes it with null. `amount` is as people read it, such as \"0.5\"."
+        },
         {
           "name": "getTelegram",
           "signature": "(): Promise<TelegramStatus>",
@@ -3334,6 +3612,11 @@
           "doc": "Enrolment tells the issuer that this invitation now has this commitment. It also renews a membership that ends. `memberUntil` is when it ends, in Unix seconds, or null."
         },
         {
+          "name": "joinWithWallet",
+          "signature": "(input: { gateId: Hex; secret: Uint8Array; address: Hex; sign: (message: string) => Promise<Hex>; }): Promise<{ gateId: Hex; status: \"awaiting-issuer-publication\"; memberUntil: number | null; }>",
+          "doc": "Puts a card forward with a BNB wallet, for a gate whose `wallet` is not null. `sign` shows the message to the wallet (`personal_sign`) and returns the signature. The service sees the wallet once, here; later visits and claims use only the card. Safe to repeat with the same card."
+        },
+        {
           "name": "checkMembership",
           "signature": "(input: { gateId: Hex; commitment: string; }): Promise<MembershipCheck>",
           "doc": "Whether a credential is in the current group, and how many there are. The whole group is downloaded and searched in this browser, so nobody is told which credential was looked for."
@@ -3472,13 +3755,13 @@
     {
       "name": "ErrorCode",
       "kind": "type",
-      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"DOOR_USED\" | \"DOOR_CONNECTED\" | \"TELEGRAM_UNAVAILABLE\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\"",
+      "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"DOOR_USED\" | \"DOOR_CONNECTED\" | \"SIGNATURE_INVALID\" | \"WALLET_NOT_ELIGIBLE\" | \"WALLET_USED\" | \"TOKEN_INVALID\" | \"TELEGRAM_UNAVAILABLE\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\"",
       "doc": "A service error code."
     },
     {
       "name": "ERRORS",
       "kind": "constant",
-      "signature": "{ readonly INVALID_REQUEST: readonly [400, false, \"The request is not valid.\"]; readonly UNAUTHORIZED: readonly [401, false, \"Not authorised.\"]; readonly CAPABILITY_EXPIRED: readonly [401, true, \"Your access expired. Prove eligibility again.\"]; readonly FORBIDDEN: readonly [403, false, \"This access does not allow that.\"]; readonly ISSUER_UNTRUSTED: readonly [403, false, \"The gate issuer does not match the trusted issuer.\"]; readonly SUSPENDED: readonly [403, false, \"This access key is suspended.\"]; readonly LIMIT_REACHED: readonly [403, false, \"This would pass a limit the owner of the service has set.\"]; readonly NOT_FOUND: readonly [404, false, \"Not found.\"]; readonly BAD_PROOF: readonly [422, false, \"The membership proof did not verify.\"]; readonly PROOF_UNSUPPORTED: readonly [422, false, \"This proof format is not supported.\"]; readonly INVALID_CHALLENGE: readonly [422, true, \"The challenge is unknown or expired. Request a new one.\"]; readonly CHALLENGE_USED: readonly [409, false, \"This challenge was already used.\"]; readonly STALE_ROOT: readonly [409, true, \"Membership changed. Refresh and prove again.\"]; readonly POLICY_CHANGED: readonly [409, true, \"The gate policy changed. Refresh.\"]; readonly REVOKED: readonly [403, false, \"This credential is not in the current group.\"]; readonly GATE_PAUSED: readonly [423, true, \"The issuer paused this gate.\"]; readonly NULLIFIER_USED: readonly [409, false, \"This credential already redeemed this action.\"]; readonly ACTION_CLOSED: readonly [409, false, \"This action is closed.\"]; readonly CAPACITY_REACHED: readonly [409, false, \"This action is full.\"]; readonly BUDGET_EXHAUSTED: readonly [503, false, \"The relayer reached its testnet gas budget.\"]; readonly INVITE_INVALID: readonly [403, false, \"The invitation is unknown or already used.\"]; readonly RATE_LIMITED: readonly [429, true, \"Too many requests. Try again shortly.\"]; readonly ADMISSION_REQUIRED: readonly [429, true, \"The service is busy. It accepts this request with a short proof of work.\"]; readonly CLIENT_UPGRADE_REQUIRED: readonly [426, false, \"This client uses an outdated login protocol that lets a server link your logins. Upgrade to @saesame/sdk 0.3.0 or later.\"]; readonly ALREADY_ENROLLED: readonly [409, false, \"This credential is already in the group.\"]; readonly GATE_FULL: readonly [409, false, \"This group is full.\"]; readonly PASS_INVALID: readonly [403, false, \"This access pass is unknown, used or expired.\"]; readonly DOOR_USED: readonly [409, false, \"This credential already let in a Telegram account this month.\"]; readonly DOOR_CONNECTED: readonly [409, false, \"This gate already has a Telegram group.\"]; readonly TELEGRAM_UNAVAILABLE: readonly [503, true, \"Telegram did not answer. Nothing was changed.\"]; readonly UPDATE_IN_PROGRESS: readonly [409, true, \"A membership update is already waiting for the chain.\"]; readonly CHAIN_UNAVAILABLE: readonly [503, true, \"BNB testnet could not be read. Access stays closed.\"]; readonly NOT_CONFIGURED: readonly [503, false, \"The service is not fully configured.\"]; readonly INTERNAL: readonly [500, true, \"Something failed. Nothing was granted.\"]; }",
+      "signature": "{ readonly INVALID_REQUEST: readonly [400, false, \"The request is not valid.\"]; readonly UNAUTHORIZED: readonly [401, false, \"Not authorised.\"]; readonly CAPABILITY_EXPIRED: readonly [401, true, \"Your access expired. Prove eligibility again.\"]; readonly FORBIDDEN: readonly [403, false, \"This access does not allow that.\"]; readonly ISSUER_UNTRUSTED: readonly [403, false, \"The gate issuer does not match the trusted issuer.\"]; readonly SUSPENDED: readonly [403, false, \"This access key is suspended.\"]; readonly LIMIT_REACHED: readonly [403, false, \"This would pass a limit the owner of the service has set.\"]; readonly NOT_FOUND: readonly [404, false, \"Not found.\"]; readonly BAD_PROOF: readonly [422, false, \"The membership proof did not verify.\"]; readonly PROOF_UNSUPPORTED: readonly [422, false, \"This proof format is not supported.\"]; readonly INVALID_CHALLENGE: readonly [422, true, \"The challenge is unknown or expired. Request a new one.\"]; readonly CHALLENGE_USED: readonly [409, false, \"This challenge was already used.\"]; readonly STALE_ROOT: readonly [409, true, \"Membership changed. Refresh and prove again.\"]; readonly POLICY_CHANGED: readonly [409, true, \"The gate policy changed. Refresh.\"]; readonly REVOKED: readonly [403, false, \"This credential is not in the current group.\"]; readonly GATE_PAUSED: readonly [423, true, \"The issuer paused this gate.\"]; readonly NULLIFIER_USED: readonly [409, false, \"This credential already redeemed this action.\"]; readonly ACTION_CLOSED: readonly [409, false, \"This action is closed.\"]; readonly CAPACITY_REACHED: readonly [409, false, \"This action is full.\"]; readonly BUDGET_EXHAUSTED: readonly [503, false, \"The relayer reached its testnet gas budget.\"]; readonly INVITE_INVALID: readonly [403, false, \"The invitation is unknown or already used.\"]; readonly RATE_LIMITED: readonly [429, true, \"Too many requests. Try again shortly.\"]; readonly ADMISSION_REQUIRED: readonly [429, true, \"The service is busy. It accepts this request with a short proof of work.\"]; readonly CLIENT_UPGRADE_REQUIRED: readonly [426, false, \"This client uses an outdated login protocol that lets a server link your logins. Upgrade to @saesame/sdk 0.3.0 or later.\"]; readonly ALREADY_ENROLLED: readonly [409, false, \"This credential is already in the group.\"]; readonly GATE_FULL: readonly [409, false, \"This group is full.\"]; readonly PASS_INVALID: readonly [403, false, \"This access pass is unknown, used or expired.\"]; readonly DOOR_USED: readonly [409, false, \"This credential already let in a Telegram account this month.\"]; readonly DOOR_CONNECTED: readonly [409, false, \"This gate already has a Telegram group.\"]; readonly SIGNATURE_INVALID: readonly [422, false, \"The signature is not from that wallet, or not for this request.\"]; readonly WALLET_NOT_ELIGIBLE: readonly [403, false, \"The wallet does not hold what the gate asks for.\"]; readonly WALLET_USED: readonly [409, false, \"This wallet already put another credential forward for this gate.\"]; readonly TOKEN_INVALID: readonly [422, false, \"There is no such token at that address on BNB testnet.\"]; readonly TELEGRAM_UNAVAILABLE: readonly [503, true, \"Telegram did not answer. Nothing was changed.\"]; readonly UPDATE_IN_PROGRESS: readonly [409, true, \"A membership update is already waiting for the chain.\"]; readonly CHAIN_UNAVAILABLE: readonly [503, true, \"BNB testnet could not be read. Access stays closed.\"]; readonly NOT_CONFIGURED: readonly [503, false, \"The service is not fully configured.\"]; readonly INTERNAL: readonly [500, true, \"Something failed. Nothing was granted.\"]; }",
       "doc": "Service error codes with HTTP status, whether a retry can help, and a message."
     },
     {
@@ -3542,6 +3825,11 @@
           "name": "door",
           "signature": "DoorView | null",
           "doc": "The Telegram group members can join. The service says so; it is not on the chain."
+        },
+        {
+          "name": "wallet",
+          "signature": "WalletRule | null",
+          "doc": "What a BNB wallet has to hold to join, or null where joining needs an invitation."
         }
       ]
     },
@@ -3658,6 +3946,16 @@
       "signature": "IssuerClient",
       "doc": "The client returned by createIssuerClient.",
       "members": [
+        {
+          "name": "getWalletRule",
+          "signature": "(gateId: Hex): Promise<{ rule: WalletRule | null; joined: number; }>",
+          "doc": "The rule for joining with a BNB wallet, and how many wallets have."
+        },
+        {
+          "name": "setWalletRule",
+          "signature": "(gateId: Hex, rule: Omit<WalletRule, \"minimum\"> | null): Promise<{ rule: WalletRule | null; }>",
+          "doc": "Sets that rule, or removes it with null. `amount` is as people read it, such as \"0.5\"."
+        },
         {
           "name": "getTelegram",
           "signature": "(): Promise<TelegramStatus>",
@@ -4017,7 +4315,7 @@
         },
         {
           "name": "reason",
-          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"DOOR_USED\" | \"DOOR_CONNECTED\" | \"TELEGRAM_UNAVAILABLE\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"REVERTED\" | null",
+          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"DOOR_USED\" | \"DOOR_CONNECTED\" | \"SIGNATURE_INVALID\" | \"WALLET_NOT_ELIGIBLE\" | \"WALLET_USED\" | \"TOKEN_INVALID\" | \"TELEGRAM_UNAVAILABLE\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | \"REVERTED\" | null",
           "doc": "Why it was rejected."
         },
         {
@@ -4095,8 +4393,8 @@
         },
         {
           "name": "members",
-          "signature": "{ commitment: string; inviteId: string | null; memberUntil: number | null; state: \"waiting\" | \"member\" | \"expired\" | \"removed\"; }[]",
-          "doc": "In order of joining. `memberUntil` is in Unix seconds, or null for no end."
+          "signature": "{ commitment: string; inviteId: string | null; byWallet: boolean; memberUntil: number | null; state: \"waiting\" | \"member\" | \"expired\" | \"removed\"; }[]",
+          "doc": "In order of joining. `byWallet` means a wallet instead of an invitation; which one is not kept. `memberUntil` is in Unix seconds, or null for no end."
         },
         {
           "name": "invitations",
@@ -4486,7 +4784,7 @@
         },
         {
           "name": "reason",
-          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"DOOR_USED\" | \"DOOR_CONNECTED\" | \"TELEGRAM_UNAVAILABLE\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
+          "signature": "\"INVALID_REQUEST\" | \"UNAUTHORIZED\" | \"CAPABILITY_EXPIRED\" | \"FORBIDDEN\" | \"ISSUER_UNTRUSTED\" | \"SUSPENDED\" | \"LIMIT_REACHED\" | \"NOT_FOUND\" | \"BAD_PROOF\" | \"PROOF_UNSUPPORTED\" | \"INVALID_CHALLENGE\" | \"CHALLENGE_USED\" | \"STALE_ROOT\" | \"POLICY_CHANGED\" | \"REVOKED\" | \"GATE_PAUSED\" | \"NULLIFIER_USED\" | \"ACTION_CLOSED\" | \"CAPACITY_REACHED\" | \"BUDGET_EXHAUSTED\" | \"INVITE_INVALID\" | \"RATE_LIMITED\" | \"ADMISSION_REQUIRED\" | \"CLIENT_UPGRADE_REQUIRED\" | \"ALREADY_ENROLLED\" | \"GATE_FULL\" | \"PASS_INVALID\" | \"DOOR_USED\" | \"DOOR_CONNECTED\" | \"SIGNATURE_INVALID\" | \"WALLET_NOT_ELIGIBLE\" | \"WALLET_USED\" | \"TOKEN_INVALID\" | \"TELEGRAM_UNAVAILABLE\" | \"UPDATE_IN_PROGRESS\" | \"CHAIN_UNAVAILABLE\" | \"NOT_CONFIGURED\" | \"INTERNAL\" | undefined",
           "doc": ""
         },
         {
@@ -4667,6 +4965,11 @@
           "name": "enroll",
           "signature": "(input: { invite: string; secret: Uint8Array; }): Promise<{ gateId: Hex; status: \"awaiting-issuer-publication\"; memberUntil?: number | null; }>",
           "doc": "Enrolment tells the issuer that this invitation now has this commitment. It also renews a membership that ends. `memberUntil` is when it ends, in Unix seconds, or null."
+        },
+        {
+          "name": "joinWithWallet",
+          "signature": "(input: { gateId: Hex; secret: Uint8Array; address: Hex; sign: (message: string) => Promise<Hex>; }): Promise<{ gateId: Hex; status: \"awaiting-issuer-publication\"; memberUntil: number | null; }>",
+          "doc": "Puts a card forward with a BNB wallet, for a gate whose `wallet` is not null. `sign` shows the message to the wallet (`personal_sign`) and returns the signature. The service sees the wallet once, here; later visits and claims use only the card. Safe to repeat with the same card."
         },
         {
           "name": "checkMembership",
@@ -4899,6 +5202,12 @@
       ]
     },
     {
+      "name": "TokenKind",
+      "kind": "type",
+      "signature": "\"native\" | \"erc20\" | \"erc721\" | \"erc1155\"",
+      "doc": "What a rule counts: tBNB, or one of three kinds of token."
+    },
+    {
       "name": "TransportConfig",
       "kind": "type",
       "signature": "TransportConfig",
@@ -5093,6 +5402,44 @@
       "kind": "function",
       "signature": "verifySnapshot(text: string, trusted: TrustedState): { snapshot: Snapshot; group: Group; }",
       "doc": "Accepts a downloaded snapshot only if it is exactly the bytes anchored on chain and rebuilds to the anchored root. `trusted` must come from the registry, not from the API."
+    },
+    {
+      "name": "WalletRule",
+      "kind": "type",
+      "signature": "WalletRule",
+      "doc": "The least a wallet has to hold to put a card on the waiting list.",
+      "members": [
+        {
+          "name": "kind",
+          "signature": "\"native\" | \"erc20\" | \"erc721\" | \"erc1155\"",
+          "doc": ""
+        },
+        {
+          "name": "token",
+          "signature": "`0x${string}` | null",
+          "doc": "The token contract on BNB testnet, or null for tBNB."
+        },
+        {
+          "name": "tokenId",
+          "signature": "string | null",
+          "doc": "ERC-1155 only."
+        },
+        {
+          "name": "minimum",
+          "signature": "string",
+          "doc": "In the token's smallest unit."
+        },
+        {
+          "name": "amount",
+          "signature": "string",
+          "doc": "The same amount as people read it."
+        },
+        {
+          "name": "memberDays",
+          "signature": "number | null",
+          "doc": "How many days a membership gained this way lasts, or null for no end."
+        }
+      ]
     },
     {
       "name": "withAdmission",

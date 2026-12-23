@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { RequireTunnel } from '@/components/connection';
 import { BackupButton, CredentialPanel } from '@/components/credential';
 import { JoinedGroups } from '@/components/joined';
+import { JoinWithWallet } from '@/components/wallet';
 import { Button, Failure, Field, Notice, PageHead, Status } from '@/components/ui';
 import { useTask } from '@/lib/hooks';
 import { useRuntime } from '@/lib/runtime';
@@ -91,23 +92,29 @@ export function Join() {
     return () => clearTimeout(again);
   }, [early, look.busy, tunnelUp, runLook]);
 
-  const join = useTask(async () => {
-    if (!secret || !invite) return;
-    const joined = await withClient((client) => client.enroll({ invite, secret }));
-    const gate = group?.gate ?? (await withClient((client) => client.readGate(joined.gateId)).catch(() => null));
-    const entry = { gateId: joined.gateId, name: gate?.policy.name ?? 'Your new group', joinedAt: Date.now(), memberUntil: joined.memberUntil ?? null };
-    await keepJoined(joined.gateId, entry);
+  const joined = async (id: Hex, memberUntil: number | null) => {
+    const gate = group?.gate ?? (await withClient((client) => client.readGate(id)).catch(() => null));
+    const entry = { gateId: id, name: gate?.policy.name ?? 'Your new group', joinedAt: Date.now(), memberUntil };
+    await keepJoined(id, entry);
     keep(NOTHING);
     setTyped('');
     setDone(entry);
+  };
+  const join = useTask(async () => {
+    if (!secret || !invite) return;
+    const answer = await withClient((client) => client.enroll({ invite, secret }));
+    await joined(answer.gateId, answer.memberUntil ?? null);
   });
 
   const safe = hasBackup || pending.accepted;
   const own = secret !== null && !borrowed;
+  /** Without an invitation, the group's own rule for wallets. */
+  const rule = invite ? null : (group?.gate.wallet ?? null);
+  const missing = !tunnelUp ? 'Connect to Nym first.' : !own ? 'Make or unlock your card first.' : !safe ? 'Download the backup, or accept that you may lose access.' : null;
   return (
     <>
       <PageHead eyebrow="Join" title="Join a group">
-        No account, no email, no wallet and no name. You need the invitation you were sent.
+        No account, no email and no name. You need an invitation. Some groups also let you in with a BNB wallet.
       </PageHead>
       <div className="stack" style={{ maxWidth: 680 }}>
         {done && (
@@ -157,7 +164,9 @@ export function Join() {
               </div>
             </RequireTunnel>
 
-            {invite && (
+            {gateId && !invite && group && !rule && <Notice tone="info" title="This group is by invitation">Ask its organiser for a link, and open that link here.</Notice>}
+
+            {(invite || rule) && (
               <>
                 <div className="row row--between"><h3 className="h3">1 · Your card</h3>{own && <Status tone="ok">Ready</Status>}</div>
                 <CredentialPanel allowDemo={false} />
@@ -179,15 +188,15 @@ export function Join() {
                   )}
                 </div>
 
-                <h3 className="h3">3 · Join</h3>
-                <div className="panel stack">
+                <h3 className="h3">{rule ? '3 · Join with your wallet' : '3 · Join'}</h3>
+                {rule && gateId ? <JoinWithWallet gateId={gateId} rule={rule} ready={!missing} hint={missing ?? 'Your wallet opens and shows the message.'} onJoined={(memberUntil) => joined(gateId, memberUntil)} /> : <div className="panel stack">
                   {group?.member && <Notice tone="info">This card is already in the group. Joining again only moves the date your membership ends, if it has one.</Notice>}
                   <Failure error={join.error} />
                   <div className="row">
                     <Button variant="primary" busy={join.busy} disabled={!tunnelUp || !own || !safe} onClick={() => void join.run()}>Join</Button>
-                    <span className="small muted">{!tunnelUp ? 'Connect to Nym first.' : !own ? 'Make or unlock your card first.' : !safe ? 'Download the backup, or accept that you may lose access.' : 'Only the public number of your card is sent.'}</span>
+                    <span className="small muted">{missing ?? 'Only the public number of your card is sent.'}</span>
                   </div>
-                </div>
+                </div>}
               </>
             )}
             <div className="row"><Button small onClick={() => keep(NOTHING)}>Use a different invitation</Button></div>

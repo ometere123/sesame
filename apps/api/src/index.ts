@@ -9,6 +9,7 @@ import { capabilityPublicJwk } from './capability.ts';
 import { assertDeploymentIdentity, contractsOf, rpc, relayerRoute } from './chain.ts';
 import { demo } from './demo.ts';
 import { doors } from './doors.ts';
+import { wallet } from './wallet.ts';
 import { ApiError, randomHex, sameDigest, sha256Hex, type Env, type JobMessage } from './env.ts';
 import { holder } from './holder.ts';
 import { bearer, failure, ok, type App } from './http.ts';
@@ -72,6 +73,7 @@ app.route('/v1/issuer', issuer);
 app.route('/v1/demo', demo);
 app.route('/v1', holder);
 app.route('/v1', doors);
+app.route('/v1', wallet);
 
 app.notFound((c) => failure(c, 'NOT_FOUND'));
 app.onError((error, c) => {

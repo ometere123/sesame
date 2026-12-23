@@ -10,7 +10,7 @@
  */
 import { Group } from '@semaphore-protocol/group';
 import {
-  actionIdFor, documentHash, encodePolicy, encodeSnapshot, gateIdFor, gateSaltFor, MAX_MEMBERS, placeholderCommitment, type Limits, type Policy
+  actionIdFor, documentHash, encodePolicy, encodeSnapshot, gateIdFor, gateSaltFor, MAX_MEMBERS, placeholderCommitment, policySchema, type Limits, type Policy
 } from '@saesame/types';
 import type { Hex } from 'viem';
 import { contractsOf, finalizedGate, rpc } from './chain.ts';
@@ -18,6 +18,18 @@ import { ApiError, now, sha256Hex, type Env } from './env.ts';
 import { issuerAddress, newOperation, wake } from './relayer.ts';
 
 export const allowedOrigins = (env: Env): string[] => (env.APP_ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+
+/** A gate and its policy, or NOT_FOUND. */
+export async function gateRecord(env: Env, gateId: string) {
+  const row = await env.DB.prepare('SELECT policy, policy_hash, issuer FROM gates WHERE gate_id = ?1').bind(gateId).first<{ policy: string; policy_hash: string; issuer: string }>();
+  if (!row) throw new ApiError('NOT_FOUND');
+  return { ...row, parsed: policySchema.parse(JSON.parse(row.policy)) as Policy };
+}
+
+/** The application must be known to the service and named in the gate's policy. */
+export function assertAudience(env: Env, policy: Policy, audience: string): void {
+  if (!allowedOrigins(env).includes(audience) || !policy.audiences.includes(audience)) throw new ApiError('FORBIDDEN');
+}
 
 /** `actor` is 'owner', the id of an organiser or helper, 'service' for a job or 'visitor' for a demo session. */
 export const auditEntry = (env: Env, actor: string, action: string, gateId: string, detail: string) =>

@@ -12,7 +12,7 @@ import { z } from 'zod';
 import { actionGateAbi, gateRegistryAbi } from '../packages/contracts/generated/index.ts';
 import {
   challengeRequest, changeHelperRequest, changeOrganiserRequest, createGateRequest, createHelperRequest, createOrganiserRequest, doorPassRequest, enrollmentRequest,
-  ERRORS, inviteRequest, redemptionRequest, renewalRequest, transferRequest, updateResourceRequest, verifyRequest,
+  ERRORS, inviteRequest, redemptionRequest, renewalRequest, walletChallengeRequest, walletEnrollmentRequest, walletRuleRequest, transferRequest, updateResourceRequest, verifyRequest,
   admissionWork, bytes32, decimal, policySchema, proofSchema, snapshotSchema
 } from '../packages/types/src/index.ts';
 
@@ -40,7 +40,7 @@ const endpoints: Endpoint[] = [
   {
     id: 'get-gate', group: 'Holder', method: 'GET', path: '/v1/gates/:gateId', title: 'Read a gate', flow: 'F2', auth: 'none',
     description: 'Returns the gate’s current finalized chain state, the canonical policy bytes and each action’s counters. The policy is a string so that a client can hash the exact bytes and compare them with the hash on chain. Do not take the root from this response: read it from the registry yourself.',
-    response: '{ gateId, issuer, epoch, root, snapshotHash, policyHash, paused, policy, actions: [{ id, deadline, capacity, redeemed }], door: { id, bot, month } | null }',
+    response: '{ gateId, issuer, epoch, root, snapshotHash, policyHash, paused, policy, actions: [{ id, deadline, capacity, redeemed }], door: { id, bot, month } | null, wallet: { kind, token, tokenId, minimum, amount, memberDays } | null }',
     errors: ['NOT_FOUND', 'CHAIN_UNAVAILABLE']
   },
   {
@@ -90,6 +90,20 @@ const endpoints: Endpoint[] = [
     errors: ['INVALID_REQUEST', 'INVITE_INVALID', 'ALREADY_ENROLLED', 'GATE_FULL', 'RATE_LIMITED']
   },
   {
+    id: 'wallet-challenge', group: 'Holder', method: 'POST', path: '/v1/wallet/challenges', title: 'Get a message to sign with a wallet', flow: 'F2', auth: 'none',
+    description: 'Only for gates whose `wallet` is not null. Answers with a nonce for one commitment, gate and web site, valid for ten minutes. `walletMessage` builds the text to sign from it in the Sign-In with Ethereum format. No address is asked for yet.',
+    request: walletChallengeRequest,
+    response: '201 { nonce, expiresAt }',
+    errors: ['INVALID_REQUEST', 'NOT_FOUND', 'FORBIDDEN', 'ADMISSION_REQUIRED', 'RATE_LIMITED']
+  },
+  {
+    id: 'wallet-enroll', group: 'Holder', method: 'POST', path: '/v1/wallet/enrollments', title: 'Enrol with a wallet', flow: 'F2', auth: 'none',
+    description: 'Checks the signature (a key, or a contract wallet by ERC-1271) and the balance at one finalized block, then puts the commitment among those waiting. A message works once and is checked three times at most. A wallet brings one commitment into a gate; the same pair can come again to renew. This is the one request that shows a wallet address to the service, which keeps only a keyed hash of it for this gate.',
+    request: walletEnrollmentRequest,
+    response: '201 { gateId, status: "awaiting-issuer-publication", memberUntil }',
+    errors: ['INVALID_REQUEST', 'INVALID_CHALLENGE', 'NOT_FOUND', 'SIGNATURE_INVALID', 'WALLET_NOT_ELIGIBLE', 'WALLET_USED', 'ALREADY_ENROLLED', 'REVOKED', 'GATE_FULL', 'CHAIN_UNAVAILABLE']
+  },
+  {
     id: 'door-pass', group: 'Holder', method: 'POST', path: '/v1/doors/:doorId/passes', title: 'Get a Telegram pass accepted', flow: 'F4', auth: 'none',
     description: 'Only for gates whose `door` is not null. Your client makes a random pass, proves membership for the scope of that door and UTC month, and sends the SHA-256 of the pass. The person then opens `https://t.me/<bot>?start=<pass>`. One credential lets in one account a month: an unused pass is replaced by asking again, and after it is used the answer is DOOR_USED.',
     request: doorPassRequest,
@@ -131,6 +145,19 @@ const endpoints: Endpoint[] = [
     description: 'Forgets the chat and every account. Nobody is removed from the chat.',
     response: '{ gateId }',
     errors: ['UNAUTHORIZED', 'SUSPENDED', 'FORBIDDEN', 'RATE_LIMITED', 'INVALID_REQUEST', 'NOT_FOUND']
+  },
+  {
+    id: 'issuer-wallet-rule', group: 'Issuer', method: 'GET', path: '/v1/issuer/gates/:gateId/wallet-rule', title: 'Read the wallet rule of a gate', flow: null, auth: 'organiser',
+    description: 'What a wallet has to hold, and how many wallets have brought a commitment. Never which.',
+    response: '{ rule: { kind, token, tokenId, minimum, amount, memberDays } | null, joined }',
+    errors: ['UNAUTHORIZED', 'SUSPENDED', 'FORBIDDEN', 'RATE_LIMITED', 'INVALID_REQUEST', 'NOT_FOUND']
+  },
+  {
+    id: 'issuer-wallet-rule-set', group: 'Issuer', method: 'POST', path: '/v1/issuer/gates/:gateId/wallet-rule', title: 'Set or remove the wallet rule', flow: null, auth: 'organiser',
+    description: 'A minimum of tBNB (`native`), of an ERC-20 or ERC-721 token, or of one ERC-1155 id. `amount` is as people read it, for example "0.5". The token is checked on BNB testnet first. Messages asked for under an earlier rule stop working. Those already on the list stay.',
+    request: walletRuleRequest,
+    response: '{ rule }',
+    errors: ['UNAUTHORIZED', 'SUSPENDED', 'FORBIDDEN', 'RATE_LIMITED', 'INVALID_REQUEST', 'NOT_FOUND', 'TOKEN_INVALID', 'CHAIN_UNAVAILABLE']
   },
   {
     id: 'issuer-me', group: 'Issuer', method: 'GET', path: '/v1/issuer/me', title: 'Who this key belongs to', flow: null, auth: 'helper',
@@ -337,10 +364,10 @@ function checkRoutes(): void {
   if (missing.length || extra.length) throw new Error(`API reference out of step. Undocumented: ${missing.join(', ') || 'none'}. Unknown: ${extra.join(', ') || 'none'}.`);
 }
 function appRoutes(): string[] {
-  const prefix: Record<string, string> = { 'apps/api/src/index.ts': '', 'apps/api/src/holder.ts': '/v1', 'apps/api/src/issuer.ts': '/v1/issuer', 'apps/api/src/staff.ts': '/v1/issuer', 'apps/api/src/demo.ts': '/v1/demo', 'apps/api/src/doors.ts': '/v1' };
+  const prefix: Record<string, string> = { 'apps/api/src/index.ts': '', 'apps/api/src/holder.ts': '/v1', 'apps/api/src/issuer.ts': '/v1/issuer', 'apps/api/src/staff.ts': '/v1/issuer', 'apps/api/src/demo.ts': '/v1/demo', 'apps/api/src/doors.ts': '/v1', 'apps/api/src/wallet.ts': '/v1' };
   const source = Object.keys(prefix);
   return source.flatMap((file) =>
-    [...read(file).matchAll(/^(app|holder|issuer|staff|demo|doors|doorAdmin)\.(get|post|put|patch|delete)\('([^']+)'/gm)].map((m) => `${m[2]!.toUpperCase()} ${m[1] === 'doorAdmin' ? '/v1/issuer' : prefix[file]}${m[3]}`)
+    [...read(file).matchAll(/^(app|holder|issuer|staff|demo|doors|doorAdmin|wallet|walletAdmin)\.(get|post|put|patch|delete)\('([^']+)'/gm)].map((m) => `${m[2]!.toUpperCase()} ${m[1]!.endsWith('Admin') ? '/v1/issuer' : prefix[file]}${m[3]}`)
   );
 }
 
