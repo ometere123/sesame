@@ -47,6 +47,15 @@ node scripts/provision-relayer.mjs        # makes the key inside the Worker's se
 
 Commit `relay/src/relayers.json`, deploy every relay, then fund the address. Until a relay lists a key, it refuses that key's calls and the other keys do the work.
 
+### The Telegram bot (optional)
+
+1. Make a bot with [@BotFather](https://t.me/BotFather). Leave it allowed to join groups.
+2. Store its token with `pnpm exec wrangler secret put TELEGRAM_BOT_TOKEN` in `apps/api`.
+3. Apply the migrations and deploy the Worker.
+4. Sign in to the organiser pages as the owner and press **Start listening** in the Telegram panel. It registers the webhook with a secret that follows from the token, so there is nothing else to store.
+
+After a new token, press it again. To switch the feature off, delete the secret. Members and groups are not affected.
+
 ## Nym relays (Vercel)
 
 `relay/` is a small Node function that holds a Nym tunnel. The Worker's chain calls go through it. Two in different regions keep working when one is down:

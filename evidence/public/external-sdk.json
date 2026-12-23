@@ -1,31 +1,31 @@
 {
   "kind": "saesame.external-sdk",
   "source": "packed tarball",
-  "startedAt": "2026-12-23T19:35:35.935Z",
+  "startedAt": "2026-12-23T20:04:32.665Z",
   "node": "v22.24.0",
-  "commit": "82d729fc5e9417d829443a8c87b5d6b21d57a5cc",
+  "commit": "ab80088e21ff6537fa43b76afbe4b2e2bbf42fb1",
   "tarball": {
     "file": "saesame-sdk-0.4.1.tgz",
-    "sha256": "e88da40494fccb2bd2460b10c925878f7cb34bc12be5902e229e7a46ab95e2c9"
+    "sha256": "13ff863b0e3c9dbc0568d25ad3ef2fdbe5be66c1f07a2871777abd1849316c82"
   },
   "steps": [
     {
       "name": "build the SDK",
       "command": "pnpm --filter @saesame/sdk build",
       "ok": true,
-      "ms": 9434
+      "ms": 7365
     },
     {
       "name": "pack the SDK",
       "command": "pnpm --filter @saesame/sdk pack --pack-destination <tmp>",
       "ok": true,
-      "ms": 520
+      "ms": 602
     },
     {
       "name": "npm install, outside the repository",
       "command": "npm install --no-audit --no-fund --save-exact <tmp>/saesame-sdk-0.4.1.tgz",
       "ok": true,
-      "ms": 13889
+      "ms": 10204
     },
     {
       "name": "no private or workspace dependencies",
@@ -36,16 +36,16 @@
       "name": "type-check and build the host",
       "command": "npm run build",
       "ok": true,
-      "ms": 4897
+      "ms": 4083
     },
     {
       "name": "fail closed without a tunnel, seal and open a backup and a receipt",
       "command": "node smoke.mjs",
       "ok": true,
-      "ms": 1371
+      "ms": 858
     }
   ],
   "status": "passed",
   "installedVersion": "0.4.1",
-  "finishedAt": "2026-12-23T19:36:06.079Z"
+  "finishedAt": "2026-12-23T20:04:55.799Z"
 }

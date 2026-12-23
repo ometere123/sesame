@@ -26,6 +26,10 @@ The issuer knows who received each invitation and therefore which commitment is 
 
 "Once per credential" is not "once per person". Preventing duplicate credentials is the issuer's job.
 
+## Telegram groups
+
+Joining a group’s Telegram chat shows your Telegram account to everybody in it, and Telegram itself sees your address: it does not use Nym. The service learns that some member asked for a pass and, a little later, which account used one. It keeps no link between the two, and the proof for it has nothing in common with your logins and claims. In a small group, or if you are the only one to join that day, the time alone can give you away.
+
 ## When a membership ends
 
 The public group file never says when a membership ends. Everybody can still see on chain that some places became empty on a given day. End dates are rounded to the end of a day so that they do not repeat the moment somebody joined.

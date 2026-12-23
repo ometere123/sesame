@@ -30,6 +30,17 @@ Press **Join**. The organiser can see that whoever got this link now has this ca
 
 [Claim a benefit](/redeem) takes one place. Each card can claim each benefit once, for good. The page shows three steps: sent, on chain, final. You can close it and come back. The ticket is locked with your card: whoever can show it can use it, so keep it to yourself.
 
+## 7. Join the Telegram group
+
+If your group has one, its panel under **Your groups** offers it. You get a pass that works once and for 30 minutes, and lets in one Telegram account for this month. Open it in Telegram, press **Start**, and follow the link the bot sends you. Next month, do the same again to stay.
+
+Before you do, know that:
+
+- everybody in that group sees your Telegram account;
+- Telegram does not use Nym and sees your account and address;
+- the service keeps no note of which card let in which account, but in a small group people can guess from the time;
+- if you stop being a member, your account can stay there until the next monthly check.
+
 ## Moving, losing and leaving
 
 - **Another browser or device:** restore the backup file on [My card](/credentials). Your memberships come with the card.

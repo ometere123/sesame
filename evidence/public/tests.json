@@ -1,7 +1,7 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-23T19:38:07.813Z",
- "commit": "82d729fc5e9417d829443a8c87b5d6b21d57a5cc",
+ "generatedAt": "2026-12-23T20:07:05.794Z",
+ "commit": "ab80088e21ff6537fa43b76afbe4b2e2bbf42fb1",
  "workingTreeClean": false,
  "runner": "local",
  "node": "v22.24.0",
@@ -238,21 +238,25 @@
   {
    "name": "integration",
    "command": "pnpm test:integration",
-   "passed": 160,
+   "passed": 192,
    "failed": 0,
    "skipped": 0,
    "files": [
     {
      "file": "tests/integration/claims.test.ts",
-     "seconds": 107
+     "seconds": 99
     },
     {
      "file": "tests/integration/concurrency.test.ts",
-     "seconds": 18
+     "seconds": 16
     },
     {
      "file": "tests/integration/demo.test.ts",
-     "seconds": 39
+     "seconds": 28
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "seconds": 16
     },
     {
      "file": "tests/integration/evidence.test.ts",
@@ -260,31 +264,31 @@
     },
     {
      "file": "tests/integration/independent.test.ts",
-     "seconds": 12
+     "seconds": 7
     },
     {
      "file": "tests/integration/membership.test.ts",
-     "seconds": 63
+     "seconds": 54
     },
     {
      "file": "tests/integration/migration.test.ts",
-     "seconds": 9
+     "seconds": 5
     },
     {
      "file": "tests/integration/proofs-onchain.test.ts",
-     "seconds": 11
+     "seconds": 10
     },
     {
      "file": "tests/integration/roles.test.ts",
-     "seconds": 8
+     "seconds": 7
     },
     {
      "file": "tests/integration/sdk.test.ts",
-     "seconds": 15
+     "seconds": 16
     },
     {
      "file": "tests/integration/security.test.ts",
-     "seconds": 38
+     "seconds": 30
     },
     {
      "file": "tests/integration/wake.test.ts",
@@ -292,7 +296,7 @@
     },
     {
      "file": "tests/integration/worker.test.ts",
-     "seconds": 64
+     "seconds": 69
     }
    ],
    "tests": [
@@ -444,6 +448,141 @@
     {
      "file": "tests/integration/demo.test.ts",
      "name": "guided demo sessions removes expired sessions from the database after a week",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the webhook is registered by the owner with a secret that follows from the token",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the webhook refuses updates without the secret or with a wrong one, and does nothing for them",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the webhook ignores a repeated update",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the webhook handles an update again if Telegram failed the first time",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the webhook stops answering an account that keeps writing, without storing anything about it",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the webhook neither stores nor answers what people write in a chat",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "connecting a chat shows no door before there is one",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "connecting a chat needs the code, an administrator and the two rights, and keeps the code until then",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "connecting a chat accepts an administrator who posts anonymously, refuses an expired code and gives a chat to one group",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "connecting a chat does not connect with a code whose organiser was suspended since",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in lets one account in with a pass the service has only the hash of",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in keeps nothing that ties the card to the account",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in gives one card one account a month, and a used pass to nobody else",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in lets the same card replace a pass that was not used",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in refuses expired, invented and last month’s passes",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in leaves the pass unused for accounts that need none",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in keeps the pass when the bot has lost the chat",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in answers only requests that came through its own link, and only for valid accounts",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in refuses proofs for another pass, month, door, group version or person",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in gives a door proof no relation to a login or a claim",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the month after reminds everybody the bot let in, once, and removes nobody for seven days",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the month after renews with the same steps and keeps the person in the chat",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the month after removes nobody while Telegram, the chain or a right is missing, or the group is paused",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the month after then removes those who did not renew, never an administrator, and leaves nobody banned",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the month after drops old updates and passes",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "changes to the chat follows a chat that became a supergroup under a new number",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "changes to the chat forgets every account when the organiser disconnects, and removes nobody",
      "status": "passed"
     },
     {
@@ -714,6 +853,31 @@
     {
      "file": "tests/integration/roles.test.ts",
      "name": "every role against every route POST /organisers/:id/key",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /telegram",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /telegram/webhook",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /gates/:gateId/door",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /gates/:gateId/door",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /gates/:gateId/door/remove",
      "status": "passed"
     },
     {

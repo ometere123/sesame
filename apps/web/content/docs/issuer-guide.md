@@ -57,6 +57,14 @@ Removing somebody has no grace period. Everybody’s open sessions end when the 
 
 A paused group opens nothing and accepts no claim until you resume it.
 
+## Connect a Telegram group
+
+If the service has a bot, the page of your group offers **Connect a Telegram group**. Add the bot with the link you get, or post the line shown there as an administrator. The bot needs two rights: to invite people and to ban them. Make the Telegram group private, or anybody can walk past the bot.
+
+Members then show that they belong, without saying who they are, and get a pass for one Telegram account and one month. When a month is over the bot reminds people, waits seven days and removes those who did not renew. It removes only accounts it let in itself, and never administrators. If you remove somebody’s card here, their account can stay until that next check; you can remove it in Telegram yourself.
+
+You and everybody in the Telegram group see the accounts. As an administrator the bot is sent the messages written there; it reads its own commands and stores nothing else.
+
 ## What you learn, and what you do not
 
 You see public card numbers, which link each card used, how many people are in and how many claims were made. You do not see which member visited or claimed, and the service does not know either. A small group hides people poorly: with few members, the time of a visit can be enough to guess.

@@ -11,6 +11,7 @@ summary: What changed in each release.
 - Memberships can end on a date and be renewed. Private names for members stay encrypted in the organiser’s browser.
 - A group can start with nobody in it.
 - Members of one group can claim at the same time. A claim shows whether it is sent, on chain or final, and can be followed after the page was closed.
+- A group can have a private Telegram chat. A bot lets members in with a one-time pass and removes those who do not renew each month.
 - Several paying accounts and several Nym relays, so that one of either can fail.
 
 ## 0.4.1 — testnet

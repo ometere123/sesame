@@ -80,7 +80,7 @@ async function sync(env: Env): Promise<string> {
   }
   // Reached only when the chain could be read. A failure here must not fail the checks above.
   const doors = await tendDoors(env).catch(() => 'failed');
-  return `checked=${gates.results.length} ${Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(' ')} doors=${doors}`.replace('  ', ' ');
+  return [`checked=${gates.results.length}`, ...Object.entries(counts).map(([k, v]) => `${k}=${v}`), ...(doors === 'off' ? [] : [`doors=${doors}`])].join(' ');
 }
 
 async function cleanup(env: Env): Promise<string> {

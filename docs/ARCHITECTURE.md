@@ -93,6 +93,17 @@ Creating a group that can be claimed from went from 19.6 s to 3.8 s. Most of the
 
 The contracts are unchanged and know one issuer. Roles divide the work of one deployment; they do not divide its trust. See [EXCEPTIONS.md](EXCEPTIONS.md).
 
+## The Telegram door
+
+An organiser can connect one Telegram chat to a group. `apps/api/src/doors.ts` holds the rules, `telegram.ts` the calls.
+
+1. The member's browser makes a random pass and proves membership over Nym with a scope of its own: `keccak256(protocol, "DOOR_SCOPE", chainId, registry, gateId, doorId, month)`. The message binds the current epoch and root and the SHA-256 of the pass. Only that hash is sent.
+2. The service checks the proof with the verifier contract at the finalized block and stores the hash beside the nullifier, for 30 minutes.
+3. The member opens `https://t.me/<bot>?start=<pass>`. The webhook finds the hash, adds the account for that month and wipes the hash, in one transaction. The bot answers with a link that asks to join, and approves only valid accounts.
+4. In the next month the member does the same again. The five-minute `sync` job reminds accounts whose month is over, waits seven days and removes them. It does one bounded step per run and stops at the first sign that Telegram or the chain cannot be read.
+
+An organiser connects a chat with a one-time code that an administrator of the chat posts there. The bot first checks that it may invite and remove people. The owner registers the webhook from the console.
+
 ## Membership updates
 
 Creating a gate, revoking members and publishing enrolments each read one view of the gate, then write the snapshot file, the epoch row, the member changes and the queued transaction in one D1 transaction that applies only if no other update was queued in between. A unique index allows one pending update per gate, and an epoch marked as anchored cannot be rewritten. A refused caller sees `UPDATE_IN_PROGRESS` and nothing has changed.
@@ -115,6 +126,10 @@ Anonymous routes cannot be limited per person. Each contested resource has a sma
 | Commitments, their positions, the random id of the invitation each used, and end dates | D1, issuer table | Life of the gate |
 | Organisers and helpers: label, key hash, limits | D1 | Until the owner removes the deployment |
 | Who did what as an organiser | D1, activity log | Life of the deployment |
+| Telegram chat of a group | D1 | Until the organiser disconnects it |
+| Pass hash and nullifier of a door | D1 | The hash 30 minutes at most, wiped when used; the nullifier until the month is over |
+| Telegram account ids let in by a door, with their last month | D1, in tables without times or row order | Until removed or lapsed, see [EXCEPTIONS.md](EXCEPTIONS.md) |
+| Numbers of Telegram updates already handled | D1 | One to two days |
 | Names of members | The organiser's browser only, encrypted with a passphrase | Until the organiser erases them |
 | Challenge: nonce hash, audience, epoch | D1 | Deleted about an hour after expiry |
 | Pending redemption proof | D1 outbox | Deleted when the operation is final |
@@ -142,6 +157,7 @@ The exact signatures are generated into the [contract reference](https://saesame
 | Root update rejected | The console says the chain still has the old group and offers to publish again |
 | Queue message lost | The reconcile job drains the outbox |
 | One relay or its tunnel down | The next relay carries the calls |
+| Telegram down or refusing | Passes stay unused, nobody is removed, updates are sent again |
 | Every relay down | Operations wait. Nothing goes around Nym |
 | An organiser's key lost or leaked | The owner issues a new one; the old one stops at once |
 | The expiry job fails for a group | The next run tries again; the member stays in until then |
