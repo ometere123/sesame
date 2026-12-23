@@ -2218,6 +2218,11 @@
           "doc": "Current tunnel state."
         },
         {
+          "name": "preload",
+          "signature": "(() => Promise<void>) | undefined",
+          "doc": "Loads the Nym client code ahead of time, so that `connect` starts at once. It contacts nothing but your own host: no gateway, no directory and no exit until `connect`."
+        },
+        {
           "name": "connect",
           "signature": "(): Promise<void>",
           "doc": "Builds the tunnel. On a degraded tunnel, sends the probe again to see whether it recovered."
@@ -2253,7 +2258,7 @@
         {
           "name": "prepare",
           "signature": "(): Promise<void>",
-          "doc": "Fetches and checks the circuit files before they are needed. Call it when the page loads. They come from your own host, not through the tunnel: fetched at the moment of proving, the request would tell that host when, and from which address, a proof was about to be made."
+          "doc": "Loads the Nym client code and the circuit files, and checks the latter, before they are needed. Call it when the page loads. Both come from your own host, not through the tunnel: fetched at the moment of proving, the request would tell that host when, and from which address, a proof was about to be made. Nothing reaches the Nym network until `connect`."
         },
         {
           "name": "getServiceHealth",
@@ -2752,6 +2757,11 @@
       "doc": "The subset of the Nym SDK that the transport depends on.",
       "members": [
         {
+          "name": "load",
+          "signature": "(() => Promise<void>) | undefined",
+          "doc": "Fetches and starts the Nym client code without contacting the Nym network."
+        },
+        {
           "name": "setup",
           "signature": "(options: MixDriverOptions): Promise<void>",
           "doc": ""
@@ -2948,6 +2958,11 @@
           "doc": "Current tunnel state."
         },
         {
+          "name": "preload",
+          "signature": "(() => Promise<void>) | undefined",
+          "doc": "Loads the Nym client code ahead of time, so that `connect` starts at once. It contacts nothing but your own host: no gateway, no directory and no exit until `connect`."
+        },
+        {
           "name": "connect",
           "signature": "(): Promise<void>",
           "doc": "Builds the tunnel. On a degraded tunnel, sends the probe again to see whether it recovered."
@@ -3063,7 +3078,7 @@
         {
           "name": "prepare",
           "signature": "(): Promise<void>",
-          "doc": "Fetches and checks the circuit files before they are needed. Call it when the page loads. They come from your own host, not through the tunnel: fetched at the moment of proving, the request would tell that host when, and from which address, a proof was about to be made."
+          "doc": "Loads the Nym client code and the circuit files, and checks the latter, before they are needed. Call it when the page loads. Both come from your own host, not through the tunnel: fetched at the moment of proving, the request would tell that host when, and from which address, a proof was about to be made. Nothing reaches the Nym network until `connect`."
         },
         {
           "name": "getServiceHealth",
@@ -3351,7 +3366,17 @@
         {
           "name": "connectTimeoutMs",
           "signature": "number | undefined",
-          "doc": "Tunnel setup limit. Default 90 seconds."
+          "doc": "Tunnel setup limit. By default it covers every exit attempt and 30 seconds to register with a gateway: 180 seconds with the defaults below."
+        },
+        {
+          "name": "iprMaxAttempts",
+          "signature": "number | undefined",
+          "doc": "Exits to try before giving up. Default 10."
+        },
+        {
+          "name": "iprAttemptTimeoutMs",
+          "signature": "number | undefined",
+          "doc": "How long one exit may take to answer. Default 15 seconds."
         },
         {
           "name": "requestTimeoutMs",

@@ -44,7 +44,7 @@ function room(publication: Publication) {
       'div',
       { class: 'panel panel--locked' },
       h('h2', null, { expired: 'Your visit slip ran out', unavailable: 'Not available just now', locked: 'Closed until you show your card' }[name]),
-      h('p', null, name === 'expired' ? 'The text was put away. Prove membership again to open it.' : 'Your device proves membership without saying which card is yours. The first time takes a few seconds.'),
+      h('p', null, name === 'expired' ? 'The text was put away. Prove membership again to open it.' : 'Your device proves membership without saying which card is yours. The first proof also has to build the tunnel, so it takes longest.'),
       h('p', { class: 'actions' }, button('open', name === 'locked' ? 'Open this publication' : 'Try again', () => void read(publication.id)))
     )
   );

@@ -8,7 +8,7 @@ import '@fontsource-variable/newsreader/wght.css';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import '@fontsource-variable/public-sans/wght.css';
 import './style.css';
-import { endGrant, holdPass, restoreTab } from './actions.js';
+import { endGrant, holdPass, restoreTab, resumeAfterReload } from './actions.js';
 import { cardPage } from './pages/card.js';
 import { deskPage } from './pages/desk.js';
 import { eventsPage } from './pages/events.js';
@@ -94,6 +94,7 @@ async function start(): Promise<void> {
   );
   window.addEventListener('hashchange', () => render(true));
   render(false);
+  resumeAfterReload();
   // Keeps countdowns honest and puts the text away when a visit slip ends.
   setInterval(() => {
     if (!store.access) return;

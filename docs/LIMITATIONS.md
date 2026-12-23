@@ -14,7 +14,7 @@ to 0.3.0. The service now refuses older clients with `CLIENT_UPGRADE_REQUIRED`.
 - The issuer knows which commitment belongs to whom. Redemption times are public on chain.
 - One tunnel serves a visit, so its login, reads and claims share a mixnet exit and arrive close together. The service can tell they were one visit, though not whose.
 - Loading the site, the circuit files, the Nym topology lookup and the gateway connection are ordinary connections that reveal the visitor's address to those hosts.
-- The page policy does not cover navigation, DNS or WebSockets (Nym gateways have no fixed names). Browser extensions are outside the page's control.
+- The page policy does not cover navigation or DNS. It allows WebSockets to any host on port 9001, because Nym gateways have no fixed names. A gateway on another port cannot be used; the page gives it up and tries another. Browser extensions are outside the page's control.
 - "Once per credential" is not "once per person".
 - Redemption receipts are sealed under the credential secret (HKDF, AES-256-GCM). They are readable to page code while the credential is unlocked, and the guided demo keeps its throwaway secrets in `sessionStorage` for the life of the tab.
 

@@ -1,4 +1,4 @@
-# Three-minute demonstration
+# Demonstration script
 
 One story on the live site: an eligible member proves membership, opens what only members can, claims
 a one-time benefit, is refused a second claim, loses access on removal, and sends nothing once the
@@ -11,8 +11,8 @@ The narrated video is not recorded yet.
 ## Before recording
 
 - Check `https://saesame-api.delealufejoel.workers.dev/v1/health`: chain `ok`, relayer route `mixnet`.
-- Run the demo once end to end. A tunnel can come up through a bad gateway: reload and connect again.
-- A full run takes about four minutes, mostly testnet confirmations and tunnel setup. Cut the waits and
+- Run the demo once end to end. A tunnel can come up through a bad gateway: the page then reloads itself to try another.
+- The recorded runs took 2 min 24 s and 2 min 41 s from the first step to the last, mostly testnet confirmations and tunnel setup. Cut the waits and
   say on screen that you cut them.
 - A reviewer pass, if used, takes reserved capacity. Never show it on screen.
 

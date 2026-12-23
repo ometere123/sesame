@@ -98,8 +98,10 @@ describe('guided demo sessions', () => {
   it('lets a visitor prove, read and redeem once', async () => {
     const grant = await login(first);
     expect(grant.status).toBe(200);
-    const page = await stack.call<{ body: string }>('GET', '/v1/resources/field-notes', { token: grant.data.capability });
-    expect(page.data.body).toContain('Field notes');
+    const page = await stack.call<{ title: string; body: string }>('GET', '/v1/resources/field-notes', { token: grant.data.capability });
+    expect(page.data.title).toBe('Field notes for members');
+    expect(page.data.body).not.toContain(page.data.title);
+    expect(page.data.body).toContain('You are reading this');
     expect((await redeem(first)).status).toBe(202);
     await stack.drain();
     expect((await redeem(first)).code).toBe('NULLIFIER_USED');

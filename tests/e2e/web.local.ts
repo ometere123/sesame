@@ -125,6 +125,42 @@ try {
     await other.close();
   });
 
+  await check('the policy refuses a socket to the service except on the port gateways use', async () => {
+    const tab = await context.newPage();
+    await tab.goto(`${APP}/`);
+    const refused = await tab.evaluate(async () => {
+      const blocked: string[] = [];
+      document.addEventListener('securitypolicyviolation', (e) => blocked.push(e.blockedURI));
+      for (const url of ['wss://api.saesame.test/x', 'wss://rpc.saesame.test/x', 'wss://gateway.saesame.test:9001/x']) {
+        try { new WebSocket(url).onerror = () => {}; } catch { /* refused */ }
+      }
+      await new Promise((r) => setTimeout(r, 500));
+      return blocked.map((b) => new URL(b).host).sort();
+    });
+    expect(refused).toEqual(['api.saesame.test', 'rpc.saesame.test']);
+    await tab.close();
+  });
+
+  await check('a shared link carries a card with its own title and the picture', async () => {
+    const tab = await context.newPage();
+    for (const [path, title] of [['/', 'Saesame'], ['/demo', 'Guided demo']] as const) {
+      await tab.goto(`${APP}${path}`);
+      const tag = (name: string) => tab.locator(`meta[property="${name}"], meta[name="${name}"]`).first().getAttribute('content');
+      expect(await tag('og:title')).toContain(title);
+      expect(await tag('twitter:card')).toBe('summary_large_image');
+      expect(await tag('og:image')).toBe('https://saesame.vercel.app/share.png');
+      expect(await tag('twitter:image')).toBe('https://saesame.vercel.app/share.png');
+    }
+    const picture = await tab.evaluate(async () => {
+      const image = new Image();
+      image.src = '/share.png';
+      await image.decode();
+      return [image.naturalWidth, image.naturalHeight];
+    });
+    expect(picture).toEqual([1200, 630]);
+    await tab.close();
+  });
+
   await check('the demo fits a phone', async () => {
     const phone = await web.open(browser, PHONE);
     const tab = await phone.newPage();

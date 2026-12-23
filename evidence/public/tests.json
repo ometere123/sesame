@@ -1,66 +1,46 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-22T21:07:55.916Z",
- "commit": "2e094ae1fea16a8d0922de22679049cb1d6abdbb",
- "workingTreeClean": true,
+ "generatedAt": "2026-12-23T15:18:28.788Z",
+ "commit": "eafd7b4038152c6ab1578e3aeee77e5d7e85a574",
+ "workingTreeClean": false,
  "runner": "local",
  "node": "v22.24.0",
  "suites": [
   {
    "name": "unit",
    "command": "pnpm test",
-   "passed": 28,
+   "passed": 37,
    "failed": 0,
    "skipped": 0,
    "tests": [
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "relay refuses without the token and forwards nothing",
+     "file": "apps/web/src/lib/recovery.test.ts",
+     "name": "automatic reloads stops after two, however many pages fail",
      "status": "passed"
     },
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "relay forwards only what the relayer needs",
+     "file": "apps/web/src/lib/recovery.test.ts",
+     "name": "automatic reloads starts counting again when the person asks for a reload",
      "status": "passed"
     },
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "relay forwards a batch only if every entry is allowed",
+     "file": "apps/web/src/lib/recovery.test.ts",
+     "name": "automatic reloads never reloads by itself when the count cannot be kept",
      "status": "passed"
     },
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "relay accepts a broadcast only if the relayer signed it for a Saesame contract on testnet",
+     "file": "apps/web/src/lib/recovery.test.ts",
+     "name": "automatic reloads treats a damaged count as spent",
      "status": "passed"
     },
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "relay answers 502 and sends nothing another way when the tunnel fails",
+     "file": "apps/web/src/lib/text.test.ts",
+     "name": "text shown to members drops a first line that repeats the title, and nothing else",
      "status": "passed"
     },
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "tunnel supervision keeps one tunnel while it works",
-     "status": "passed"
-    },
-    {
-     "file": "relay/test/relay.test.ts",
-     "name": "tunnel supervision replaces a failed or silent tunnel and tries once more",
-     "status": "passed"
-    },
-    {
-     "file": "relay/test/relay.test.ts",
-     "name": "tunnel supervision replaces a tunnel that sat idle instead of waiting for it to time out",
-     "status": "passed"
-    },
-    {
-     "file": "relay/test/relay.test.ts",
-     "name": "tunnel supervision holds the tunnel open for a while after real work, then lets it go",
-     "status": "passed"
-    },
-    {
-     "file": "relay/test/relay.test.ts",
-     "name": "tunnel supervision gives up after the second failure",
+     "file": "apps/web/src/lib/text.test.ts",
+     "name": "text shown to members says the day, not only the hour",
      "status": "passed"
     },
     {
@@ -151,6 +131,71 @@
     {
      "file": "packages/nym-transport/src/index.test.ts",
      "name": "Nym client identity is new for every connection, and stores left by closed pages are deleted",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "Nym client identity loads the client code without setting up a tunnel",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "Nym client identity tries ten exits for fifteen seconds each, inside a limit that covers them",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "Nym client identity gives up a tunnel that is still being built at the overall limit",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay refuses without the token and forwards nothing",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay forwards only what the relayer needs",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay forwards a batch only if every entry is allowed",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay accepts a broadcast only if the relayer signed it for a Saesame contract on testnet",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay answers 502 and sends nothing another way when the tunnel fails",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "tunnel supervision keeps one tunnel while it works",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "tunnel supervision replaces a failed or silent tunnel and tries once more",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "tunnel supervision replaces a tunnel that sat idle instead of waiting for it to time out",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "tunnel supervision holds the tunnel open for a while after real work, then lets it go",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "tunnel supervision gives up after the second failure",
      "status": "passed"
     }
    ]

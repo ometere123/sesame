@@ -103,7 +103,7 @@ Source: `evidence/public/routing-benchmark.json`, commit `3b269b3`, [run](https:
 | Vector | Result |
 | --- | --- |
 | fetch, XHR, beacon, EventSource, image, script, stylesheet, frame, video, font, worker fetch, form post | Blocked by the browser, with positive evidence for each |
-| WebSocket to the service | Allowed by policy: Nym gateways have no fixed names. The application never opens one. |
+| WebSocket to the service | The recorded run is of the release whose policy allowed any `wss:` host. The policy is now `wss://*:9001`, so a socket to the service or RPC on their own port is blocked, and one to port 9001, where neither listens, is allowed. `pnpm test:routing` expects this and has to be run again on the deployed release. |
 | Top-level navigation | Reaches the server and gets `401`. The policy cannot block navigation. |
 | Protected resource without a grant | `401` |
 | Source code using another network call | None outside the listed allowlist |

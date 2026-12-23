@@ -35,7 +35,7 @@ const report = {
   status: 'failed',
   error: null as string | null,
   session: null as unknown,
-  /** Tunnels built before one carried traffic. A visitor reloads; so does this. */
+  /** Tunnels tried before one carried traffic. The page reloads itself for another gateway. */
   tunnelAttempts: 1,
   wire: {
     responsesFromProtectedOrigins: 0,
@@ -60,9 +60,19 @@ context.on('response', (r) => {
   if (PROTECTED.includes(new URL(r.url()).origin)) report.wire.responsesFromProtectedOrigins += 1;
 });
 let stepping = false;
+/** A page load asks for the circuit files, as it should: only requests outside one are counted. */
+let opening = true;
+page.on('load', () => {
+  const opened = () => void (opening = false);
+  page.waitForLoadState('networkidle').then(opened, opened);
+});
 context.on('request', (r) => {
+  if (r.isNavigationRequest() && r.frame() === page.mainFrame()) {
+    if (stepping) report.tunnelAttempts += 1;
+    opening = true;
+  }
   const url = new URL(r.url());
-  if (!stepping || url.origin !== new URL(base).origin) return;
+  if (!stepping || opening || url.origin !== new URL(base).origin) return;
   if (url.pathname.startsWith('/artifacts/')) report.wire.circuitRequestsDuringSteps += 1;
   report.wire.siteRequestsDuringSteps.push(url.pathname);
 });
@@ -82,18 +92,13 @@ try {
     if (RECORD) await row.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'smooth' }));
     if (!AUTO) await row.getByRole('button').click({ timeout: 60_000 });
     const settled = row.and(page.locator('[data-state="ok"], [data-state="bad"]'));
-    await settled.waitFor({ timeout: 600_000 });
-    while (id === 'connect' && (await row.getAttribute('data-state')) === 'bad' && report.tunnelAttempts < 3) {
-      report.tunnelAttempts += 1;
-      console.log(`     no working tunnel; reloading for attempt ${report.tunnelAttempts}`);
-      // A page load asks for the circuit files, as it should: only requests during steps count.
-      stepping = false;
-      await page.reload({ waitUntil: 'networkidle' });
-      stepping = true;
-      if (AUTO) await runAll();
-      else await row.getByRole('button').click();
-      await settled.waitFor({ timeout: 600_000 });
+    // The page tries three gateways by itself, and offers a reload only once none of them worked.
+    const gaveUp = page.locator('.demo__bar').getByRole('button', { name: 'Reload to reconnect' });
+    if (id === 'connect') {
+      await settled.or(gaveUp).first().waitFor({ timeout: 600_000 });
+      if (await gaveUp.isVisible()) throw new Error(`no working tunnel in ${report.tunnelAttempts} attempts`);
     }
+    await settled.waitFor({ timeout: 600_000 });
     const state = await row.getAttribute('data-state');
     const text = (await row.locator('.demo__result').innerText()).replace(/\s+/g, ' ');
     console.log(`${state === 'ok' ? 'ok  ' : 'FAIL'} ${id}: ${text}`);
@@ -103,7 +108,7 @@ try {
   }
   stepping = false;
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download report' }).click();
+  await page.getByRole('button', { name: 'Download report' }).first().click();
   report.session = JSON.parse(readFileSync(await (await download).path(), 'utf8'));
   await page.screenshot({ path: `${SHOTS}/${name}-final.png`, fullPage: true });
   const { responsesFromProtectedOrigins, circuitRequestsDuringSteps, pageErrors } = report.wire;

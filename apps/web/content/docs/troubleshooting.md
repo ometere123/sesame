@@ -6,7 +6,7 @@ summary: Common messages and what to do about them.
 ---
 ## The Nym tunnel does not connect
 
-Setup can take longer than usual when a gateway is slow. Reload the page and connect again, which selects afresh. Networks that block outbound WebSockets on non-standard ports will block Nym; try another network. Nothing is sent directly while you wait.
+Setup can take longer than usual when a gateway is slow. If a gateway does not work, the page reloads itself to try another, at most twice, and tells you. After that, reload it yourself: each page selects afresh. Networks that block outbound WebSockets on non-standard ports will block Nym; try another network. Nothing is sent directly while you wait.
 
 **The tunnel came up but carried nothing.** Some gateways connect and then pass no traffic. Each new tunnel is checked with one harmless request before anything else is sent; if it gets no answer the tunnel is closed. Reload the page to get another gateway. The Nym client cannot rebuild a tunnel without a reload.
 

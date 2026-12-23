@@ -112,5 +112,5 @@ A wallet gate and a signed credential with a status list are simpler and faster,
 >
 > A proof built in your browser, a group anchored on BNB testnet, and every protected request through the @nym mixnet or not sent at all.
 >
-> Try the three-minute demo: https://saesame.vercel.app/demo
+> Try the demo: https://saesame.vercel.app/demo
 > Testnet, unaudited.

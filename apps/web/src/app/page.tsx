@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Mixnet } from '@/components/mixnet';
 import { Footer, SiteNav } from '@/components/site';
 import evidence from '../../content/evidence.json';
+import { DEMO_TIMING } from '@/lib/measured';
 import { DEPLOYMENT } from '@/lib/deployment';
 
 const JOURNEY = [
@@ -81,11 +82,11 @@ export default function Landing() {
         <section className="section" aria-labelledby="try">
           <div className="section__head">
             <div>
-              <span className="eyebrow">About three minutes, live on BNB testnet</span>
+              <span className="eyebrow">Live on BNB testnet</span>
               <h2 id="try">See it keep each promise.</h2>
             </div>
             <div>
-              <p className="lead">You get a fictional membership and do everything for real, including the things that must be refused.</p>
+              <p className="lead">You get a fictional membership and do everything for real, including the things that must be refused. {DEMO_TIMING}</p>
               <Link href="/demo" prefetch={false} className="textlink">Run the demo <span className="arrow">→</span></Link>
             </div>
           </div>

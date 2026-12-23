@@ -7,7 +7,7 @@
 | | |
 | --- | --- |
 | Application | https://saesame.vercel.app |
-| Guided demo (no wallet, about three minutes) | https://saesame.vercel.app/demo |
+| Guided demo (no wallet; the recorded runs took 2 min 24 s and 2 min 41 s) | https://saesame.vercel.app/demo |
 | Developer portal | https://saesame.vercel.app/developers |
 | Evidence | https://saesame.vercel.app/evidence |
 | Field Library, an application built on the SDK (own origin and server) | https://saesame-consumer.vercel.app |

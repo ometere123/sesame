@@ -1,5 +1,6 @@
 /** Pieces used by more than one page. */
 import { connect } from '../actions.js';
+import { reloadNow } from '../reconnect.js';
 import { store } from '../store.js';
 import { button, h, link, live } from '../ui.js';
 
@@ -36,7 +37,7 @@ export function connectionPill(): HTMLElement {
       : ({ idle: ['Not connected', ''], ready: ['Connected through Nym', 'ok'], degraded: ['Connection degraded', 'bad'], failed: ['Connection lost', 'bad'], closed: ['Disconnected', 'bad'], connecting: ['Connecting…', 'wait'] } as const)[store.tunnel];
     const action =
       store.tunnel === 'failed' || store.tunnel === 'closed'
-        ? button('reload', 'Reload to reconnect', () => location.reload(), { quiet: true })
+        ? button('reload', 'Reload to reconnect', reloadNow, { quiet: true })
         : store.tunnel === 'ready'
           ? null
           : button('connect', store.tunnel === 'degraded' ? 'Check' : 'Connect', () => void connect(), { quiet: true, busy });

@@ -40,11 +40,11 @@ See [what is not protected](/docs/private-transport). Your network provider can 
 
 ## What the page policy does not cover
 
-The browser's Content Security Policy blocks direct requests to the gate service and the chain node from scripts, images, frames, forms and workers. It does not cover opening a link to the service, DNS lookups, or WebSocket connections, which must stay open to any host because Nym gateways have no fixed names. The application opens none of these to the service, and `pnpm test:routing` records each case.
+The browser's Content Security Policy blocks direct requests to the gate service and the chain node from scripts, images, frames, forms and workers. It does not cover opening a link to the service or DNS lookups. WebSocket connections are limited to port 9001, the one Nym gateways use, but on that port they must stay open to any host because gateways have no fixed names. The service does not listen there. The application opens none of these to the service, and `pnpm test:routing` records each case.
 
 ## Reliability
 
-A Nym tunnel can come up through a gateway that then carries no traffic. The application checks each new tunnel and, if it carries nothing, asks you to reload for another gateway; a gateway can also fail later. This has been observed in testing: three times in automated runs: a whole tunnel carrying nothing, a single request lost during benchmark setup, and the first request of a consumer application journey.
+A Nym tunnel can come up through a gateway that then carries no traffic. The application checks each new tunnel. If it carries nothing, the page says so and reloads itself for another gateway, at most twice, then asks you. A gateway can also fail later. This has been observed in testing: three times in automated runs: a whole tunnel carrying nothing, a single request lost during benchmark setup, and the first request of a consumer application journey.
 
 ## One person, again
 

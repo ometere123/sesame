@@ -24,7 +24,9 @@ summary: Every setting of the client, the transport and a self-hosted service.
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `allowedOrigins` | None, required | Exact HTTPS origins. Anything else throws before it is sent. |
-| `connectTimeoutMs` | 90000 | Limit for building the tunnel. |
+| `iprMaxAttempts` | 10 | Mixnet exits to try before giving up. The Nym client's own default is 5. |
+| `iprAttemptTimeoutMs` | 15000 | How long one exit may take to answer. The Nym client's own default is 6000. |
+| `connectTimeoutMs` | 180000 | Limit for building the tunnel. By default it is every exit attempt plus 30 seconds to register with a gateway, and follows the two settings above. |
 | `probeUrl` | None | Fetched once through a new tunnel; `connect` succeeds only if it answers. Set it: a gateway can come up and carry nothing. |
 | `probeTimeoutMs` | 20000 | Limit for that fetch. |
 | `requestTimeoutMs` | 60000 | Limit for one request. |

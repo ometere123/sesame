@@ -12,6 +12,7 @@ export const DEPLOYMENT = {
   },
   trustedIssuers: ['0xC27F0982e0F170412BCE0884D08012bf6b5a05F0'],
   relayer: '0x88e51B869c8cC219408cdC0E92C92178C0d94223',
+  siteOrigin: 'https://saesame.vercel.app',
   consumerOrigin: 'https://saesame-consumer.vercel.app',
   repository: 'https://github.com/ometere123/sesame'
 } as const;

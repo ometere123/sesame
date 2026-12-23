@@ -32,3 +32,24 @@ jobs:
         with:
           name: tests
           path: evidence/public/tests.json
+
+  # The applications in a real browser against a local Worker and chain. Nym is replaced by a
+  # stand-in here; live routing is measured by the routing and e2e workflows.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npm ci --no-audit --no-fund
+        working-directory: examples/external-host
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: pnpm test:web
+      - run: pnpm test:preload
+      - run: pnpm test:library

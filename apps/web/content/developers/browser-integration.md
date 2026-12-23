@@ -30,8 +30,9 @@ Do not add `'strict-dynamic'`: it opens a way around `connect-src`. Full policie
 
 | State | Show |
 | --- | --- |
+| Page opened | Call `client.prepare()`: it loads the Nym client and the circuit files from your own host and contacts no one else |
 | Tunnel connecting | Progress; protected controls disabled |
-| Tunnel failed | That nothing was sent, and a way to retry |
+| Tunnel failed | That nothing was sent. One page can build one tunnel, so retrying means reloading: do it by yourself once or twice, count it, then ask |
 | Proving | A few seconds of local work |
 | `REVOKED`, `GATE_PAUSED` | Final answers, not retries |
 | `STALE_ROOT`, `CAPABILITY_EXPIRED` | Offer to run the step again |

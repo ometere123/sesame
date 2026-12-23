@@ -98,16 +98,15 @@ try {
     await see('Connect to the Nym mixnet first');
   });
   await step('build nym tunnel', async () => {
-    // A gateway that carries nothing is answered the way a visitor answers it: reload and connect again.
+    // The page replaces a gateway that carries nothing by reloading itself, twice, and then asks.
     const ready = page.getByText(/Connected and verified/).first();
     const reload = page.getByRole('button', { name: 'Reload to reconnect' }).first();
-    for (let attempt = 1; ; attempt++) {
-      await page.getByRole('button', { name: 'Connect to Nym' }).first().click();
-      await ready.or(reload).first().waitFor({ state: 'visible', timeout: 180_000 });
-      if (await ready.isVisible()) return attempt > 1 ? `tunnel ${attempt} carried traffic` : undefined;
-      if (attempt >= 3) throw new Error('three tunnels carried nothing');
-      await page.reload({ waitUntil: 'networkidle' });
-    }
+    let attempts = 1;
+    page.on('load', () => (attempts += 1));
+    await page.getByRole('button', { name: 'Connect to Nym' }).first().click();
+    await ready.or(reload).first().waitFor({ state: 'visible', timeout: 600_000 });
+    if (!(await ready.isVisible())) throw new Error(`${attempts} tunnels carried nothing`);
+    return attempts > 1 ? `tunnel ${attempts} carried traffic` : undefined;
   });
   await step('read gate from chain and service', readDemoGate);
   await step('prove membership with demo member', async () => {

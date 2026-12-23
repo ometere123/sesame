@@ -12,7 +12,7 @@ On [Credential](/credentials), choose a passphrase of at least eight characters.
 
 ## 2. Connect to Nym
 
-Press **Connect to Nym**. Building the mixnet tunnel usually takes a few seconds, sometimes longer, and the first request through it is the slowest. Until the tunnel is ready every protected step is disabled.
+Press **Connect to Nym**. In recorded runs building the mixnet tunnel took 5 to 15 seconds; a gateway that answers slowly can take up to 3 minutes, and the first request through it is the slowest. If a gateway does not work, the page reloads itself to try another, at most twice. Until the tunnel is ready every protected step is disabled.
 
 ## 3. Enrol
 
