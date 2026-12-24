@@ -18,7 +18,7 @@
     "SCHEDULER_DRIVER": "cron-job.org",
     // The relayer reaches the chain only through the relay, which carries it over Nym. 'direct' turns that off.
     "RELAYER_RPC_ROUTE": "mixnet",
-    "RELAY_URL": "https://saesame-relay.vercel.app/rpc",
+    "RELAY_URL": "https://saesame-relay.vercel.app/rpc,https://saesame-relay-2.vercel.app/rpc",
     "RELAYER_MAX_GAS_BUDGET_WEI": "100000000000000000",
     // 'on' switches each of these on. Both are off until they have been tried with the real products.
     "TELEGRAM_DOOR": "off",
