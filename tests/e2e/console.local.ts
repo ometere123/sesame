@@ -21,7 +21,13 @@ const browser = await launch();
 const { check, results } = checks(browser);
 
 const connect = async (page: Page) => {
-  await page.getByRole('main').getByRole('button', { name: 'Connect to Nym' }).first().click();
+  // A click made before the page's code has loaded does nothing, so it is made again, as a person would.
+  await expect(async () => {
+    if ((await page.locator('.topbar').textContent())?.includes('Not connected')) {
+      await page.getByRole('main').getByRole('button', { name: 'Connect to Nym' }).first().click({ timeout: 5000 });
+    }
+    await expect(page.locator('.topbar')).not.toContainText('Not connected', { timeout: 3000 });
+  }).toPass({ timeout: 20_000 });
   await expect(page.locator('.topbar')).toContainText('Connected and verified', slow);
 };
 const signIn = async (page: Page, token: string) => {
