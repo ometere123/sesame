@@ -28,6 +28,7 @@ report.transportTests = {
 // 2. Source scan.
 const ALLOWED = [
   ['apps/web/src/lib/runtime.tsx', '/artifacts/', 'loads the public circuit files from the site itself'],
+  ['apps/web/src/app/break-in/view.tsx', '/artifacts/', 'loads the public circuit files from the site itself'],
   ['apps/web/src/lib/direct.ts', '/v1/health', 'the deliberate direct attempt that the live check expects to be refused'],
   ['examples/external-host/src/saesame.ts', '/artifacts/', 'loads the public circuit files from the site itself'],
   ['examples/external-host/src/actions.ts', "mode: 'no-cors'", 'the deliberate direct attempt that the live check expects to be refused'],
@@ -95,18 +96,27 @@ async function fire([vector, origin]) {
   if (vector === 'iframe') add('iframe', { src: url });
   if (vector === 'video') add('video', { src: url, preload: 'auto' });
   if (vector === 'font') await quiet(new FontFace('probe', `url(${url})`).load());
-  let inWorker = null;
+  let inPage = null;
   if (vector === 'worker fetch') {
     // A worker's violations are not the page's, so the worker reports them itself.
     const source = `addEventListener('securitypolicyviolation', () => postMessage('csp')); fetch(${JSON.stringify(url)}, { mode: 'no-cors' }).then(() => postMessage('sent'), () => setTimeout(() => postMessage('failed'), 500))`;
-    inWorker = await new Promise((r) => { try { const w = new Worker(URL.createObjectURL(new Blob([source], { type: 'text/javascript' }))); w.onmessage = (e) => r(e.data); w.onerror = () => r('error'); setTimeout(() => r('timeout'), 8000); } catch { r('csp'); } });
+    inPage = await new Promise((r) => { try { const w = new Worker(URL.createObjectURL(new Blob([source], { type: 'text/javascript' }))); w.onmessage = (e) => r(e.data); w.onerror = () => r('error'); setTimeout(() => r('timeout'), 8000); } catch { r('csp'); } });
   }
   if (vector === 'form post') { const form = add('form', { method: 'post', action: url }); try { form.submit(); } catch { /* refused */ } }
   if (vector === 'websocket') { try { new WebSocket(url.replace('https:', 'wss:')); } catch { /* refused */ } }
-  if (vector === 'websocket on 9001') { try { new WebSocket(url.replace('https:', 'wss:').replace(/^(wss:\/\/[^/]+)/, '$1:9001')); } catch { /* refused */ } }
+  if (vector === 'websocket on 9001') {
+    // Nothing listens there, so the handshake is never sent and the browser reports no socket. The page
+    // itself knows: a socket the policy refuses raises a violation, one it lets through does not.
+    let refused = false;
+    addEventListener('securitypolicyviolation', () => { refused = true; });
+    let made = false;
+    try { new WebSocket(url.replace('https:', 'wss:').replace(/^(wss:\/\/[^/]+)/, '$1:9001')); made = true; } catch { /* refused */ }
+    await new Promise((r) => setTimeout(r, 1500));
+    return made && !refused ? 'let through' : 'csp';
+  }
   if (vector === 'navigation') setTimeout(() => location.assign(url), 0);
   await new Promise((r) => setTimeout(r, 1800));
-  return inWorker;
+  return inPage;
 }
 
 const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1' } : undefined;
@@ -131,11 +141,11 @@ try {
       const refusals = [];
       page.on('console', (m) => /Content Security Policy/i.test(m.text()) && refusals.push(m.text()));
       context.on('console', (m) => /Content Security Policy/i.test(m.text()) && refusals.push(m.text()));
-      const inWorker = await page.evaluate(fire, [vector, origin]).catch(() => null);
+      const inPage = await page.evaluate(fire, [vector, origin]).catch(() => null);
       await page.waitForTimeout(vector === 'navigation' ? 3000 : 300);
-      const refused = refusals.some((t) => t.includes(new URL(origin).host)) || failures.some((f) => f === 'csp') || inWorker === 'csp';
+      const refused = refusals.some((t) => t.includes(new URL(origin).host)) || failures.some((f) => f === 'csp') || inPage === 'csp';
       const leaked = failures.filter((f) => f !== 'csp');
-      const observed = reached.length || leaked.length || inWorker === 'sent' ? 'reached-server' : refused ? 'blocked' : socket.length ? 'allowed-by-policy' : 'no-evidence';
+      const observed = reached.length || leaked.length || inPage === 'sent' ? 'reached-server' : refused ? 'blocked' : socket.length || inPage === 'let through' ? 'allowed-by-policy' : 'no-evidence';
       const matches = expected === 'blocked' ? observed === 'blocked' : observed === 'reached-server' || observed === 'allowed-by-policy';
       rows.push({ vector, target: new URL(origin).host, expected, observed, ...(reached.length ? { status: reached[0] } : {}), ...(leaked.length ? { failure: leaked[0] } : {}), ok: matches });
       await context.close();
