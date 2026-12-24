@@ -23,7 +23,7 @@ came out of the review that followed. Each fix has a test in `tests/integration`
 
 ## Later findings
 
-Found while building the parts added since the security release, and then attacking them. The fixes are on the same branch as those parts and are not deployed yet.
+Found while building the parts added since the security release, and then attacking them. The fixes are deployed with those parts.
 
 | # | Severity | Finding | Fix | Shown by |
 | --- | --- | --- | --- | --- |

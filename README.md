@@ -9,7 +9,7 @@
 | Application | https://saesame.vercel.app |
 | Guided demo (no wallet; the recorded runs took 2 min 24 s and 2 min 41 s) | https://saesame.vercel.app/demo |
 | Developer portal | https://saesame.vercel.app/developers |
-| Try to break in: six attempts that must be refused | https://saesame.vercel.app/break-in (from the next release) |
+| Try to break in: six attempts that must be refused | https://saesame.vercel.app/break-in |
 | Evidence | https://saesame.vercel.app/evidence |
 | Field Library, an application built on the SDK (own origin and server) | https://saesame-consumer.vercel.app |
 | SDK on npm | https://www.npmjs.com/package/@saesame/sdk |
@@ -19,13 +19,11 @@ Testnet only. Not independently audited. SDK 0.2.1 and earlier had a login-linka
 
 ![The first page: a member claims one hour with a lawyer, and the association is not told who](docs/images/landing.png)
 
-The page as built from this branch; the live site gets it with the next release.
-
 ## What it is
 
 The example the application opens with: a professional association gives every member one confidential hour with a lawyer. A member claims it. The association learns that a member used one and cannot use another; it is not told who. The association, the member, the demo and the Field Library groups are fictional; no community or company uses Saesame yet.
 
-What is on the `main` branch is deployed. The rest of this list is built and tested on local copies and waits for its release: several organisers with helpers, joining links and private names, memberships that end, the Telegram door, joining with a BNB wallet, questions that members answer once, approved web sites, several relayer keys and a second relay, the break-in page, and SDK 0.5.0. [REPORT.md](REPORT.md) says what each was tested against.
+All of it is deployed on testnet, with these exceptions: the Telegram door, joining with a BNB wallet and gas paid by MegaFuel are built and tested against stand-ins but switched off, and SDK 0.5.0 is prepared while npm has 0.4.1. [REPORT.md](REPORT.md) says what each part was tested against.
 
 - **App**: holder onboarding, credential backup and recovery, proofs, protected content, one-use redemption.
 - **Console** for the owner, organisers and their helpers: create groups, invite by link, publish, remove, pause, edit protected content, approve web sites, watch transactions and gas.

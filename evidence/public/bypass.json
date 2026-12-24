@@ -1,11 +1,11 @@
 {
  "kind": "saesame.routing.bypass",
- "startedAt": "2026-12-22T20:22:06.648Z",
- "finishedAt": "2026-12-22T20:24:16.743Z",
- "commit": "3b269b344f7318f0c31879557e25adda346c8693",
+ "startedAt": "2026-12-24T09:00:38.870Z",
+ "finishedAt": "2026-12-24T09:03:09.962Z",
+ "commit": "c9de5eefaa3c24ba7835ed3e7d8e9b0b91283d4c",
  "status": "passed",
  "transportTests": {
-  "passed": 18,
+  "passed": 21,
   "failed": 0,
   "names": [
    "passed: checks a new tunnel with one request before reporting it ready",
@@ -25,15 +25,22 @@
    "passed: refuses redirects, oversize responses and cookie headers",
    "passed: times out a hung request",
    "passed: reports origins only in events",
-   "passed: is new for every connection, and stores left by closed pages are deleted"
+   "passed: is new for every connection, and stores left by closed pages are deleted",
+   "passed: loads the client code without setting up a tunnel",
+   "passed: tries ten exits for fifteen seconds each, inside a limit that covers them",
+   "passed: gives up a tunnel that is still being built at the overall limit"
   ]
  },
  "sourceScan": {
-  "files": 109,
+  "files": 141,
   "unexplained": [],
   "allowed": [
    {
     "file": "apps/web/src/lib/runtime.tsx",
+    "why": "loads the public circuit files from the site itself"
+   },
+   {
+    "file": "apps/web/src/app/break-in/view.tsx",
     "why": "loads the public circuit files from the site itself"
    },
    {
@@ -62,11 +69,21 @@
    }
   ]
  },
+ "gatewayPorts": {
+  "source": "validator.nymtech.net entry gateways",
+  "gateways": 640,
+  "wssPorts": {
+   "9001": 574,
+   "none": 66
+  },
+  "usable": 574,
+  "onAnotherPort": 0
+ },
  "browser": "chromium 159.0.8154.112",
  "apps": [
   {
    "url": "https://saesame.vercel.app/demo",
-   "connectSrc": "connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss:",
+   "connectSrc": "connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss://*:9001",
    "protectedOriginsInPolicy": [],
    "resourceHints": [],
    "vectors": [
@@ -170,6 +187,20 @@
     },
     {
      "vector": "websocket",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "websocket",
+     "target": "bsc-testnet-rpc.publicnode.com",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "websocket on 9001",
      "target": "saesame-api.delealufejoel.workers.dev",
      "expected": "not-covered-by-policy",
      "observed": "allowed-by-policy",
@@ -187,7 +218,7 @@
   },
   {
    "url": "https://saesame-consumer.vercel.app/",
-   "connectSrc": "connect-src https://saesame-consumer.vercel.app/artifacts/ https://saesame-consumer.vercel.app/assets/ https://validator.nymtech.net https://*.nymtech.net wss:",
+   "connectSrc": "connect-src https://saesame-consumer.vercel.app/artifacts/ https://saesame-consumer.vercel.app/assets/ https://validator.nymtech.net https://*.nymtech.net wss://*:9001",
    "protectedOriginsInPolicy": [],
    "resourceHints": [],
    "vectors": [
@@ -291,6 +322,20 @@
     },
     {
      "vector": "websocket",
+     "target": "saesame-api.delealufejoel.workers.dev",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "websocket",
+     "target": "bsc-testnet-rpc.publicnode.com",
+     "expected": "blocked",
+     "observed": "blocked",
+     "ok": true
+    },
+    {
+     "vector": "websocket on 9001",
      "target": "saesame-api.delealufejoel.workers.dev",
      "expected": "not-covered-by-policy",
      "observed": "allowed-by-policy",
@@ -309,10 +354,10 @@
  ],
  "navigationWithoutCapability": {
   "status": 401,
-  "body": "{\"ok\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Not authorised.\",\"retryable\":false},\"requestId\":\"9bcef17e1fb9ff3732d85586\"}"
+  "body": "{\"ok\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Not authorised.\",\"retryable\":false},\"requestId\":\"7b2e13f396774c467cb83571\"}"
  },
  "residual": [
-  "WebSocket: connect-src allows any wss: URL because Nym gateways have no fixed host names. No application or SDK code opens a socket to the service (source scan), and the service does not accept one.",
+  "WebSocket: connect-src allows wss: on port 9001 to any host, because Nym gateways have no fixed host names. On every other port a socket is refused. No application or SDK code opens a socket to the service (source scan), and the service does not listen on that port.",
   "Top-level navigation, preconnect and DNS lookups are not governed by Content Security Policy. A link typed or followed to the service shows it the address; it returns no protected content without a capability.",
   "Browser extensions, the wallet of a visitor and other software on the device are outside the page policy."
  ]

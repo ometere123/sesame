@@ -1,10 +1,10 @@
 # Checkpoint
 
-Where to resume. Updated 2026-12-23.
+Where to resume. Updated 2026-12-24.
 
 ## Working rules
 
-- `main` is what is deployed. Work in progress is on `claude/saesame-next-17980375685564`, draft pull request 1. Author and committer `PAPITO <45469370+ometere123@users.noreply.github.com>`, no co-author trailers, no force-push.
+- `claude/saesame-next-17980375685564` (pull request 1) is what is deployed until it is merged into `main` with a normal merge commit. Never squash or rebase: evidence names commits. Author and committer `PAPITO <45469370+ometere123@users.noreply.github.com>`, no co-author trailers, no force-push.
 - **Pushing does not deploy to Vercel.** Test on `localhost:3000`, then deploy deliberately (`docs/DEPLOY.md`). The account's daily deployment limit is shared.
 - The workflows `routing`, `e2e-live` and `e2e-library` use the deployed service and cause testnet transactions. They start by hand only.
 - BNB testnet (97) only, within the 0.45 tBNB ceiling.
@@ -17,13 +17,14 @@ Where to resume. Updated 2026-12-23.
 | Field Library | https://saesame-consumer.vercel.app (maintained in `examples/external-host`; published to https://github.com/ometere123/saesame-field-library with `node scripts/export-consumer.mjs <clone>`) |
 | SDK | `@saesame/sdk@0.4.1` on npm; login protocol 2 |
 | Gate service | https://saesame-api.delealufejoel.workers.dev |
-| Nym relay | https://saesame-relay.vercel.app |
+| Nym relays | https://saesame-relay.vercel.app, https://saesame-relay-2.vercel.app |
 | Contracts | `deployments/bsc-testnet.json` |
 
-## Waiting for release
+## Next
 
-In this order: secrets, relayer keys to fund, migrations after the last one applied up to `0011_sponsor.sql`, Worker, relays,
-applications, SDK 0.5.0, Telegram webhook. Steps and how to go back are in `docs/DEPLOY.md`.
+1. A real vote over Nym: a group with a question, answers from its members, the count after it closes, `pnpm votes:recount`.
+2. Merge pull request 1, publish SDK 0.5.0 with the `publish-sdk` workflow (it runs from `main` only), move the examples and Field Library to it.
+3. MegaFuel, the Telegram door and wallet joining, each switched on only after a real test. Steps and how to go back are in `docs/DEPLOY.md`.
 
 ## Check the state
 

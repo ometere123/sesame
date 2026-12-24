@@ -65,8 +65,8 @@ The benchmark asked the echo service `https://api.ipify.org`, which answers with
 
 | Route | Address (masked) |
 | --- | --- |
-| Direct | 68.x.x.x |
-| Through Nym | 137.x.x.x |
+| Direct | 20.x.x.x |
+| Through Nym | 81.x.x.x |
 
 The exit address was looked up, unmasked, in the Nym network's own list of nodes during the run and matched a listed Nym node (`sourceIp.exitListedAsNymNode: true` in `routing-benchmark.json`). Only the masked form was written down.
 
@@ -81,7 +81,7 @@ The probe asked the header echo `https://httpbin.org/headers` what arrived, from
 | `Origin`, `Referer` | the page's address | not sent |
 | `Sec-CH-UA`, `Sec-Fetch-*` | sent | not sent |
 
-So through Nym the service is not told which browser, language or site a request came from by its headers. The request body and the order and timing of requests still reach it. Source: `evidence/public/preflight-nym.json`, commit `31ba4d2`.
+So through Nym the service is not told which browser, language or site a request came from by its headers. The request body and the order and timing of requests still reach it. Source: `evidence/public/preflight-nym.json`, commit `4fc065e`.
 
 ## Latency
 
@@ -89,20 +89,20 @@ So through Nym the service is not told which browser, language or site a request
 
 | Flow | Request | Direct median | Direct p95 | Nym median | Nym p95 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| F1 | `eth_call` | 35 | 89 | 702 | 963 |
-| F1 | `eth_getBlockByNumber` | 24 | 62 | 710 | 1652 |
-| F2 | policy | 294 | 1130 | 929 | 4228 |
-| F2 | challenge | 351 | 568 | 1082 | 1550 |
-| F3 | group download | 204 | 298 | 933 | 1180 |
-| F4 | proof verification | 484 | 3837 | 1965 | 5372 |
-| F5 | protected content | 330 | 414 | 1032 | 1347 |
-| F6 | redemption status | 93 | 137 | 738 | 945 |
+| F1 | `eth_call` | 54 | 75 | 521 | 1234 |
+| F1 | `eth_getBlockByNumber` | 54 | 62 | 685 | 1604 |
+| F2 | policy | 209 | 242 | 812 | 4151 |
+| F2 | challenge | 328 | 400 | 951 | 2415 |
+| F3 | group download | 185 | 228 | 925 | 1875 |
+| F4 | proof verification | 436 | 483 | 1610 | 4948 |
+| F5 | protected content | 269 | 340 | 867 | 4347 |
+| F6 | redemption status | 76 | 89 | 609 | 922 |
 
-**Tunnel setup, once per page and not part of any figure above:** 5.4 s in this run. One run says little about that, so it is measured on its own below. Local proof generation, not a network step: 480 ms median. Times through the mixnet differ a good deal from run to run with the gateway and exit chosen.
+**Tunnel setup, once per page and not part of any figure above:** 6.0 s in this run. One run says little about that, so it is measured on its own below. Local proof generation, not a network step: 641 ms median. Times through the mixnet differ a good deal from run to run with the gateway and exit chosen.
 
 F6 submission is measured once per run, not 30 times, because each credential can redeem only once; the live journeys show it succeeding through Nym.
 
-Source: `evidence/public/routing-benchmark.json`, commit `3b269b3`, [run](https://github.com/ometere123/sesame/actions/runs/51159926290). Method and script: `tests/routing/bench.mjs`. The direct baseline is a test page with web security off; the application has no direct mode.
+Source: `evidence/public/routing-benchmark.json`, commit `4fc065e`, [run](https://github.com/ometere123/sesame/actions/runs/51509663128). Method and script: `tests/routing/bench.mjs`. The direct baseline is a test page with web security off; the application has no direct mode.
 
 ## The first connection
 
@@ -134,7 +134,8 @@ The mechanism is the browser's: a Content-Security-Policy whose `connect-src` le
 | Vector | Result |
 | --- | --- |
 | fetch, XHR, beacon, EventSource, image, script, stylesheet, frame, video, font, worker fetch, form post | Blocked by the browser, with positive evidence for each |
-| WebSocket to the service | The recorded run is of the release whose policy allowed any `wss:` host. The policy is now `wss://*:9001`, so a socket to the service or RPC on their own port is blocked, and one to port 9001, where neither listens, is allowed. `pnpm test:routing` expects this and has to be run again on the deployed release. |
+| WebSocket to the service or the RPC on their own port | Blocked by the browser |
+| WebSocket to the service's host on port 9001 | Allowed by the policy, because Nym gateways use that port under names nobody can list. Neither the service nor the RPC listens there. |
 | Top-level navigation | Reaches the server and gets `401`. The policy cannot block navigation. |
 | Protected resource without a grant | `401` |
 | Source code using another network call | None outside the listed allowlist |

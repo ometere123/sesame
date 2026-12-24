@@ -1,6 +1,6 @@
 {
   "kind": "saesame.bnb.live",
-  "observedAt": "2026-12-22T20:25:22.393Z",
+  "observedAt": "2026-12-24T04:40:16.514Z",
   "chainId": 97,
   "rpc": "bsc-testnet-rpc.publicnode.com",
   "method": "eth_call and reads only; no transaction was sent",
@@ -10,10 +10,10 @@
     "verifier": "0x00e1e9621b390e9c72262f83546c021af9eb525d"
   },
   "redemption": {
-    "txHash": "0xfa7cd2240a108e28aec1477331a0eb6b7999807e01802d95c4c21f80a7475b23",
-    "block": "149938286",
-    "gateId": "0x78bd211889c497d64d2c449248f7f3321c4c6f5701f93865fb796992544401ec",
-    "actionId": "0x5edc47ba27854bf27ba8472233af85ca9a4aee4417009a9854b61c91500a0b88",
+    "txHash": "0x58ebff8589c8fd7ae24d367814b94e286dadca899eaf48227998cff4db5acd9e",
+    "block": "150021785",
+    "gateId": "0x6b8cc9514c49aa89ffa470132849865e8fc3fcbc7abf1ca5461063fc1edce5d3",
+    "actionId": "0xcf46bd8cf073b362ad2e7cdd662c2de7bcf45196b1fb886eaec9ba8a8da964b0",
     "epochNow": 2
   },
   "checks": [
@@ -97,14 +97,14 @@
     },
     {
       "name": "the ticket is recorded on chain",
-      "expected": "0x54707d07f757da04f21721d9b4df4b913c848e66397168712d8c4557438005e3",
-      "observed": "0x54707d07f757da04f21721d9b4df4b913c848e66397168712d8c4557438005e3",
+      "expected": "0x6d1c8abf13d8f831a7b284f454bda3102ccbc50727581c43667f9e7198193cda",
+      "observed": "0x6d1c8abf13d8f831a7b284f454bda3102ccbc50727581c43667f9e7198193cda",
       "ok": true
     },
     {
-      "name": "the redemption was sent by the relayer to ActionGate",
-      "expected": "0x88e51B869c8cC219408cdC0E92C92178C0d94223 0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
-      "observed": "0x88e51b869c8cc219408cdc0e92c92178c0d94223 0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
+      "name": "the redemption was sent by a relayer to ActionGate",
+      "expected": "true 0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
+      "observed": "true 0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
       "ok": true
     },
     {
@@ -115,8 +115,8 @@
     },
     {
       "name": "the current root is the one recorded for the current epoch",
-      "expected": "16602867770651930405644319952161260543929970489027121352506433037375151473746",
-      "observed": "16602867770651930405644319952161260543929970489027121352506433037375151473746",
+      "expected": "10078961999334474043947312353548828302387735290613682713302020184335169280330",
+      "observed": "10078961999334474043947312353548828302387735290613682713302020184335169280330",
       "ok": true
     },
     {
