@@ -68,10 +68,11 @@ export async function serve(dir: string, port: number) {
 
 /**
  * WebKit reports two things the others keep to themselves: that the made-up address of this copy has
- * no DNS entry, and prefetches of its own pages that were dropped when a page was left.
+ * no DNS entry, and prefetches of its own pages and circuit that were dropped when a page was left. The
+ * next page fetches the circuit again; if it could not, no proof would be made and those checks fail.
  */
 const noise = (text: string) =>
-  ENGINE === 'webkit' && (/^Failed to preconnect to https:\/\/app\.saesame\.test\//.test(text) || /^\S*\/app\.saesame\.test\/\S*[?&]_rsc=\S* due to access control checks\.$/.test(text));
+  ENGINE === 'webkit' && (/^Failed to preconnect to https:\/\/app\.saesame\.test\//.test(text) || /^\S*\/app\.saesame\.test\/(\S*[?&]_rsc=\S*|artifacts\/semaphore-10\.(wasm|zkey)) due to access control checks\.$/.test(text));
 
 export async function startWeb({ chainPort, webPort, options = {} }: { chainPort: number; webPort: number; options?: StackOptions }) {
   mkdirSync(SHOTS, { recursive: true });
