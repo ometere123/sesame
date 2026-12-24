@@ -22,7 +22,15 @@ For an application without per-request nonces, such as the separately hosted exa
 
 ## What the policy does not cover
 
-Navigations are not limited by `connect-src`: a link or `location` change to the service would leave directly. Do not link to protected URLs. WebSockets must be allowed to any `wss:` host because Nym gateways vary. See [privacy limitations](/docs/privacy-limitations).
+Navigations are not limited by `connect-src`: a link or `location` change to the service would leave directly. Do not link to protected URLs.
+
+## WebSockets and gateway ports
+
+Nym gateways have no fixed host names, so the policy cannot list them. It can limit the port: `wss://*:9001` is the one every gateway with TLS announced when the public directory was last read, and `pnpm test:routing` reads it again. A socket to your service on its usual port is therefore refused.
+
+A gateway that announces another port cannot be used under this policy. The Nym client picks one at random, so the setup fails, and a new page picks another: this application reloads itself for that, at most twice, and says so. `pnpm test:preload` shows both cases with the real Nym client. If gateways move to another port, add it to the policy; do not go back to `wss:`.
+
+See [privacy limitations](/docs/privacy-limitations).
 
 ## CORS
 

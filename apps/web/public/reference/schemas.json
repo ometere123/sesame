@@ -69,6 +69,16 @@
             "title": {
               "type": "string",
               "maxLength": 120
+            },
+            "choices": {
+              "minItems": 2,
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
             }
           },
           "required": [
@@ -450,6 +460,25 @@
         "type": "string",
         "pattern": "^[0-9a-f]{64}$"
       },
+      "vote": {
+        "type": "object",
+        "properties": {
+          "choice": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "salt": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "choice",
+          "salt"
+        ],
+        "additionalProperties": false
+      },
       "work": {
         "type": "object",
         "properties": {
@@ -587,6 +616,16 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 10000
+            },
+            "choices": {
+              "minItems": 2,
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
             }
           },
           "required": [
@@ -599,7 +638,6 @@
         }
       },
       "members": {
-        "minItems": 1,
         "maxItems": 1024,
         "type": "array",
         "items": {

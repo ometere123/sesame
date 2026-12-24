@@ -1,76 +1,78 @@
 # Status report
 
-2026-12-22. What exists, what was verified, and what is not done. Figures come from the recorded runs
-under `evidence/public/`; the criterion-by-criterion result is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
+2026-12-24. What exists, what was verified, and what is not done. Figures come from recorded runs under
+`evidence/public/` and from the commands named here; the criterion-by-criterion result is in
+[docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
-## Built and deployed
+## Deployed
 
-| Part | State |
+| Part | Where |
 | --- | --- |
-| Contracts on BNB testnet (registry, one-use action, verifier) | Deployed, source verified on Sourcify |
-| Gate service on Cloudflare (D1, R2, Queues, external scheduler) | Deployed |
-| Application: holder flows, issuer console, guided demo, evidence, documentation, developer portal | https://saesame.vercel.app |
-| SDK | [`@saesame/sdk@0.3.0`](https://www.npmjs.com/package/@saesame/sdk) on npm (login protocol 2; 0.2.1 and earlier are affected, see below) |
-| Field Library, an application on the SDK with its own origin and server (a first-party reference) | https://saesame-consumer.vercel.app |
-| Field Library's own repository, generated from `examples/external-host` | https://github.com/ometere123/saesame-field-library |
-| Routing report, comparison, preflight, submission drafts | In `docs/` |
+| Contracts on BNB testnet (registry, one-use action, verifier, one example contract) | `deployments/bsc-testnet.json`; source verified on Sourcify |
+| Gate service on Cloudflare (D1, R2, Queues, external scheduler) with two relayer keys, and two Nym relays on Vercel | https://saesame-api.delealufejoel.workers.dev |
+| Application | https://saesame.vercel.app |
+| SDK | [`@saesame/sdk@0.4.1`](https://www.npmjs.com/package/@saesame/sdk) on npm |
+| Field Library, an application on the SDK with its own origin and server (ours, not a third party's) | https://saesame-consumer.vercel.app, [repository](https://github.com/ometere123/saesame-field-library) |
+
+## Run on the deployed release, over the live mixnet
+
+| Part | How |
+| --- | --- |
+| Guided demo from start to finish, on a desktop and in an emulated phone browser | `e2e-demo.json`, `e2e-mobile.json`: 126 and 160 seconds, eight transactions |
+| A dead gateway replaced by a second one without help | `e2e-live.json`: the first of two gateways carried nothing |
+| Proving, reading, a refused second redemption, a refused direct request | `e2e-live.json`. Its test card had claimed in an earlier run; new claims are in the demo and Field Library runs |
+| Field Library on SDK 0.4.1 with the new service | `e2e-consumer.json` |
+| Both relayer keys | Each had confirmed transactions on the day of the release |
+
+## Deployed, but tried on local copies only
+
+| Part | Tested against |
+| --- | --- |
+| Owner, organisers and helpers; joining links; private names; empty groups; memberships that end; approved web sites | Real Worker and contracts on a local chain, every route with every role; browser with the Nym driver replaced |
+| A question that each member answers once, with a recount from the chain | Real proofs and contracts on a local chain; browser |
+| Break-in page | Browser |
+
+## Built, switched off
+
+| Part | Tested against |
+| --- | --- |
+| Telegram door | A stand-in for the Bot API that follows its documentation. Not Telegram |
+| Joining with a BNB wallet | Real token and contract-wallet code on a local chain, a stand-in for a browser wallet. No wallet product |
+| Gas paid by MegaFuel first, by the relayer otherwise; off until there is a policy | The real relay code, a stand-in for MegaFuel |
+
+SDK 0.5.0 and the guided setup are prepared. npm has 0.4.1; the publishing workflow runs from `main` only.
 
 ## Verified
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| Unit, integration, contract tests | 18, 79, 21 passed; none skipped | `tests.json`, CI |
-| Published SDK against a server that replays a challenge to link logins | 11 of 11 passed | `published-sdk.json` |
-| Contract source on Sourcify | Exact match for all three contracts | `chain.json` |
-| Journeys on the deployed sites through the real mixnet: holder application, Field Library, guided demo on desktop and emulated phone | All steps passed; no direct responses | `e2e-*.json` |
-| Field Library entered with a single-use reviewer pass, over the mixnet | Passed; the pass appeared in no request the browser logged | `e2e-reviewer.json` |
-| Deployed contracts: code, source, wiring, commitments, root change, proof verification and refusals, by reads and simulations | 27 of 27 passed | `bnb-live.json` |
-| Field Library in a browser against the real Worker and contracts on a local chain, with the Nym driver replaced (not mixnet evidence): navigation, recovery, refusals, layouts, accessibility | 19 of 19 passed | `pnpm test:library` |
-| Direct versus Nym, 30 trials per flow | No failed requests; source addresses differ | `routing-benchmark.json` |
-| Attempts to get around the mixnet | Blocked, with the documented WebSocket and navigation exceptions | `bypass.json` |
-| Published package installed and built outside the repository | Passed | `external-sdk-registry.json` |
-| Eight demo journeys at once against the live service (direct, not Nym) | All steps passed; 300 Worker invocations, none failed | `load.json`, `worker-cpu.json` |
-| Recorded transactions read back from chain | All found | `chain.json` |
-
-## Security release
-
-Login in versions before 0.3.0 could be linked by a service that handed one member the same
-challenge twice. The browser now adds 32 random bytes of its own to every login, and the service
-refuses the old protocol. The same release hardens demo and reviewer capacity, per-gate limits,
-invitation enrolment and membership publication. Findings, tests and what is not solved:
-[docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md). This was an internal review, not an audit.
+| Unit, integration and contract tests | 322 (50, 246 and 26) passed, none skipped | `tests.json` |
+| The application in Chromium, Firefox and WebKit, phone widths from 320 to 430 pixels | Passed; not Safari and not phones | `pnpm test:web`, `pnpm test:console`, CI job `engines` |
+| Journeys on the deployed sites over the real mixnet | All steps passed; no direct responses | `e2e-*.json` |
+| First connection to Nym in a new browser | 110 of 120 connected; median 13.8 s, 95th percentile 21.3 s | `cold-starts.json` |
+| Direct versus Nym, 30 trials per flow | No failed request; different source addresses; the exit is a listed Nym node | `routing-benchmark.json` |
+| Attempts to get around the mixnet | Blocked, with two declared exceptions: page navigation, which gets a 401, and sockets on port 9001, which Nym gateways use | `bypass.json` |
+| Members of one group claiming together, last claim final | 25 members: 153.5 s before, 11.5 s after. Local chain, stand-in relay | `claims-benchmark.json` |
+| Deployed contracts, by reads and simulations | 30 of 30 passed | `bnb-live.json` |
+| Recorded transactions read back from chain, with fees | All found | `chain.json` |
 
 ## Not done or not met
 
-- **Not submitted.** No narrated video and no introduction post. Unnarrated recordings from the live
-  sites are kept with the `e2e-library` (run 51030432974) and `e2e-live` workflow runs.
-- **One integrator, ours.** Field Library is written by the Saesame authors; no one else has integrated the SDK.
-- **No security audit.**
-- **Workers Free plan.** Some routes use more than its 10 ms of CPU. None of 300 measured requests
-  failed, but sustained load could be stopped with error 1102. Workers Paid starts at US$5 a month.
-- **Mixnet reliability.** Some gateways are slow or carry nothing. A dead one is caught at connect; one
-  that degrades later shows as "Connection degraded", and the visitor retries or reloads.
-- **Phones.** The guided demo runs in an emulated phone browser; nothing was run on a physical phone,
-  or in a browser other than Chromium.
-- **Issuer console on the deployed site.** Its operations are tested through the SDK against the real
-  Worker and contracts locally, and the deployed console is checked to refuse a wrong token. No
-  automated journey signs in to it, because no operator token exists until the owner sets one.
-- **Demo limits are shared.** 60 public sessions an hour and 200 a day across all visitors, behind a proof of work; reviewer passes use a separate reserve.
-- **Order of work.** The plan asked for a preflight before implementation; `docs/PREFLIGHT.md` records
-  the checks but was written afterwards.
-- **Plan differences** (Node 22, external scheduler, no Supabase or Render fallback, issuer signs chain
-  operations rather than each enrolment): see [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+- **No security audit.** `docs/SECURITY_REVIEW.md` is our own review.
+- **Testnet only.** No mainnet deployment.
+- **Not submitted.** The narrated video and the introduction post are the owner's to publish.
+- **The parts under "tried on local copies only" have not been used over the live mixnet**, the vote among them.
+- **One integrator, ours.** Nobody else has integrated the SDK.
+- **No run from an ordinary connection** is in the evidence, and none on a physical phone or in Safari.
+- **Workers Free plan.** Some routes use more than its 10 ms of CPU. None of 300 measured requests failed, but sustained load could be stopped with error 1102.
+- **Mixnet reliability.** In 120 first connections, ten did not come up. The page then reloads itself, at most twice, and never connects directly.
+- **Demo limits are shared**: 60 public sessions an hour and 200 a day across all visitors, behind a proof of work.
+- **Differences from the plan** (Node 22, external scheduler, no Supabase or Render fallback, preflight written afterwards): [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## Spending
 
-0.1006 tBNB of the 0.45 ceiling: deployment gas and 0.10 to fund the relayer, which holds about 0.0951.
-Deployer balance 0.399 tBNB. No mainnet transaction and no paid resource.
+0.1007 tBNB of the 0.45 ceiling: deployment gas and 0.10 to fund the relayer, which has sent 442
+transactions and holds 0.0930. The owner funded a second relayer with 0.05; it has sent 11 transactions and holds 0.0498. No mainnet transaction and no paid resource.
 
-## For the owner
-
-1. Set your own operator token: open the issuer console, "Set up or replace the operator token", and
-   store the digest as the Worker secret `ADMIN_AUTH_SECRET`.
-2. Decide on Workers Paid before judging.
-3. Just before judging, make reviewer passes (issuer console Overview, or `OWNER_PUBLIC_SETUP.md`, action 5) and give the links privately.
-4. Record the narrated video, post and submit (`docs/submission/`). Recheck the deadline and time zone.
-5. Clear the name "Saesame" before spending on a brand.
+On 2026-12-23 a push started the live routing benchmark by itself. It made one demo group and one claim on
+the deployed service: three testnet transactions, 0.0000513 tBNB. The benchmark now starts only by hand.

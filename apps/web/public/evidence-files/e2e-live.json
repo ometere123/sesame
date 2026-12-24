@@ -2,107 +2,111 @@
   "kind": "saesame.e2e.live",
   "base": "https://saesame.vercel.app",
   "runner": "github-actions",
-  "commit": "33054bfb83e4d7774b8386cba9017b91173666ad",
-  "runUrl": "https://github.com/ometere123/sesame/actions/runs/51157524793",
+  "commit": "4fc065e3157ecf702c65016b1d6a8940478e644d",
+  "runUrl": "https://github.com/ometere123/sesame/actions/runs/51509696885",
   "gateId": "0x42fa56057ff37324220663b989a683ac67d5a6ecaf2e507a2047285b436ae634",
   "expectRevoked": false,
-  "startedAt": "2026-12-22T20:08:31.020Z",
-  "finishedAt": "2026-12-22T20:09:47.192Z",
+  "startedAt": "2026-12-24T04:32:00.265Z",
+  "finishedAt": "2026-12-24T04:33:51.690Z",
   "status": "passed",
   "error": null,
   "steps": [
     {
       "name": "open verify page",
       "ok": true,
-      "ms": 2493
+      "ms": 2172
     },
     {
       "name": "build nym tunnel",
       "ok": true,
-      "ms": 12857
+      "ms": 40754,
+      "detail": "tunnel 2 carried traffic"
     },
     {
       "name": "read gate from chain and service",
       "ok": true,
-      "ms": 12851
+      "ms": 11363
     },
     {
       "name": "prove membership with demo member",
       "ok": true,
-      "ms": 7872
+      "ms": 14960
     },
     {
       "name": "fetch protected content",
       "ok": true,
-      "ms": 2619
+      "ms": 1629
     },
     {
       "name": "redeem a one-use ticket",
       "ok": true,
-      "ms": 12475,
-      "detail": "Test member 1 had already redeemed in an earlier run"
+      "ms": 12764,
+      "detail": "Test member 8 had already redeemed in an earlier run"
     },
     {
       "name": "second redemption is refused",
       "ok": true,
-      "ms": 7344
+      "ms": 8346
     },
     {
       "name": "revocable member still has access",
       "ok": true,
-      "ms": 12528
+      "ms": 13660
     },
     {
       "name": "live routing check",
       "ok": true,
-      "ms": 2107
+      "ms": 2650
     },
     {
-      "name": "issuer console refuses a wrong token",
+      "name": "the console refuses an unknown access key",
       "ok": true,
-      "ms": 1026
+      "ms": 1130
     }
   ],
   "trace": [
-    "F1 Read gate root from BNB testnet 11.32s",
-    "F2 Fetch gate policy 1.08s",
-    "F1 Read gate root from BNB testnet 1.60s",
-    "F2 Fetch gate policy 1.25s",
-    "F2 Request a one-time challenge 1.12s",
-    "F3 Download the whole group snapshot 1.15s",
-    "F4 Verify the proof 1.88s",
-    "F5 Fetch protected content 1.08s",
-    "F1 Read gate root from BNB testnet 1.44s",
-    "F2 Fetch gate policy 1.02s",
-    "F1 Read action state from BNB testnet 0.62s",
-    "F1 Read gate root from BNB testnet 1.60s",
-    "F2 Fetch gate policy 1.00s",
-    "F1 Read action state from BNB testnet 1.10s",
-    "F3 Download the whole group snapshot 1.21s",
-    "F6 Submit the redemption NULLIFIER_USED 1.68s",
-    "F1 Read gate root from BNB testnet 1.37s",
-    "F2 Fetch gate policy 1.00s",
-    "F1 Read action state from BNB testnet 1.06s",
-    "F3 Download the whole group snapshot 1.73s",
-    "F6 Submit the redemption NULLIFIER_USED 1.43s",
-    "F1 Read gate root from BNB testnet 2.18s",
-    "F2 Fetch gate policy 1.01s",
-    "F1 Read gate root from BNB testnet 1.49s",
-    "F2 Fetch gate policy 1.34s",
-    "F2 Request a one-time challenge 1.08s",
-    "F3 Download the whole group snapshot 1.08s",
-    "F4 Verify the proof 1.92s",
-    "F2 Read service health 0.76s"
+    "F1 BNB testnet Read the group from BNB testnet 11.06s",
+    "F1 BNB testnet Read the group from BNB testnet 10.20s",
+    "F2 Service Fetch the group’s description 1.14s",
+    "F2 Service Fetch the group’s description 0.98s",
+    "F1 BNB testnet Read the group from BNB testnet 1.16s",
+    "F2 Service Fetch the group’s description 4.03s",
+    "F2 Service Ask for a one-time question 4.17s",
+    "F3 Service Download the whole member list 2.58s",
+    "F4 Service Send the proof 1.60s",
+    "F5 Service Fetch members’ content 1.16s",
+    "F1 BNB testnet Read the group from BNB testnet 1.31s",
+    "F2 Service Fetch the group’s description 3.84s",
+    "F1 BNB testnet Read the places left from BNB testnet 0.50s",
+    "F1 BNB testnet Read the group from BNB testnet 1.73s",
+    "F2 Service Fetch the group’s description 0.70s",
+    "F1 BNB testnet Read the places left from BNB testnet 0.60s",
+    "F3 Service Download the whole member list 0.62s",
+    "F6 Service Hand in the claim Already claimed 1.11s",
+    "F1 BNB testnet Read the group from BNB testnet 2.64s",
+    "F2 Service Fetch the group’s description 0.82s",
+    "F1 BNB testnet Read the places left from BNB testnet 0.60s",
+    "F3 Service Download the whole member list 1.11s",
+    "F6 Service Hand in the claim Already claimed 2.31s",
+    "F1 BNB testnet Read the group from BNB testnet 4.07s",
+    "F2 Service Fetch the group’s description 1.22s",
+    "F1 BNB testnet Read the group from BNB testnet 1.65s",
+    "F2 Service Fetch the group’s description 0.62s",
+    "F2 Service Ask for a one-time question 0.81s",
+    "F3 Service Download the whole member list 1.27s",
+    "F4 Service Send the proof 1.54s",
+    "F2 Service Ask how the service is doing 2.04s"
   ],
   "wire": {
     "responsesFromProtectedOrigins": 0,
     "refusedDirectAttempts": [],
     "websockets": [
-      "wss://ur.noisk8.xyz:9001"
+      "wss://gw-se-01.nym.aethergate.org:9001",
+      "wss://silentrelay19.testnet25.capetown:9001"
     ],
     "pageErrors": [],
     "cspViolations": [
-      "Connecting to 'https://saesame-api.delealufejoel.workers.dev/v1/health' violates the following Content Security Policy directive: \"connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss:\". The action has been blocked.",
+      "Connecting to 'https://saesame-api.delealufejoel.workers.dev/v1/health' violates the following Content Security Policy directive: \"connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss://*:9001\". The action has been blocked.",
       "Fetch API cannot load https://saesame-api.delealufejoel.workers.dev/v1/health. Refused to connect because it violates the document's Content Security Policy."
     ]
   }

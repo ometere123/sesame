@@ -27,6 +27,8 @@ export interface Reservation {
   /** Holds the ticket secret: kept before it is first sent, so a retry submits the same one. */
   claim: Claim;
   status?: RedemptionStatus;
+  /** 'sent', 'on-chain' and so on. Missing while the service is older than this field. */
+  stage?: string;
   txHash?: string;
   reason?: string;
   /** This browser read the ticket back from the finalized chain. */

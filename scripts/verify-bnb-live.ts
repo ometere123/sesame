@@ -80,9 +80,10 @@ const get = async (path: string) => {
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
   return response;
 };
-const { data: health } = (await (await get('/v1/health')).json()) as { data: { relayer: Address } };
+const { data: health } = (await (await get('/v1/health')).json()) as { data: { relayer: Address; relayers?: Address[] } };
 const sent = await client.getTransaction({ hash: ticketTx });
-check('the redemption was sent by the relayer to ActionGate', `${health.relayer} ${actionGate}`, `${sent.from} ${sent.to}`);
+const relayers = (health.relayers ?? [health.relayer]).map((a) => a.toLowerCase());
+check('the redemption was sent by a relayer to ActionGate', `true ${actionGate}`, `${relayers.includes(sent.from.toLowerCase())} ${sent.to}`);
 
 // The journey withdrew its card afterwards, so this gate has had its membership root changed.
 const rootAt = (epoch: bigint) => client.readContract({ address: registry, abi: gateRegistryAbi, functionName: 'rootAt', args: [gateId, epoch], blockTag: 'finalized' });

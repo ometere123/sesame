@@ -40,7 +40,7 @@ A global observer able to watch both ends of the mixnet is out of scope.
 
 ## The relayer's transactions
 
-The service's relayer also reaches the chain through Nym. The Cloudflare Worker cannot open a mixnet tunnel, so it hands each call to a small relay that does: simulate, estimate, broadcast, receipt and finality. If the relay or the tunnel is down, the operation waits; it is never sent another way. The relay accepts only this relayer's calls to these contracts, and each redemption status says which route was used.
+The service's relayer also reaches the chain through Nym. The Cloudflare Worker cannot open a mixnet tunnel, so it hands each call to one of its relays, which can: simulate, estimate, broadcast, receipt and finality. If the relay or the tunnel is down, the operation waits; it is never sent another way. The relay accepts only this relayer's calls to these contracts, and each redemption status says which route was used.
 
 What this does and does not hide:
 

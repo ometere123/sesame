@@ -64,5 +64,42 @@
   "revocable": {
     "label": "Revocation test member",
     "secret": "c2ec721b81eb45c44b6c5af5cf4f60a9739aadb6cae6c5b83003eb2682a1dd6e"
-  }
+  },
+  "claimed": [
+    {
+      "label": "Test member 1",
+      "secret": "a52852a3c716a7cd11f7ab73562ad7205e0694a04d6e497e8f540f9f7863358d",
+      "txHash": "0x0a7a0101e23361f7dbdc7be9562b6d51a19b2d5adc7f490ac24f46c4d532faa8"
+    },
+    {
+      "label": "Test member 2",
+      "secret": "f3ca3b07ec050d24fcf05451535afa9806d98d27579a4238bb839f05cb079921",
+      "txHash": "0xcd7110138fd7121508f71d2b05265287e83e1a440da0c9a0a1fc0a3025dbd6e8"
+    },
+    {
+      "label": "Test member 3",
+      "secret": "b7139cb6efde398aada6f52c26da198a92c7f25aec246007776e6ce312e89a7d",
+      "txHash": "0xdf06b1a856524641f4e321759e9e43d8d35784a5e2822c99c22b761281eccd37"
+    },
+    {
+      "label": "Test member 4",
+      "secret": "cc11cf8aedb2a54656d06d7449814fccc4185c57d7dcfadb93bc212051e35445",
+      "txHash": "0x02a04643e0e2096ffcbc7ec8c43dfcca5e49eaa15326d1fef0f1110e2cc2d389"
+    },
+    {
+      "label": "Test member 5",
+      "secret": "5aae2d6797922728c887e21878c284afa77a8571d592cf770eb30538c1c8060d",
+      "txHash": "0x009ce8fe9131224a8c76c44b55d33af671c2eea19bfa7153cde50dbe225dc557"
+    },
+    {
+      "label": "Test member 6",
+      "secret": "40bcccd9703a60dad8569a9f9a086a99cf78f4d86c39705c61a6a82a1269d61c",
+      "txHash": "0x8cb3026ae25ee38601c1e4215a13a558bbe8e9b085ada1262fb9e914475c9d8c"
+    },
+    {
+      "label": "Test member 7",
+      "secret": "6ba2874d98fbfe4e1d4be65f529ff1b34444d2d1ed3364d2e2a188a3e680bb09",
+      "txHash": "0xe3c00d0b0f6708eaa33bc0f470862e48ef91c3f83ddcd114e90b2a46ef40242b"
+    }
+  ]
 }

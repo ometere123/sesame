@@ -1,12 +1,13 @@
-export { createSaesameClient, type Access, type Claim, type ContractProof, type ClientConfig, type GateInfo, type ProofArtifactBytes, type SaesameClient, type ServiceHealth } from './client.ts';
-export { createIssuerClient, type IssuerClient, type IssuerEpoch, type IssuerGate, type IssuerGateDetail, type IssuerOperation, type NewGate } from './issuer.ts';
+export { createSaesameClient, type Access, type Claim, type ClaimProgress, type ContractProof, type ClientConfig, type DoorPass, type GateInfo, type MembershipCheck, type ProofArtifactBytes, type SaesameClient, type ServiceHealth, type Recount, type VoteList } from './client.ts';
+export { createIssuerClient, type Activity, type DoorCode, type DoorStatus, type Helper, type Invitation, type InviteOptions, type IssuerAccount, type IssuerClient, type IssuerEpoch, type IssuerGate, type IssuerGateDetail, type IssuerOperation, type MemberList, type NewGate, type Organiser, type RelayerFunds, type TelegramStatus } from './issuer.ts';
 export { sealCredential, openCredential, sealRecord, openRecord, type SealedCredential, type SealedRecord } from './vault.ts';
 export { SaesameError, type ClientErrorCode } from './errors.ts';
 export { withAdmission } from './admission.ts';
 export type { Flow, StepEvent, StepListener } from './http.ts';
 export { createPrivacyTransport, TransportError, type PrivacyTransport, type TransportConfig, type TransportEvent, type TunnelStatus, type MixDriver } from '@saesame/nym-transport';
 export { newHolderSecret, commitmentOf, verifySnapshot, ARTIFACT_SHA256 } from '@saesame/proofs';
-export { CHAIN_ID, TREE_DEPTH, MAX_MEMBERS, ERRORS, LOGIN_PROTOCOL, actionIdFor, documentHash, solveAdmission, type AdmissionPuzzle, type AdmissionWork, type ErrorCode, type Policy, type RedemptionStatus, type RedemptionView, type ResourceView } from '@saesame/types';
+export { CHAIN_ID, TREE_DEPTH, MAX_MEMBERS, ERRORS, LOGIN_PROTOCOL, actionIdFor, claimStage, documentHash, placeholderCommitment, solveAdmission, type AdmissionPuzzle, type AdmissionWork, type ClaimStage, type DoorView, type ErrorCode, type Limits, type Policy, type RedemptionStatus, type RedemptionView, type ResourceView, type TokenKind, type WalletRule, type Website } from '@saesame/types';
 export { createSaesameVerifier, type MembershipRequest, type Presentation, type SaesameVerifier, type VerifiedMembership, type VerifierConfig } from './verify.ts';
 export { nymRpcTransport } from './nym-rpc.ts';
+export { recount, voteTicket, type OpenVote, type VoteOpening, type VoteTicket } from '@saesame/types';
 export { contractScope, contractMessage, type ContractActionContext } from '@saesame/types';

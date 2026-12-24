@@ -313,6 +313,20 @@ describe('Worker lifecycle', () => {
     expect((await challenge()).status).toBe(201);
   });
 
+  it('runs the same jobs from Cloudflare’s own timer, for copies that use it', async () => {
+    const db = await stack.db();
+    const { scheduled } = (await stack.mf.getWorker()) as unknown as { scheduled(event: { cron: string }): Promise<{ outcome: string }> };
+    const runs = async () => (await db.prepare(`SELECT runs FROM job_runs WHERE name = 'cleanup'`).first<{ runs: number }>())!.runs;
+    await db.prepare(`UPDATE job_runs SET last_started = 0, lease_until = 0`).run();
+    const before = await runs();
+    expect((await scheduled({ cron: '23 * * * *' })).outcome).toBe('ok');
+    expect(await runs()).toBe(before + 1);
+    // An unknown time does nothing.
+    expect((await scheduled({ cron: '1 1 1 1 *' })).outcome).toBe('ok');
+    expect(await runs()).toBe(before + 1);
+    await db.prepare(`UPDATE job_runs SET last_started = 0, lease_until = 0`).run();
+  });
+
   it('runs each scheduled job once per window and reports what it did', async () => {
     const run = async (job: string) => (await call<{ outcome: string; detail?: string }>('POST', `/v1/internal/jobs/${job}`, { token: SCHEDULER_TOKEN })).data;
     expect(await run('sync')).toMatchObject({ outcome: 'ran', detail: 'checked=1 in_sync=1' });
@@ -384,15 +398,15 @@ describe('a redemption somebody else sends first', () => {
     const token = hex(32);
     const request = await redemption(secrets[11]!, token);
     // Hold the relayer while someone else sends the same calldata straight to the contract.
-    await (await db()).prepare('UPDATE relayer_lock SET expires_at = ?1 WHERE id = 1').bind(Math.floor(Date.now() / 1000) + 600).run();
+    await (await db()).prepare('UPDATE relayer_lanes SET expires_at = ?1').bind(Math.floor(Date.now() / 1000) + 600).run();
     const queued = await call<{ operationId: string }>('POST', '/v1/redemptions', { body: request });
     const points = request.points.map(BigInt) as [bigint, bigint, bigint, bigint, bigint, bigint, bigint, bigint];
     const sent = await chain.wallet.writeContract({ address: chain.actionGate, abi: actionGateAbi, functionName: 'redeem', args: [gateId, actionId, BigInt(request.epoch), BigInt(request.nullifier), request.ticketCommitment, points] });
     await chain.publicClient.waitForTransactionReceipt({ hash: sent });
-    await (await db()).prepare('UPDATE relayer_lock SET holder = NULL, expires_at = 0 WHERE id = 1').run();
+    await (await db()).prepare('UPDATE relayer_lanes SET holder = NULL, expires_at = 0').run();
     await drain();
     const status = await call<{ status: string; reason?: string; txHash?: Hex }>('GET', `/v1/redemptions/${queued.data.operationId}`, { token });
-    expect(status.data).toEqual({ operationId: queued.data.operationId, status: 'confirmed' });
+    expect(status.data).toEqual({ operationId: queued.data.operationId, status: 'confirmed', stage: 'final' });
   });
 });
 
@@ -418,7 +432,7 @@ describe('the relayer through the relay (RELAYER_RPC_ROUTE=mixnet)', () => {
     }
     const parsed = rpcBody.parse(await request.json());
     const requests = [parsed].flat();
-    const policy = createPolicy({ relayer: privateKeyToAccount(relayerKey as Hex).address, contracts: { registry: chain.registry, actionGate: chain.actionGate, verifier: chain.verifier } });
+    const policy = createPolicy({ relayers: [privateKeyToAccount(relayerKey as Hex).address], contracts: { registry: chain.registry, actionGate: chain.actionGate, verifier: chain.verifier } });
     for (const one of requests) {
       if (await policy.allowed(one)) continue;
       refused.push(one.method);
@@ -432,13 +446,15 @@ describe('the relayer through the relay (RELAYER_RPC_ROUTE=mixnet)', () => {
 
   beforeAll(async () => {
     await mf.setOptions(convertV4MiniflareOptions({ ...options, outboundService: relay as never, bindings: { ...options.bindings, RELAYER_RPC_ROUTE: 'mixnet', RELAY_URL, RELAY_TOKEN } }));
+    // Restarting the Worker loses what was in its local queue.
+    await (await db()).prepare('UPDATE relayer_wake SET at = 0').run();
   });
 
   const token = hex(32);
   let operationId = '';
 
   it('keeps its lease short and renews it while a slow call is in flight', async () => {
-    const lease = async () => (await (await db()).prepare('SELECT expires_at FROM relayer_lock WHERE id = 1').first<{ expires_at: number }>())!.expires_at;
+    const lease = async () => (await (await db()).prepare('SELECT expires_at FROM relayer_lanes').first<{ expires_at: number }>())!.expires_at;
     let seen: { first: number; later: number; at: number } | undefined;
     held = async () => {
       const first = await lease();
@@ -472,7 +488,7 @@ describe('the relayer through the relay (RELAYER_RPC_ROUTE=mixnet)', () => {
     expect(status.data).toMatchObject({ status: 'confirmed', route: 'mixnet' });
     expect(refused).toEqual([]);
     expect(batched).toBeGreaterThan(0);
-    for (const method of ['eth_call', 'eth_estimateGas', 'eth_gasPrice', 'eth_getTransactionCount', 'eth_sendRawTransaction', 'eth_getTransactionReceipt', 'eth_getBlockByNumber']) {
+    for (const method of ['eth_estimateGas', 'eth_gasPrice', 'eth_getTransactionCount', 'eth_sendRawTransaction', 'eth_getTransactionReceipt', 'eth_getBlockByNumber']) {
       expect(carried, method).toContain(method);
     }
     const health = await call<{ relayerRoute: string }>('GET', '/v1/health');

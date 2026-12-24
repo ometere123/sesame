@@ -4,6 +4,22 @@ group: Help
 order: 43
 summary: What changed in each release.
 ---
+## 0.5.0 — not released yet
+
+- Several organisers can run groups on one service. Each has an access key, limits and helpers of their own, and sees only their own groups.
+- People join from a link. The page asks for a backup, or for a clear yes to the risk of losing the card, and tells them when they have been let in.
+- Memberships can end on a date and be renewed. Private names for members stay encrypted in the organiser’s browser.
+- A group can start with nobody in it.
+- Members of one group can claim at the same time. A claim shows whether it is sent, on chain or final, and can be followed after the page was closed.
+- A group can have a private Telegram chat. A bot lets members in with a one-time pass and removes those who do not renew each month. Switched off on the hosted service for now.
+- A group can let in people whose BNB wallet holds something. The wallet signs once, when they join; later visits use only the card. Switched off on the hosted service for now.
+- An organiser can ask for their own web site, and the owner of the service allows it. Members can then use the group there.
+- One command sets up a service of your own on testnet, and tells you what is left to do.
+- A page that tries six ways to break in, and says who refused each one.
+- A group can ask a question. Each member answers once, nobody can ask for a count before it closes, and afterwards every answer is published so that anyone can count again (`readVotes`, `recountVotes`, `pnpm votes:recount`). A group with a question needs this SDK version; earlier ones refuse its policy.
+- “Run every step” in the demo opens a note with the shared card while your own group is made.
+- Several paying accounts and several Nym relays, so that one of either can fail.
+
 ## 0.4.1 — testnet
 
 - Documentation in the npm package only: it names the second package a contract integrator installs. No code change.

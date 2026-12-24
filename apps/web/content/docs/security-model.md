@@ -25,7 +25,7 @@ The web host is the largest remaining assumption: you run the code it sends.
 - A membership update is written whole or not at all, and only one per gate is pending at a time.
 - An access grant names no person, is bound to one application origin, lasts five minutes and is rechecked against the current epoch on every read.
 - A credential redeems an action **at most once**, enforced by the contract, across root changes.
-- One relayer transaction is in flight per gate; signed bytes are stored before broadcast.
+- Claims of one gate go out together; a change to the gate waits for them and they for it. Signed bytes are stored before broadcast, and each relayer key hands out its own nonces under a lease.
 - No protected holder request leaves except through the Nym transport.
 
 ## Data the service keeps

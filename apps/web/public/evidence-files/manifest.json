@@ -1,12 +1,12 @@
 {
  "kind": "saesame.evidence.manifest",
- "generatedAt": "2026-12-22T21:13:32.282Z",
- "commit": "5fe21382a4915bb060824b4a51073b0a4bbff8dd",
+ "generatedAt": "2026-12-24T09:04:10.526Z",
+ "commit": "c9de5eefaa3c24ba7835ed3e7d8e9b0b91283d4c",
  "files": [
   {
    "name": "bnb-live.json",
-   "bytes": 6843,
-   "sha256": "90d173f24d7e54b1c698dc2af2082aa11b783b57fd1b8f6b4064991ea9027a2d",
+   "bytes": 6765,
+   "sha256": "cf4f8776a550cf4fcccdc763d960a1c643310a038429b7a1b9783943a463fc29",
    "kind": "saesame.bnb.live",
    "status": null,
    "commit": null,
@@ -15,23 +15,43 @@
   },
   {
    "name": "bypass.json",
-   "bytes": 9037,
-   "sha256": "49b462717fc6514095996e27543b0b883923637af98c60376c1155ddac29e657",
+   "bytes": 10339,
+   "sha256": "2cf1ff1def3b0b291ed502f94108d6d1ca483979862ece3476be2e91ee55d466",
    "kind": "saesame.routing.bypass",
    "status": "passed",
-   "commit": "3b269b344f7318f0c31879557e25adda346c8693",
+   "commit": "c9de5eefaa3c24ba7835ed3e7d8e9b0b91283d4c",
    "runUrl": null,
-   "recordedAt": "2026-12-22T20:24:16.743Z"
+   "recordedAt": "2026-12-24T09:03:09.962Z"
   },
   {
    "name": "chain.json",
-   "bytes": 6003,
-   "sha256": "2206cf7788e5b1660a188bc4e3f57febf30d52edf4bc2c2b7308657266e664af",
+   "bytes": 8181,
+   "sha256": "e3590104da63fc4e80b5f5a58e4ab329e077b2f2070bc4b346c9b63d259fe7f3",
    "kind": "saesame.chain",
    "status": null,
    "commit": null,
    "runUrl": null,
-   "recordedAt": "2026-12-22T21:13:32.281Z"
+   "recordedAt": "2026-12-24T09:04:10.525Z"
+  },
+  {
+   "name": "claims-benchmark.json",
+   "bytes": 3680,
+   "sha256": "853ddd80969e1f387526a3b0eeb384900958219aa4cc172bb67b8fd8c6f52521",
+   "kind": "saesame.evidence.claims-benchmark",
+   "status": null,
+   "commit": null,
+   "runUrl": null,
+   "recordedAt": "2026-12-23"
+  },
+  {
+   "name": "cold-starts.json",
+   "bytes": 10531,
+   "sha256": "a6d5b9d91b7015684b720b275691a821cf6cec3d0322449413dc8394ce9a234e",
+   "kind": "saesame.cold-starts",
+   "status": null,
+   "commit": "ef2d6a209a7fc7d96fe599ad7b1138fa5c07b319",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/51436376918",
+   "recordedAt": "2026-12-23T21:28:20.683Z"
   },
   {
    "name": "comparison.json",
@@ -45,43 +65,43 @@
   },
   {
    "name": "e2e-consumer.json",
-   "bytes": 3920,
-   "sha256": "fd1b19ac31df36799387fdf4fc6a146325050551549313a361fae4d69c5e79a7",
+   "bytes": 3831,
+   "sha256": "b46a2bda72933de70c945f45050de2de87766b3fb3f47bf3844727b2bff1199a",
    "kind": "saesame.e2e.consumer",
    "status": "passed",
-   "commit": "33054bfb83e4d7774b8386cba9017b91173666ad",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/51157524793",
-   "recordedAt": "2026-12-22T20:12:22.996Z"
+   "commit": "c9de5eefaa3c24ba7835ed3e7d8e9b0b91283d4c",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/51550927749",
+   "recordedAt": "2026-12-24T09:03:25.152Z"
   },
   {
    "name": "e2e-demo.json",
-   "bytes": 10894,
-   "sha256": "2662a3b54bc3ab6d3b070b6bbd304c862d550f2253d95f75eb21b873a3c6005d",
+   "bytes": 10706,
+   "sha256": "c975f0c53d7113d3be8c4f82346bc3bbfd173af2a434dc40d2dd93d27888b774",
    "kind": "saesame.e2e.demo",
    "status": "passed",
-   "commit": "33054bfb83e4d7774b8386cba9017b91173666ad",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/51157524793",
-   "recordedAt": "2026-12-22T20:15:50.415Z"
+   "commit": "4fc065e3157ecf702c65016b1d6a8940478e644d",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/51509696885",
+   "recordedAt": "2026-12-24T04:39:07.217Z"
   },
   {
    "name": "e2e-live.json",
-   "bytes": 3380,
-   "sha256": "c4307a1a3b0391fe73e29122a8ab5a17c34efa742465af9edf3f822155e6aab8",
+   "bytes": 3987,
+   "sha256": "c67d77259a1c35ffdf9f3a9a5ea88bf7a230c4a49dc3e55995c99f61c8017b25",
    "kind": "saesame.e2e.live",
    "status": "passed",
-   "commit": "33054bfb83e4d7774b8386cba9017b91173666ad",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/51157524793",
-   "recordedAt": "2026-12-22T20:09:47.192Z"
+   "commit": "4fc065e3157ecf702c65016b1d6a8940478e644d",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/51509696885",
+   "recordedAt": "2026-12-24T04:33:51.690Z"
   },
   {
    "name": "e2e-mobile.json",
-   "bytes": 10879,
-   "sha256": "a782d605462c5129b1acf310d95318bd8c078f45ad6b8c3503e54af234bc3296",
+   "bytes": 10706,
+   "sha256": "a68087e3098527ca372d81e22aef86787d3aa174b3f07b31b00ee971b82fdd0f",
    "kind": "saesame.e2e.mobile",
    "status": "passed",
-   "commit": "33054bfb83e4d7774b8386cba9017b91173666ad",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/51157524793",
-   "recordedAt": "2026-12-22T20:18:17.807Z"
+   "commit": "4fc065e3157ecf702c65016b1d6a8940478e644d",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/51509696885",
+   "recordedAt": "2026-12-24T04:41:52.630Z"
   },
   {
    "name": "e2e-reviewer.json",
@@ -105,13 +125,13 @@
   },
   {
    "name": "external-sdk.json",
-   "bytes": 1317,
-   "sha256": "3027fb00bf88e563ae70af6a65ef6a951744b8c1fe05b0ee81880bb4f00ad22b",
+   "bytes": 1319,
+   "sha256": "5a112720c5e2f9b54ca7cd1cf340082302e260c3759bfc90ce016c87c2406e51",
    "kind": "saesame.external-sdk",
    "status": "passed",
-   "commit": "2e094ae1fea16a8d0922de22679049cb1d6abdbb",
+   "commit": "06ac409040df43a072eb0ca2f47a76944f327ab6",
    "runUrl": null,
-   "recordedAt": "2026-12-22T21:12:13.293Z"
+   "recordedAt": "2026-12-23T23:18:16.082Z"
   },
   {
    "name": "load.json",
@@ -155,13 +175,13 @@
   },
   {
    "name": "preflight-nym.json",
-   "bytes": 4983,
-   "sha256": "3c6f3a65d1c9045ede015ef2710ce674f9b88c1142083b027b9ab2998b0e275b",
+   "bytes": 4987,
+   "sha256": "f86090819f573a57aea272b430d76e2e8b6de1eab81a1115090245f5617bed4a",
    "kind": "saesame.preflight.nym",
    "status": "passed",
-   "commit": "3b269b344f7318f0c31879557e25adda346c8693",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/51159926290",
-   "recordedAt": "2026-12-22T20:22:28.117Z"
+   "commit": "4fc065e3157ecf702c65016b1d6a8940478e644d",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/51509663128",
+   "recordedAt": "2026-12-24T04:32:14.164Z"
   },
   {
    "name": "published-sdk.json",
@@ -185,23 +205,23 @@
   },
   {
    "name": "routing-benchmark.json",
-   "bytes": 77663,
-   "sha256": "b660bb1a1109090c2693cae1dde72fd35b25671c2e03f556ed09b3bcb257f219",
+   "bytes": 77626,
+   "sha256": "231ad6da35eb032b6412e79729b3b87378e1e1eb446ccadbe591d9501da037b6",
    "kind": "saesame.routing.benchmark",
    "status": "passed",
-   "commit": "3b269b344f7318f0c31879557e25adda346c8693",
-   "runUrl": "https://github.com/ometere123/sesame/actions/runs/51159926290",
-   "recordedAt": "2026-12-22T20:30:31.167Z"
+   "commit": "4fc065e3157ecf702c65016b1d6a8940478e644d",
+   "runUrl": "https://github.com/ometere123/sesame/actions/runs/51509663128",
+   "recordedAt": "2026-12-24T04:39:54.029Z"
   },
   {
    "name": "tests.json",
-   "bytes": 27093,
-   "sha256": "a34fed2b19424a9ee6fdbab9e6565b712cd7fc811bed7722769bdbe31dd1d7c4",
+   "bytes": 59003,
+   "sha256": "759d3dc90dc164d835bfade64dc6f021740e61cabec0b4fb709057b53aec840e",
    "kind": "saesame.tests",
    "status": "passed",
-   "commit": "2e094ae1fea16a8d0922de22679049cb1d6abdbb",
+   "commit": "06ac409040df43a072eb0ca2f47a76944f327ab6",
    "runUrl": null,
-   "recordedAt": "2026-12-22T21:07:55.916Z"
+   "recordedAt": "2026-12-23T23:17:35.509Z"
   },
   {
    "name": "worker-cpu.json",

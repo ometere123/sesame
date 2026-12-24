@@ -27,8 +27,62 @@ jobs:
       - name: Unit, integration and contract tests
         run: pnpm test:report
       - run: pnpm test:external-sdk
+      - run: pnpm test:selfhost
+      - run: pnpm test:evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: tests
           path: evidence/public/tests.json
+
+  # The applications in a real browser against a local Worker and chain. Nym is replaced by a
+  # stand-in here; live routing is measured by the routing and e2e workflows.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npm ci --no-audit --no-fund
+        working-directory: examples/external-host
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: pnpm test:web
+      - run: pnpm test:console
+      - run: pnpm test:preload
+      - run: pnpm test:quickstart
+      - run: pnpm test:library
+
+  # The same tests in the two other engines. A phone here is a window of a phone's size, not a phone.
+  engines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm build
+      - run: pnpm test:web
+      - run: pnpm test:console
+        if: success() || failure()
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screens-${{ matrix.browser }}
+          path: evidence/private/web

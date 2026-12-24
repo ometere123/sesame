@@ -1,66 +1,71 @@
 {
  "kind": "saesame.tests",
- "generatedAt": "2026-12-22T21:07:55.916Z",
- "commit": "2e094ae1fea16a8d0922de22679049cb1d6abdbb",
- "workingTreeClean": true,
+ "generatedAt": "2026-12-23T23:17:35.509Z",
+ "commit": "06ac409040df43a072eb0ca2f47a76944f327ab6",
+ "workingTreeClean": false,
  "runner": "local",
  "node": "v22.24.0",
  "suites": [
   {
    "name": "unit",
    "command": "pnpm test",
-   "passed": 28,
+   "passed": 50,
    "failed": 0,
    "skipped": 0,
    "tests": [
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "relay refuses without the token and forwards nothing",
+     "file": "apps/web/src/lib/errors.test.ts",
+     "name": "what people are told has words for every answer the service can give, and none of them are protocol terms",
      "status": "passed"
     },
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "relay forwards only what the relayer needs",
+     "file": "apps/web/src/lib/names.test.ts",
+     "name": "private names come back only with the passphrase, and the file says nothing about them",
      "status": "passed"
     },
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "relay forwards a batch only if every entry is allowed",
+     "file": "apps/web/src/lib/names.test.ts",
+     "name": "private names refuses other files, short passphrases and anything that is not a name",
      "status": "passed"
     },
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "relay accepts a broadcast only if the relayer signed it for a Saesame contract on testnet",
+     "file": "apps/web/src/lib/recovery.test.ts",
+     "name": "automatic reloads stops after two, however many pages fail",
      "status": "passed"
     },
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "relay answers 502 and sends nothing another way when the tunnel fails",
+     "file": "apps/web/src/lib/recovery.test.ts",
+     "name": "automatic reloads starts counting again when the person asks for a reload",
      "status": "passed"
     },
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "tunnel supervision keeps one tunnel while it works",
+     "file": "apps/web/src/lib/recovery.test.ts",
+     "name": "automatic reloads never reloads by itself when the count cannot be kept",
      "status": "passed"
     },
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "tunnel supervision replaces a failed or silent tunnel and tries once more",
+     "file": "apps/web/src/lib/recovery.test.ts",
+     "name": "automatic reloads treats a damaged count as spent",
      "status": "passed"
     },
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "tunnel supervision replaces a tunnel that sat idle instead of waiting for it to time out",
+     "file": "apps/web/src/lib/text.test.ts",
+     "name": "text shown to members drops a first line that repeats the title, and nothing else",
      "status": "passed"
     },
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "tunnel supervision holds the tunnel open for a while after real work, then lets it go",
+     "file": "apps/web/src/lib/text.test.ts",
+     "name": "text shown to members says the day, not only the hour",
      "status": "passed"
     },
     {
-     "file": "relay/test/relay.test.ts",
-     "name": "tunnel supervision gives up after the second failure",
+     "file": "apps/web/src/lib/text.test.ts",
+     "name": "text shown to members names the last full day of a membership that ends at midnight",
+     "status": "passed"
+    },
+    {
+     "file": "apps/web/src/lib/text.test.ts",
+     "name": "text shown to members reads an invitation from a link, its last part or the code alone",
      "status": "passed"
     },
     {
@@ -152,16 +157,280 @@
      "file": "packages/nym-transport/src/index.test.ts",
      "name": "Nym client identity is new for every connection, and stores left by closed pages are deleted",
      "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "Nym client identity loads the client code without setting up a tunnel",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "Nym client identity tries ten exits for fifteen seconds each, inside a limit that covers them",
+     "status": "passed"
+    },
+    {
+     "file": "packages/nym-transport/src/index.test.ts",
+     "name": "Nym client identity gives up a tunnel that is still being built at the overall limit",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/megafuel.test.ts",
+     "name": "the MegaFuel script asks for a testnet policy that names our keys, contracts and functions and has limits",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/megafuel.test.ts",
+     "name": "the MegaFuel script tells whether it pays for us and for a stranger",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/megafuel.test.ts",
+     "name": "the MegaFuel script never repeats the key in an error",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay refuses without the token and forwards nothing",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay forwards only what the relayer needs",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay forwards a batch only if every entry is allowed",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay accepts a broadcast only if the relayer signed it for a Saesame contract on testnet",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay lists the same relayers as the website shows",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay carries for every listed relayer and for nobody else",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "relay answers 502 and sends nothing another way when the tunnel fails",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "tunnel supervision keeps one tunnel while it works",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "tunnel supervision replaces a failed or silent tunnel and tries once more",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "tunnel supervision replaces a tunnel that sat idle instead of waiting for it to time out",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "tunnel supervision holds the tunnel open for a while after real work, then lets it go",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "tunnel supervision gives up after the second failure",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "the gas sponsor is asked only about the relayer’s own calls to these contracts",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "the gas sponsor is given a transaction without a fee, and no other",
+     "status": "passed"
+    },
+    {
+     "file": "relay/test/relay.test.ts",
+     "name": "the gas sponsor that fails neither ends the tunnel nor is tried twice",
+     "status": "passed"
     }
    ]
   },
   {
    "name": "integration",
    "command": "pnpm test:integration",
-   "passed": 93,
+   "passed": 246,
    "failed": 0,
    "skipped": 0,
+   "files": [
+    {
+     "file": "tests/integration/claims.test.ts",
+     "seconds": 132
+    },
+    {
+     "file": "tests/integration/concurrency.test.ts",
+     "seconds": 17
+    },
+    {
+     "file": "tests/integration/demo.test.ts",
+     "seconds": 20
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "seconds": 22
+    },
+    {
+     "file": "tests/integration/evidence.test.ts",
+     "seconds": 0
+    },
+    {
+     "file": "tests/integration/independent.test.ts",
+     "seconds": 11
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "seconds": 68
+    },
+    {
+     "file": "tests/integration/migration.test.ts",
+     "seconds": 5
+    },
+    {
+     "file": "tests/integration/proofs-onchain.test.ts",
+     "seconds": 13
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "seconds": 10
+    },
+    {
+     "file": "tests/integration/sdk.test.ts",
+     "seconds": 19
+    },
+    {
+     "file": "tests/integration/security.test.ts",
+     "seconds": 54
+    },
+    {
+     "file": "tests/integration/sponsor.test.ts",
+     "seconds": 22
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "seconds": 48
+    },
+    {
+     "file": "tests/integration/wake.test.ts",
+     "seconds": 0
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "seconds": 28
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "seconds": 8
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "seconds": 101
+    }
+   ],
    "tests": [
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "claims in one group are all on their way together, over both keys, each once",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "claims in one group uses both keys when there is more than one key can send at once",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "claims in one group shows a claim that is in a block but not final yet",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "claims in one group gives out no more tickets than the action has",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "changes to the group keep their place a removal waits for the claims before it, and the claims after it wait for the removal",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "changes to the group keep their place a pause keeps its place too",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "recovery sends the stored transactions again, unchanged, when none of a batch arrived",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "recovery records nothing once another worker has taken its lane",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "recovery goes on within seconds after a pass that was cut off",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "recovery the keys cannot spend more than their one budget between them",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "recovery leaves a key without gas alone and says so, while the other one works",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "recovery finishes what was sent before there were lanes",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "recovery finishes what a key had sent before it was taken out of the configuration",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "two relays turns to the second when the first has no tunnel, and stays there",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "two relays lets the other key send when the relays do not list one of them",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "two relays waits, and never goes around them, when both are down",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/claims.test.ts",
+     "name": "two relays refuses to start with a relay address that is not https",
+     "status": "passed"
+    },
     {
      "file": "tests/integration/concurrency.test.ts",
      "name": "membership updates under concurrency two publications cannot both be queued, and the stored snapshot stays the anchored one",
@@ -233,6 +502,146 @@
      "status": "passed"
     },
     {
+     "file": "tests/integration/door.test.ts",
+     "name": "the webhook is registered by the owner with a secret that follows from the token",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the webhook refuses updates without the secret or with a wrong one, and does nothing for them",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the webhook ignores a repeated update",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the webhook handles an update again if Telegram failed the first time",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the webhook stops answering an account that keeps writing, without storing anything about it",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the webhook neither stores nor answers what people write in a chat",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "connecting a chat shows no door before there is one",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "connecting a chat needs the code, an administrator and the two rights, and keeps the code until then",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "connecting a chat accepts an administrator who posts anonymously, refuses an expired code and gives a chat to one group",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "connecting a chat does not connect with a code whose organiser was suspended since",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in lets one account in with a pass the service has only the hash of",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in keeps nothing that ties the card to the account",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in gives one card one account a month, and a used pass to nobody else",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in lets the same card replace a pass that was not used",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in refuses expired, invented and last month’s passes",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in leaves the pass unused for accounts that need none",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in keeps the pass when the bot has lost the chat",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in answers only requests that came through its own link, and only for valid accounts",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in refuses proofs for another pass, month, door, group version or person",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "getting in gives a door proof no relation to a login or a claim",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the month after reminds everybody the bot let in, once, and removes nobody for seven days",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the month after renews with the same steps and keeps the person in the chat",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the month after removes nobody while Telegram, the chain or a right is missing, or the group is paused",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the month after then removes those who did not renew, never an administrator, and leaves nobody banned",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the month after drops old updates and passes",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "changes to the chat follows a chat that became a supergroup under a new number",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "changes to the chat forgets every account when the organiser disconnects, and removes nobody",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/door.test.ts",
+     "name": "the switch keeps the door shut although the token is stored",
+     "status": "passed"
+    },
+    {
      "file": "tests/integration/evidence.test.ts",
      "name": "the evidence publisher’s address check refuses an unmasked address wherever it appears",
      "status": "passed"
@@ -265,6 +674,76 @@
     {
      "file": "tests/integration/independent.test.ts",
      "name": "a contract built on SaesameGated, with the real verifier stops accepting a removed member, and keeps others voting",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "a group with nobody in it starts on a placeholder that is counted nowhere and that nobody can remove, join as or renew",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "a group with nobody in it can lose its only member, although the chain refuses an empty root",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "people who wait are counted until the organiser publishes, and are named by the id of their invitation",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "people who wait are not let in when somebody else is removed",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "people who wait can be turned away without a transaction, also while a publication is being prepared",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "memberships that end end at midnight, and say so to the member and the organiser but never in the public group file",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "memberships that end are removed together by the scheduled job, without letting in anybody who waits",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "memberships that end looks after a bounded number of groups in one run, and all of them in the end",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "memberships that end tries again when a removal never reached the chain",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "memberships that end can be renewed before the end by the organiser or with a new invitation",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/membership.test.ts",
+     "name": "memberships that end come back after the end with the same card, which still cannot claim twice",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/migration.test.ts",
+     "name": "groups and cards from the deployed release keep working for members",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/migration.test.ts",
+     "name": "groups and cards from the deployed release belong to the owner and know who was waiting",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/migration.test.ts",
+     "name": "groups and cards from the deployed release accept an invitation made before, let people in, and can be given to an organiser",
      "status": "passed"
     },
     {
@@ -320,6 +799,236 @@
     {
      "file": "tests/integration/proofs-onchain.test.ts",
      "name": "snapshot verification (CR-20, CR-21) fails closed on wrong, truncated, oversized or re-encoded bytes",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route knows every route there is",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /me",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /gates",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /gates",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /gates/:gateId",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /gates/:gateId/members",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /gates/:gateId/renewals",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /gates/:gateId/resources/:resourceId",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /gates/:gateId/owner",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /roots/:gateId",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /operations",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /activity",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /relayers",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /invites",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /demo-passes",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /publish",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /revocations",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /pause",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /websites",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /websites",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /websites/:id",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /organisers",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /organisers",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /organisers/:id",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /organisers/:id/key",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /gates/:gateId/wallet-rule",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /gates/:gateId/wallet-rule",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /telegram",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /telegram/webhook",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /gates/:gateId/door",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /gates/:gateId/door",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /gates/:gateId/door/remove",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route GET /helpers",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /helpers",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /helpers/:id",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route POST /helpers/:id/key",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "every role against every route answers for another organiser’s group exactly as for one that does not exist",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "what each role sees lists only the groups that are theirs, and to a helper only what inviting needs",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "what each role sees keeps transactions and the activity log to their own groups",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "what each role sees records who acted",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "access keys stores hashes only",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "access keys stops at once when suspended, with the helpers, and comes back",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "access keys replaces a key, and the old one is unknown from then on",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "limits counts groups, publications and places, even when requests arrive together",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "moving a group takes it from one organiser and their helpers and gives it to another",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/roles.test.ts",
+     "name": "moving a group refuses a move past the new organiser’s limits, to somebody suspended or unknown",
      "status": "passed"
     },
     {
@@ -488,13 +1197,248 @@
      "status": "passed"
     },
     {
+     "file": "tests/integration/sponsor.test.ts",
+     "name": "a gas sponsor gets nothing of a group and its action, which go out together",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sponsor.test.ts",
+     "name": "a gas sponsor pays for a claim that is alone, which then costs the relayer nothing",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sponsor.test.ts",
+     "name": "a gas sponsor is not needed when it declines",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sponsor.test.ts",
+     "name": "a gas sponsor is not needed when it silent",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sponsor.test.ts",
+     "name": "a gas sponsor is replaced at once, under the same nonce, when it refuses the transaction",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sponsor.test.ts",
+     "name": "a gas sponsor has a limited time, and whichever of the two transactions lands counts, once",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/sponsor.test.ts",
+     "name": "a gas sponsor is not asked when several are waiting, nor without the relays",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "a question has two to eight different options, and a vote for everyone who is in from the start",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "a question is in the policy that the chain holds the hash of, and needs one of its answers",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "while it is open relays nothing whose opening is missing, invalid or not what the ticket seals",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "while it is open takes one vote per card, also after the member list has changed",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "while it is open shows how many votes are on chain, and neither an answer nor a count",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "after closing refuses a late vote",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "after closing publishes every opening, and a recount names the vote that nobody opened",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "after closing is caught by a recount when the list was changed",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "after closing can be counted by anybody with the script, which names what is missing",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "after closing is right when every vote on chain has its opening",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "after closing keeps no time and nothing about a member with an opening",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/votes.test.ts",
+     "name": "after closing answers nothing for an ordinary benefit",
+     "status": "passed"
+    },
+    {
      "file": "tests/integration/wake.test.ts",
      "name": "waking the relayer comes back soon after progress, however long it had been waiting",
      "status": "passed"
     },
     {
      "file": "tests/integration/wake.test.ts",
+     "name": "waking the relayer goes on at once while there is more to send",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wake.test.ts",
      "name": "waking the relayer backs off while nothing moves, and then stops",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the rule is shown to members, and only groups that have one can be joined with a wallet",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the rule has to name a token that exists and is of that kind",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "joining puts the card of an eligible wallet on the waiting list, and lets it in only when published",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "joining refuses a wallet that holds too little at a finalized block",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "joining works for each kind of token",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "joining accepts a contract wallet whose owner signs, and nobody else for it",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the message says what is signed in words, with the group, card, chain and end",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the message works once",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the message cannot be used for another card, group, web site or wallet, or after its time",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the message allows three tries, then a new one is needed",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the message stops counting when the organiser changes or removes the rule",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "one card per wallet and group refuses a second card, also when both come at once, and allows another group",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "one card per wallet and group keeps no address anywhere, and a different hash in each group",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "one card per wallet and group renews a membership that ends with the same card, and never brings back a removed one",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "when something is down lets nobody in while the chain cannot be read, and the message stays good",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "when something is down asks for work when many messages are requested",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "when something is down forgets messages nobody signed",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/wallet.test.ts",
+     "name": "the switch stops joining with a wallet and brings the rule back unchanged",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "asking takes only the origin of a public site, or localhost",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "asking gives an organiser nothing until the owner approves, and shows it to nobody else",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "asking is limited, and a refusal is not undone by asking again",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "an approved site lets members in there, with a grant that is bound to it",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "an approved site counts for the organiser who asked and for nobody else",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "an approved site cannot be used by a group whose rules do not name it, nor by a site nobody approved",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "an approved site stays approved for the group when it moves to another organiser, and only if it moves",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "an approved site stops at once when the owner takes the approval back, open grants included",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/websites.test.ts",
+     "name": "an approved site is in the activity log with who asked and who decided",
      "status": "passed"
     },
     {
@@ -575,6 +1519,11 @@
     {
      "file": "tests/integration/worker.test.ts",
      "name": "Worker lifecycle closes access while the gate is paused",
+     "status": "passed"
+    },
+    {
+     "file": "tests/integration/worker.test.ts",
+     "name": "Worker lifecycle runs the same jobs from Cloudflare’s own timer, for copies that use it",
      "status": "passed"
     },
     {

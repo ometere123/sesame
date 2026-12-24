@@ -20,11 +20,23 @@ One tunnel serves a whole visit, so your login, your reading and a claim made in
 
 ## The issuer
 
-The issuer knows who received each invitation and therefore which commitment is yours. A proof does not tell them which commitment acted, but an issuer who publishes a tiny or per-person group can find out. An issuer can also admit the same person twice, or refuse someone.
+The issuer knows who received each invitation and therefore which commitment is yours. The service stores a random number for each invitation next to the commitment it let in, so that an organiser can keep names of their own; the names themselves are encrypted in the organiser’s browser and never sent. A proof does not tell them which commitment acted, but an issuer who publishes a tiny or per-person group can find out. An issuer can also admit the same person twice, or refuse someone.
 
 ## One person, one ticket
 
 "Once per credential" is not "once per person". Preventing duplicate credentials is the issuer's job.
+
+## Joining with a wallet
+
+In a group that lets wallets in, the service sees your wallet’s address and your card together, once, when you join. It keeps keyed fingerprints instead of the address, and later visits and claims contain nothing of the wallet. You trust the service to forget the rest: whoever holds both its database and its signing key can test whether a known address brought a card. Your wallet is public on BNB testnet with everything it ever did, and its maker sees that you opened it on this site. Use a wallet that is not tied to your name, or ask for an invitation.
+
+## Telegram groups
+
+Joining a group’s Telegram chat shows your Telegram account to everybody in it, and Telegram itself sees your address: it does not use Nym. The service learns that some member asked for a pass and, a little later, which account used one. It keeps no link between the two, and the proof for it has nothing in common with your logins and claims. In a small group, or if you are the only one to join that day, the time alone can give you away.
+
+## When a membership ends
+
+The public group file never says when a membership ends. Everybody can still see on chain that some places became empty on a given day. End dates are rounded to the end of a day so that they do not repeat the moment somebody joined.
 
 ## Content
 
@@ -40,11 +52,11 @@ See [what is not protected](/docs/private-transport). Your network provider can 
 
 ## What the page policy does not cover
 
-The browser's Content Security Policy blocks direct requests to the gate service and the chain node from scripts, images, frames, forms and workers. It does not cover opening a link to the service, DNS lookups, or WebSocket connections, which must stay open to any host because Nym gateways have no fixed names. The application opens none of these to the service, and `pnpm test:routing` records each case.
+The browser's Content Security Policy blocks direct requests to the gate service and the chain node from scripts, images, frames, forms and workers. It does not cover opening a link to the service or DNS lookups. WebSocket connections are limited to port 9001, the one Nym gateways use, but on that port they must stay open to any host because gateways have no fixed names. The service does not listen there. The application opens none of these to the service, and `pnpm test:routing` records each case.
 
 ## Reliability
 
-A Nym tunnel can come up through a gateway that then carries no traffic. The application checks each new tunnel and, if it carries nothing, asks you to reload for another gateway; a gateway can also fail later. This has been observed in testing: three times in automated runs: a whole tunnel carrying nothing, a single request lost during benchmark setup, and the first request of a consumer application journey.
+A Nym tunnel can come up through a gateway that then carries no traffic. The application checks each new tunnel. If it carries nothing, the page says so and reloads itself for another gateway, at most twice, then asks you. A gateway can also fail later. This has been observed in testing: three times in automated runs: a whole tunnel carrying nothing, a single request lost during benchmark setup, and the first request of a consumer application journey.
 
 ## One person, again
 

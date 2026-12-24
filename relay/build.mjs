@@ -33,8 +33,9 @@ copyFileSync(join(tunnelRoot, 'dist/node/smolmix_wasm_bg.wasm'), join(func, 'smo
 writeFileSync(join(func, '.vc-config.json'), JSON.stringify({ runtime: 'nodejs22.x', handler: 'index.mjs', launcherType: 'Nodejs', shouldAddHelpers: false,
   // Long enough for a slow call, the window in which the tunnel is held open, and a slow last ping.
   maxDuration: 240,
-  // One region, so calls find the instance whose tunnel is already open.
-  regions: ['iad1'] }));
+  // One region per relay, so calls find the instance whose tunnel is already open. The second relay
+  // is this same bundle in another project and region, so one outage does not take both.
+  regions: [process.env.RELAY_REGION ?? 'iad1'] }));
 writeFileSync(join(func, 'package.json'), JSON.stringify({ type: 'module' }));
 writeFileSync(join(output, 'config.json'), JSON.stringify({ version: 3, routes: [{ src: '/(.*)', dest: '/relay' }] }));
 console.log('relay bundle written to .vercel/output');

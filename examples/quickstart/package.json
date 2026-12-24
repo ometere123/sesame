@@ -1,0 +1,17 @@
+{
+  "name": "saesame-quickstart",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node copy-artifacts.mjs && vite",
+    "build": "node copy-artifacts.mjs && tsc && vite build"
+  },
+  "dependencies": {
+    "@saesame/sdk": "0.4.1"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "8.4.5"
+  }
+}

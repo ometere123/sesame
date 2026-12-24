@@ -62,6 +62,7 @@ If using browser-only Claude Code, ask Claude to create these folders on the lin
 | `CAPABILITY_SIGNING_PRIVATE_KEY` | Worker API | secret, separate key |
 | `CAPABILITY_VERIFY_PUBLIC_KEY` | web/API | public |
 | `ADMIN_AUTH_SECRET` | Worker API | secret |
+| `TELEGRAM_BOT_TOKEN` | Worker API | secret, optional; without it, or while `TELEGRAM_DOOR` is not `on`, there is no Telegram door |
 | `APP_ALLOWED_ORIGINS` | Worker API | exact app origins |
 | `NYM_EXIT_PREFERENCE` | client/test | optional, validate target exit |
 | `ROUTING_REPORT_ENABLED` | test only | true for consenting test runs |

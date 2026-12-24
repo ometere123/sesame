@@ -71,7 +71,7 @@ A transaction your member sends from a wallet is linked to that wallet. To keep 
 
 ## Deployed example
 
-[`ReadersChoice`](https://repo.sourcify.dev/97/0x73adb9fc4e14cd0bc928be0f7e27e65c3ea00310) on BNB testnet counts one vote per library card. It is an example with invented members, not a poll of anything.
+[`ReadersChoice`](https://repo.sourcify.dev/97/0x73adb9fc4e14cd0bc928be0f7e27e65c3ea00310) on BNB testnet counts one vote per card and group, so whoever holds cards in several practice groups has several votes. It is an example with invented members, not a poll of anything.
 
 ## Chain calls through the mixnet
 

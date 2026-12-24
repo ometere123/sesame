@@ -33,18 +33,18 @@ export function Footer() {
         <p className="muted small" style={{ marginTop: 10, maxWidth: '34ch' }}>Privacy-preserving recurring access. A testnet release: not audited, and not for anything of value.</p>
       </div>
       <div>
-        <h2>Holders</h2>
+        <h2>Members</h2>
         <ul>
           <li><Link href="/demo" prefetch={false}>Guided demo</Link></li>
-          <li><Link href="/onboarding" prefetch={false}>Get started</Link></li>
-          <li><Link href="/verify" prefetch={false}>Verify</Link></li>
-          <li><Link href="/redeem" prefetch={false}>Redeem</Link></li>
+          <li><Link href="/join" prefetch={false}>Join a group</Link></li>
+          <li><Link href="/verify" prefetch={false}>Show you’re a member</Link></li>
+          <li><Link href="/redeem" prefetch={false}>Claim a benefit</Link></li>
         </ul>
       </div>
       <div>
         <h2>Builders</h2>
         <ul>
-          <li><Link href="/issuer" prefetch={false}>Issuer console</Link></li>
+          <li><Link href="/issuer" prefetch={false}>For organisers</Link></li>
           <li><Link href="/developers">Developer portal</Link></li>
           <li><Link href="/developers/api">API reference</Link></li>
           <li><a href={DEPLOYMENT.consumerOrigin} rel="noreferrer">Field Library ↗</a></li>
@@ -53,6 +53,7 @@ export function Footer() {
       <div>
         <h2>Verify us</h2>
         <ul>
+          <li><Link href="/break-in" prefetch={false}>Try to break in</Link></li>
           <li><Link href="/evidence" prefetch={false}>Evidence</Link></li>
           <li><Link href="/routing" prefetch={false}>Live routing check</Link></li>
           <li><Link href="/docs/threat-model">Threat model</Link></li>

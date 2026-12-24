@@ -17,6 +17,8 @@ export const ARTIFACTS = {
 export async function startChain(port: number, extraArgs: string[] = []) {
   const url = `http://127.0.0.1:${port}`;
   const process_: ChildProcess = spawn(ANVIL, ['--chain-id', '97', '--port', String(port), '--silent', ...extraArgs], { stdio: 'ignore' });
+  // A run that dies before it can tidy up must not leave a node holding the port.
+  process.once('exit', () => process_.kill());
   const chain = defineChain({ id: 97, name: 'local-97', nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, rpcUrls: { default: { http: [url] } } });
   const publicClient = createPublicClient({ chain, transport: http(url), pollingInterval: 50 });
   for (let i = 0; ; i++) {

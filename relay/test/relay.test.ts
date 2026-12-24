@@ -1,17 +1,20 @@
 // The relay's gate and its tunnel supervision, with a stand-in for the Nym thread. Routing itself
 // is proven against the deployed relay, not here.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { encodeFunctionData, type Hex } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { CONTRACTS, RELAYER } from '../src/config.ts';
+import { CONTRACTS, RELAYERS } from '../src/config.ts';
 import { createHandler } from '../src/handler.ts';
-import { allowed, isRelayerTransaction } from '../src/policy.ts';
+import { allowed, createPolicy, forSponsor, isRelayerTransaction } from '../src/policy.ts';
 import { createTunnel, type TunnelThread } from '../src/tunnel.ts';
 import { createKeepWarm } from '../src/warm.ts';
 
+const RELAYER = RELAYERS[0]!;
 const TOKEN = 'a'.repeat(64);
 const sent: string[] = [];
 let fail = false;
@@ -29,7 +32,7 @@ const server = createServer(
 
 const post = (body: unknown, token = TOKEN) =>
   fetch(`${base}/rpc`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
-const rpc = (method: string, params: unknown[] = []) => ({ jsonrpc: '2.0', id: 1, method, params });
+const rpc = (method: string, params: unknown[] = []) => ({ jsonrpc: '2.0' as const, id: 1, method, params });
 
 beforeAll(async () => {
   await new Promise<void>((resolve) => server.listen(0, resolve));
@@ -78,6 +81,27 @@ describe('relay', () => {
     const raw = (await stranger.signTransaction({ chainId: 97, type: 'legacy', to: CONTRACTS.actionGate, gas: 100_000n, gasPrice: 100_000_000n, nonce: 0, value: 0n })) as Hex;
     expect(await isRelayerTransaction(raw)).toBe(false);
     expect(await allowed({ jsonrpc: '2.0', id: 1, method: 'eth_sendRawTransaction', params: [raw] })).toBe(false);
+  });
+
+  it('lists the same relayers as the website shows', () => {
+    expect(JSON.parse(readFileSync(fileURLToPath(new URL('../../apps/web/src/lib/relayers.json', import.meta.url)), 'utf8'))).toEqual(RELAYERS);
+  });
+
+  it('carries for every listed relayer and for nobody else', async () => {
+    const [first, second, stranger] = [generatePrivateKey(), generatePrivateKey(), generatePrivateKey()].map((key) => privateKeyToAccount(key));
+    const policy = createPolicy({ relayers: [first!.address, second!.address], contracts: CONTRACTS });
+    const request = (method: string, params: unknown[]) => ({ jsonrpc: '2.0' as const, id: 1, method, params });
+    for (const [account, expected] of [[first!, true], [second!, true], [stranger!, false]] as const) {
+      const raw = await account.signTransaction({ chainId: 97, type: 'legacy', to: CONTRACTS.actionGate, gas: 100_000n, gasPrice: 100_000_000n, nonce: 0, value: 0n });
+      expect(await policy.allowed(request('eth_sendRawTransaction', [raw]))).toBe(expected);
+      expect(await policy.allowed(request('eth_getTransactionCount', [account.address, 'pending']))).toBe(expected);
+      expect(await policy.allowed(request('eth_estimateGas', [{ from: account.address, to: CONTRACTS.actionGate, data: '0x' }]))).toBe(expected);
+    }
+    // A listed relayer still cannot move value, use another chain or call another contract.
+    for (const change of [{ value: 1n }, { chainId: 56 }, { to: stranger!.address }]) {
+      const raw = await first!.signTransaction({ chainId: 97, type: 'legacy', to: CONTRACTS.actionGate, gas: 100_000n, gasPrice: 100_000_000n, nonce: 0, value: 0n, ...change });
+      expect(await policy.isRelayerTransaction(raw)).toBe(false);
+    }
   });
 
   it('answers 502 and sends nothing another way when the tunnel fails', async () => {
@@ -168,5 +192,48 @@ describe('tunnel supervision', () => {
     const { made, spawn } = fakeThreads(['error', 'error']);
     await expect(createTunnel(spawn)('a')).rejects.toThrow('TUNNEL_UNAVAILABLE');
     expect(made).toHaveLength(2);
+  });
+});
+
+describe('the gas sponsor', () => {
+  const data = '0x12345678' as Hex;
+  const key = generatePrivateKey();
+  const account = privateKeyToAccount(key);
+  const mine = createPolicy({ relayers: [account.address], contracts: CONTRACTS });
+  const ask = (over = {}) => rpc('pm_isSponsorable', [{ from: account.address, to: CONTRACTS.actionGate, value: '0x0', data, gas: '0x5208', ...over }]);
+  const sign = (gasPrice: bigint) => account.signTransaction({ chainId: 97, type: 'legacy', to: CONTRACTS.actionGate, data, gas: 500_000n, gasPrice, nonce: 1, value: 0n });
+
+  it('is asked only about the relayer’s own calls to these contracts', async () => {
+    expect(await mine.allowed(ask())).toBe(true);
+    for (const over of [{ from: CONTRACTS.registry }, { to: account.address }, { value: '0x1' }, { extra: 1 }]) expect(await mine.allowed(ask(over))).toBe(false);
+    expect(await mine.allowed(rpc('pm_createPolicy', [{}]))).toBe(false);
+  });
+
+  it('is given a transaction without a fee, and no other', async () => {
+    expect(forSponsor(rpc('eth_sendRawTransaction', [await sign(0n)]))).toBe(true);
+    expect(forSponsor(rpc('eth_sendRawTransaction', [await sign(100_000_000n)]))).toBe(false);
+    expect(forSponsor(rpc('eth_chainId'))).toBe(false);
+  });
+
+  it('that fails neither ends the tunnel nor is tried twice', async () => {
+    let spawned = 0;
+    const messages: Array<{ sponsor?: boolean }> = [];
+    const spawn = (): TunnelThread => {
+      spawned += 1;
+      let answer: (reply: { n: number; text?: string; error?: string }) => void = () => {};
+      return {
+        postMessage: (m) => {
+          messages.push(m);
+          setTimeout(() => answer(m.sponsor ? { n: m.n, error: 'FAILED' } : { n: m.n, text: 'ok' }), 1);
+        },
+        on: (event, listener) => void (event === 'message' && (answer = listener as never)),
+        terminate: () => {}
+      };
+    };
+    const send = createTunnel(spawn);
+    expect(await send('a')).toBe('ok');
+    await expect(send('b', true)).rejects.toThrow('FAILED');
+    expect(await send('c')).toBe('ok');
+    expect([spawned, messages.length]).toEqual([1, 3]);
   });
 });

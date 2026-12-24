@@ -1,0 +1,18 @@
+{
+ "tunnel": {
+  "runs": 6,
+  "minMs": 6044,
+  "maxMs": 40754
+ },
+ "demo": {
+  "runs": 2,
+  "minMs": 125853,
+  "maxMs": 159780
+ },
+ "cold": {
+  "attempts": 120,
+  "failed": 10,
+  "medianMs": 13787,
+  "p95Ms": 21270
+ }
+}

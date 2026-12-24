@@ -16,6 +16,7 @@ evidence/private/
 .dev.vars
 .dev.vars.*
 .wrangler/
+.selfhost/
 .vercel/
 test-results/
 playwright-report/
@@ -23,3 +24,4 @@ packages/sdk/artifacts/
 packages/sdk/solidity/
 apps/web/next-env.d.ts
 apps/web/src/lib/content.generated.json
+tests/.web-*/

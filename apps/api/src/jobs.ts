@@ -7,8 +7,10 @@ import type { Hex } from 'viem';
 import { documentHash } from '@saesame/types';
 import { assertDeploymentIdentity, finalizedGate, rpc, relayerRoute } from './chain.ts';
 import { purgeDemoSessions } from './demo.ts';
+import { tendDoors } from './doors.ts';
 import { ApiError, now, type Env } from './env.ts';
-import { pump, enqueue } from './relayer.ts';
+import { removeExpired } from './gates.ts';
+import { advance, wake } from './relayer.ts';
 
 const PERIOD_SECONDS = { reconcile: 60, sync: 300, cleanup: 3600 } as const;
 export type JobName = keyof typeof PERIOD_SECONDS;
@@ -23,16 +25,13 @@ async function reconcile(env: Env): Promise<string> {
   let state = 'idle';
   if (relayerRoute(env) === 'mixnet') {
     // Through the mixnet a pass can outlast the scheduler's request, so it only wakes the queue.
-    const waiting = await env.DB.prepare(`SELECT id FROM operations WHERE status IN ('queued','submitted','reconciling') ORDER BY seq LIMIT 1`).first<{ id: string }>();
+    const waiting = await env.DB.prepare(`SELECT 1 AS one FROM operations WHERE status IN ('queued','submitted','reconciling') LIMIT 1`).first();
     if (waiting) {
-      await enqueue(env, waiting.id);
+      await wake(env);
       state = 'woken';
     }
   } else {
-    for (let step = 0; step < 3; step++) {
-      state = await pump(env);
-      if (state !== 'open' && state !== 'moved') break;
-    }
+    state = await advance(env);
   }
   const open = await env.DB.prepare(`SELECT COUNT(*) AS n FROM operations WHERE status IN ('queued','submitted','reconciling')`).first<{ n: number }>();
   return `relayer=${state} open=${open?.n ?? 0}`;
@@ -79,7 +78,9 @@ async function sync(env: Env): Promise<string> {
       .run();
     counts[status] = (counts[status] ?? 0) + 1;
   }
-  return `checked=${gates.results.length} ${Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(' ')}`.trim();
+  // Reached only when the chain could be read. A failure here must not fail the checks above.
+  const doors = await tendDoors(env).catch(() => 'failed');
+  return [`checked=${gates.results.length}`, ...Object.entries(counts).map(([k, v]) => `${k}=${v}`), ...(doors === 'off' ? [] : [`doors=${doors}`])].join(' ');
 }
 
 async function cleanup(env: Env): Promise<string> {
@@ -90,11 +91,13 @@ async function cleanup(env: Env): Promise<string> {
     env.DB.prepare('DELETE FROM issuer_invites WHERE expires_at < ?1').bind(at),
     env.DB.prepare('DELETE FROM demo_passes WHERE expires_at < ?1').bind(at),
     // Documented expiry for unsent proof payloads.
-    env.DB.prepare(`UPDATE operations SET status = 'rejected', reason = 'INTERNAL', payload = NULL, updated_at = ?1 WHERE status = 'queued' AND created_at < ?2`).bind(at, at - 86_400)
+    env.DB.prepare(`UPDATE operations SET status = 'rejected', reason = 'INTERNAL', payload = NULL, updated_at = ?1 WHERE status = 'queued' AND created_at < ?2`).bind(at, at - 86_400),
+    env.DB.prepare('DELETE FROM wallet_challenges WHERE expires_at < ?1').bind(at)
   ]);
   const [challenges, counters, invites, passes, expired] = results.map((r) => r.meta.changes);
   const demos = await purgeDemoSessions(env);
-  return `challenges=${challenges} counters=${counters} invites=${invites} passes=${passes} expired=${expired} demos=${demos}`;
+  const memberships = await removeExpired(env);
+  return `challenges=${challenges} counters=${counters} invites=${invites} passes=${passes} expired=${expired} demos=${demos} memberships=${memberships.published}/${memberships.published + memberships.waiting}`;
 }
 
 const JOBS: Record<JobName, (env: Env) => Promise<string>> = { reconcile, sync, cleanup };

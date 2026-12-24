@@ -10,7 +10,7 @@ export const rpc = createPublicClient({ chain: bscTestnet, transport: http(proce
 export async function receipt(hash) {
   try {
     const r = await rpc.getTransactionReceipt({ hash });
-    return { status: r.status, block: Number(r.blockNumber), from: r.from, to: r.to ?? r.contractAddress, gasUsed: Number(r.gasUsed) };
+    return { status: r.status, block: Number(r.blockNumber), from: r.from, to: r.to ?? r.contractAddress, gasUsed: Number(r.gasUsed), feeWei: (r.gasUsed * r.effectiveGasPrice).toString() };
   } catch {
     return null;
   }

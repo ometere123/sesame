@@ -3,8 +3,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPrivacyTransport, nymMixDriver, TransportError, type MixDriver } from './index.ts';
 
-const sdkSetup = vi.hoisted(() => vi.fn(async (_options: { clientId?: string }) => {}));
+const sdkSetup = vi.hoisted(() => vi.fn(async (_options: Record<string, unknown>) => {}));
+const sdkLoad = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock('@nymproject/mix-fetch', () => ({ setupMixTunnel: sdkSetup, mixFetch: vi.fn() }));
+vi.mock('@nymproject/mix-tunnel', () => ({ getMixTunnel: sdkLoad, getTunnelState: async () => ({ state: 'ready' }), disconnectMixTunnel: vi.fn() }));
 
 function double(overrides: Partial<MixDriver> = {}): MixDriver & { calls: string[] } {
   const calls: string[] = [];
@@ -28,7 +30,10 @@ beforeEach(() => {
   platformFetch = vi.fn(async () => new Response('direct'));
   vi.stubGlobal('fetch', platformFetch);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
 
 const codeOf = async (work: Promise<unknown>) => {
   try {
@@ -196,11 +201,37 @@ describe('Nym client identity', () => {
       deleteDatabase: (name: string) => deleted.push(name)
     });
     const driver = nymMixDriver();
-    await driver.setup({ connectTimeoutMs: 1000 });
-    await driver.setup({ connectTimeoutMs: 1000 });
-    const [first, second] = sdkSetup.mock.calls.map(([options]) => options.clientId!);
+    const options = { connectTimeoutMs: 1000, iprMaxAttempts: 1, iprAttemptTimeoutMs: 1000 };
+    await driver.setup(options);
+    await driver.setup(options);
+    const [first, second] = sdkSetup.mock.calls.map(([given]) => given.clientId as string);
     expect(first).toMatch(/^saesame-[0-9a-f]{16}$/);
     expect(second).not.toBe(first);
     expect([...new Set(deleted)]).toEqual(['wasm-client-storage-smolmix-wasm', 'wasm-client-storage-saesame-gone']);
+  });
+
+  it('loads the client code without setting up a tunnel', async () => {
+    const t = createPrivacyTransport({ allowedOrigins: [ORIGIN], probeUrl: `${ORIGIN}/v1/health` });
+    await t.preload?.();
+    expect(sdkLoad).toHaveBeenCalledTimes(1);
+    expect(sdkSetup).not.toHaveBeenCalled();
+    expect(t.status).toBe('idle');
+    expect(platformFetch).not.toHaveBeenCalled();
+  });
+
+  it('tries ten exits for fifteen seconds each, inside a limit that covers them', async () => {
+    const t = createPrivacyTransport({ allowedOrigins: [ORIGIN] });
+    await t.connect();
+    expect(sdkSetup).toHaveBeenCalledTimes(1);
+    const [options] = sdkSetup.mock.calls[0]!;
+    expect(options).toMatchObject({ iprMaxAttempts: 10, iprAttemptTimeoutMs: 15_000, forceTls: true, maxRedirects: 0 });
+    expect(options.connectTimeoutMs).toBeGreaterThanOrEqual(10 * 15_000);
+  });
+
+  it('gives up a tunnel that is still being built at the overall limit', async () => {
+    const t = createPrivacyTransport({ allowedOrigins: [ORIGIN], connectTimeoutMs: 20, driver: double({ setup: () => new Promise<void>(() => {}) }) });
+    expect(await codeOf(t.connect())).toBe('TUNNEL_UNAVAILABLE');
+    expect(t.status).toBe('failed');
+    expect(platformFetch).not.toHaveBeenCalled();
   });
 });

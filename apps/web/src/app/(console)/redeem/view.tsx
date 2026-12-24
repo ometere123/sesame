@@ -1,9 +1,11 @@
 'use client';
-import type { GateInfo } from '@saesame/sdk';
+import type { ClaimStage, GateInfo } from '@saesame/sdk';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RequireTunnel } from '@/components/connection';
+import { ClaimProgress } from '@/components/claim-progress';
 import { CredentialPanel } from '@/components/credential';
 import { GatePicker, GateSummary, useGate } from '@/components/gate';
+import { Question } from '@/components/question';
 import { Sequence, type Stage } from '@/components/sequence';
 import { Button, Empty, ExplorerLink, Failure, Hash, Notice, PageHead, Status } from '@/components/ui';
 import { explain } from '@/lib/errors';
@@ -13,10 +15,10 @@ import type { StoredClaim } from '@/lib/storage';
 import { operationLabel } from '@/components/operations';
 
 const STAGES: Stage[] = [
-  { id: 'Read gate root from BNB testnet', title: 'Read the root and the action', note: 'F1 · capacity and deadline come from the chain' },
-  { id: 'Download the whole group snapshot', title: 'Download the whole group', note: 'F3 · identical for every holder' },
-  { id: 'local-proof', title: 'Build an action-bound proof', note: 'Bound to this ticket, so nobody can redirect it' },
-  { id: 'Submit the redemption', title: 'Hand it to the relayer', note: 'F6 · you need no wallet and pay no gas' }
+  { id: 'Read gate root from BNB testnet', title: 'Read the group and the places left', note: 'Both come from the chain, not from the service' },
+  { id: 'Download the whole group snapshot', title: 'Download the whole member list', note: 'Everybody downloads the same one' },
+  { id: 'local-proof', title: 'Make a proof for this ticket', note: 'Good for this ticket only, and for your answer if it is a question, so nobody can take it over' },
+  { id: 'Submit the redemption', title: 'Hand it in', note: 'You need no wallet and pay nothing' }
 ];
 
 interface ActionRow {
@@ -25,6 +27,8 @@ interface ActionRow {
   deadline: number;
   capacity: number;
   redeemed: number;
+  /** The options, if this is a question. */
+  choices?: string[] | undefined;
 }
 
 const FINAL = new Set(['confirmed', 'rejected']);
@@ -35,30 +39,40 @@ function Receipt({ entry }: { entry: StoredClaim }) {
   const current = useRef(entry);
   current.current = entry;
 
-  const check = useTask(
-    useCallback(async () => {
-      const { claim } = current.current;
-      if (!claim.operationId) {
-        // The page was closed between saving and submitting: submitting again is safe.
-        const submitted = await withClient((client) => client.submitClaim(claim));
-        receipts.update(claim.statusToken, { claim: submitted, status: submitted.status });
-        return;
-      }
-      const view = await withClient((client) => client.getRedemptionStatus(claim));
-      let onChain = current.current.onChain;
-      if (view.status === 'confirmed' && !onChain) onChain = await withClient((client) => client.isTicketOnChain(claim));
-      receipts.update(claim.statusToken, { status: view.status, txHash: view.txHash, reason: view.reason, onChain });
-    }, [receipts, withClient])
-  );
-
   const pending = !FINAL.has(entry.status ?? '');
-  const { run } = check;
+  const { operationId } = entry.claim;
+  const { run, busy, error } = useTask(
+    useCallback(
+      async (signal?: AbortSignal) => {
+        let { claim } = current.current;
+        if (!claim.operationId) {
+          // The page was closed between saving and submitting: submitting again is safe.
+          const submitted = await withClient((client) => client.submitClaim(claim));
+          claim = submitted;
+          receipts.update(claim.statusToken, { claim, status: submitted.status });
+        }
+        await withClient((client) =>
+          client.followClaim(claim, {
+            ...(signal ? { signal } : {}),
+            // Written down at every step, so that a page opened later goes on from there.
+            onChange: (at) => receipts.update(claim.statusToken, { stage: at.stage, txHash: at.txHash, reason: at.reason, onChain: at.onChain, ...(at.stage === 'final' || at.stage === 'refused' ? { status: at.status } : {}) })
+          })
+        ).catch((error) => {
+          if (!signal?.aborted) throw error;
+        });
+      },
+      [receipts, withClient]
+    )
+  );
   useEffect(() => {
-    if (!pending || !tunnelUp || !entry.claim.operationId) return;
-    const timer = setInterval(() => void run(), 9000);
-    return () => clearInterval(timer);
-  }, [pending, tunnelUp, entry.claim.operationId, run]);
+    if (!pending || !tunnelUp || !operationId) return;
+    const stop = new AbortController();
+    void run(stop.signal);
+    return () => stop.abort(new DOMException('The page was left.', 'AbortError'));
+  }, [pending, tunnelUp, operationId, run]);
 
+  // Receipts from before stages were recorded have only a status.
+  const stage: ClaimStage = entry.stage ?? (entry.status === 'confirmed' ? 'final' : entry.status === 'rejected' ? 'refused' : entry.txHash ? 'sent' : 'waiting');
   const tone = entry.status === 'confirmed' ? 'ok' : entry.status === 'rejected' ? 'bad' : 'busy';
   return (
     <div className="panel stack">
@@ -67,19 +81,20 @@ function Receipt({ entry }: { entry: StoredClaim }) {
         <Status tone={tone}>{operationLabel(entry.status)}</Status>
       </div>
       <dl className="kv">
+        {entry.choice && (<><dt>Your vote</dt><dd>{entry.choice}</dd></>)}
         <dt>Your ticket secret</dt>
         <dd><Hash value={entry.claim.ticketSecret} /></dd>
-        <dt>Ticket commitment (public)</dt>
+        <dt>Public number of the ticket</dt>
         <dd><Hash value={entry.claim.ticketCommitment} /></dd>
         {entry.txHash && (<><dt>Transaction</dt><dd><ExplorerLink kind="tx" value={entry.txHash} /></dd></>)}
-        {entry.reason && (<><dt>Reason</dt><dd>{explain({ code: entry.reason }).title} <span className="mono small">{entry.reason}</span></dd></>)}
-        {entry.onChain !== undefined && (<><dt>Checked on chain by you</dt><dd>{entry.onChain ? 'Yes: the finalized contract state holds your commitment.' : 'Not yet visible in finalized state.'}</dd></>)}
+        {entry.reason && (<><dt>Reason</dt><dd>{explain({ code: entry.reason }).title}</dd></>)}
       </dl>
-      <Failure error={check.error} />
+      {operationId ? <ClaimProgress stage={stage} /> : <p className="small muted">Saved in this browser, but not sent yet.</p>}
+      <Failure error={error} />
       {pending && (
         <div className="row">
-          <Button small variant="line" busy={check.busy} disabled={!tunnelUp} onClick={() => void run()}>{entry.claim.operationId ? 'Check now' : 'Submit again'}</Button>
-          <span className="small muted">Checks itself every few seconds while this page is open.</span>
+          {!busy && <Button small variant="line" disabled={!tunnelUp} onClick={() => void run()}>{operationId ? 'Check now' : 'Send it again'}</Button>}
+          <span className="small muted">You can close this page. Unlock your card here later to see how it went.</span>
         </div>
       )}
     </div>
@@ -101,7 +116,7 @@ export function Redeem() {
       const rows: ActionRow[] = [];
       for (const action of gate.policy.actions) {
         const onChain = await withClient((client) => client.readAction(gate.gateId, action.id));
-        rows.push({ id: action.id, title: action.title, ...onChain });
+        rows.push({ id: action.id, title: action.title, choices: action.choices, ...onChain });
       }
       setActions(rows);
     }, [gate, withClient])
@@ -118,13 +133,13 @@ export function Redeem() {
 
   const redeem = useTask(
     useCallback(
-      async (action: ActionRow) => {
+      async (action: ActionRow, choice?: number) => {
         if (!gate || !secret) return;
         setSince(Date.now());
         setProving(false);
         setDone(false);
-        const claim = await withClient((client) => client.prepareClaim({ gateId: gate.gateId, actionId: action.id, secret, onProving: () => setProving(true) }));
-        const entry: StoredClaim = { claim, gateName: gate.policy.name, actionTitle: action.title, createdAt: Date.now() };
+        const claim = await withClient((client) => client.prepareClaim({ gateId: gate.gateId, actionId: action.id, secret, ...(choice === undefined ? {} : { choice }), onProving: () => setProving(true) }));
+        const entry: StoredClaim = { claim, gateName: gate.policy.name, actionTitle: action.title, createdAt: Date.now(), ...(choice === undefined ? {} : { choice: action.choices![choice]! }) };
         // Saved before submitting, so a lost connection never loses the ticket.
         await receipts.save(entry);
         try {
@@ -144,19 +159,20 @@ export function Redeem() {
 
   return (
     <>
-      <PageHead eyebrow="On-chain redemption" title="Redeem a one-use ticket">
-        One ticket per credential per action, recorded on BNB testnet. The record shows that someone eligible redeemed, and when. It does not show who.
+      <PageHead eyebrow="Claim" title="Claim a benefit once">
+        Every card can claim each benefit one time. The claim is written to BNB testnet, where anyone can see that a member made it, and when. Nobody can see which member. Some groups also ask a question here, which every card can answer once.
       </PageHead>
       <RequireTunnel>
         <div className="grid2">
           <div className="stack">
             <GatePicker state={state} />
             {gate && <GateSummary gate={gate} />}
-            {gate && <CredentialPanel />}
-            {loadActions.busy && <div className="panel row"><span className="spinner" aria-hidden="true" /> Reading actions from the chain…</div>}
+            {(gate || lockedReceipts > 0) && <CredentialPanel />}
+            {loadActions.busy && <div className="panel row"><span className="spinner" aria-hidden="true" /> Reading the places left from the chain…</div>}
             <Failure error={loadActions.error} />
-            {actions?.length === 0 && <Empty title="No actions">This gate has nothing to redeem.</Empty>}
+            {actions?.length === 0 && <Empty title="No benefits">This group has nothing to claim.</Empty>}
             {actions?.map((action) => {
+              if (action.choices) return <Question key={action.id} gate={gate!} action={{ ...action, choices: action.choices }} stamp={confirmed} busy={redeem.busy} onVote={(choice) => void redeem.run(action, choice)} />;
               const closed = action.deadline * 1000 < Date.now();
               const full = action.redeemed >= action.capacity;
               return (
@@ -167,8 +183,8 @@ export function Redeem() {
                   </div>
                   <p className="small muted">Closes {new Date(action.deadline * 1000).toLocaleString()}</p>
                   <div className="row">
-                    <Button variant="primary" busy={redeem.busy} disabled={!secret || closed || full || gate?.paused} onClick={() => void redeem.run(action)}>Redeem</Button>
-                    {!secret && <span className="small muted">Unlock a credential first.</span>}
+                    <Button variant="primary" busy={redeem.busy} disabled={!secret || closed || full || gate?.paused} onClick={() => void redeem.run(action)}>Claim</Button>
+                    {!secret && <span className="small muted">Make or unlock your card first.</span>}
                   </div>
                 </div>
               );
@@ -176,20 +192,20 @@ export function Redeem() {
             <Failure error={redeem.error} />
           </div>
           <div className="panel stack">
-            <h2 className="h3">Sequence</h2>
+            <h2 className="h3">Step by step</h2>
             <Sequence stages={STAGES} since={since || Number.MAX_SAFE_INTEGER} proving={proving} done={done} failed={Boolean(redeem.error)} />
           </div>
         </div>
       </RequireTunnel>
       <section className="stack" style={{ marginTop: 40 }}>
-        <h2 style={{ fontSize: '1.5rem' }}>Your receipts</h2>
+        <h2 style={{ fontSize: '1.5rem' }}>Your tickets</h2>
         {lockedReceipts > 0 && (
-          <Notice tone="info" title={`${lockedReceipts} sealed receipt${lockedReceipts === 1 ? '' : 's'}`}>
-            Receipts hold ticket secrets, so they are stored encrypted. Unlock the credential that made them to read them.
+          <Notice tone="info" title={`${lockedReceipts} locked ticket${lockedReceipts === 1 ? '' : 's'}`}>
+            Tickets are stored encrypted. Unlock the card that claimed them to read them.
           </Notice>
         )}
         {claims.length === 0 ? (
-          lockedReceipts === 0 && <Empty title="No tickets yet">Redemptions made in this browser are listed here, encrypted, so you can check them later.</Empty>
+          lockedReceipts === 0 && <Empty title="No tickets yet">What you claim in this browser is listed here, encrypted, so you can come back to it.</Empty>
         ) : (
           claims.map((entry) => <Receipt key={entry.claim.statusToken} entry={entry} />)
         )}

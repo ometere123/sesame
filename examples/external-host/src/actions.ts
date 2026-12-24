@@ -16,6 +16,7 @@ import {
 } from '@saesame/sdk';
 import { API, SITE } from './config.js';
 import { practiceStatus, revokePractice, startPractice, type PracticeStage } from './practice.js';
+import { arrival, AUTOMATIC_RELOADS, reloadForAnotherGateway } from './reconnect.js';
 import { client, note, transport } from './saesame.js';
 import { store, type Member, type Receipt, type Reservation, type Slip } from './store.js';
 import { deviceCard, drop, keep, keepOnDevice, recall, removeFromDevice } from './vault.js';
@@ -155,10 +156,29 @@ export async function holdPass(pass: string | null): Promise<void> {
 
 /* --- the tunnel --- */
 
+async function openTunnel(say: (message: string) => void): Promise<void> {
+  try {
+    await client.connect();
+  } catch (error) {
+    // A degraded tunnel may recover in place. One that never came up needs another page.
+    const attempt = client.status === 'degraded' ? null : reloadForAnotherGateway(store.busy('join'));
+    if (attempt === null) throw error;
+    say(`This Nym gateway did not work. Reloading to try another, ${attempt} of ${AUTOMATIC_RELOADS}. Nothing was sent by any other route.`);
+    return new Promise(() => {});
+  }
+}
+
+/** Connects by itself on a page opened to try another gateway, and goes on with a card being made. */
+export function resumeAfterReload(): void {
+  const before = arrival();
+  if (before) void (before.joining ? join() : connect());
+}
+
 async function ensureConnected(say: (message: string) => void): Promise<void> {
   if (client.status === 'ready' || client.status === 'degraded') return;
-  say('Building a tunnel through the Nym mixnet. This takes a few seconds, sometimes a minute…');
-  await client.connect();
+  // Recorded runs: evidence/public in the Saesame repository.
+  say('Building a tunnel through the Nym mixnet. Recorded runs took 5 to 15 seconds; a slow gateway takes longer…');
+  await openTunnel(say);
   store.tunnel = client.status;
   store.changed();
 }
@@ -166,7 +186,7 @@ async function ensureConnected(say: (message: string) => void): Promise<void> {
 export const connect = () =>
   run('connect', 'Building a tunnel through the Nym mixnet…', async (say) => {
     // Pressed again on a degraded tunnel, this checks whether it has recovered.
-    await client.connect();
+    await openTunnel(say);
     say('Connected. Protected requests now leave through the mixnet.', 'ok');
     if (store.reservation?.claim.operationId && store.reservation.status !== 'rejected' && !store.reservation.onChain) void reserve();
   });
@@ -370,15 +390,22 @@ export const checkIn = () =>
 
 /* --- the event: one place per card, enforced on BNB testnet --- */
 
+const WAITING: Record<string, string> = {
+  waiting: 'Handed to the relayer',
+  sent: 'Sent to BNB testnet',
+  'on-chain': 'On chain, waiting for the block to be final'
+};
+
 async function follow(say: (message: string, tone?: 'ok' | 'bad') => void): Promise<void> {
   const reservation = store.reservation!;
   const started = Date.now();
   let failures = 0;
-  for (let i = 0; i < 90; i++) {
-    say(`Waiting for BNB testnet to finalize your place (${Math.round((Date.now() - started) / 1000)} s)`);
+  for (let i = 0; i < 110; i++) {
+    say(`${WAITING[reservation.stage ?? ''] ?? 'Waiting for BNB testnet to finalize your place'} (${Math.round((Date.now() - started) / 1000)} s)`);
     try {
       const view = await client.getRedemptionStatus(reservation.claim);
       reservation.status = view.status;
+      reservation.stage = (view as { stage?: string }).stage;
       if (view.txHash) reservation.txHash = view.txHash;
       if (view.reason) reservation.reason = view.reason;
       if (view.status === 'confirmed') reservation.onChain = await client.isTicketOnChain(reservation.claim);
@@ -390,7 +417,7 @@ async function follow(say: (message: string, tone?: 'ok' | 'bad') => void): Prom
     } catch (error) {
       if (++failures > 4) throw error;
     }
-    await pause(2500);
+    await pause(2000);
   }
   say('Not final yet. Check again in a little while.', 'bad');
 }

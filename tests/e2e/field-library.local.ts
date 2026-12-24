@@ -11,6 +11,7 @@
  */
 import { chromium, expect, type BrowserContext, type Page } from '@playwright/test';
 import { build as esbuild } from 'esbuild';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -44,17 +45,20 @@ writeFileSync(join(work, 'config.desk.ts'), config(stack.chain.url));
 
 const STAND_IN: Record<string, string> = {
   '@nymproject/mix-fetch': `
-    export async function setupMixTunnel() { window.__mixDown = false; await window.__mix({ kind: 'setup' }); }
+    export async function setupMixTunnel() { const reply = await window.__mix({ kind: 'setup' }); if (reply.error) throw new Error(reply.error); window.__mixDown = false; }
     export async function mixFetch(url, init) {
       const reply = await window.__mix({ kind: 'fetch', url, method: init.method, headers: init.headers, body: init.body });
       if (reply.error) throw new Error(reply.error);
       return new Response(reply.body, { status: reply.status, headers: reply.headers });
     }`,
   '@nymproject/mix-tunnel': `
+    export async function getMixTunnel() {}
     export async function getTunnelState() { return { state: window.__mixDown ? 'disconnected' : 'ready' }; }
     export async function disconnectMixTunnel() { window.__mixDown = true; }`
 };
 
+// The circuit files come from the installed SDK, as in the application's own build.
+execFileSync(process.execPath, ['copy-artifacts.mjs'], { cwd: app });
 const vite = (await import(pathToFileURL(join(app, 'node_modules/vite/dist/node/index.js')).href)) as { build: (config: unknown) => Promise<unknown> };
 await vite.build({
   configFile: false,
@@ -107,11 +111,17 @@ interface Mixed {
 const seen = { setups: 0, requests: [] as string[], escaped: [] as string[], pageErrors: [] as string[], consoleErrors: [] as string[] };
 /** When set, the next matching request is carried out and its answer thrown away. */
 let loseAnswerTo: RegExp | null = null;
+/** How many of the next tunnels fail to come up. */
+let failSetups = 0;
 
 async function carry(message: Mixed) {
   if (message.kind === 'setup') {
     seen.setups += 1;
     await sleep(300);
+    if (failSetups > 0) {
+      failSetups -= 1;
+      return { error: 'no exit answered' };
+    }
     return { status: 200, headers: {}, body: '' };
   }
   const url = new URL(message.url);
@@ -494,6 +504,28 @@ try {
     await database.prepare('DELETE FROM rate_counters').run();
     await member.close();
     await reviewer.close();
+  });
+
+  await check('gateways that fail are replaced by themselves, twice, and the card is still made', async () => {
+    const other = await open();
+    const tab = await other.newPage();
+    await tab.goto(`${CONSUMER}/#/join`);
+    failSetups = 2;
+    const before = seen.setups;
+    await tab.getByRole('button', { name: 'Get my library card' }).click();
+    await expect(tab.locator('#notice-join')).toContainText('Reloading to try another, 1 of 2', slow);
+    await expect(tab.locator('#notice-join')).toContainText('Reloading to try another, 2 of 2', slow);
+    await expect(tab.locator('#card-ready')).toBeVisible(slow);
+    expect(seen.setups - before).toBe(3);
+    failSetups = 9;
+    const last = await other.newPage();
+    await last.goto(`${CONSUMER}/#/technology`);
+    await last.getByRole('button', { name: 'Connect', exact: true }).click();
+    await expect(last.getByRole('button', { name: 'Reload to reconnect' })).toBeVisible(slow);
+    await expect(last.locator('#notice-connect')).toContainText('TUNNEL_UNAVAILABLE', slow);
+    expect(seen.setups - before).toBe(6);
+    failSetups = 0;
+    await other.close();
   });
 
   await check('phone and tablet layouts', async () => {

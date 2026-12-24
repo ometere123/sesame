@@ -5,7 +5,8 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { evaluate } from './acceptance.mjs';
-import { codeHash, DIR, PUBLIC_COPY, rawIpAddresses, receipt, sha256 } from './evidence-lib.mjs';
+import { measured } from './measured.mjs';
+import { codeHash, DIR, PUBLIC_COPY, rawIpAddresses, receipt, rpc, sha256 } from './evidence-lib.mjs';
 
 const read = (name) => (existsSync(`${DIR}/${name}`) ? JSON.parse(readFileSync(`${DIR}/${name}`, 'utf8')) : null);
 const deployment = JSON.parse(readFileSync('deployments/bsc-testnet.json', 'utf8'));
@@ -17,6 +18,9 @@ for (const t of deployment.transactions) add(t.hash, t.purpose, 'deployments/bsc
 const demo = read('e2e-demo.json');
 const names = { create_gate: 'create a gate with its first root', register_action: 'register a one-use action', redeem: 'redeem a one-use ticket', advance_root: 'publish a new root (revocation)' };
 for (const t of demo?.session?.transactions ?? []) add(t.txHash, names[t.kind] ?? t.kind, 'e2e-demo.json');
+for (const t of read('e2e-mobile.json')?.session?.transactions ?? []) add(t.txHash, names[t.kind] ?? t.kind, 'e2e-mobile.json');
+const normal = read('normal-connection.json');
+for (const t of normal?.transactions ?? []) add(t.txHash, names[t.kind] ?? t.kind, 'normal-connection.json');
 const live = read('e2e-live.json');
 for (const step of live?.steps ?? []) add(step.detail?.match(/0x[0-9a-f]{64}/)?.[0], 'redeem a one-use ticket', 'e2e-live.json');
 add(read('e2e-consumer.json')?.ticketTx?.match(/0x[0-9a-f]{64}/)?.[0], 'redeem a one-use ticket (Field Library)', 'e2e-consumer.json');
@@ -28,7 +32,12 @@ for (const [name, c] of Object.entries(deployment.contracts)) {
   const verified = await fetch(`https://sourcify.dev/server/v2/contract/97/${c.address}`).then((r) => r.json()).then((r) => r.match ?? null, () => null);
   contracts.push({ name, address: c.address, sourcify: verified, recordedCodeHash: c.codeHash, onChainCodeHash: await codeHash(c.address), deployTx: c.txHash, block: Number(c.block) });
 }
-writeFileSync(`${DIR}/chain.json`, `${JSON.stringify({ kind: 'saesame.chain', readAt: new Date().toISOString(), chainId: 97, contracts, transactions }, null, 1)}\n`);
+// What the relayer has paid for everything it ever sent: what it was given, less what it has.
+const relayerAddress = '0x88e51B869c8cC219408cdC0E92C92178C0d94223';
+const funded = (await Promise.all(deployment.transactions.filter((t) => t.purpose === `fund ${relayerAddress}`).map((t) => rpc.getTransaction({ hash: t.hash })))).reduce((sum, t) => sum + t.value, 0n);
+const [balance, sent] = await Promise.all([rpc.getBalance({ address: relayerAddress }), rpc.getTransactionCount({ address: relayerAddress })]);
+const relayer = { address: relayerAddress, transactions: sent, fundedWei: funded.toString(), balanceWei: balance.toString(), spentWei: (funded - balance).toString() };
+writeFileSync(`${DIR}/chain.json`, `${JSON.stringify({ kind: 'saesame.chain', readAt: new Date().toISOString(), chainId: 97, contracts, transactions, relayer }, null, 1)}\n`);
 
 // Manifest over every public artifact.
 const files = readdirSync(DIR).filter((f) => f.endsWith('.json') && f !== 'manifest.json').sort();
@@ -60,7 +69,22 @@ const reviewer = read('e2e-reviewer.json');
 const bnbLive = read('bnb-live.json');
 const mobile = read('e2e-mobile.json');
 const nym = read('preflight-nym.json');
+// Gas from the receipts, waiting times from the two complete demo runs in a browser over Nym.
+const runs = [demo, mobile].filter((r) => r?.session?.steps);
+const cost = (purpose, step) => {
+  const found = transactions.filter((t) => t.purpose.startsWith(purpose) && t.receipt?.status === 'success');
+  return { transactions: found.length, gasUsed: [Math.min(...found.map((t) => t.receipt.gasUsed)), Math.max(...found.map((t) => t.receipt.gasUsed))], feeWei: Math.max(...found.map((t) => Number(t.receipt.feeWei))).toString(), waitedMs: step ? runs.map((r) => r.session.steps.find((s) => s.step === step)?.ms).filter(Boolean) : [] };
+};
+const costs = {
+  runs: runs.map((r) => ({ recordedAt: r.finishedAt, runUrl: r.runUrl })),
+  rows: { create: cost(names.create_gate, null), action: cost(names.register_action, 'session'), claim: cost(names.redeem, 'redeem'), removal: cost(names.advance_root, 'revoke') },
+  relayer
+};
+const cold = read('cold-starts.json');
 const summary = {
+  costs,
+  coldStarts: cold && { startedAt: cold.startedAt, finishedAt: cold.finishedAt, runs: cold.runs, machines: cold.machines, browser: cold.browser, settings: cold.settings, method: cold.method, ...cold.summary },
+  normalConnection: normal,
   generatedAt: manifest.generatedAt,
   manifest: manifest.files,
   contracts,
@@ -100,5 +124,6 @@ ${summary.acceptance.map((r) => `| ${r.id} | ${r.requirement} | ${verdict(r)} | 
 );
 mkdirSync('apps/web/content', { recursive: true });
 writeFileSync('apps/web/content/evidence.json', `${JSON.stringify(summary, null, 1)}\n`);
+writeFileSync('apps/web/src/lib/measured.json', `${JSON.stringify(measured(DIR), null, 1)}\n`);
 for (const row of summary.acceptance.filter((r) => r.state === 'not-shown')) console.log(`not shown: ${row.id} ${row.checks.filter((c) => !c.ok).map((c) => c.label).join('; ')}`);
 console.log(`${files.length} artifacts, ${transactions.filter((t) => t.receipt).length}/${transactions.length} transactions read back from chain`);

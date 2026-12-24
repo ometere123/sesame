@@ -11,15 +11,18 @@
   "r2_buckets": [{ "binding": "CONTENT", "bucket_name": "saesame-content" }],
   "queues": {
     "producers": [{ "binding": "JOBS", "queue": "saesame-jobs" }],
-    "consumers": [{ "queue": "saesame-jobs", "max_batch_size": 10, "max_batch_timeout": 1, "max_concurrency": 1, "max_retries": 3, "retry_delay": 10, "dead_letter_queue": "saesame-jobs-dlq" }]
+    "consumers": [{ "queue": "saesame-jobs", "max_batch_size": 10, "max_batch_timeout": 0, "max_concurrency": 1, "max_retries": 3, "retry_delay": 10, "dead_letter_queue": "saesame-jobs-dlq" }]
   },
   "vars": {
     "BSC_TESTNET_RPC_URL": "https://bsc-testnet-rpc.publicnode.com",
     "SCHEDULER_DRIVER": "cron-job.org",
     // The relayer reaches the chain only through the relay, which carries it over Nym. 'direct' turns that off.
     "RELAYER_RPC_ROUTE": "mixnet",
-    "RELAY_URL": "https://saesame-relay.vercel.app/rpc",
+    "RELAY_URL": "https://saesame-relay.vercel.app/rpc,https://saesame-relay-2.vercel.app/rpc",
     "RELAYER_MAX_GAS_BUDGET_WEI": "100000000000000000",
+    // 'on' switches each of these on. Both are off until they have been tried with the real products.
+    "TELEGRAM_DOOR": "off",
+    "WALLET_JOINING": "off",
     "GATE_REGISTRY_ADDRESS": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
     "ACTION_GATE_ADDRESS": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
     "SEMAPHORE_VERIFIER_ADDRESS": "0x00e1e9621b390e9c72262f83546c021af9eb525d",

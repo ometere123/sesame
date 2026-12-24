@@ -16,8 +16,10 @@ export function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
-    // Nym: topology from the validator, then a WebSocket to whichever gateway is chosen.
-    `connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss:${dev ? ' ws:' : ''}`,
+    // Nym: topology from the validator, then a WebSocket to whichever gateway is chosen. Gateways
+    // have no fixed host names, but every one that offers TLS offers it on port 9001. One on any
+    // other port is refused here, and the page tries another gateway.
+    `connect-src 'self' https://validator.nymtech.net https://*.nymtech.net wss://*:9001${dev ? ' ws:' : ''}`,
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'none'",
@@ -35,5 +37,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [{ source: '/((?!_next/static|_next/image|artifacts|icon.svg).*)' }]
+  matcher: [{ source: '/((?!_next/static|_next/image|artifacts|icon.svg|share.png).*)' }]
 };

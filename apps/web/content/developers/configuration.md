@@ -24,7 +24,9 @@ summary: Every setting of the client, the transport and a self-hosted service.
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `allowedOrigins` | None, required | Exact HTTPS origins. Anything else throws before it is sent. |
-| `connectTimeoutMs` | 90000 | Limit for building the tunnel. |
+| `iprMaxAttempts` | 10 | Mixnet exits to try before giving up. The Nym client's own default is 5. |
+| `iprAttemptTimeoutMs` | 15000 | How long one exit may take to answer. The Nym client's own default is 6000. |
+| `connectTimeoutMs` | 180000 | Limit for building the tunnel. By default it is every exit attempt plus 30 seconds to register with a gateway, and follows the two settings above. |
 | `probeUrl` | None | Fetched once through a new tunnel; `connect` succeeds only if it answers. Set it: a gateway can come up and carry nothing. |
 | `probeTimeoutMs` | 20000 | Limit for that fetch. |
 | `requestTimeoutMs` | 60000 | Limit for one request. |
@@ -48,21 +50,27 @@ There is no option that enables a direct connection. Only GET and POST are sent,
 
 ## Self-hosted service variables
 
+`pnpm selfhost` creates the resources, secrets and settings below. See [Deployment](https://github.com/ometere123/sesame/blob/main/docs/DEPLOY.md).
+
 | Variable | Meaning |
 | --- | --- |
 | `BSC_TESTNET_RPC_URL` | RPC the service reads finalized state from. |
 | `GATE_REGISTRY_ADDRESS`, `ACTION_GATE_ADDRESS`, `SEMAPHORE_VERIFIER_ADDRESS` | Deployed contracts. |
 | `CONTRACT_CODE_HASHES` | Expected runtime code hashes. A mismatch closes access. |
-| `APP_ALLOWED_ORIGINS` | Comma-separated application origins that may appear as an audience. |
+| `APP_ALLOWED_ORIGINS` | Comma-separated application origins that every gate may name as an audience. Organisers ask for others, see [gates and audiences](/developers/gate-configuration). |
 | `LIBRARY_ORIGIN` | Optional. Practice publications of the reference library application are granted to this origin only. |
-| `RELAYER_MAX_GAS_BUDGET_WEI` | Total the relayer may ever spend. |
-| `SCHEDULER_DRIVER` | Who calls the scheduled jobs. |
+| `RELAYER_MAX_GAS_BUDGET_WEI` | Total all relayer keys together may ever spend. |
+| `RELAYER_RPC_ROUTE` | `mixnet` sends the relayer's chain calls through the Nym relays. `direct` is for a local chain. |
+| `RELAY_URL` | One or more Nym relays, separated by commas, tried in turn. Each must be yours: it receives `RELAY_TOKEN`. |
+| `SCHEDULER_DRIVER` | Who calls the scheduled jobs. Reported in `/v1/health` only. |
 
 Secrets, set in the provider and never in the repository:
 
 | Secret | Content |
 | --- | --- |
 | `RELAYER_PRIVATE_KEY` | A testnet wallet that only pays for gate operations. |
+| `RELAYER_PRIVATE_KEY_2` to `_4` | Optional further wallets that send side by side. Every relay must list their addresses. |
+| `RELAY_TOKEN` | What the Worker shows the relays. They hold only its digest. |
 | `ISSUER_SIGNING_KEY` | The key whose address owns your gates. |
 | `CAPABILITY_SIGNING_PRIVATE_KEY` | Ed25519 private JWK that signs access grants. |
 | `ADMIN_AUTH_SECRET` | SHA-256, in hex, of the administration token. |

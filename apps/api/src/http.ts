@@ -1,9 +1,11 @@
 import type { Context } from 'hono';
 import type { z } from 'zod';
 import { ERRORS, type AdmissionPuzzle, type Envelope, type ErrorCode } from '@saesame/types';
+import type { Actor } from './access.ts';
 import { ApiError, now, type Env } from './env.ts';
 
-export type App = { Bindings: Env; Variables: { requestId: string } };
+/** `actor` is set on the issuer routes only, before any of them runs. */
+export type App = { Bindings: Env; Variables: { requestId: string; actor: Actor } };
 
 export function ok<T>(c: Context<App>, data: T, status: 200 | 201 | 202 = 200) {
   return c.json({ ok: true, data, requestId: c.get('requestId') } satisfies Envelope<T>, status);

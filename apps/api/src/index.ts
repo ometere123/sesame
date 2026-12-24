@@ -8,13 +8,15 @@ import { CHAIN_ID } from '@saesame/types';
 import { capabilityPublicJwk } from './capability.ts';
 import { assertDeploymentIdentity, contractsOf, rpc, relayerRoute } from './chain.ts';
 import { demo } from './demo.ts';
+import { doors } from './doors.ts';
+import { wallet } from './wallet.ts';
 import { ApiError, randomHex, sameDigest, sha256Hex, type Env, type JobMessage } from './env.ts';
 import { holder } from './holder.ts';
+import { votes } from './votes.ts';
 import { bearer, failure, ok, type App } from './http.ts';
 import { issuer } from './issuer.ts';
-import { isJobName, jobStatus, runJob } from './jobs.ts';
-import { enqueue, issuerAddress, pump, relayerAddress } from './relayer.ts';
-import { nextWake } from './wake.ts';
+import { isJobName, jobStatus, runJob, type JobName } from './jobs.ts';
+import { advance, awake, issuerAddress, relayerAddresses } from './relayer.ts';
 
 const app = new Hono<App>();
 
@@ -47,7 +49,8 @@ app.get('/v1/health', async (c) => {
     chainId: CHAIN_ID,
     chain,
     contracts: safely(() => contractsOf(c.env)),
-    relayer: safely(() => relayerAddress(c.env)),
+    relayer: safely(() => relayerAddresses(c.env)[0] ?? null),
+    relayers: safely(() => relayerAddresses(c.env)),
     relayerRoute: safely(() => relayerRoute(c.env)),
     issuer: safely(() => issuerAddress(c.env)),
     capabilityKey: safely(() => capabilityPublicJwk(c.env)),
@@ -70,6 +73,9 @@ app.post('/v1/internal/jobs/:job', async (c) => {
 app.route('/v1/issuer', issuer);
 app.route('/v1/demo', demo);
 app.route('/v1', holder);
+app.route('/v1', votes);
+app.route('/v1', doors);
+app.route('/v1', wallet);
 
 app.notFound((c) => failure(c, 'NOT_FOUND'));
 app.onError((error, c) => {
@@ -79,14 +85,22 @@ app.onError((error, c) => {
   return failure(c, 'INTERNAL');
 });
 
+/** For copies that use Cloudflare's own timer instead of an external one. See scripts/setup.mjs. */
+const JOB_AT: Record<string, JobName> = { '* * * * *': 'reconcile', '*/5 * * * *': 'sync', '23 * * * *': 'cleanup' };
+
 export default {
   fetch: app.fetch,
 
+  async scheduled(event: ScheduledController, env: Env): Promise<void> {
+    const job = JOB_AT[event.cron];
+    if (job) await runJob(env, job);
+  },
+
   async queue(batch: MessageBatch<JobMessage>, env: Env): Promise<void> {
     // Messages only wake the relayer; the database is authoritative about what to do next.
-    const state = await pump(env);
+    await awake(env);
+    // A run that failed has arranged the next one itself, so the message is not delivered again.
+    await advance(env, Math.min(...batch.messages.map((m) => m.body.hop ?? 0))).catch((error: Error) => console.warn(JSON.stringify({ event: 'relayer_failed', error: error.message.slice(0, 60) })));
     batch.ackAll();
-    const wake = nextWake(state, Math.min(...batch.messages.map((m) => m.body.hop ?? 0)));
-    if (wake) await enqueue(env, batch.messages[0]!.body.operationId, wake.delaySeconds, wake.hop);
   }
 } satisfies ExportedHandler<Env, JobMessage>;

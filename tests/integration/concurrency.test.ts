@@ -148,10 +148,10 @@ describe('membership updates under concurrency', () => {
     const gateId = await newGate('failed-tx', [victim, commitmentString()]);
     const database = await stack.db();
     // The relayer is held back long enough to make the queued update one the contract will refuse.
-    await database.prepare(`UPDATE relayer_lock SET holder = 'test', expires_at = 9999999999 WHERE id = 1`).run();
+    await database.prepare(`UPDATE relayer_lanes SET holder = 'test', expires_at = 9999999999`).run();
     expect((await admin('POST', '/revocations', { gateId, commitments: [victim] })).status).toBe(202);
     await database.prepare(`UPDATE operations SET payload = json_set(payload, '$.expectedEpoch', 7) WHERE gate_id = ?1 AND status = 'queued'`).bind(gateId).run();
-    await database.prepare(`UPDATE relayer_lock SET holder = NULL, expires_at = 0 WHERE id = 1`).run();
+    await database.prepare(`UPDATE relayer_lanes SET holder = NULL, expires_at = 0`).run();
     await stack.drain();
     expect(await updatesOf(gateId)).toEqual(['rejected']);
     // Holders still get the bytes that match the chain.
@@ -172,9 +172,9 @@ describe('membership updates under concurrency', () => {
     const relayer = privateKeyToAccount(stack.relayerKey).address;
     const sent = () => stack.chain.publicClient.getTransactionCount({ address: relayer });
     const before = await sent();
-    const published = await admin<{ operationId: string }>('POST', '/publish', { gateId });
-    const queue = await stack.mf.getQueueProducer<{ operationId: string }>('JOBS');
-    await Promise.all(Array.from({ length: 8 }, () => queue.send({ operationId: published.data.operationId })));
+    expect((await admin('POST', '/publish', { gateId })).status).toBe(202);
+    const queue = await stack.mf.getQueueProducer<{ hop: number }>('JOBS');
+    await Promise.all(Array.from({ length: 8 }, () => queue.send({ hop: 0 })));
     const database = await stack.db();
     await database.prepare(`UPDATE job_runs SET last_started = 0 WHERE name = 'reconcile'`).run();
     await Promise.all(Array.from({ length: 4 }, () => stack.call('POST', '/v1/internal/jobs/reconcile', { token: stack.schedulerToken })));

@@ -35,6 +35,20 @@
     "message": "The gate issuer does not match the trusted issuer."
   },
   {
+    "code": "SUSPENDED",
+    "origin": "Service",
+    "status": 403,
+    "retryable": false,
+    "message": "This access key is suspended."
+  },
+  {
+    "code": "LIMIT_REACHED",
+    "origin": "Service",
+    "status": 403,
+    "retryable": false,
+    "message": "This would pass a limit the owner of the service has set."
+  },
+  {
     "code": "NOT_FOUND",
     "origin": "Service",
     "status": 404,
@@ -173,6 +187,55 @@
     "status": 403,
     "retryable": false,
     "message": "This access pass is unknown, used or expired."
+  },
+  {
+    "code": "DOOR_USED",
+    "origin": "Service",
+    "status": 409,
+    "retryable": false,
+    "message": "This credential already let in a Telegram account this month."
+  },
+  {
+    "code": "DOOR_CONNECTED",
+    "origin": "Service",
+    "status": 409,
+    "retryable": false,
+    "message": "This gate already has a Telegram group."
+  },
+  {
+    "code": "SIGNATURE_INVALID",
+    "origin": "Service",
+    "status": 422,
+    "retryable": false,
+    "message": "The signature is not from that wallet, or not for this request."
+  },
+  {
+    "code": "WALLET_NOT_ELIGIBLE",
+    "origin": "Service",
+    "status": 403,
+    "retryable": false,
+    "message": "The wallet does not hold what the gate asks for."
+  },
+  {
+    "code": "WALLET_USED",
+    "origin": "Service",
+    "status": 409,
+    "retryable": false,
+    "message": "This wallet already put another credential forward for this gate."
+  },
+  {
+    "code": "TOKEN_INVALID",
+    "origin": "Service",
+    "status": 422,
+    "retryable": false,
+    "message": "There is no such token at that address on BNB testnet."
+  },
+  {
+    "code": "TELEGRAM_UNAVAILABLE",
+    "origin": "Service",
+    "status": 503,
+    "retryable": true,
+    "message": "Telegram did not answer. Nothing was changed."
   },
   {
     "code": "UPDATE_IN_PROGRESS",

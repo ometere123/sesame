@@ -3,38 +3,33 @@ import { Hono } from 'hono';
 import { actionGateAbi } from '@saesame/contracts';
 import {
   challengeRequest, CHAIN_ID, CHALLENGE_TTL_SECONDS, enrollmentRequest, fieldHash, LOGIN_PROTOCOL, loginMessage, loginScope,
-  MAX_MEMBERS, policySchema, redeemMessage, redeemScope, redemptionRequest, verifyRequest, type GateView, type Policy
+  MAX_MEMBERS, placeholderCommitment, redeemMessage, redeemScope, redemptionRequest, verifyRequest, type ClaimStage, type GateView
 } from '@saesame/types';
 import type { Hex } from 'viem';
 import { admit, type Lanes } from './admission.ts';
 import { issueCapability, verifyCapability } from './capability.ts';
 import { actionState, contractsOf, finalizedGate, read, rpc, verifyProofOnChain } from './chain.ts';
+import { doorOf } from './doors.ts';
 import { ApiError, now, randomHex, sameDigest, sha256Hex } from './env.ts';
+import { gateRecord, membershipEnd } from './gates.ts';
 import { bearer, body, ok, rateLimit, type App } from './http.ts';
 import { createOperation, type OperationRow } from './relayer.ts';
 import { splitPoints } from './points.ts';
+import { assertVote, keepOpening } from './votes.ts';
+import { walletRuleOf } from './wallet.ts';
+import { assertAudience, siteAllowed } from './websites.ts';
 
 export const holder = new Hono<App>();
 
 /** Per gate and minute. See admission.ts. */
 export const CHALLENGE_LANES: Lanes = { free: 120, paid: 480, bits: 17 };
 export const REDEMPTION_LANES: Lanes = { free: 30, paid: 120, bits: 17 };
+/** Claims waiting for the chain at once, over all gates: about a minute's work for one relayer key. */
+const MAX_OPEN_CLAIMS = 150;
 /** Proofs checked against one challenge: a holder needs one, or a second after a lost answer. */
 const ATTEMPTS_PER_CHALLENGE = 3;
 /** One member of a practice gate can redeem once; the rest allows for rejected attempts. */
 const DEMO_REDEMPTIONS_PER_GATE = 5;
-
-async function gateRecord(env: App['Bindings'], gateId: string) {
-  const row = await env.DB.prepare('SELECT policy, policy_hash, issuer FROM gates WHERE gate_id = ?1').bind(gateId).first<{ policy: string; policy_hash: string; issuer: string }>();
-  if (!row) throw new ApiError('NOT_FOUND');
-  return { ...row, parsed: policySchema.parse(JSON.parse(row.policy)) as Policy };
-}
-
-const allowedOrigins = (env: App['Bindings']) => (env.APP_ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-
-function assertAudience(env: App['Bindings'], policy: Policy, audience: string): void {
-  if (!allowedOrigins(env).includes(audience) || !policy.audiences.includes(audience)) throw new ApiError('FORBIDDEN');
-}
 
 holder.get('/gates/:gateId', async (c) => {
   const gateId = c.req.param('gateId') as Hex;
@@ -53,7 +48,9 @@ holder.get('/gates/:gateId', async (c) => {
     policyHash: state.policyHash,
     paused: state.paused,
     policy: record.policy,
-    actions
+    actions,
+    door: await doorOf(c.env, gateId),
+    wallet: await walletRuleOf(c.env, gateId)
   });
 });
 
@@ -72,7 +69,7 @@ holder.post('/challenges', async (c) => {
   const input = await body(c, challengeRequest, undefined, (value) => value.protocol !== LOGIN_PROTOCOL);
   // Cheap checks first: a request for nothing real takes nobody's place.
   const record = await gateRecord(c.env, input.gateId);
-  assertAudience(c.env, record.parsed, input.audience);
+  await assertAudience(c.env, input.gateId, record.parsed, input.audience);
   await admit(c.env, `challenge:${input.gateId}`, CHALLENGE_LANES, input.work);
   const state = await finalizedGate(c.env, rpc(c.env), input.gateId);
   if (state.paused) throw new ApiError('GATE_PAUSED');
@@ -106,7 +103,7 @@ holder.post('/verify', async (c) => {
   if (attempt.meta.changes !== 1) throw new ApiError('CHALLENGE_USED');
 
   const record = await gateRecord(c.env, input.gateId);
-  assertAudience(c.env, record.parsed, input.audience);
+  await assertAudience(c.env, input.gateId, record.parsed, input.audience);
   const client = rpc(c.env);
   const state = await finalizedGate(c.env, client, input.gateId);
   if (state.paused) throw new ApiError('GATE_PAUSED');
@@ -159,7 +156,7 @@ holder.post('/verify', async (c) => {
 holder.get('/resources/:resourceId', async (c) => {
   const grant = await verifyCapability(c.env, bearer(c));
   const resourceId = c.req.param('resourceId');
-  if (!grant.resources.includes(resourceId) || !allowedOrigins(c.env).includes(grant.audience)) throw new ApiError('FORBIDDEN');
+  if (!grant.resources.includes(resourceId) || !(await siteAllowed(c.env, grant.gateId, grant.audience))) throw new ApiError('FORBIDDEN');
   // Current finalized chain state is checked on every read, not just expiry.
   const state = await finalizedGate(c.env, rpc(c.env), grant.gateId as Hex);
   if (state.paused) throw new ApiError('GATE_PAUSED');
@@ -179,6 +176,7 @@ holder.post('/redemptions', async (c) => {
   const input = await body(c, redemptionRequest);
   const record = await gateRecord(c.env, input.gateId);
   if (!record.parsed.actions.some((a) => a.id === input.actionId)) throw new ApiError('NOT_FOUND');
+  assertVote(record.parsed, input);
 
   // The client keeps the status token; only its hash arrives here. A copied proof cannot claim it.
   const statusHash = input.statusHash;
@@ -206,11 +204,11 @@ holder.post('/redemptions', async (c) => {
   const contracts = contractsOf(c.env);
   if (state.paused) throw new ApiError('GATE_PAUSED');
   if (state.epoch !== input.epoch) throw new ApiError('STALE_ROOT');
-  const spent = await read(
-    client.readContract({ address: contracts.actionGate, abi: actionGateAbi, functionName: 'usedNullifier', args: [input.gateId, input.actionId, BigInt(input.nullifier)], blockNumber: state.blockNumber })
-  );
+  const [spent, action] = await Promise.all([
+    read(client.readContract({ address: contracts.actionGate, abi: actionGateAbi, functionName: 'usedNullifier', args: [input.gateId, input.actionId, BigInt(input.nullifier)], blockNumber: state.blockNumber })),
+    actionState(c.env, client, input.gateId, input.actionId, state.blockNumber)
+  ]);
   if (spent) throw new ApiError('NULLIFIER_USED');
-  const action = await actionState(c.env, client, input.gateId, input.actionId, state.blockNumber);
   if (action.deadline <= now()) throw new ApiError('ACTION_CLOSED');
   if (action.redeemed >= action.capacity) throw new ApiError('CAPACITY_REACHED');
 
@@ -234,9 +232,10 @@ holder.post('/redemptions', async (c) => {
   if (!valid) throw new ApiError('BAD_PROOF');
 
   const open = await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM operations WHERE kind = 'redeem' AND status IN ('queued','submitted','reconciling')`).first<{ n: number }>();
-  if ((open?.n ?? 0) >= 50) throw new ApiError('RATE_LIMITED');
+  if ((open?.n ?? 0) >= MAX_OPEN_CLAIMS) throw new ApiError('RATE_LIMITED');
 
   try {
+    const { vote } = input;
     const operationId = await createOperation(c.env, {
       kind: 'redeem',
       gateId: input.gateId,
@@ -245,7 +244,7 @@ holder.post('/redemptions', async (c) => {
       ticketCommitment: input.ticketCommitment,
       statusTokenHash: statusHash,
       payload: { actionId: input.actionId, epoch: input.epoch, nullifier: input.nullifier, ticketCommitment: input.ticketCommitment, points: [...input.points] }
-    });
+    }, vote && [keepOpening(c.env, { ...input, vote })]);
     return ok(c, { operationId, status: 'queued' as const }, 202);
   } catch (error) {
     // The unique index settles a concurrent submission.
@@ -255,15 +254,20 @@ holder.post('/redemptions', async (c) => {
   }
 });
 
+/** How far a claim has got, in the steps a person sees. */
+const stageOf = (row: { status: string; tx_hash: string | null; mined_at: number | null }): ClaimStage =>
+  row.status === 'confirmed' ? 'final' : row.status === 'rejected' ? 'refused' : row.mined_at ? 'on-chain' : row.tx_hash ? 'sent' : 'waiting';
+
 holder.get('/redemptions/:operationId', async (c) => {
   const tokenHash = await sha256Hex(bearer(c));
-  const row = await c.env.DB.prepare(`SELECT id, status, tx_hash, reason, route, status_token_hash FROM operations WHERE id = ?1 AND kind = 'redeem'`)
+  const row = await c.env.DB.prepare(`SELECT id, status, tx_hash, mined_at, reason, route, status_token_hash FROM operations WHERE id = ?1 AND kind = 'redeem'`)
     .bind(c.req.param('operationId'))
-    .first<{ id: string; status: string; tx_hash: string | null; reason: string | null; route: string | null; status_token_hash: string | null }>();
+    .first<{ id: string; status: string; tx_hash: string | null; mined_at: number | null; reason: string | null; route: string | null; status_token_hash: string | null }>();
   if (!row || !row.status_token_hash || !sameDigest(row.status_token_hash, tokenHash)) throw new ApiError('NOT_FOUND');
   return ok(c, {
     operationId: row.id,
     status: row.status,
+    stage: stageOf(row),
     ...(row.tx_hash ? { txHash: row.tx_hash } : {}),
     // How the relayer's calls for this transaction reached the chain.
     ...(row.route ? { route: row.route } : {}),
@@ -282,7 +286,9 @@ async function assertDemoAllowance(env: App['Bindings'], gateId: string): Promis
 }
 
 /**
- * Enrolment reveals to the issuer that this invitation now has this commitment. Disclosed in the UI.
+ * Trades an invitation for a place among those who wait for the organiser. An invitation also
+ * renews a membership that ends, and lets back in a card that was removed. It reveals to the
+ * organiser that this invitation now has this commitment, which the interface says.
  *
  * The invitation is claimed and the member added in one transaction: if adding fails, the
  * invitation is still good, and one invitation can never add two members.
@@ -291,17 +297,21 @@ holder.post('/enrollments', async (c) => {
   const input = await body(c, enrollmentRequest);
   const commitment = BigInt(input.commitment).toString();
   const inviteHash = await sha256Hex(input.invite);
-  const invite = await c.env.DB.prepare('SELECT gate_id, used_at, expires_at FROM issuer_invites WHERE invite_hash = ?1')
+  const invite = await c.env.DB.prepare('SELECT gate_id, used_at, expires_at, member_days FROM issuer_invites WHERE invite_hash = ?1')
     .bind(inviteHash)
-    .first<{ gate_id: string; used_at: number | null; expires_at: number }>();
+    .first<{ gate_id: Hex; used_at: number | null; expires_at: number; member_days: number | null }>();
   if (!invite || invite.expires_at <= now()) throw new ApiError('INVITE_INVALID');
-  const done = () => ok(c, { gateId: invite.gate_id, status: 'awaiting-issuer-publication' as const }, 201);
+  // Nobody can hold it, so nobody may take its place in the list either.
+  if (commitment === placeholderCommitment(invite.gate_id).toString()) throw new ApiError('INVALID_REQUEST');
   const member = () =>
-    c.env.DB.prepare('SELECT revoked_epoch FROM issuer_members WHERE gate_id = ?1 AND commitment = ?2').bind(invite.gate_id, commitment).first<{ revoked_epoch: number | null }>();
+    c.env.DB.prepare('SELECT revoked_epoch, expires_at FROM issuer_members WHERE gate_id = ?1 AND commitment = ?2')
+      .bind(invite.gate_id, commitment)
+      .first<{ revoked_epoch: number | null; expires_at: number | null }>();
+  const done = (memberUntil: number | null) => ok(c, { gateId: invite.gate_id, status: 'awaiting-issuer-publication' as const, memberUntil }, 201);
   // A retry after a lost answer: this invitation is spent and this credential is in. Nothing changes.
   const repeated = async () => {
     const row = await member();
-    if (row && row.revoked_epoch === null) return done();
+    if (row && row.revoked_epoch === null) return done(row.expires_at);
     throw new ApiError('INVITE_INVALID');
   };
   if (invite.used_at !== null) return repeated();
@@ -309,20 +319,30 @@ holder.post('/enrollments', async (c) => {
 
   const claim = randomHex(16);
   const at = now();
+  const memberUntil = invite.member_days === null ? null : membershipEnd(invite.member_days);
   const [claimed] = await c.env.DB.batch([
     c.env.DB.prepare(
       `UPDATE issuer_invites SET used_at = ?2, claim = ?3
        WHERE invite_hash = ?1 AND used_at IS NULL AND expires_at > ?2
-         AND (SELECT COUNT(*) FROM issuer_members m WHERE m.gate_id = issuer_invites.gate_id) < ?4
-         AND NOT EXISTS (SELECT 1 FROM issuer_members m WHERE m.gate_id = issuer_invites.gate_id AND m.commitment = ?5)`
+         AND ((SELECT COUNT(*) FROM issuer_members m WHERE m.gate_id = issuer_invites.gate_id) < ?4
+           OR EXISTS (SELECT 1 FROM issuer_members m WHERE m.gate_id = issuer_invites.gate_id AND m.commitment = ?5))
+         AND NOT EXISTS (SELECT 1 FROM issuer_members m WHERE m.gate_id = issuer_invites.gate_id AND m.commitment = ?5 AND m.revoked_epoch IS NULL AND m.expires_at IS NULL)`
     ).bind(inviteHash, at, claim, MAX_MEMBERS, commitment),
     c.env.DB.prepare(
-      `INSERT INTO issuer_members (gate_id, position, commitment)
-       SELECT i.gate_id, (SELECT COALESCE(MAX(position), -1) + 1 FROM issuer_members m WHERE m.gate_id = i.gate_id), ?3
-       FROM issuer_invites i WHERE i.invite_hash = ?1 AND i.claim = ?2`
-    ).bind(inviteHash, claim, commitment)
+      `INSERT INTO issuer_members (gate_id, position, commitment, invite_id, expires_at)
+       SELECT i.gate_id, (SELECT COALESCE(MAX(position), -1) + 1 FROM issuer_members m WHERE m.gate_id = i.gate_id), ?3, i.invite_id, ?4
+       FROM issuer_invites i WHERE i.invite_hash = ?1 AND i.claim = ?2
+       ON CONFLICT (gate_id, commitment) DO UPDATE SET
+         readmit = CASE WHEN revoked_epoch IS NULL THEN readmit ELSE 1 END, revoked_epoch = NULL, invite_id = excluded.invite_id, expires_at = excluded.expires_at`
+    ).bind(inviteHash, claim, commitment, memberUntil),
+    // A publication under way must notice somebody it had counted as gone.
+    c.env.DB.prepare(
+      `UPDATE gates SET member_version = member_version + 1
+       WHERE gate_id = ?3 AND EXISTS (SELECT 1 FROM issuer_invites WHERE invite_hash = ?1 AND claim = ?2)
+         AND EXISTS (SELECT 1 FROM issuer_members WHERE gate_id = ?3 AND commitment = ?4 AND readmit = 1)`
+    ).bind(inviteHash, claim, invite.gate_id, commitment)
   ]);
-  if (claimed!.meta.changes === 1) return done();
+  if (claimed!.meta.changes === 1) return done(memberUntil);
 
   // Nothing was written. Say why, and leave the invitation as it was.
   if (await member()) {

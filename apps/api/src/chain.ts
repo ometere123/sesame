@@ -2,7 +2,7 @@
  * Read side of BNB testnet. Every security decision uses one pinned finalized block, after
  * checking chain id and deployed bytecode. Any disagreement or RPC error closes access.
  */
-import { createPublicClient, http, keccak256, isAddress, type Address, type Hex, type PublicClient } from 'viem';
+import { BaseError, createPublicClient, createTransport, http, HttpRequestError, keccak256, isAddress, TimeoutError, type Address, type Hex, type PublicClient, type Transport } from 'viem';
 import { bscTestnet } from 'viem/chains';
 import { actionGateAbi, gateRegistryAbi, semaphoreVerifierAbi } from '@saesame/contracts';
 import { CHAIN_ID, TREE_DEPTH } from '@saesame/types';
@@ -39,23 +39,63 @@ export function relayerRoute(env: Env): RelayerRoute {
   return route;
 }
 
+/** The configured relays. Every one of them carries calls through Nym; nothing else belongs here. */
+export function relayUrls(env: Env): string[] {
+  const urls = (env.RELAY_URL ?? '').split(',').map((url) => url.trim()).filter(Boolean);
+  if (!urls.length || !urls.every((url) => url.startsWith('https://')) || !env.RELAY_TOKEN) throw new ApiError('NOT_CONFIGURED');
+  return urls;
+}
+
+/** The relay that answered last, tried first by this isolate. */
+let goodRelay = 0;
+
+/**
+ * Sends to one relay and, if it cannot be reached or has no tunnel, to the next. An answer from the
+ * chain node, an error included, is final. When no relay answers the call fails: there is no other
+ * route. Sending the same call twice is safe, because reads change nothing and a signed transaction
+ * is one transaction however often it is sent.
+ */
+function throughRelays(urls: string[], token: string): Transport {
+  // The relay retries through a fresh tunnel itself, so no retry here, and a long wait when there is
+  // no other relay to turn to. Calls made together go as one batch: one mixnet round trip.
+  const timeout = urls.length > 1 ? 50_000 : 110_000;
+  const transports = urls.map((url) => http(url, { batch: { batchSize: 8 }, timeout, retryCount: 0, fetchOptions: { headers: { authorization: `Bearer ${token}` } } }));
+  return (config) => {
+    const relays = transports.map((transport) => transport({ ...config, retryCount: 0 }));
+    return createTransport({
+      key: 'relays',
+      name: 'Nym relays',
+      type: 'relays',
+      retryCount: 0,
+      timeout: 0,
+      async request(args) {
+        const start = goodRelay % relays.length;
+        for (let i = 0; ; i++) {
+          const at = (start + i) % relays.length;
+          try {
+            const answer = await relays[at]!.request(args);
+            goodRelay = at;
+            return answer as never;
+          } catch (error) {
+            const unreached = error instanceof BaseError && error.walk((e) => e instanceof HttpRequestError || e instanceof TimeoutError);
+            if (!unreached || i + 1 >= relays.length) throw error;
+          }
+        }
+      }
+    });
+  };
+}
+
 /**
  * The relayer's connection to the chain: everything between simulating a transaction and seeing
- * it final. With 'mixnet' it goes to the relay, which carries it through Nym. There is no
- * fallback: if the relay or the tunnel is down, operations wait.
+ * it final. With 'mixnet' it goes to the relays, which carry it through Nym. There is no other
+ * way out: if every relay or its tunnel is down, operations wait.
  *
  * Reads that decide who gets access do not use this; they read the RPC themselves (`rpc`).
  */
 export function relayerRpc(env: Env): PublicClient {
   if (relayerRoute(env) === 'direct') return rpc(env);
-  if (!env.RELAY_URL?.startsWith('https://') || !env.RELAY_TOKEN) throw new ApiError('NOT_CONFIGURED');
-  return createPublicClient({
-    chain: bscTestnet,
-    // The relay retries through a fresh tunnel itself, so a long wait and no retry here.
-    // Calls made together go as one batch: one mixnet round trip instead of several.
-    transport: http(env.RELAY_URL, { batch: { batchSize: 8 }, timeout: 110_000, retryCount: 0, fetchOptions: { headers: { authorization: `Bearer ${env.RELAY_TOKEN}` } } }),
-    batch: { multicall: false }
-  });
+  return createPublicClient({ chain: bscTestnet, transport: throughRelays(relayUrls(env), env.RELAY_TOKEN!), batch: { multicall: false } });
 }
 
 /** Wraps RPC failures so callers cannot confuse "unreachable" with "false". */

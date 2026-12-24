@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { cloneElement, useId, useState, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import { DEPLOYMENT } from '@/lib/deployment';
 import type { Explained } from '@/lib/errors';
 
@@ -14,13 +14,17 @@ export function Button({ variant = 'quiet', small, busy, children, disabled, cla
   );
 }
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+/** A labelled input. The hint describes the input and is not part of its name. */
+export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactElement<{ 'aria-describedby'?: string }> }) {
+  const id = useId();
   return (
-    <label className="field">
-      <span>{label}</span>
-      {children}
-      {hint && <small>{hint}</small>}
-    </label>
+    <div className="field">
+      <label>
+        <span>{label}</span>
+        {hint ? cloneElement(children, { 'aria-describedby': id }) : children}
+      </label>
+      {hint && <small id={id}>{hint}</small>}
+    </div>
   );
 }
 
@@ -39,9 +43,9 @@ export function Notice({ tone = 'info', title, children }: { tone?: 'info' | 'ok
 export function Failure({ error }: { error: Explained | null }) {
   if (!error) return null;
   return (
-    <Notice tone="error" title={error.title}>
-      {error.detail} <span className="mono small">{error.code}</span>
-    </Notice>
+    <div data-code={error.code}>
+      <Notice tone="error" title={error.title}>{error.detail}</Notice>
+    </div>
   );
 }
 
@@ -106,7 +110,7 @@ export function Status({ tone, children }: { tone: 'ok' | 'warn' | 'busy' | 'bad
 }
 
 /** An action that asks once more before it happens, in place, saying what it will do. */
-export function ConfirmButton({ label, consequence, onConfirm, busy, disabled, variant = 'line' }: { label: string; consequence: string; onConfirm(): void; busy?: boolean; disabled?: boolean; variant?: 'line' | 'danger' }) {
+export function ConfirmButton({ label, consequence, onConfirm, busy, disabled, variant = 'line' }: { label: string; consequence: ReactNode; onConfirm(): void; busy?: boolean; disabled?: boolean; variant?: 'line' | 'danger' }) {
   const [asking, setAsking] = useState(false);
   if (!asking) {
     return (

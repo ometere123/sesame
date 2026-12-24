@@ -35,6 +35,8 @@ export class TransportError extends Error {
 
 /** The subset of the Nym SDK that the transport depends on. */
 export interface MixDriver {
+  /** Fetches and starts the Nym client code without contacting the Nym network. */
+  load?(): Promise<void>;
   setup(options: MixDriverOptions): Promise<void>;
   /** Sends one request through it. */
   fetch(url: string, init: RequestInit): Promise<Response>;
@@ -46,6 +48,10 @@ export interface MixDriver {
 
 export interface MixDriverOptions {
   connectTimeoutMs: number;
+  /** Exits to try before giving up. */
+  iprMaxAttempts: number;
+  /** How long one exit may take to answer one handshake. */
+  iprAttemptTimeoutMs: number;
   preferredIpr?: string;
 }
 
@@ -67,8 +73,15 @@ export interface TransportEvent {
 export interface TransportConfig {
   /** Exact origins, e.g. "https://api.example". */
   allowedOrigins: readonly string[];
-  /** Tunnel setup limit. Default 90 seconds. */
+  /**
+   * Tunnel setup limit. By default it covers every exit attempt and 30 seconds to register with a
+   * gateway: 180 seconds with the defaults below.
+   */
   connectTimeoutMs?: number;
+  /** Exits to try before giving up. Default 10. */
+  iprMaxAttempts?: number;
+  /** How long one exit may take to answer. Default 15 seconds. */
+  iprAttemptTimeoutMs?: number;
   /** Per-request limit. Default 60 seconds. */
   requestTimeoutMs?: number;
   /** Response size limit. Default 512 KiB. */
@@ -100,6 +113,11 @@ export interface PrivacyRequestInit {
 export interface PrivacyTransport {
   /** Current tunnel state. */
   readonly status: TunnelStatus;
+  /**
+   * Loads the Nym client code ahead of time, so that `connect` starts at once. It contacts nothing
+   * but your own host: no gateway, no directory and no exit until `connect`.
+   */
+  preload?(): Promise<void>;
   /** Builds the tunnel. On a degraded tunnel, sends the probe again to see whether it recovered. */
   connect(): Promise<void>;
   /** HTTPS GET or POST through Nym to an allowlisted origin. Throws instead of falling back. */
@@ -109,6 +127,15 @@ export interface PrivacyTransport {
 }
 
 const FORBIDDEN_HEADERS = new Set(['cookie', 'referer', 'origin', 'x-forwarded-for']);
+
+/**
+ * The Nym client's own defaults are 5 exits and 6 seconds each. A round trip through the mixnet takes
+ * seconds, so 6 gives up on exits that are only slow.
+ */
+const IPR_MAX_ATTEMPTS = 10;
+const IPR_ATTEMPT_TIMEOUT_MS = 15_000;
+/** Reading the directory and registering with a gateway, before the first exit is tried. */
+const GATEWAY_SETUP_MS = 30_000;
 
 const CLIENT_PREFIX = 'saesame-';
 const STORE_PREFIX = 'wasm-client-storage-';
@@ -147,10 +174,15 @@ async function freshClientId(): Promise<string> {
 export function nymMixDriver(): MixDriver {
   const load = () => import('@nymproject/mix-fetch');
   return {
-    async setup({ connectTimeoutMs, preferredIpr }) {
+    async load() {
+      await load();
+      // Starts the worker and compiles its wasm. Setup is what first opens a connection.
+      await (await import('@nymproject/mix-tunnel')).getMixTunnel();
+    },
+    async setup({ connectTimeoutMs, iprMaxAttempts, iprAttemptTimeoutMs, preferredIpr }) {
       const sdk = await load();
       const clientId = await freshClientId();
-      await sdk.setupMixTunnel({ clientId, connectTimeoutMs, forceTls: true, maxRedirects: 0, ...(preferredIpr ? { preferredIpr } : {}) });
+      await sdk.setupMixTunnel({ clientId, connectTimeoutMs, iprMaxAttempts, iprAttemptTimeoutMs, forceTls: true, maxRedirects: 0, ...(preferredIpr ? { preferredIpr } : {}) });
     },
     async fetch(url, init) {
       const sdk = await load();
@@ -193,7 +225,12 @@ function withTimeout<T>(work: Promise<T>, ms: number, message: string): Promise<
 export function createPrivacyTransport(config: TransportConfig): PrivacyTransport {
   const allowed = new Set(config.allowedOrigins.map(normaliseOrigin));
   const driver = config.driver ?? nymMixDriver();
-  const connectTimeoutMs = config.connectTimeoutMs ?? 90_000;
+  const iprMaxAttempts = config.iprMaxAttempts ?? IPR_MAX_ATTEMPTS;
+  const iprAttemptTimeoutMs = config.iprAttemptTimeoutMs ?? IPR_ATTEMPT_TIMEOUT_MS;
+  // An exit that is silent on both protocol versions costs two attempts' time. Ten answers are
+  // covered, or five wholly silent exits: past that the gateway is the likelier fault, and only a
+  // new page gets another one.
+  const connectTimeoutMs = config.connectTimeoutMs ?? iprMaxAttempts * iprAttemptTimeoutMs + GATEWAY_SETUP_MS;
   const requestTimeoutMs = config.requestTimeoutMs ?? 60_000;
   const probeTimeoutMs = config.probeTimeoutMs ?? 20_000;
   const emit = config.onEvent ?? (() => {});
@@ -244,7 +281,7 @@ export function createPrivacyTransport(config: TransportConfig): PrivacyTranspor
       emit({ type: 'connecting' });
       const started = Date.now();
       try {
-        const options: MixDriverOptions = { connectTimeoutMs };
+        const options: MixDriverOptions = { connectTimeoutMs, iprMaxAttempts, iprAttemptTimeoutMs };
         if (config.preferredIpr) options.preferredIpr = config.preferredIpr;
         try {
           await withTimeout(driver.setup(options), connectTimeoutMs, 'Nym tunnel setup timed out');
@@ -329,6 +366,7 @@ export function createPrivacyTransport(config: TransportConfig): PrivacyTranspor
     get status() {
       return status;
     },
+    preload: async () => driver.load?.(),
     connect,
     privacyFetch,
     async disconnect() {

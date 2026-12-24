@@ -27,3 +27,9 @@ export function summarise(samples) {
     })
     .sort((a, b) => `${a.flow} ${a.request} ${a.route}`.localeCompare(`${b.flow} ${b.request} ${b.route}`));
 }
+
+/** @param {Array<{ ok: boolean, ms: number | null }>} samples */
+export function summariseConnections(samples) {
+  const times = samples.filter((s) => s.ok).map((s) => s.ms).sort((a, b) => a - b);
+  return { attempts: samples.length, connected: times.length, failed: samples.length - times.length, medianMs: percentile(times, 50), p95Ms: percentile(times, 95), fastestMs: times[0] ?? null, slowestMs: times.at(-1) ?? null };
+}

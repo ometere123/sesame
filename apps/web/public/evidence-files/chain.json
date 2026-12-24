@@ -1,6 +1,6 @@
 {
  "kind": "saesame.chain",
- "readAt": "2026-12-22T21:13:32.281Z",
+ "readAt": "2026-12-24T09:04:10.525Z",
  "chainId": 97,
  "contracts": [
   {
@@ -50,7 +50,8 @@
     "block": 149857288,
     "from": "0xe7ddfc3244c1fe0a619a7a8b763d872b9154313b",
     "to": "0x00e1e9621b390e9c72262f83546c021af9eb525d",
-    "gasUsed": 3715999
+    "gasUsed": 3715999,
+    "feeWei": "371599900000000"
    }
   },
   {
@@ -62,7 +63,8 @@
     "block": 149857299,
     "from": "0xe7ddfc3244c1fe0a619a7a8b763d872b9154313b",
     "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
-    "gasUsed": 1074792
+    "gasUsed": 1074792,
+    "feeWei": "107479200000000"
    }
   },
   {
@@ -74,7 +76,8 @@
     "block": 149857310,
     "from": "0xe7ddfc3244c1fe0a619a7a8b763d872b9154313b",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
-    "gasUsed": 1330166
+    "gasUsed": 1330166,
+    "feeWei": "133016600000000"
    }
   },
   {
@@ -86,7 +89,8 @@
     "block": 149857968,
     "from": "0xe7ddfc3244c1fe0a619a7a8b763d872b9154313b",
     "to": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
-    "gasUsed": 21000
+    "gasUsed": 21000,
+    "feeWei": "2100000000000"
    }
   },
   {
@@ -98,7 +102,8 @@
     "block": 149882517,
     "from": "0xe7ddfc3244c1fe0a619a7a8b763d872b9154313b",
     "to": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
-    "gasUsed": 21000
+    "gasUsed": 21000,
+    "feeWei": "2100000000000"
    }
   },
   {
@@ -110,68 +115,133 @@
     "block": 149989939,
     "from": "0xe7ddfc3244c1fe0a619a7a8b763d872b9154313b",
     "to": "0x73adb9fc4e14cd0bc928be0f7e27e65c3ea00310",
-    "gasUsed": 737850
+    "gasUsed": 737850,
+    "feeWei": "73785000000000"
    }
   },
   {
-   "hash": "0xf7849c7b85741a06f801f42cd108b9a64c5ab57345f0e115a45764b3ed1b5053",
+   "hash": "0xfb62c7f39129bdd7a7a20da592b361735a0bd0864c69d73a197a9fc7bebaa6c1",
    "purpose": "create a gate with its first root",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 150021992,
-    "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
+    "block": 150280737,
+    "from": "0xfd3320aa68fa1d5a5a415b3e6e1aae6f09b55d06",
     "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
-    "gasUsed": 146556
+    "gasUsed": 146568,
+    "feeWei": "14656800000000"
    }
   },
   {
-   "hash": "0xf2beb71650a575f72b094a57337c97638a26997fabe798bf092d76832c87dd5b",
+   "hash": "0x039e2cb21929fa07afcd00482f573ff00e2aee62e855c685c7b23b419cc6efaf",
    "purpose": "register a one-use action",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 150022037,
-    "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
+    "block": 150280737,
+    "from": "0xfd3320aa68fa1d5a5a415b3e6e1aae6f09b55d06",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
-    "gasUsed": 69254
+    "gasUsed": 69254,
+    "feeWei": "6925400000000"
    }
   },
   {
-   "hash": "0x6ef785fe05bcd756b64ce683db262a08c413a4ebd8a9e5d06b83b38c8da08e71",
+   "hash": "0x5bc606936e0722b7bd04d93021b9e84bcca1653818ce2814e10b2b4c6931d38f",
    "purpose": "redeem a one-use ticket",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 150022176,
+    "block": 150280849,
     "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
-    "gasUsed": 297251
+    "gasUsed": 297251,
+    "feeWei": "29725100000000"
    }
   },
   {
-   "hash": "0xb1e1956ec1d5e957913df0ce34dbc2d47abea3f03426c87926e42567142e0cf9",
+   "hash": "0xcdb196a01f3277b31ae80206e84a626853cb21597b6dcd00c2dee738682565c7",
    "purpose": "publish a new root (revocation)",
    "source": "e2e-demo.json",
    "receipt": {
     "status": "success",
-    "block": 150022301,
-    "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
+    "block": 150280966,
+    "from": "0xfd3320aa68fa1d5a5a415b3e6e1aae6f09b55d06",
     "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
-    "gasUsed": 94649
+    "gasUsed": 94637,
+    "feeWei": "9463700000000"
    }
   },
   {
-   "hash": "0x58ebff8589c8fd7ae24d367814b94e286dadca899eaf48227998cff4db5acd9e",
+   "hash": "0x383d0f07c7fc67cb86f663c6643edb8101a3e2699c63a1416da60438c454bee4",
+   "purpose": "create a gate with its first root",
+   "source": "e2e-mobile.json",
+   "receipt": {
+    "status": "success",
+    "block": 150281099,
+    "from": "0xfd3320aa68fa1d5a5a415b3e6e1aae6f09b55d06",
+    "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
+    "gasUsed": 146580,
+    "feeWei": "14658000000000"
+   }
+  },
+  {
+   "hash": "0x8d3df758fea17b088b6aadeb6c3728bad9898848c3effe62ba48fe3fadc5ad8d",
+   "purpose": "register a one-use action",
+   "source": "e2e-mobile.json",
+   "receipt": {
+    "status": "success",
+    "block": 150281099,
+    "from": "0xfd3320aa68fa1d5a5a415b3e6e1aae6f09b55d06",
+    "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
+    "gasUsed": 69242,
+    "feeWei": "6924200000000"
+   }
+  },
+  {
+   "hash": "0x720f08f14c2aead2031a4aeef90923c92177d75dd2ccfb8700c112cc263e0761",
+   "purpose": "redeem a one-use ticket",
+   "source": "e2e-mobile.json",
+   "receipt": {
+    "status": "success",
+    "block": 150281219,
+    "from": "0xfd3320aa68fa1d5a5a415b3e6e1aae6f09b55d06",
+    "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
+    "gasUsed": 297239,
+    "feeWei": "29723900000000"
+   }
+  },
+  {
+   "hash": "0x61fdfda727d337777bf0bf5d9cb4ecbcb00f3c5ebe7056eb947a77a514539145",
+   "purpose": "publish a new root (revocation)",
+   "source": "e2e-mobile.json",
+   "receipt": {
+    "status": "success",
+    "block": 150281351,
+    "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
+    "to": "0x74055543c6feb299eec7a2c9e730eddf72d7eba8",
+    "gasUsed": 94661,
+    "feeWei": "9466100000000"
+   }
+  },
+  {
+   "hash": "0x605b82865823f76b8dcffa9f56bd68ecd8c30a80fb8adbaa9f2fae1798b9e953",
    "purpose": "redeem a one-use ticket (Field Library)",
    "source": "e2e-consumer.json",
    "receipt": {
     "status": "success",
-    "block": 150021785,
-    "from": "0x88e51b869c8cc219408cdc0e92c92178c0d94223",
+    "block": 150316118,
+    "from": "0xfd3320aa68fa1d5a5a415b3e6e1aae6f09b55d06",
     "to": "0x5afcb214d7bcdc4a5c5e6083348e8dad7ce105f1",
-    "gasUsed": 297275
+    "gasUsed": 297263,
+    "feeWei": "29726300000000"
    }
   }
- ]
+ ],
+ "relayer": {
+  "address": "0x88e51B869c8cC219408cdC0E92C92178C0d94223",
+  "transactions": 443,
+  "fundedWei": "100000000000000000",
+  "balanceWei": "92948283265115694",
+  "spentWei": "7051716734884306"
+ }
 }

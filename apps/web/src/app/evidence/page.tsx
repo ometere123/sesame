@@ -16,6 +16,26 @@ const short = (value: string) => `${value.slice(0, 10)}…${value.slice(-6)}`;
 const day = (value: string | null | undefined) => (value ? `${value.slice(0, 16).replace('T', ' ')} UTC` : 'not recorded');
 const tx = (hash: string) => `${DEPLOYMENT.explorer}/tx/${hash}`;
 
+const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+const tbnb = (wei: string) => (Number(wei) / 1e18).toLocaleString('en', { maximumSignificantDigits: 3 });
+const between = ([low, high]: number[]) => (low === high ? low!.toLocaleString('en') : `${low!.toLocaleString('en')} to ${high!.toLocaleString('en')}`);
+
+interface NormalConnection {
+  recordedOn: string;
+  site: string;
+  connection: string;
+  checked: string;
+  steps: Array<{ step: string; ok: boolean | null; ms: number | null }>;
+  transactions: Array<{ kind: string; txHash: string }>;
+}
+
+const COSTS = [
+  ['create', 'Create a group', null],
+  ['action', 'Add its one-use benefit', 'Group and benefit ready, from the request on'],
+  ['claim', 'One member claims once', 'Claim final'],
+  ['removal', 'Remove a member', 'Until the old access and new proofs were refused']
+] as const;
+
 const FLOWS = [
   ['F1', 'Chain reads: current root, action state, ticket', 'BNB testnet RPC', 'A mixnet exit asked about a gate'],
   ['F2', 'Gate policy and one-time challenge', 'Gate service', 'Someone is about to prove eligibility'],
@@ -54,6 +74,8 @@ export default function Evidence() {
   const testTotals = data.tests?.suites.reduce((n, s) => ({ passed: n.passed + s.passed, failed: n.failed + s.failed }), { passed: 0, failed: 0 });
   const shown = data.acceptance.filter((a) => a.state === 'shown').length;
   const checked = data.acceptance.filter((a) => a.state !== 'by-design').length;
+  const normal = data.normalConnection as NormalConnection | null;
+  const { costs, coldStarts: cold } = data;
   const latency = pairs((bench?.rows ?? []) as Row[]);
 
   return (
@@ -101,9 +123,9 @@ export default function Evidence() {
         <Anchor id="routing" weight="Routing report · 25%" title="Source address, latency and bypass">
           {bench?.sourceIp ? (
             <div className="ev__ips">
-              <div><span>The service sees, connecting directly</span><strong>{bench.sourceIp.direct}</strong></div>
-              <div><span>The service sees, through Nym</span><strong>{bench.sourceIp.nym}</strong></div>
-              <p className="muted small">{bench.sourceIp.exitListedAsNymNode ? 'The second address is one the Nym network lists for one of its nodes.' : 'The exit address could not be matched to a listed Nym node.'} Measured on a CI runner; addresses are masked before anything is written.</p>
+              <div><span>The echo service sees, connecting directly</span><strong>{bench.sourceIp.direct}</strong></div>
+              <div><span>The echo service sees, through Nym</span><strong>{bench.sourceIp.nym}</strong></div>
+              <p className="muted small">{bench.sourceIp.exitListedAsNymNode ? 'The second address is one the Nym network lists for one of its nodes.' : 'The exit address could not be matched to a listed Nym node.'} Asked of api.ipify.org from a CI runner; addresses are masked before anything is written.</p>
             </div>
           ) : <p className="muted">No source-address comparison has been recorded.</p>}
 
@@ -132,6 +154,41 @@ export default function Evidence() {
               </p>
             </>
           )}
+          <h3>How long the first connection takes</h3>
+          {cold ? (
+            <>
+              <div className="tablewrap" tabIndex={0}>
+                <table>
+                  <thead><tr><th>Tries</th><th>Connected</th><th>Median</th><th>95th percentile</th><th>Slowest</th><th>Did not connect</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td className="mono">{cold.attempts}</td>
+                      <td className="mono">{cold.connected}</td>
+                      <td className="mono">{seconds(cold.medianMs)}</td>
+                      <td className="mono">{seconds(cold.p95Ms)}</td>
+                      <td className="mono">{seconds(cold.slowestMs)}</td>
+                      <td className="mono">{cold.failed}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="small muted">
+                {cold.method} The times are of the tries that connected. On {cold.machines} CI machines with {cold.browser}, between {day(cold.startedAt)} and {day(cold.finishedAt)}, from data centres only.{' '}
+                {cold.runs.map((r, i) => <span key={r.runUrl}>{i > 0 && ', '}<a className="textlink" href={r.runUrl} rel="noreferrer">CI run {i + 1} ↗</a></span>)}
+              </p>
+            </>
+          ) : <p className="muted">Not recorded.</p>}
+
+          <h3>On an ordinary connection</h3>
+          {normal ? (
+            <>
+              <p>{normal.steps.filter((s) => s.ok).length} of {normal.steps.length} demo steps passed on {normal.recordedOn}, on {new URL(normal.site).host}. {normal.connection} {normal.checked}</p>
+              <ul className="checks">
+                {normal.steps.map((s) => <li key={s.step}><Status tone={s.ok ? 'ok' : 'bad'}>{s.ok ? 'passed' : 'not passed'}</Status> {s.step}{s.ms === null ? '' : `, ${seconds(s.ms)}`}</li>)}
+              </ul>
+            </>
+          ) : <p className="muted">Not recorded yet. Every run on this page came from a data centre. The finished demo offers a report to download, which can be added here once its transactions have been found on chain.</p>}
+
           {data.observedFailure && (
             <div className="notice notice--warn">
               <div>
@@ -255,6 +312,29 @@ export default function Evidence() {
               </tbody>
             </table>
           </div>
+          <h3>What it costs, and how long it takes</h3>
+          <div className="tablewrap" tabIndex={0}>
+            <table>
+              <thead><tr><th>Action</th><th>Gas used</th><th>Fee, testnet BNB</th><th>Waited, over Nym</th><th>Transactions</th></tr></thead>
+              <tbody>
+                {COSTS.map(([id, name, waited]) => {
+                  const row = costs.rows[id];
+                  return (
+                    <tr key={id}>
+                      <td>{name}</td>
+                      <td className="mono">{between(row.gasUsed)}</td>
+                      <td className="mono">{tbnb(row.feeWei)}</td>
+                      <td>{row.waitedMs.length ? <><span className="mono">{row.waitedMs.map(seconds).join(' and ')}</span><br /><span className="small muted">{waited}</span></> : <span className="muted">counted below</span>}</td>
+                      <td className="mono">{row.transactions}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="small muted">
+            Gas and fees are from the receipts, at the lowest gas price the testnet accepts. Waiting times are from two complete demo runs in a browser on {costs.runs.map((r) => r.recordedAt.slice(0, 10)).filter((d, i, all) => all.indexOf(d) === i).join(' and ')}, before claims of one group could run side by side. The service’s sender has made {costs.relayer.transactions.toLocaleString('en')} transactions and spent {tbnb(costs.relayer.spentWei)} testnet BNB on all of them; {tbnb(costs.relayer.balanceWei)} is left. Testnet BNB has no value, and mainnet prices would differ.
+          </p>
           {data.bnbLive && (
             <>
               <h3>Behaviour of the deployed contracts</h3>

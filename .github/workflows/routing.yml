@@ -2,13 +2,11 @@ name: routing
 
 # Live Nym checks need open egress to gateway port 9001, which the development
 # sandbox does not have. No secrets are used here.
+#
+# Only by hand: the benchmark makes a demo group on the deployed service and claims once, so every
+# run sends three testnet transactions. A push must never do that by itself.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/routing.yml
-      - packages/nym-transport/**
-      - tests/routing/**
 
 permissions:
   contents: read

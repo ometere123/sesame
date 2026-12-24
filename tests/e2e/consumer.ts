@@ -30,7 +30,7 @@ const report = {
   status: 'failed',
   error: null as string | null,
   steps: [] as Array<{ name: string; ok: boolean; ms: number }>,
-  /** Tunnels built before one carried traffic. A visitor reloads; so does this. */
+  /** Tunnels tried before one carried traffic. The page reloads itself for another gateway. */
   tunnelAttempts: 0,
   trace: [] as string[],
   ticketTx: null as string | null,
@@ -85,17 +85,22 @@ async function opening(load: () => Promise<unknown>): Promise<void> {
   opened = counting;
 }
 
-/** Builds the tunnel. A gateway that carries nothing is replaced by reloading, as the page asks. */
+/** Builds the tunnel. The page replaces a gateway that carries nothing by reloading itself, twice. */
 async function connect(): Promise<void> {
-  for (;;) {
-    report.tunnelAttempts += 1;
-    await page.getByRole('button', { name: 'Connect', exact: true }).click();
-    const dead = page.getByRole('button', { name: 'Reload to reconnect' });
-    await page.getByText('Connected through Nym').or(dead).first().waitFor({ state: 'visible', timeout: 180_000 });
-    if (!(await dead.isVisible())) return;
-    if (report.tunnelAttempts >= 4) throw new Error('No tunnel carried traffic in four attempts.');
-    await opening(() => page.reload({ waitUntil: 'networkidle' }));
-  }
+  report.tunnelAttempts += 1;
+  await opening(async () => {
+    const reloaded = () => void (report.tunnelAttempts += 1);
+    page.on('load', reloaded);
+    try {
+      await page.getByRole('button', { name: 'Connect', exact: true }).click();
+      const dead = page.getByRole('button', { name: 'Reload to reconnect' });
+      await page.getByText('Connected through Nym').or(dead).first().waitFor({ state: 'visible', timeout: 600_000 });
+      if (await dead.isVisible()) throw new Error('No tunnel carried traffic in three attempts.');
+      await page.waitForLoadState('networkidle');
+    } finally {
+      page.off('load', reloaded);
+    }
+  });
 }
 
 /**

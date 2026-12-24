@@ -4,10 +4,15 @@
  * capability and the trace of protected requests. The SDK is imported lazily, so nothing that can
  * open the mixnet or generate a proof is evaluated during server rendering.
  */
-import type { Access, Claim, IssuerClient, SaesameClient, SealedCredential, StepEvent, TunnelStatus } from '@saesame/sdk';
+import type { Access, Claim, IssuerAccount, IssuerClient, SaesameClient, SealedCredential, StepEvent, TunnelStatus } from '@saesame/sdk';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEPLOYMENT } from './deployment';
-import { dropLegacyClaims, readLegacyClaims, readSealed, readSealedReceipts, writeSealed, writeSealedReceipts, type StoredClaim } from './storage';
+import { useNameBook } from './name-book';
+import { arrivedByReload, askNextPage, takeAutomaticReload } from './recovery';
+import {
+  dropLegacyClaims, readBackedUp, readJoined, readLegacyClaims, readSealed, readSealedReceipts, writeBackedUp, writeJoined, writeSealed, writeSealedReceipts,
+  type JoinedGroup, type StoredClaim
+} from './storage';
 
 export interface TraceEntry extends StepEvent {
   id: number;
@@ -28,7 +33,11 @@ async function artifactBytes(name: string): Promise<Uint8Array> {
   return new Uint8Array(await response.arrayBuffer());
 }
 
-const RECONNECT = 'saesame.reconnect';
+/** Long enough to read why the page is about to reload. */
+const RELOAD_NOTICE_MS = 2500;
+
+/** `retrying` means this page is about to be replaced by one that tries another gateway. */
+export type ConnectOutcome = 'ready' | 'retrying' | 'failed';
 
 function useRuntimeValue() {
   const [status, setStatus] = useState<TunnelStatus>('idle');
@@ -37,19 +46,33 @@ function useRuntimeValue() {
   const [connectError, setConnectError] = useState<string | null>(null);
   const [trace, setTrace] = useState<TraceEntry[]>([]);
   const [secret, setSecret] = useState<Uint8Array | null>(null);
+  /** The unlocked card is one of the public demo cards. */
+  const [borrowed, setBorrowed] = useState(false);
+  const [joined, setJoined] = useState<JoinedGroup[]>([]);
+  const [backedUp, setBackedUp] = useState<string | null>(null);
   const [sealed, setSealed] = useState<SealedCredential | null>(null);
   const [access, setAccess] = useState<Access | null>(null);
   const [claims, setClaims] = useState<StoredClaim[]>([]);
   const [lockedReceipts, setLockedReceipts] = useState(0);
   const [reconnecting, setReconnecting] = useState(false);
+  /** The automatic reload about to happen: 1 or 2. */
+  const [retrying, setRetrying] = useState<number | null>(null);
+  /** Automatic reloads that led to this page. */
+  const [reloads, setReloads] = useState(0);
+  /** This page was opened by a reload that asked it to connect. */
+  const [arrived, setArrived] = useState(false);
+  /** The person closed the tunnel, as opposed to it failing. */
+  const [left, setLeft] = useState(false);
   const [checking, setChecking] = useState(false);
-  const [adminToken, setAdminToken] = useState<string | null>(null);
+  /** Who is signed in to organise, and with which key. Both live in this tab's memory only. */
+  const [session, setSession] = useState<{ key: string; account: IssuerAccount } | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const loaded = useRef<Promise<Loaded> | null>(null);
   const sequence = useRef(0);
 
   useEffect(() => {
     setSealed(readSealed());
+    setBackedUp(readBackedUp());
     setHydrated(true);
   }, []);
 
@@ -105,6 +128,38 @@ function useRuntimeValue() {
     });
   }, [secret, hydrated, inTurn, writeReceipts]);
 
+  useEffect(() => {
+    let stale = false;
+    setJoined([]);
+    if (secret && hydrated) {
+      void import('@saesame/sdk').then(async (sdk) => {
+        const owner = sdk.commitmentOf(secret).toString();
+        const mine = await Promise.all(readJoined().filter((r) => r.owner === owner).map((r) => sdk.openRecord<JoinedGroup>(secret, r).catch(() => null)));
+        if (!stale) setJoined(mine.filter((g) => g !== null));
+      });
+    }
+    return () => {
+      stale = true;
+    };
+  }, [secret, hydrated]);
+
+  /** Remembers a group under the unlocked card, or forgets it. */
+  const keepJoined = useCallback(
+    (gateId: string, entry: JoinedGroup | null) =>
+      inTurn(async () => {
+        const owner = secretRef.current;
+        if (!owner) return;
+        const { commitmentOf, openRecord, sealRecord } = await import('@saesame/sdk');
+        const number = commitmentOf(owner).toString();
+        const records = readJoined();
+        const mine = (await Promise.all(records.filter((r) => r.owner === number).map((r) => openRecord<JoinedGroup>(owner, r).catch(() => null)))).filter((g) => g !== null);
+        const next = [...(entry ? [entry] : []), ...mine.filter((g) => g.gateId !== gateId)];
+        writeJoined([...(await Promise.all(next.map((g) => sealRecord(owner, g)))), ...records.filter((r) => r.owner !== number)]);
+        if (secretRef.current === owner) setJoined(next);
+      }),
+    [inTurn]
+  );
+
   const record = useCallback((event: StepEvent) => {
     setTrace((entries) => {
       if (event.phase !== 'start') {
@@ -143,7 +198,18 @@ function useRuntimeValue() {
     setStatus(now === 'failed' ? 'closed' : now);
   }, []);
 
-  const connect = useCallback(async () => {
+  const reloadsUsed = useRef(0);
+
+  /** Reloads to try another gateway, unless both automatic tries are spent. */
+  const retryByReload = useCallback((): boolean => {
+    const next = takeAutomaticReload(window.sessionStorage, reloadsUsed.current);
+    if (next === null) return false;
+    setRetrying(next);
+    setTimeout(() => window.location.reload(), RELOAD_NOTICE_MS);
+    return true;
+  }, []);
+
+  const build = useCallback(async (): Promise<ConnectOutcome> => {
     setConnectError(null);
     const recheck = (await loaded.current)?.transport.status === 'degraded';
     // Rechecking a degraded tunnel keeps the page as it is; building one does not.
@@ -156,27 +222,40 @@ function useRuntimeValue() {
       await client.connect();
       if (!recheck) setConnectMs(Date.now() - started);
       setStatus('ready');
+      return 'ready';
     } catch (error) {
       setConnectError((error as Error).message);
       // One page builds one tunnel: after a failure only a reload gets another gateway.
-      setStatus((await loaded.current)?.transport.status === 'degraded' ? 'degraded' : 'closed');
+      const usable = (await loaded.current)?.transport.status === 'degraded';
+      setStatus(usable ? 'degraded' : 'closed');
+      return !usable && retryByReload() ? 'retrying' : 'failed';
     } finally {
       setChecking(false);
       setReconnecting(false);
       setConnectingSince(null);
     }
-  }, [load]);
+  }, [load, retryByReload]);
 
-  // "Reload to reconnect" asks the fresh page to build the next tunnel by itself.
+  /** Pressed by a person, so the automatic tries start again from zero. */
+  const connect = useCallback(() => {
+    reloadsUsed.current = 0;
+    setReloads(0);
+    return build();
+  }, [build]);
+
+  // A page opened by a reload builds the next tunnel by itself.
   useEffect(() => {
-    if (window.sessionStorage.getItem(RECONNECT) === null) return;
-    window.sessionStorage.removeItem(RECONNECT);
+    const before = arrivedByReload(window.sessionStorage);
+    if (!before) return;
+    reloadsUsed.current = before.used;
+    setReloads(before.used);
+    setArrived(true);
     setReconnecting(true);
-    void connect();
-  }, [connect]);
+    void build();
+  }, [build]);
 
   const reconnect = useCallback(() => {
-    window.sessionStorage.setItem(RECONNECT, '1');
+    askNextPage(window.sessionStorage, 0);
     window.location.reload();
   }, []);
 
@@ -184,12 +263,14 @@ function useRuntimeValue() {
     if (!loaded.current) return;
     await (await loaded.current).client.disconnect();
     setAccess(null);
+    setLeft(true);
     setStatus('closed');
   }, []);
 
   /**
-   * Fetches the circuit files as a page that can prove opens, so that asking the site for them does
-   * not say when a member proves.
+   * Loads the Nym client code and the circuit files as a page that can prove opens. Connecting then
+   * starts at once, and asking the site for the files does not say when a member proves. Nothing
+   * reaches the Nym network until someone connects.
    */
   const prepare = useCallback(() => {
     void load()
@@ -230,18 +311,30 @@ function useRuntimeValue() {
     [load, record, syncStatus]
   );
 
-  const withIssuer = useCallback(
-    async <T,>(work: (issuer: IssuerClient) => Promise<T>): Promise<T> => {
-      if (!adminToken) throw new Error('Enter the issuer token first.');
+  const issuerWith = useCallback(
+    async <T,>(key: string, work: (issuer: IssuerClient) => Promise<T>): Promise<T> => {
       const [{ transport }, sdk] = await Promise.all([load(), import('@saesame/sdk')]);
       try {
-        return await work(sdk.createIssuerClient({ transport, apiUrl: DEPLOYMENT.apiUrl, adminToken }));
+        return await work(sdk.createIssuerClient({ transport, apiUrl: DEPLOYMENT.apiUrl, adminToken: key }));
       } finally {
         await syncStatus();
       }
     },
-    [adminToken, load, syncStatus]
+    [load, syncStatus]
   );
+
+  /** Asks the service whose key this is. Nothing is kept unless it knows the key. */
+  const signIn = useCallback(async (key: string) => setSession({ key, account: await issuerWith(key, (issuer) => issuer.getAccount()) }), [issuerWith]);
+  const signOut = useCallback(() => setSession(null), []);
+
+  const withIssuer = useCallback(
+    async <T,>(work: (issuer: IssuerClient) => Promise<T>): Promise<T> => {
+      if (!session) throw new Error('Sign in first.');
+      return issuerWith(session.key, work);
+    },
+    [session, issuerWith]
+  );
+  const names = useNameBook(session?.account.id ?? null);
 
   const credential = useMemo(
     () => ({
@@ -252,14 +345,24 @@ function useRuntimeValue() {
         writeSealed(box);
         setSealed(box);
         setSecret(next);
+        setBorrowed(false);
         setAccess(null);
         return box;
       },
+      /** The encrypted file, as text. Taking it counts as having a backup. */
+      backup(): string {
+        const box = readSealed();
+        if (!box) throw new Error('There is no saved card on this device.');
+        writeBackedUp(box.commitment);
+        setBackedUp(box.commitment);
+        return JSON.stringify(box, null, 2);
+      },
       async unlock(passphrase: string) {
         const box = readSealed();
-        if (!box) throw new Error('There is no saved credential on this device.');
+        if (!box) throw new Error('There is no saved card on this device.');
         const sdk = await import('@saesame/sdk');
         setSecret(await sdk.openCredential(box, passphrase));
+        setBorrowed(false);
       },
       async importBackup(text: string, passphrase: string) {
         const sdk = await import('@saesame/sdk');
@@ -268,11 +371,15 @@ function useRuntimeValue() {
         writeSealed(box);
         setSealed(box);
         setSecret(next);
+        setBorrowed(false);
+        writeBackedUp(box.commitment);
+        setBackedUp(box.commitment);
         setAccess(null);
       },
       /** A shared, fictional demo member. Held in memory only and never written to this device. */
       async useDemo(secretHex: string) {
         setSecret(Uint8Array.from(secretHex.match(/../g) ?? [], (b) => parseInt(b, 16)));
+        setBorrowed(true);
         setAccess(null);
       },
       lock() {
@@ -281,7 +388,9 @@ function useRuntimeValue() {
       },
       remove() {
         writeSealed(null);
+        writeBackedUp(null);
         setSealed(null);
+        setBackedUp(null);
         setSecret(null);
         setAccess(null);
       }
@@ -307,13 +416,15 @@ function useRuntimeValue() {
   }, [inTurn, writeReceipts]);
 
   return {
-    status, tunnelUp: status === 'ready' || status === 'degraded', connectingSince, connectMs, connectError, connect, disconnect, reconnect, reconnecting, checking,
+    status, tunnelUp: status === 'ready' || status === 'degraded', connectingSince, connectMs, connectError, connect, disconnect, reconnect, reconnecting, retrying, reloads, arrivedByReload: arrived, retryByReload, left, checking,
     withClient, withIssuer, protectedCall, prepare,
     trace, clearTrace: () => setTrace([]),
-    hydrated, secret, sealed, credential,
+    hydrated, secret, sealed, borrowed, credential,
+    hasBackup: sealed !== null && backedUp === sealed.commitment,
+    joined, keepJoined,
     access, setAccess,
     claims, lockedReceipts, receipts,
-    adminToken, setAdminToken
+    account: session?.account ?? null, signIn, signOut, names
   };
 }
 

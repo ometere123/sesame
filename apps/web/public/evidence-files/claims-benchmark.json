@@ -1,0 +1,208 @@
+{
+ "kind": "saesame.evidence.claims-benchmark",
+ "generatedAt": "2026-12-23",
+ "command": "pnpm perf:claims 1 10 25",
+ "environment": "local",
+ "what": "The real Worker, queue, contracts and proofs on a local chain with 0.45 s blocks. The relayer's calls cross a stand-in relay that waits 700 ms, the median measured through Nym. It compares two versions of the service; it is not a measurement of the deployed one.",
+ "before": {
+  "commit": "c23dd1b",
+  "runs": [
+   {
+    "members": 1,
+    "relayerKeys": 1,
+    "createGroup": {
+     "answeredMs": 64,
+     "gateFinalMs": 8735,
+     "readyMs": 19568
+    },
+    "claims": {
+     "sent": {
+      "median": 2596,
+      "last": 2596
+     },
+     "onChain": {
+      "median": 3303,
+      "last": 3303
+     },
+     "final": {
+      "median": 8044,
+      "last": 8044
+     }
+    },
+    "relayRoundTrips": 4
+   },
+   {
+    "members": 10,
+    "relayerKeys": 1,
+    "createGroup": {
+     "answeredMs": 68,
+     "gateFinalMs": 8698,
+     "readyMs": 19569
+    },
+    "claims": {
+     "accepted": {
+      "median": 275,
+      "last": 303
+     },
+     "sent": {
+      "median": 56587,
+      "last": 100343
+     },
+     "onChain": {
+      "median": 57576,
+      "last": 101183
+     },
+     "final": {
+      "median": 61999,
+      "last": 105734
+     }
+    },
+    "relayRoundTrips": 40
+   },
+   {
+    "members": 25,
+    "relayerKeys": 1,
+    "createGroup": {
+     "answeredMs": 60,
+     "gateFinalMs": 8725,
+     "readyMs": 19541
+    },
+    "claims": {
+     "accepted": {
+      "median": 388,
+      "last": 453
+     },
+     "sent": {
+      "median": 76515,
+      "last": 151141
+     },
+     "onChain": {
+      "median": 77363,
+      "last": 152057
+     },
+     "final": {
+      "median": 78912,
+      "last": 153537
+     }
+    },
+    "relayRoundTrips": 101
+   }
+  ]
+ },
+ "after": {
+  "runs": [
+   {
+    "members": 1,
+    "relayerKeys": 1,
+    "createGroup": {
+     "answeredMs": 72,
+     "gateFinalMs": 3782,
+     "readyMs": 3789
+    },
+    "claims": {
+     "accepted": {
+      "median": 120,
+      "last": 120
+     },
+     "sent": {
+      "median": 1053,
+      "last": 1053
+     },
+     "onChain": {
+      "median": 2088,
+      "last": 2088
+     },
+     "final": {
+      "median": 3243,
+      "last": 3243
+     }
+    },
+    "relayRoundTrips": 3
+   },
+   {
+    "members": 10,
+    "relayerKeys": 1,
+    "createGroup": {
+     "answeredMs": 126,
+     "gateFinalMs": 3894,
+     "readyMs": 3927
+    },
+    "claims": {
+     "accepted": {
+      "median": 243,
+      "last": 266
+     },
+     "sent": {
+      "median": 2609,
+      "last": 4134
+     },
+     "onChain": {
+      "median": 3946,
+      "last": 5122
+     },
+     "final": {
+      "median": 6374,
+      "last": 6374
+     }
+    },
+    "relayRoundTrips": 10
+   },
+   {
+    "members": 25,
+    "relayerKeys": 1,
+    "createGroup": {
+     "answeredMs": 66,
+     "gateFinalMs": 3754,
+     "readyMs": 3763
+    },
+    "claims": {
+     "accepted": {
+      "median": 792,
+      "last": 842
+     },
+     "sent": {
+      "median": 4598,
+      "last": 9202
+     },
+     "onChain": {
+      "median": 5686,
+      "last": 10172
+     },
+     "final": {
+      "median": 7673,
+      "last": 11468
+     }
+    },
+    "relayRoundTrips": 22
+   },
+   {
+    "members": 25,
+    "relayerKeys": 3,
+    "createGroup": {
+     "answeredMs": 73,
+     "gateFinalMs": 3777,
+     "readyMs": 3792
+    },
+    "claims": {
+     "accepted": {
+      "median": 582,
+      "last": 626
+     },
+     "sent": {
+      "median": 4606,
+      "last": 6762
+     },
+     "onChain": {
+      "median": 5406,
+      "last": 7570
+     },
+     "final": {
+      "median": 6762,
+      "last": 8988
+     }
+    },
+    "relayRoundTrips": 19
+   }
+  ]
+ }
+}

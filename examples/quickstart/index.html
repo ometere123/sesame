@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Members only</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Members only</h1>
+      <p>Show that you belong, without saying who you are.</p>
+      <form>
+        <label>Group address <input name="gate" required pattern="0x[0-9a-f]{64}" autocomplete="off" /></label>
+        <label>Your card (backup file) <input name="card" type="file" accept="application/json" required /></label>
+        <label>Its passphrase <input name="passphrase" type="password" required autocomplete="off" /></label>
+        <button>Show I’m a member</button>
+      </form>
+      <p role="status"></p>
+      <article hidden><h2></h2><p></p></article>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

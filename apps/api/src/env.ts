@@ -17,27 +17,38 @@ export interface Env {
   RELAYER_MAX_GAS_BUDGET_WEI: string;
   /** How the relayer reaches the chain: 'mixnet' (only through the relay) or 'direct'. */
   RELAYER_RPC_ROUTE?: string;
-  /** The relay's JSON-RPC address, required for 'mixnet'. */
+  /** Comma-separated JSON-RPC addresses of the Nym relays, tried in turn. Required for 'mixnet'. */
   RELAY_URL?: string;
+  /** 'megafuel' asks NodeReal's MegaFuel to pay for a transaction first. Only over the relays. Off if unset. */
+  GAS_SPONSOR?: string;
+  /** 'on' switches the Telegram door on, which also needs the bot's token. Off if unset. */
+  TELEGRAM_DOOR?: string;
+  /** 'on' lets organisers admit people by what a BNB wallet holds. Off if unset. */
+  WALLET_JOINING?: string;
   SCHEDULER_DRIVER: string;
 
   // Secrets
   RELAYER_PRIVATE_KEY?: string;
-  /** Bearer token the relay requires. */
+  /** Further relayer keys, each sending on its own. Optional. */
+  RELAYER_PRIVATE_KEY_2?: string;
+  RELAYER_PRIVATE_KEY_3?: string;
+  RELAYER_PRIVATE_KEY_4?: string;
+  /** Bearer token every relay requires. */
   RELAY_TOKEN?: string;
   ISSUER_SIGNING_KEY?: string;
   /** Ed25519 private JWK. */
   CAPABILITY_SIGNING_PRIVATE_KEY?: string;
   /** Hex SHA-256 of the admin bearer token. The token itself is never stored here. */
   ADMIN_AUTH_SECRET?: string;
+  /** Token of the Telegram bot. Without it there is no Telegram door and nothing else changes. */
+  TELEGRAM_BOT_TOKEN?: string;
   /** Bearer token the external scheduler sends to /v1/internal/jobs. */
   SCHEDULER_AUTH_TOKEN?: string;
 }
 
-/** Queue messages carry an opaque operation id only. */
+/** A queue message only says "look at the outbox". */
 export interface JobMessage {
-  operationId: string;
-  /** How many times this wake-up has been re-queued. */
+  /** How many wake-ups in a row have led nowhere. */
   hop?: number;
 }
 
